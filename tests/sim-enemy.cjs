@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
   const HT = await import('../src/sim/enemy/hit.ts');
   const ST = await import('../src/sim/enemy/states.ts');
   const RM = await import('../src/sim/enemy/roam.ts');
+  const AN = await import('../src/sim/enemy/answer.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -315,11 +316,37 @@ const assert = require('node:assert/strict');
     lost.pinned = 1; assert.equal(RM.homeLost(lost, 10, 0.1, 3), false, 'unless pinned');
     assert.ok(Math.abs(RM.turnToward(0, 3, 0.5) - 0.5) < 1e-12, 'turns at most its rate');
   }
+  // --- Answers: the punish, the break-off, the regroup.
+  {
+    const blow = { hits: [{ startup: 0.2, active: 0.1, follow: 0.2 }], recovery: 0.3 };
+    assert.ok(!AN.blowOpen(null, 0) && !AN.blowOpen(blow, 0.1) && !AN.blowOpen(blow, 0.25), 'wind-up and strike: shut');
+    assert.ok(AN.blowOpen(blow, 0.4) && AN.blowOpen(blow, 0.7), 'follow-through and recovery: open');
+    const P = { arc: 0.5, chance: 0.5, bossChance: 0.9, reach: 1 };
+    let draws = 0; const r = v => () => (draws++, v);
+    const W = { boss: false, mayStart: () => true, allows: () => true, quickest: () => 'jab' };
+    const f = (o = {}) => ({ yaw: 0, punishFor: null, blockTime: 9, def: {}, ...o });
+    const e = f(); assert.equal(AN.punish(e, 'cut:p', 2, 0, P, W, r(0.1)), 'jab'); assert.equal(e.punishFor, 'cut:p');
+    assert.equal(AN.punish(e, 'cut:p', 2, 0, P, W, r(0.1)), null, 'one roll per blow');
+    AN.punish(e, null, 2, 0, P, W, r(0.1)); assert.equal(e.punishFor, null, 'the blow over: forgotten');
+    draws = 0; assert.equal(AN.punish(f(), 'cut:p', 2, 1, P, W, r(0.1)), null, 'not facing it'); assert.equal(draws, 0, 'and no roll');
+    assert.equal(AN.punish(f(), 'cut:p', 2, 0, P, W, r(0.7)), null, 'the roll fails');
+    assert.equal(AN.punish(f(), 'cut:p', 2, 0, P, { ...W, boss: true }, r(0.7)), 'jab', 'a boss punishes more often');
+    assert.equal(AN.punish(f({ blockTime: 0.1, def: { guard: { bash: { hold: 0.5 } } } }), 'cut:p', 2, 0, P, W, r(0)), null, 'a door holds behind its guard');
+    assert.equal(AN.punish(f(), 'cut:p', 2, 0, P, { ...W, allows: () => false }, r(0)), null, 'not its turn');
+    const m = { mash: 3, def: {} };
+    assert.equal(AN.breakOff(m, false, 2, 1, W), null); assert.equal(AN.breakOff({ mash: 3, fed: 1, def: { mimic: 1 } }, true, 2, 1, W), null, 'a fed mimic gives it back');
+    assert.equal(AN.breakOff(m, true, 2, 1, W), 'jab'); assert.equal(m.mash, 0, 'its mash spent');
+    assert.ok(AN.recoverBreaks(0.5, 1, 1, 0.4) && !AN.recoverBreaks(0.3, 1, 1, 0.4) && !AN.recoverBreaks(0.5, 1, 2, 0.4), 'break-off through recovery, never dashed through');
+    const g = { stepIn: false, stepInNearest: 0, strikeFrom: 0, attackReach: { short: 1.5 } };
+    AN.regroup(g, 5, 4, 0, () => 1); assert.ok(!g.stepIn, 'beyond its hold: no');
+    AN.regroup(g, 3, 4, 0.5, () => 0.2); assert.ok(!g.stepIn, 'it kites');
+    AN.regroup(g, 3, 4, 0.5, () => 0.8); assert.deepEqual([g.stepIn, g.stepInNearest, g.strikeFrom], [true, 3, 1.5], 'steps in again');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow, state timers and wind-up moves, the hit strike, searching and walking home passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow, state timers and wind-up moves, the hit strike, searching, walking home, the punish, break-off and regroup passed.');
 })().catch(e => { console.error(e); process.exit(1); });

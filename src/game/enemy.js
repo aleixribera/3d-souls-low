@@ -21,6 +21,7 @@ import { sight } from '../sim/enemy/sight.ts';
 import * as Hit from '../sim/enemy/hit.ts';
 import * as States from '../sim/enemy/states.ts';
 import * as Roam from '../sim/enemy/roam.ts';
+import * as Answer from '../sim/enemy/answer.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -760,7 +761,7 @@ class Enemy {
       }
       case ES.RECOVER: {
         // Mashed through its recovery (CONFIG.enemy.mash): past `recoverCut` of it, it breaks off at once.
-        const b = playerAlive && this.recoverMul === 1 && this.stateTime >= this.attack.recovery * E.mash.recoverCut && this.breakOff(dist);   // dashed through: no break-off
+        const b = playerAlive && Answer.recoverBreaks(this.stateTime, this.attack.recovery, this.recoverMul, E.mash.recoverCut) && this.breakOff(dist);   // dashed through: no break-off
         if (b) { this.learn(); this.yaw = toPlayer; this.beginAttack(b); break; }
         if (this.stateTime >= this.attack.recovery) {   // attack over: cool down
           this.learn();
@@ -871,10 +872,7 @@ class Enemy {
   }
   // Back in the fight after an attack or a flinch with the player within its hold reach: keep its distance with chance
   // `kite` (CONFIG.ai), else step in to its shortest reach, so a ranged enemy or a boss doesn't always back away.
-  regroup(dist) {
-    if (dist > this.holdReach() || dist <= this.attackReach.short || Math.random() < (this.def.kite ?? CONFIG.ai.kite)) return;
-    this.stepIn = true; this.stepInNearest = dist; this.strikeFrom = this.attackReach.short;
-  }
+  regroup(dist) { Answer.regroup(this, dist, this.holdReach(), this.def.kite ?? CONFIG.ai.kite, Math.random); }   // src/sim/enemy/answer.ts
   // The reach it holds at: its longest attack's, but never more than `holdMax` (an archer stays in the fight).
   holdReach() { return Spacing.holdReach(this.attackReach, CONFIG.ai); }
   // How far from the player it waits: `holdInset` inside its hold reach, or inside its shortest while stepping in.
@@ -1384,13 +1382,18 @@ class Enemy {
     events.emit('bellCut', { enemy: this, slot: bell.slot, attack: bell.attack, x: this.x, y: this.y, z: this.z });
   }
   mashed() { return FoeAttacks.mashed(this, CONFIG.enemy.mash, this.isBoss()); }
+  // (pass 402) a string fed to a `mimic` is given back, not broken off; not its turn (js/crowd.js): it answers once the
+  // turn comes (pass 311's group fights). src/sim/enemy/answer.ts
   breakOff(dist) {
-    if (!this.mashed() || (this.def.mimic && this.fed)) return null;   // (pass 402) a string fed to a `mimic` is given back, not broken off
-    const pick = this.quickestReaching(dist, CONFIG.enemy.mash.reach);
-    if (!pick || !late.crowd.allows(this, pick)) return null;   // not its turn (js/crowd.js): it answers once the turn comes (pass 311's group fights)
-    this.mash = 0;
-    events.emit('breakOff', { enemy: this, attack: pick });
+    const pick = Answer.breakOff(this, this.mashed(), dist, CONFIG.enemy.mash.reach, this.answerWorld());
+    if (pick) events.emit('breakOff', { enemy: this, attack: pick });
     return pick;
+  }
+  answerWorld() {
+    return this.answerAsks || (this.answerAsks = {
+      boss: false, mayStart: () => late.crowd.mayStart(this), allows: a => late.crowd.allows(this, a),
+      quickest: (dist, reach) => this.quickestReaching(dist, reach),
+    });
   }
 
   // Its quickest plain blow (no reaction, shot, leap, bolt or prism fire, nor one its `noRepeat` has spent) that reaches `dist` within its range + `reach` m;
@@ -1405,18 +1408,11 @@ class Enemy {
   punish(player, dist, toPlayer) {
     const P = CONFIG.enemy.punish;
     const a = player.state === PS.ATTACK && player.attack ? (typeof player.attack === 'string' ? PLAYER_DEF.moveset.attacks[player.attack] : player.attack) : null;
-    const tl = a ? attackTimeline(a, player.attackT || 0) : null;
-    const open = tl && tl.hitIndex === a.hits.length - 1 && (tl.phase === PHASE.FOLLOW || tl.phase === PHASE.RECOVERY);
-    if (!open) { this.punishFor = null; return null; }
-    const Bs = this.def.guard && this.def.guard.bash;   // pass 327: a door that just took a blow holds behind it; its answer is the bash
-    if (Bs && this.blockTime <= Bs.hold) return null;
-    const key = a.id + ':' + (player.id ?? 'p');
-    if (this.punishFor === key) return null;
-    if (Math.abs(angDiff(toPlayer, this.yaw)) >= P.arc || !late.crowd.mayStart(this)) return null;   // still turning, or not its turn: it may yet
-    this.punishFor = key;   // one roll per blow (cleared as the blow ends, or as the foe leaves the chase: setState)
-    if (Math.random() >= (this.isBoss() ? P.bossChance : P.chance)) return null;
-    const pick = this.quickestReaching(dist, P.reach);
-    if (pick && !late.crowd.allows(this, pick)) return null;
+    // one roll per blow (punishFor, cleared as the blow ends, or as the foe leaves the chase: setState); src/sim/enemy/answer.ts
+    const key = Answer.blowOpen(a, player.attackT || 0) ? a.id + ':' + (player.id ?? 'p') : null;
+    const W = this.answerWorld();
+    W.boss = this.isBoss();
+    const pick = Answer.punish(this, key, dist, toPlayer, P, W, Math.random);
     if (pick) events.emit('punish', { enemy: this, attack: pick });
     return pick;
   }
