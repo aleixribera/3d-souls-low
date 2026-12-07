@@ -25,21 +25,24 @@ const MENU_DAYLIGHT = sun => ({
   grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 }, surface: { moss: 0.1, grime: 0.45 },
   sky: { zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: sun.map(v => v / Math.hypot(...sun)) },
 });
+// The ship's deck top (js/props-world.js ship: its planks are 0.05 m thick on y 0): the party and the deck's loose
+// pieces stand on it, not in it (tests/lobby-deck.cjs checks it).
+const DECK = 0.05;
 const MENU_SCENES = {
   // Boss Rush and the title: the party on your ship's deck, out at sea among islands.
   deck: {
     atmosphere: MENU_DAYLIGHT([-22, 40, 30]),
     pieces: [
       { prop: 'sea', y: -1.4, hulls: [[0, 0.5, 3.35, 9.9]], boxes: [[-46, -110, 14, 12], [70, -150, 22, 18], [-120, -20, 12, 10]] }, { prop: 'ship' },
-      { prop: 'barrel', x: 2.3, z: 0.6 }, { prop: 'barrel', x: 2.35, z: -0.3 }, { prop: 'barrel', x: 2.3, z: 0.15, y: 0.8 },
-      { prop: 'crate', x: -2.2, z: -0.8, yaw: 0.2 }, { prop: 'crate', x: -2.25, z: -1.8 }, { prop: 'crate', x: -2.2, z: -1.3, y: 0.9, yaw: -0.3 },
-      { prop: 'barrel', x: -2.3, z: -2.9 },
+      { prop: 'barrel', x: 2.3, z: 0.6, y: DECK }, { prop: 'barrel', x: 2.35, z: -0.3, y: DECK }, { prop: 'barrel', x: 2.3, z: 0.15, y: DECK + 0.8 },
+      { prop: 'crate', x: -2.2, z: -0.8, y: DECK, yaw: 0.2 }, { prop: 'crate', x: -2.25, z: -1.8, y: DECK }, { prop: 'crate', x: -2.2, z: -1.3, y: DECK + 0.9, yaw: -0.3 },
+      { prop: 'barrel', x: -2.3, z: -2.9, y: DECK },
       { prop: 'island', x: -46, y: -1.4, z: -110, size: 44 }, { prop: 'palm', x: -38, y: -0.8, z: -96, yaw: 0.6 },
       { prop: 'island', x: 70, y: -1.4, z: -150, size: 70 }, { prop: 'palm', x: 58, y: -0.8, z: -125 }, { prop: 'palm', x: 64, y: -0.8, z: -124, yaw: 2 },
       { prop: 'island', x: -120, y: -1.4, z: -20, size: 36 },
       { prop: 'clouds', at: [[-70, 52, -150, 110, 1], [45, 64, -165, 150, 2], [140, 46, -95, 100, 3], [-150, 40, -45, 100, 4]] },
     ],
-    party: { at: [0, 2.6], floor: 0, facing: Math.PI, turn: 0.25,
+    party: { at: [0, 2.6], floor: DECK, facing: Math.PI, turn: 0.25,
              slots: [[0, 0], [-1.3, 0.9], [1.3, 0.9], [-2.1, 1.9], [2.1, 1.9], [0.9, 2.7]] },
     camera: { distance: 6.2, height: 1.6, lookHeight: 1.1, shift: 2.5, drift: { angle: 0.1, period: 40 } },
   },
