@@ -5,7 +5,7 @@ A Souls-like in the browser that Aleix plays with his friends, in a pirate world
 the engineering guide, written by agents: change it whenever the code changes.
 
 Three modes: **Story** (the 15 islands, linear), **Boss Rush / Practice** (solo and online), **Open World** (one
-streamed sea, scaffolded in `src/world`).
+streamed sea, procedural islands, built from scratch: `docs/open-world/PLAN.md`; the priority).
 
 ## Architecture
 
@@ -91,6 +91,9 @@ are rebuilt into the core.
     gives every `late` name as a property; a running simulation's `sim.inspect().fn(...params, body)` compiles a
     function that sees them. Baked meshes: `tests/baked-data.cjs`. An old test that runs one file's text in a VM of its
     own reads it through `tests/classic.cjs`.
+- Headless bench (about a minute, no GPU): `node tools/bench/sim-bench.cjs` prints the sim hash, every Story boss's
+  bot wins and fight time, and Boss Rush's median fight reached, against `docs/perf/sim-baseline.json`. A commit that
+  moves them says why; `--save` writes the new baseline.
 - Performance: `tools/perf-bench.cjs` on the Fedora laptop (`remote-test`, inside `~/laptop-test/headless-display`
   with `tools/perf-headed.sh`); results in `docs/perf/`.
 

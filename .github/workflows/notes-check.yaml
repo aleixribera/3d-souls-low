@@ -1,0 +1,59 @@
+name: Notes-only push check
+
+# ci.yaml skips pushes that touch only notes (**.md, .claude/**, docs/*.csv), but a test can still read a note: the
+# loop's retirement (e003594) deleted STATE.md, tests/release.cjs copied it, and main went red unseen. A notes-only push
+# runs the Node group here (a few minutes, no browsers); a push touching code runs the full CI as before.
+on:
+  push:
+    branches: [main]
+    paths: ['**.md', '.claude/**', 'docs/*.csv']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notes-check
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: Node tests ${{ matrix.slice }}/2
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [1, 2]
+    steps:
+      - name: Check out
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/scorecard/
+            !*.mp4
+            !*.webm
+            !/docs/**/*.jpg
+            !/docs/**/*.png
+            !/design/**/*.webp
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - name: Install dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix server ci --no-audit --no-fund
+      - name: Typecheck and build the page
+        run: npm run typecheck && npm run build
+      - name: Run the node group
+        run: node tests/run-all.cjs --group node --slice ${{ matrix.slice }}/2
