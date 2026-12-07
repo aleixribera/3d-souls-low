@@ -20,6 +20,15 @@ function mulberry32(seed) {
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
+// Slow motion (pass 522): the whole mix closes as the simulation slows (Game.timeScale, and a perfect dodge's beat from
+// js/dodge-moment.js) and opens again at full speed. A second low-pass after the mood one, so pause and death keep theirs.
+// The cutoff falls on a log scale from `open` at `from` (0.99) to `low` at `to` (half speed or less), glides with `time`.
+const SLOWMO = { open: 20000, low: 1800, from: 0.99, to: 0.5, time: 0.12 };
+function slowMoHz(speed) {
+  const k = clamp((SLOWMO.from - speed) / (SLOWMO.from - SLOWMO.to), 0, 1);   // 0 at full speed, 1 at half speed or slower
+  return speed >= SLOWMO.from ? SLOWMO.open : SLOWMO.open * Math.pow(SLOWMO.low / SLOWMO.open, k);
+}
+
 class AudioManager {
   constructor() {
     this.ctx = null; this.dead = false; this.offline = false;
@@ -34,6 +43,7 @@ class AudioManager {
     this.lastMs = 0; this.footTarget = -1;
     this.watch = { player: null, state: null, step: 0, vy: 0, enemySteps: new WeakMap() };
     this.sp = { gain: 1, pan: 0, cut: AUDIO.space.nearCut, far: 0 };   // result of space(), reused
+    this.slow_f = null; this.slowHz = SLOWMO.open;   // the slow-motion low-pass (slowMo) and the cutoff it was last sent
   }
 
   // ---- lifecycle ---------------------------------------------------------------------------------
@@ -73,6 +83,7 @@ class AudioManager {
     const limiter = c.createDynamicsCompressor(); setAll(limiter, A.limiter);
     const comp = c.createDynamicsCompressor(); setAll(comp, A.compressor);
     this.mood_f = c.createBiquadFilter(); this.mood_f.type = 'lowpass'; this.mood_f.frequency.value = A.muffle.open; this.mood_f.Q.value = 0.5;
+    this.slow_f = c.createBiquadFilter(); this.slow_f.type = 'lowpass'; this.slow_f.frequency.value = SLOWMO.open; this.slow_f.Q.value = 0.5; this.slowHz = SLOWMO.open;
     this.mix = g();
     // A soft clip last of all: transparent below 0.6, then it rounds off whatever the limiter lets through instead of clipping.
     // It tops out at 0.95 and runs without oversampling: the 2x oversampler's filter rang past the curve on hard-driven
@@ -81,7 +92,7 @@ class AudioManager {
     const clip = c.createWaveShaper(), curve = new Float32Array(2049);
     for (let i = 0; i < curve.length; i++) { const x = i / 1024 - 1, m = Math.abs(x); curve[i] = m < 0.6 ? x : Math.sign(x) * (0.6 + 0.35 * Math.tanh((m - 0.6) / 0.35)); }
     clip.curve = curve; clip.oversample = 'none';
-    this.mix.connect(this.mood_f); this.mood_f.connect(comp); comp.connect(limiter); limiter.connect(this.master); this.master.connect(clip); clip.connect(c.destination);
+    this.mix.connect(this.mood_f); this.mood_f.connect(this.slow_f); this.slow_f.connect(comp); comp.connect(limiter); limiter.connect(this.master); this.master.connect(clip); clip.connect(c.destination);
     this.buses = {};
     for (const name in A.buses) { const b = g(); b.gain.value = A.buses[name]; b.connect(this.mix); this.buses[name] = b; }
     // Reverb: a generated room (decaying, darkening noise), shared by every voice through its send.
@@ -342,6 +353,20 @@ class AudioManager {
     this.applyFoot(now);
     this.sweep(now);
     this.watchWorld(now);
+    this.slowMo(now);
+  }
+  // Pass 522: the slow-motion low-pass follows the simulation's speed. A perfect dodge's beat (js/dodge-moment.js) runs at
+  // CONFIG.dodgeMoment.slow without touching Game.timeScale, so it counts here too. Sent only when the cutoff moves by 1 Hz
+  // or more; a missing filter (no Web Audio, the tests' stubs) does nothing.
+  slowMo(now) {
+    const f = this.slow_f;
+    if (!f) return;
+    const dodge = typeof dodgeMoment !== 'undefined' && dodgeMoment.active ? (CONFIG.dodgeMoment.slow || 1) : 1;
+    const speed = typeof Game !== 'undefined' && Number.isFinite(Game.timeScale) ? clamp(Game.timeScale, 0, 1) : 1;
+    const hz = slowMoHz(speed * dodge);
+    if (Math.abs(hz - this.slowHz) < 1) return;
+    this.slowHz = hz;
+    f.frequency.setTargetAtTime(hz, now, SLOWMO.time);
   }
   watchWorld(now) {
     const g = Game, p = g.player, w = this.watch, M = AUDIO.muffle;
@@ -548,6 +573,13 @@ function registerAudioListeners() {
   on('alert', d => audio.play('alert', { pos: chest(d.enemy), pitch: big(d.enemy) }));
   on('perilous', d => audio.play('perilous', { pos: chest(d.enemy), pitch: big(d.enemy) }));
   on('edgeMark', d => audio.play('edgeMark', { pos: chest(d.enemy), pitch: big(d.enemy) }));   // a blow from outside the view (js/hud.js)
+  // Pass 522: a boss changes phase, a short sting over the fight: the danger cue with a low boom under it, pitched by size.
+  // It plays sounds only; the boss's music track (js/music.js) is never touched by it.
+  on('bossPhase', d => {
+    const pos = chest(d.enemy), pitch = big(d.enemy);
+    audio.play('perilous', { vel: 0.9, pos, pitch });
+    audio.play('riposteBoom', { vel: 0.5, pos, pitch: pitch * 0.8, delay: 0.04 });
+  });
   // Level 1's foe mechanics (pass 331): the harpoon line's snap taut and its cut; Odo's call, his shout landing and each
   // rallied crewmate's lift, the shout broken; the Brute's door drawn back for the Shield Bash.
   on('hooked', d => audio.play('abilityCoil', { pos: d.body === Game.player ? null : chest(d.body), vel: 0.8, pitch: 1.1 }));
