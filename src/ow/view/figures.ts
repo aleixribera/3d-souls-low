@@ -17,6 +17,8 @@ export interface Look { pieces: Int32Array; bones: Int32Array; colors: Float32Ar
 
 const SWING_OF: Record<string, number> = { blade: SWING.SIDE, heavy: SWING.OVER, reach: SWING.THRUST, thrown: SWING.THROW };
 
+const WHITE_HOT = new THREE.Color(2.2, 2.0, 1.8);
+
 export class Figures {
   private readonly meshes: THREE.InstancedMesh[] = [];
   private readonly meshIndex = new Map<string, number>();
@@ -83,7 +85,8 @@ export class Figures {
 
   /** Poses and draws one figure. `p`: 0..1 through the action (or seconds, for the timed ones); `run`: the run cycle's
    *  phase (radians); `speed`: m/s; `alt`: which swing of a combo (alternates sides). */
-  draw(L: Look, x: number, y: number, z: number, yaw: number, act: number, p: number, run: number, speed: number, alt: number): void {
+  /** `flash`: 0..1, a hit's white flash over the whole figure. */
+  draw(L: Look, x: number, y: number, z: number, yaw: number, act: number, p: number, run: number, speed: number, alt: number, flash = 0): void {
     const R = this.rot;
     R.fill(0);
     let lift = 0, pitch = 0, roll = 0;
@@ -170,6 +173,7 @@ export class Figures {
       if (n >= im.instanceMatrix.count) { this.counts[mi]--; continue; }
       im.setMatrixAt(n, this.world[L.bones[k]]);
       this.c.setRGB(L.colors[k * 3], L.colors[k * 3 + 1], L.colors[k * 3 + 2]);
+      if (flash > 0) this.c.lerp(WHITE_HOT, flash);
       im.setColorAt(n, this.c);
     }
   }

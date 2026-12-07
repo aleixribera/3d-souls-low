@@ -1,0 +1,81 @@
+// The open world's sounds, made in Web Audio at run time (no sound files): blows that thud, counters that ring, a
+// whoosh for dodges and vaults, a deep hit for Executions, and the sea and wind under it all. Starts on the first key or
+// click (browsers allow audio only after one). The volume comes from the game's settings (0..1).
+//
+// View code.
+
+export type Sound = 'swing' | 'hit' | 'heavy' | 'counter' | 'glance' | 'whoosh' | 'execute' | 'blast' | 'hurt' | 'kill' | 'stun' | 'roar';
+
+export class Sfx {
+  private ctx: AudioContext | null = null;
+  private out: GainNode | null = null;
+  private noise: AudioBuffer | null = null;
+  private sea: GainNode | null = null;
+  private readonly volume: number;
+
+  constructor() {
+    let v = 0.8;
+    try { const s = JSON.parse(localStorage.getItem('combat-arena-3d.settings') || 'null'); if (s && typeof s.volume === 'number') v = s.volume; } catch { /* default */ }
+    this.volume = Math.max(0, Math.min(1, v));
+    const start = () => { this.start(); removeEventListener('keydown', start); removeEventListener('pointerdown', start); };
+    addEventListener('keydown', start); addEventListener('pointerdown', start);
+  }
+
+  private start(): void {
+    if (this.ctx || !this.volume) return;
+    try { this.ctx = new AudioContext(); } catch { return; }
+    const c = this.ctx;
+    this.out = c.createGain(); this.out.gain.value = this.volume * 0.7;
+    const comp = c.createDynamicsCompressor(); this.out.connect(comp); comp.connect(c.destination);
+    // one second of white noise, reused by every sound
+    this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = this.noise.getChannelData(0); let s = 7;
+    for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
+    // the sea: low noise that swells and falls
+    const src = c.createBufferSource(); src.buffer = this.noise; src.loop = true;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+    this.sea = c.createGain(); this.sea.gain.value = 0.09;
+    const lfo = c.createOscillator(), lfoGain = c.createGain(); lfo.frequency.value = 0.13; lfoGain.gain.value = 0.05;
+    lfo.connect(lfoGain); lfoGain.connect(this.sea.gain); lfo.start();
+    src.connect(lp); lp.connect(this.sea); this.sea.connect(this.out); src.start();
+  }
+
+  /** How loud the sea is (0..1): full at sea and on the shore, softer inland. */
+  seaLevel(v: number): void { if (this.sea && this.ctx) this.sea.gain.setTargetAtTime(0.03 + v * 0.1, this.ctx.currentTime, 0.5); }
+
+  private burst(t: number, dur: number, f0: number, f1: number, q: number, gain: number, type: BiquadFilterType = 'bandpass'): void {
+    const c = this.ctx!, src = c.createBufferSource(); src.buffer = this.noise;
+    const f = c.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(this.out!); src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+  }
+
+  private tone(t: number, dur: number, f0: number, f1: number, gain: number, type: OscillatorType = 'sine'): void {
+    const c = this.ctx!, o = c.createOscillator(); o.type = type;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.out!); o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  /** Plays `s`; `level` 0..1 scales it (a far sound is softer). */
+  play(s: Sound, level = 1): void {
+    if (!this.ctx || !this.out || level <= 0.02) return;
+    const t = this.ctx.currentTime, L = level, pitch = 0.92 + Math.random() * 0.16;
+    switch (s) {
+      case 'swing': this.burst(t, 0.16, 900 * pitch, 2600 * pitch, 1.2, 0.18 * L); break;
+      case 'whoosh': this.burst(t, 0.28, 500, 1800, 0.8, 0.22 * L); break;
+      case 'hit': this.tone(t, 0.12, 150 * pitch, 60, 0.6 * L); this.burst(t, 0.09, 2000 * pitch, 700, 1.5, 0.35 * L); break;
+      case 'heavy': this.tone(t, 0.22, 110 * pitch, 40, 0.8 * L); this.burst(t, 0.16, 1400, 400, 1, 0.45 * L); break;
+      case 'counter':
+        for (const h of [1, 2.76, 5.4]) this.tone(t, 0.5 / h + 0.1, 820 * h * pitch, 800 * h * pitch, 0.12 * L, 'triangle');
+        this.burst(t, 0.06, 5000, 3000, 2, 0.3 * L); this.tone(t, 0.12, 160, 70, 0.4 * L); break;
+      case 'glance': for (const h of [1, 2.3, 4.1]) this.tone(t, 0.35 / h, 1200 * h * pitch, 1150 * h * pitch, 0.08 * L, 'triangle'); break;
+      case 'execute': this.tone(t, 0.45, 90, 30, 1.0 * L); this.burst(t, 0.3, 1200, 200, 0.8, 0.6 * L, 'lowpass'); this.burst(t + 0.02, 0.1, 3500, 1500, 1.5, 0.3 * L); break;
+      case 'blast': this.tone(t, 0.7, 70, 25, 1.0 * L); this.burst(t, 0.6, 2500, 150, 0.6, 0.7 * L, 'lowpass'); break;
+      case 'hurt': this.tone(t, 0.18, 200, 90, 0.5 * L, 'sawtooth'); this.burst(t, 0.12, 900, 400, 1, 0.3 * L); break;
+      case 'kill': this.tone(t, 0.3, 95, 45, 0.5 * L); break;
+      case 'stun': this.tone(t, 0.25, 300, 120, 0.35 * L, 'square'); this.burst(t, 0.1, 1800, 600, 2, 0.25 * L); break;
+      case 'roar': this.tone(t, 0.9, 140, 70, 0.5 * L, 'sawtooth'); this.burst(t, 0.9, 700, 300, 0.7, 0.4 * L); break;
+    }
+  }
+}

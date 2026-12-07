@@ -15,6 +15,8 @@ import { loadPack } from './view/pack.ts';
 import { Figures, ACT, type Look } from './view/figures.ts';
 import { Islands, makeSea, makeSky } from './view/islands.ts';
 import { Grass } from './view/grass.ts';
+import { Sparks } from './view/sparks.ts';
+import { Sfx } from './view/sfx.ts';
 import { Controls } from './view/input.ts';
 import { Hud } from './view/hud.ts';
 import { CameraRig, type CamBody } from '../systems/camera/rig.ts';
@@ -43,7 +45,7 @@ async function main(): Promise<void> {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   // sun shadows round the player on Normal and High (one 2048 map that follows the player)
   const shadows = quality !== 'low';
-  if (shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+  if (shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; }
   const scene = new THREE.Scene();
   const haze = new THREE.Color(0xc9dde3);
   scene.fog = new THREE.Fog(haze, 160, 1500);
@@ -65,6 +67,16 @@ async function main(): Promise<void> {
   const islands = new Islands(scene, geoms, d);
   const sea = makeSea(); scene.add(sea.mesh);
   const grass = new Grass(); scene.add(grass.mesh);
+  const sparks = new Sparks(); scene.add(sparks.mesh);
+  const sfx = new Sfx();
+  // where each foe stood in the last snapshot (for a hit's sparks), its hit flash, and the hitstop (a held frame on a
+  // heavy blow: the sim's clock stops for that long, so the blow lands with weight)
+  const slotX = new Float32Array(d.tuning.world.maxActive + 1), slotY = new Float32Array(slotX.length), slotZ = new Float32Array(slotX.length);
+  const flash = new Float32Array(slotX.length);
+  let playerFlash = 0, stopUntil = 0;
+  const HITSTOP: Record<string, number> = { strike: 0, flurry: 0.02, counter: 0.06, execute: 0.11, ground: 0.09, blast: 0.09, glance: 0.03 };
+  const SPARK: Record<string, [number, number, number]> = { strike: [0xffb060, 10, 5], flurry: [0xffd080, 6, 4], counter: [0x6fc4ff, 16, 7], execute: [0xff4030, 28, 8], ground: [0xff5a40, 20, 6], blast: [0xffe0a0, 8, 9], glance: [0xffffff, 8, 6] };
+  const near = (slot: number) => { const dx = slotX[slot] - camera.position.x, dz = slotZ[slot] - camera.position.z; return Math.max(0, 1 - Math.hypot(dx, dz) / 60); };
   islands.warm(renderer, camera);
   const propMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const hull = new THREE.Mesh(geoms.get('ship-hull')!, propMat), sail = new THREE.Mesh(geoms.get('ship-sail')!, propMat);
@@ -103,7 +115,20 @@ async function main(): Promise<void> {
     switch (e.type) {
       case 'build': builds[e.slot] = e.build; looks[e.slot] = figures.look(e.build, e.captain ? 0.6 : 1); captainSlot[e.slot] = !!e.captain; break;
       case 'free': builds[e.slot] = null; looks[e.slot] = null; captainSlot[e.slot] = false; break;
-      case 'captain': hud.captain(e); break;
+      case 'captain': hud.captain(e); sfx.play('roar'); break;
+      case 'hit': {
+        const [c, n, sp] = SPARK[e.kind] || SPARK.strike, L = near(e.slot);
+        sparks.burst(slotX[e.slot], slotY[e.slot] + 1.2, slotZ[e.slot], c, n, sp);
+        flash[e.slot] = e.kind === 'glance' ? 0.3 : 1;
+        stopUntil = Math.max(stopUntil, performance.now() + (HITSTOP[e.kind] || 0) * 1000);
+        sfx.play(e.kind === 'glance' ? 'glance' : e.kind === 'counter' ? 'counter' : e.kind === 'execute' || e.kind === 'ground' ? 'execute' : e.kind === 'blast' ? 'blast' : e.kind === 'flurry' ? 'hit' : 'heavy', L);
+        break;
+      }
+      case 'kill': sfx.play('kill', near(e.slot)); stopUntil = Math.max(stopUntil, performance.now() + 40); break;
+      case 'hurt': playerFlash = 1; sfx.play('hurt'); break;
+      case 'stun': if (e.outcome === 'reel' || e.outcome === 'down') { sfx.play('stun', near(e.slot)); sparks.burst(slotX[e.slot], slotY[e.slot] + 1.7, slotZ[e.slot], 0xfff3a0, 10, 3); } break;
+      case 'deflect': sfx.play('counter', 0.7); break;
+      case 'vault': sfx.play('whoosh'); break;
       case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
@@ -137,7 +162,7 @@ async function main(): Promise<void> {
   document.getElementById('ow-resume')!.addEventListener('click', () => controls.onPause!());
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
-  let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0;
+  let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0, lastPst = -1;
   const v3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), e3 = new THREE.Euler();
   const frames = ow.frames as number[];
   const long: { ms: number; js: number; render: number; building: boolean; sailing: boolean }[] = [];
@@ -168,7 +193,8 @@ async function main(): Promise<void> {
     // a long frame, with what the page was doing before it (perf-bench reports these)
     if (dt > 0.018 && long.length < 200) long.push({ ms: Math.round(dt * 1000), js: +((ow.jsMs as number) || 0).toFixed(1), render: +((ow.renderMs as number) || 0).toFixed(1), building: islands.building, sailing: !!ow.sailing });
     const input = controls.read(dt);
-    worker.postMessage({ type: 'frame', dt: controls.paused ? 0 : dt, input, buf: spare }, spare ? [spare] : []);
+    const held = now < stopUntil;   // hitstop: the sim's clock waits (the press carries to the next step)
+    worker.postMessage({ type: 'frame', dt: controls.paused || held ? 0 : dt, input, buf: spare }, spare ? [spare] : []);
     spare = null;
     if (!snap) return;
     const S = snap, px = S[1], py = S[2], pz = S[3], pyaw = S[4], pst = S[5], pt = S[6];
@@ -183,6 +209,8 @@ async function main(): Promise<void> {
       const k = HEAD + i * FOE_STRIDE, slot = S[k], L = looks[slot], b = builds[slot];
       if (!L || !b) continue;
       const x = S[k + 1], y = S[k + 2], z = S[k + 3];
+      slotX[slot] = x; slotY[slot] = y; slotZ[slot] = z;
+      if (flash[slot] > 0) flash[slot] = Math.max(0, flash[slot] - dt * 7);
       if (Math.abs(x - px) > 140 || Math.abs(z - pz) > 140) continue;
       const st = S[k + 5], t = S[k + 6], sp = S[k + 9];
       phase[slot] += sp * dt * 1.7;
@@ -199,7 +227,7 @@ async function main(): Promise<void> {
         case FS.DOWN: act = ACT.DOWN; p = t; break;
         case FS.DEAD: act = ACT.DEAD; p = t; break;
       }
-      figures.draw(L, x, y, z, S[k + 4], act, p, phase[slot], st === FS.CIRCLE ? sp : sp, slot);
+      figures.draw(L, x, y, z, S[k + 4], act, p, phase[slot], st === FS.CIRCLE ? sp : sp, slot, flash[slot]);
       const sign = S[k + 8];
       if (sign !== SIGN.NONE && nSign < signs.length) {
         figures.boneWorld('head', v3);
@@ -248,7 +276,15 @@ async function main(): Promise<void> {
     if (sailing) {
       const hx = sx - Math.sin(syaw) * 4.2, hz = sz - Math.cos(syaw) * 4.2;
       figures.draw(playerLook, hx, 2.3 + bob, hz, syaw, act, p, 0, 0, 0);
-    } else figures.draw(playerLook, px, py, pz, pyaw, act, p, phase[phase.length - 1], pspeed, S[10]);
+    } else figures.draw(playerLook, px, py, pz, pyaw, act, p, phase[phase.length - 1], pspeed, S[10], playerFlash * 0.6);
+    if (playerFlash > 0) playerFlash = Math.max(0, playerFlash - dt * 5);
+    // the player's own sounds: a swing as a blow starts, a whoosh for a dodge
+    if (pst !== lastPst) {
+      if (pst === PS.STRIKE || pst === PS.FLURRY || pst === PS.GROUND || pst === PS.EXECUTE) sfx.play('swing');
+      else if (pst === PS.DODGE) sfx.play('whoosh', 0.7);
+      lastPst = pst;
+    }
+    sparks.update(dt);
     figures.end();
 
     // thrown spears
@@ -288,6 +324,7 @@ async function main(): Promise<void> {
     hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
     grass.update(px, pz, !sailing && isl ? islands.built.get(isl.id) ?? null : null, time);
+    if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     hud.set('ow-where', isl ? (sailing ? 'At sea' : isl.name) : '');
     hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);
     compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz);
