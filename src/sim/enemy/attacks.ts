@@ -195,3 +195,25 @@ export function chooseReaction<A extends ChoiceAttack>(e: Chooser<A>, dist: numb
     && H.allows(a) && H.rand() < chance(a) * dt) return a;
   return null;
 }
+
+/** Its quickest plain blow that reaches `dist` within its range + `reach` m: no reaction, learned form, shot, leap, bolt
+ *  or prism fire, nor one spent or with no chance; an area attack counts `areaBonus` s quicker. The first of equals wins.
+ *  Null if none. The break-off and the punish answer with it. */
+export function quickestReaching<A extends ChoiceAttack & { hits: { startup: number; leap?: unknown; bolt?: unknown; prismFire?: unknown }[] }>(
+  e: Chooser<A>, dist: number, reach: number, areaBonus: number,
+  spent: (a: A) => boolean, chance: (a: A) => number, isArea: (a: A) => boolean): A | null {
+  let best: A | null = null, bestAt = Infinity;
+  for (const a of e.def.attacks) {
+    if (a.when || a.learned || a.projectile || spent(a) || !(chance(a) > 0) || dist < (a.minRange || 0) || dist > a.range + reach) continue;
+    const h = a.hits[0];
+    if (h.leap || h.bolt || h.prismFire || (a.hpBelow && e.hp > e.def.hp * a.hpBelow)) continue;
+    const at = h.startup - (isArea(a) ? areaBonus : 0);
+    if (at < bestAt) { best = a; bestAt = at; }
+  }
+  return best;
+}
+
+/** Mashed: it took `hits` blows in a run (a boss's own count) with no gap longer than `gap`: it breaks off. */
+export function mashed(e: { mash?: number; chainTime: number }, M: { hits: number; foeHits: number; gap: number }, boss: boolean): boolean {
+  return (e.mash || 0) >= (boss ? M.hits : M.foeHits) && e.chainTime <= M.gap;
+}

@@ -136,11 +136,30 @@ const assert = require('node:assert/strict');
     assert.equal(GD.guarding(k, W), false, 'and down between tocks');
     GD.beatStep(k, false, 1 / 60); assert.equal(GD.beatNear(k), Infinity, 'a stop resets it');
   }
+  // --- The break-off and punish answer: the quickest plain blow that reaches; mashed after a run of blows.
+  {
+    const hit = (startup, o = {}) => [{ startup, active: 0.1, ...o }];
+    const slow = { id: 'slow', range: 2, hits: hit(0.8) }, quick = { id: 'quick', range: 2, hits: hit(0.4) }, quick2 = { id: 'quick2', range: 2, hits: hit(0.4) };
+    const leap = { id: 'leap', range: 2, hits: hit(0.1, { leap: true }) }, shot = { id: 'shot', range: 9, projectile: true, hits: hit(0.05) };
+    const area = { id: 'area', range: 2, hits: hit(0.6) };
+    const e = { cooldown: 0, yaw: 0, hp: 100, def: { hp: 100, attacks: [slow, quick, quick2, leap, shot, area] } };
+    const none = () => false, one = () => 1;
+    assert.equal(A.quickestReaching(e, 2, 0, 0.3, none, one, none), quick, 'the quickest, the first of equals; never a leap or a shot');
+    assert.equal(A.quickestReaching(e, 2, 0, 0.3, none, one, a => a === area), area, 'an area attack counts quicker');
+    assert.equal(A.quickestReaching(e, 2.5, 0, 0.3, none, one, none), null, 'out of reach');
+    assert.equal(A.quickestReaching(e, 2.5, 1, 0.3, none, one, none), quick, 'within reach + the margin');
+    assert.equal(A.quickestReaching(e, 2, 0, 0.3, a => a === quick || a === quick2, one, none), area, 'spent ones skipped');
+    assert.equal(A.quickestReaching(e, 2, 0, 0.3, none, a => a === slow ? 1 : 0, none), slow, 'only ones with a chance');
+    const M = { hits: 6, foeHits: 3, gap: 0.5 };
+    assert.equal(A.mashed({ mash: 3, chainTime: 0.2 }, M, false), true);
+    assert.equal(A.mashed({ mash: 3, chainTime: 0.2 }, M, true), false, 'a boss takes more');
+    assert.equal(A.mashed({ mash: 3, chainTime: 0.9 }, M, false), false, 'a gap ends the run');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer passed.');
 })().catch(e => { console.error(e); process.exit(1); });

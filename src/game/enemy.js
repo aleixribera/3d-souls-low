@@ -1444,7 +1444,7 @@ class Enemy {
     this.plainLeft = this.def.attacks.filter(a => !a.when && !this.cut.includes(a.id)).length;
     events.emit('bellCut', { enemy: this, slot: bell.slot, attack: bell.attack, x: this.x, y: this.y, z: this.z });
   }
-  mashed() { const M = CONFIG.enemy.mash; return (this.mash || 0) >= (this.isBoss() ? M.hits : M.foeHits) && this.chainTime <= M.gap; }
+  mashed() { return FoeAttacks.mashed(this, CONFIG.enemy.mash, this.isBoss()); }
   breakOff(dist) {
     if (!this.mashed() || (this.def.mimic && this.fed)) return null;   // (pass 402) a string fed to a `mimic` is given back, not broken off
     const pick = this.quickestReaching(dist, CONFIG.enemy.mash.reach);
@@ -1456,15 +1456,9 @@ class Enemy {
 
   // Its quickest plain blow (no reaction, shot, leap, bolt or prism fire, nor one its `noRepeat` has spent) that reaches `dist` within its range + `reach` m;
   // an area attack counts CONFIG.enemy.mash.areaBonus s quicker. Null if none.
-  quickestReaching(dist, reach) {
-    const bonus = CONFIG.enemy.mash.areaBonus;
-    const fits = this.def.attacks.filter(a => !a.when && !a.learned && !a.projectile && !this.spent(a) && attackChance(a) > 0 && dist >= (a.minRange || 0) && dist <= a.range + reach
-      && !a.hits[0].leap && !a.hits[0].bolt && !a.hits[0].prismFire && (!a.hpBelow || this.hp <= this.def.hp * a.hpBelow));
-    if (!fits.length) return null;
-    return fits.reduce((b, a) => {
-      const sa = a.hits[0].startup - (isAreaAttack(a) ? bonus : 0), sb = b.hits[0].startup - (isAreaAttack(b) ? bonus : 0);
-      return sa < sb ? a : b;
-    });
+  quickestReaching(dist, reach) {   // src/sim/enemy/attacks.ts
+    const H = this.choiceHost();
+    return FoeAttacks.quickestReaching(this, dist, reach, CONFIG.enemy.mash.areaBonus, H.spent, attackChance, isAreaAttack);
   }
   // Punishing (pass 308, CONFIG.enemy.punish): a player's blow in its follow-through or recovery is an opening. Once per
   // blow, a free foe facing it (`arc`) rolls its `chance` (`bossChance` for a boss) and answers at once with its quickest
