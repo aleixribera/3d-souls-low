@@ -16,8 +16,11 @@ function bake() {
   const ctx = engineContext();
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', `${id}.js`), 'utf8')
     .replace(new RegExp(`^const ${NAME} =`, 'm'), 'globalThis.__town =').replace(/^STORY_LEVELS\.push.*$/m, '');
+  // The engine context already loaded this level file (its top-level consts exist): run it inside a function so its
+  // declarations (AUREL_BACKDROP and the like) do not collide with those.
+  const wrapped = `(() => {\n${src}\n})();`;
   vm.runInContext(`var ${NAME}_REBAKE = true;`, ctx);
-  vm.runInContext(src, ctx);
+  vm.runInContext(wrapped, ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'validate.js'), 'utf8'), ctx);
   // The game's own data check decides: every house it refuses (off a floor, over a room, over another house) is
   // dropped, and the check runs again until it refuses none. The layout offers more than stands; this keeps what does.
