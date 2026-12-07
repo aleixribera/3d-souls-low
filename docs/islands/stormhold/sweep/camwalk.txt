@@ -1,7 +1,6 @@
 stormhold: 68 meshes; path 825 cells, 444 m
-walked 3797 steps (63 s), 477 on stairs, stuck 0, cutscenes cut 1; 37970 probes, 759 checked against three's: 0 differ
+walked 4017 steps (67 s), 477 on stairs, stuck 0, cutscenes cut 0; 40170 probes, 803 checked against three's: 0 differ
 camera offset jerk m/step: p50 0 p99 0.005 max 0.017; view turn change deg/step: p50 0 p99 0.04 max 0.14
 tight spots (boom under 60% of its length; width = free space across the walk, 20 = open):
 totals {"hidden":0,"cut":0,"jump":0,"stair":0,"off":0,"small":0,"veiled":0,"turn":0}; console clean
 ok: every count at its bar
-walk exit 0

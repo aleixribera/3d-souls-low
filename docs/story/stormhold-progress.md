@@ -159,3 +159,10 @@ Zone ids are `sh-<spot>`; every fight is under the storm (`storm: true`). Who st
   Fights overlap 10, 64, 20 across three runs (the bot's fights vary), nearly all a parried foe's lunge into the player
   (the freeflow fights; other islands shipped 0-70): every Stormhold kind reels when parried (`reel`), the bigger ones
   with a wider kept body. Override: if a person sees a parried flenser or wife sink into him, raise its body, not its reel.
+- **Pass 517, open places closed.** Re-ran the sweep on the current build: zfight 0 (bar 3; the pass-441 run had 1, a
+  coplanar pair of the BufferGeometry under the deck), walk desktop and phone inside 0, close 0, blocked 0; overlap 0,
+  foeInside 0, fell/stuck/rail/post 0, console clean. Camera walk every count at its bar: 4017 steps, stuck 0, camera
+  jerk p99 0.005 m/step, jump 0, cut 0. The places needed no geometry change this pass; the sweep records in
+  `docs/islands/stormhold/sweep/` and the blockout frames (14 of 14) were recaptured to match. Checks: blockout, storm,
+  rush-boss-arena, startup, all pass. Not done: a fresh fresh-play run (the play frames are from pass 441) and any
+  visual or prop upgrade to the landmarks; the open-places flag in STATE.md is the owner's to clear.
