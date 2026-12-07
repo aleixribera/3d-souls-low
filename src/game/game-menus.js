@@ -87,6 +87,9 @@ Object.assign(Game, {
         // Story's own menu (js/story-run.js), as Boss Rush has its lobby: the pirate story from Gull Rock (PLAN S4; the old
         // Ashmere road left the title in pass 262 and lives on in Practice's levels and the Test Grounds' jumps).
         { name: 'Story', size: 'mode', line: '', go: () => late.storyRun.open(this, 'main') },
+        // The Open World (docs/open-world/PLAN.md): its own page and code (src/ow), built from scratch; nothing here
+        // reaches into it, the title only opens it.
+        { name: 'Open World', size: 'mode', line: '', go: () => location.assign(new URL('open-world.html', location.href).href) },
         { name: 'Practice', size: 'mode', line: '', go: () => this.showMenu('practice') },
         { name: 'More', size: 'mode', line: '', go: () => this.showMenu('more') },
         ...(DEV ? [{ name: 'Test Grounds', size: 'foot', go: () => this.showMenu('tests') }] : []),

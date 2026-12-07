@@ -190,7 +190,8 @@ export class World {
     if (I.placeholder) { p.x = I.x; p.z = I.z + I.radius * 0.6; }
     else { const dock = I.pois.find(q => q.kind === 'dock')!; p.x = dock.x; p.z = dock.z; }
     p.island = I; p.home = I.id; p.y = heightAt(I, p.x, p.z); p.st = PS.FREE; p.t = 0;
-    p.yaw = Math.atan2(I.x - p.x, I.z - p.z) || 0;
+    // facing inland, or on the raft toward the ship
+    p.yaw = I.placeholder ? Math.atan2(I.dock.x - p.x, I.dock.z - p.z) : Math.atan2(I.x - p.x, I.z - p.z) || 0;
   }
 
   // ---- the step -----------------------------------------------------------------------------------------------------

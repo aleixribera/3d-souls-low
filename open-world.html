@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png">
+<title>Open World · Combat Arena 3D</title>
+<!-- The Open World mode (docs/open-world/PLAN.md): its own page and code (src/ow), opened from the title menu. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1620; color: #efe6cf; font-family: Georgia, 'Times New Roman', serif; user-select: none; }
+  #ow-view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .ow-hud { position: fixed; pointer-events: none; text-shadow: 0 1px 3px #000a; }
+  #ow-bars { left: 28px; bottom: 28px; width: 300px; }
+  .bar { height: 10px; background: #0008; border: 1px solid #fff3; margin-top: 6px; }
+  .bar > div { height: 100%; width: 0; }
+  #ow-hp-fill { background: #c8443a; } #ow-might-fill { background: #e6b23c; } #ow-xp-fill { background: #7fb6d9; }
+  #ow-xp { height: 4px; } #ow-might.on { box-shadow: 0 0 10px #e6b23c; }
+  #ow-level { font-size: 14px; letter-spacing: 0.08em; }
+  #ow-combo { right: 40px; top: 40%; font-size: 34px; font-style: italic; }
+  #ow-where { left: 28px; top: 22px; font-size: 20px; letter-spacing: 0.06em; }
+  #ow-prompt { left: 50%; bottom: 120px; transform: translateX(-50%); font-size: 18px; background: #0007; padding: 4px 12px; border-radius: 3px; }
+  #ow-prompt:empty { display: none; }
+  #ow-toasts { right: 28px; bottom: 28px; text-align: right; white-space: pre; font-size: 14px; opacity: 0.85; }
+  #ow-banner { left: 50%; top: 18%; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity 0.6s; }
+  #ow-banner.on { opacity: 1; }
+  #ow-banner-title { font-size: 44px; letter-spacing: 0.1em; } #ow-banner-sub { font-size: 16px; opacity: 0.8; margin-top: 4px; }
+  #ow-captain { left: 50%; top: 8%; transform: translateX(-50%); width: 640px; text-align: center; background: #160a08c0; border-top: 2px solid #b8452f; padding: 12px 18px; opacity: 0; transition: opacity 0.5s; }
+  #ow-captain.on { opacity: 1; }
+  #ow-cap-name { font-size: 24px; color: #f0c088; } #ow-cap-line { font-size: 18px; font-style: italic; margin: 8px 0; } #ow-cap-powers { font-size: 13px; opacity: 0.85; }
+  #ow-cap-bar { left: 50%; top: 4%; transform: translateX(-50%); width: 420px; display: none; }
+  #ow-cap-bar.on { display: block; } #ow-cap-fill { background: #b8452f; }
+  #ow-compass { left: 15%; right: 15%; top: 14px; height: 22px; }
+  #ow-compass .mark { position: absolute; transform: translateX(-50%); font-size: 13px; white-space: nowrap; opacity: 0.85; }
+  #ow-loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b1620; font-size: 22px; letter-spacing: 0.1em; transition: opacity 0.4s; }
+  #ow-loading.gone { opacity: 0; pointer-events: none; }
+  #ow-pause { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
+  #ow-pause.on { display: flex; }
+  #ow-pause a, #ow-pause button { font: inherit; font-size: 22px; color: #efe6cf; background: none; border: none; cursor: pointer; text-decoration: none; }
+  #ow-keys { font-size: 13px; opacity: 0.8; max-width: 560px; text-align: center; line-height: 1.6; }
+</style>
+</head>
+<body>
+<canvas id="ow-view"></canvas>
+<div class="ow-hud" id="ow-where"></div>
+<div class="ow-hud" id="ow-compass"></div>
+<div class="ow-hud" id="ow-bars">
+  <div id="ow-level"></div>
+  <div class="bar" id="ow-xp"><div id="ow-xp-fill"></div></div>
+  <div class="bar" id="ow-hp"><div id="ow-hp-fill"></div></div>
+  <div class="bar" id="ow-might"><div id="ow-might-fill"></div></div>
+</div>
+<div class="ow-hud" id="ow-combo"></div>
+<div class="ow-hud" id="ow-prompt"></div>
+<div class="ow-hud" id="ow-toasts"></div>
+<div class="ow-hud" id="ow-banner"><div id="ow-banner-title"></div><div id="ow-banner-sub"></div></div>
+<div class="ow-hud" id="ow-cap-bar"><div class="bar"><div id="ow-cap-fill"></div></div></div>
+<div class="ow-hud" id="ow-captain"><div id="ow-cap-name"></div><div id="ow-cap-line"></div><div id="ow-cap-powers"></div></div>
+<div id="ow-pause">
+  <button id="ow-resume">Resume</button>
+  <a href="combat-arena-3d.html">Back to the title</a>
+  <div id="ow-keys">Move WASD · Attack J or left mouse · Counter L or right mouse (on a blue sign) · Dodge Space (toward a foe: vault) · Stun E · Execution F and Might Blast G (full Might) · Interact T (board, land, chests) · Click to steer the camera with the mouse</div>
+</div>
+<div id="ow-loading">The sea is filling in…</div>
+<script type="module" src="./src/ow/main.ts"></script>
+</body>
+</html>

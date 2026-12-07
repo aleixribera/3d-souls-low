@@ -64,9 +64,10 @@ export function heightAt(I: Island, x: number, z: number): number {
   if (I.placeholder) return r <= I.radius ? 0.4 : -3;
   const c = coastAt(I, Math.atan2(dx, dz)), s = r / c;
   if (s >= 1) return -0.4 - (s - 1) * 30;
-  // a beach band at the edge, then the land rises toward the middle with rolling bumps
-  if (s > 0.88) return 0.6 - (s - 0.88) / 0.12;
-  const inland = Math.min(1, (0.88 - s) / 0.75), rise = inland * inland * (3 - 2 * inland), b = bump(I, x, z);
+  // a beach about 14 m wide whatever the island's size, then the land rises toward the middle with rolling bumps
+  const beach = 1 - 14 / c;
+  if (s > beach) return 0.6 - (s - beach) / (1 - beach);
+  const inland = Math.min(1, (beach - s) / 0.75), rise = inland * inland * (3 - 2 * inland), b = bump(I, x, z);
   return 0.6 + rise * (I.height * (0.8 + 0.2 * b) + b * 1.5);
 }
 
