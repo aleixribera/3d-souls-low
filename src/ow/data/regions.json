@@ -1,0 +1,9 @@
+{
+  "note": "The second layer: a region's own take on each archetype (tints, tougher or weaker, other parts and traits weighted in). An island's recipe names its region.",
+  "regions": [
+    { "id": "greenreach", "tints": ["#8a5a3c", "#6f7d3a", "#a0703a", "#5e6b4a"], "skin": ["#c89a78", "#a8785a", "#7a5440"], "hpMul": 1.0,
+      "archetypes": { "raider": { "traits": { "coward": 1 } }, "hulk": { "slots": { "outfit": { "outfit-sash": 2 } } } } },
+    { "id": "ironcoast", "tints": ["#5a6478", "#7a3a3a", "#3e4a5c", "#8a8a8a"], "skin": ["#d0a888", "#9a6a50", "#6a4a38"], "hpMul": 1.15,
+      "archetypes": { "soldier": { "traits": { "shielded": 1 } }, "raider": { "slots": { "armour": { "armour-helm": 2 } } } } }
+  ]
+}

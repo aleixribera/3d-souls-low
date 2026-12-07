@@ -1,0 +1,14 @@
+{
+  "note": "The open world's fight and travel tuning: the numbers the sim reads. All in metres and seconds.",
+  "player": { "hp": 120, "run": 7.0, "walk": 3.2, "turn": 14, "radius": 0.45, "dodge": { "time": 0.35, "speed": 11, "iframes": 0.28, "cooldown": 0.15 }, "vault": { "range": 2.6, "time": 0.45 }, "regen": { "wait": 6, "rate": 6 }, "hurtGrace": 0.6 },
+  "strike": { "range": 9.5, "reach": 1.4, "time": 0.32, "hitAt": 0.14, "damage": 12, "zipSpeed": 22, "comboWindow": 1.6, "angleWeight": 3.0, "finisherEvery": 4, "far": 4.0 },
+  "counter": { "hold": 0.18, "lead": 0.35, "grace": 0.12, "damage": 10, "time": 0.4, "window": 0.25, "stagger": 0.9 },
+  "stun": { "time": 2.2, "brace": 2.5, "range": 3.0, "cooldown": 0.8 },
+  "might": { "max": 100, "decayWait": 6, "decay": 6, "perHit": 3, "perCounter": 7, "perDodge": 5, "perTaken": 2, "comboBonusEvery": 10 },
+  "execute": { "range": 3.0, "time": 0.9 },
+  "blast": { "range": 6.0, "knockdown": 2.0, "damage": 10 },
+  "crowd": { "attackers": 2, "gap": 0.35, "ringNear": 3.2, "ringFar": 6.5, "engaged": 6, "slotSpeed": 0.7 },
+  "foe": { "sight": 24, "leash": 60, "turn": 8, "stagger": 0.5, "knockdown": 2.0, "cooldown": [1.0, 2.4], "projectileSpeed": 22 },
+  "world": { "activateAt": 220, "deactivateAt": 290, "maxActive": 384, "cell": 32 },
+  "ship": { "speed": 26, "accel": 5, "turn": 0.9, "boardRange": 14, "dockRange": 45 }
+}

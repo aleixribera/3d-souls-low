@@ -1,0 +1,19 @@
+{
+  "id": "rock-fort",
+  "note": "A rocky, held island of the Iron Coast: cliffs, a fort, drilled soldiers.",
+  "region": "ironcoast",
+  "danger": 2,
+  "radius": [240, 300],
+  "height": 40,
+  "coastNoise": 0.3,
+  "look": { "grass": "#6d7a52", "sand": "#b8ab88", "rock": "#6a6a70", "trees": 0.35, "rocks": 1.2, "tree": "prop-pine" },
+  "spacing": 60,
+  "campsPerKm2": 20,
+  "campSize": [4, 7],
+  "chestsPerKm2": 10,
+  "landmarksPerKm2": 6,
+  "landmarkKind": "tower",
+  "archetypes": { "soldier": 4, "hulk": 1, "raider": 1 },
+  "fort": true,
+  "modifiers": { "pool": ["war-camp", "shield-wall", "lookout-towers", "fog-bank", "war-drums", "old-ruins", "buried-hoard"], "count": [1, 2] }
+}

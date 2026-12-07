@@ -1,0 +1,19 @@
+{
+  "id": "skarn",
+  "name": "Skarn Brinetooth",
+  "archetype": "hulk",
+  "region": "ironcoast",
+  "seed": 9001,
+  "level": 3,
+  "hpMul": 1.8,
+  "strength": "iron-hide",
+  "weakness": "stun-shy",
+  "weapon": "weapon-axe",
+  "lines": {
+    "first": "Another little captain washed up on my rock? Good. I was bored.",
+    "won": "Back again? Last time you fell, I laughed for a week.",
+    "scarred": "See this scar? Yours. Today I pay it back.",
+    "fled": "Ran off last time. Will you run again?",
+    "stronger": "I've grown since we last crossed blades. Have you?"
+  }
+}
