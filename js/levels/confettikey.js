@@ -230,3 +230,37 @@ const CONFETTIKEY = (() => {
   };
 })();
 STORY_LEVELS.push(CONFETTIKEY);
+// (pass 502, R5) Oswin's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under Confetti Key's carnival dusk. No `story`. Every box and prop
+// sits outside the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const CONFETTIKEY_BACKDROP = (() => {
+  const C = CONFETTIKEY.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const BANNERS = CONFETTIKEY.atmosphere.banners;
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(-13.5, 15.6, 21, 2.8, C.coping); block(13.5, 15.6, 21, 2.8, C.coping);        // the painted promenade either side of the jetty
+  block(0, -15.6, 48, 2.8, C.coping); block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  block(0, -22, 52, 10, C.wall);                                                      // the carnival ground behind
+  [-21, -14, -7, 0, 7, 14, 21].forEach((x, i) => {                                   // the painted town facade: houses with lit windows
+    const wallH = 4.4 + (i % 3) * 1.2, c = [C.plank2, C.plank3, C.coping][i % 3];
+    B.push([x, TOP, -21.5, 4.6, wallH, 4.2, c]);
+    B.push([x, TOP + wallH, -21.5, 5, 0.6, 4.6, C.dark]);
+    B.push([x, TOP + 1.6, -19.3, 0.5, 0.7, 0.1, C.fireGlow, true]);
+  });
+  // the stage arches: two festooned posts either side of the ring, banners along their tops and lanterns on each
+  for (const [x, z] of [[-22.6, -6], [-22.6, 6], [22.6, -6], [22.6, 6]]) {
+    B.push([x, TOP, z, 0.5, 9, 0.5, C.post]);
+    B.push([x, 9, z, 0.6, 0.6, 0.6, C.fireGlow, true]);                                  // a warm lantern at the crown
+  }
+  BANNERS.forEach((c, i) => B.push([-22.6, 7.2 - i * 0.9, -6 + i * 6, 0.1, 1.2, 5.2, c]));   // the festoons, one per banner
+  BANNERS.forEach((c, i) => B.push([22.6, 7.2 - i * 0.9, -6 + i * 6, 0.1, 1.2, 5.2, c]));
+  P.push({ kind: 'awningStall', x: -20.2, z: 13.2, yaw: Math.PI / 2 }, { kind: 'stall', x: 20.6, z: -13.2, yaw: -Math.PI / 2 },
+    { kind: 'barrels', x: -21.4, z: -13.6, yaw: 0 }, { kind: 'crates', x: 21.8, z: 12.8, yaw: 0.6 });
+  return { boxes: B, props: P };
+})();
+const CONFETTIKEY_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+  ...arena, id: 'confettikey-boss-arena', name: 'Confetti Key, the carnival',
+  description: 'Oswin\'s island: the sea wharf\'s deck and rails, with the painted town, stage arches and lanterns about it.',
+  help: 'The sea wharf\'s deck and rails, with Confetti Key\'s painted town, festooned arches and lanterns about it, under the carnival dusk.',
+  atmosphere: CONFETTIKEY.atmosphere, bonfires: [], dispersed: [], backdrop: CONFETTIKEY_BACKDROP,
+}))(ARENA);
+STORY_LEVELS.push(CONFETTIKEY_BOSS_ARENA);

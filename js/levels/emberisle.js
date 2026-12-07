@@ -243,3 +243,32 @@ const EMBERISLE = (() => {
   };
 })();
 STORY_LEVELS.push(EMBERISLE);
+// (pass 502, R5) The Kindling Tree's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in
+// js/data/rush.js): the sea wharf's deck and rails on ARENA's own bounds, under Ember Isle's ember sky. No `story`.
+// Every box and prop sits outside the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const EMBERISLE_BACKDROP = (() => {
+  const C = EMBERISLE.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(-13.5, 15.6, 21, 2.8, C.rock); block(13.5, 15.6, 21, 2.8, C.rock);            // the basalt rim either side of the jetty
+  block(0, -15.6, 48, 2.8, C.rock2); block(21.6, 0, 4.8, 28.4, C.rock2); block(-21.6, 0, 4.8, 28.4, C.rock2);
+  block(0, -23, 52, 10, C.rock3, 6, TOP);                                             // the caldera's rim, black basalt, behind the ring
+  // lava fissures: thin glowing seams along the rim's tops and out of the sea
+  for (const [x, z, w, d] of [[-10, -15.6, 12, 0.5], [9, -15.6, 9, 0.5], [-21.6, -8, 0.5, 8], [21.6, 9, 0.5, 9], [-13.5, 15.6, 6, 0.5], [16, 15.6, 5, 0.5]])
+    B.push([x, TOP + 0.05, z, w, 0.12, d, C.fireGlow, true]);
+  // charred spires standing out of the sea, glowing vents at their tops
+  [[-25, -4, 14, 3.2], [-28, 10, 16, 3], [25, 6, 10, 3], [26, -12, 14, 3.4], [-9, -21, 11, 3], [12, -19, 16, 3]]
+    .forEach(([x, z, h, w], i) => {
+      B.push([x, SEA_Y, z, w, h - SEA_Y, w, [C.charred, C.dark, C.rock3][i % 3]]);
+      B.push([x, h, z, w * 0.4, 0.4, w * 0.4, C.fireGlow, true]);                     // a vent at the spire's top
+    });
+  P.push({ kind: 'boulders', x: -20, z: -15.8, yaw: 0.4 }, { kind: 'heap', x: 20.5, z: -15.2, yaw: 0.2 },
+    { kind: 'boulders', x: 22.6, z: 14.4, yaw: 1.1 }, { kind: 'barrels', x: -21.4, z: 9.6, yaw: 0 });
+  return { boxes: B, props: P };
+})();
+const EMBERISLE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+  ...arena, id: 'emberisle-boss-arena', name: 'Ember Isle, the caldera',
+  description: 'The Kindling Tree\'s island: the sea wharf\'s deck and rails, with the caldera rim, lava seams and charred spires about it.',
+  help: 'The sea wharf\'s deck and rails, with Ember Isle\'s basalt rim, lava fissures and charred spires about it, under an ember sky.',
+  atmosphere: EMBERISLE.atmosphere, bonfires: [], dispersed: [], backdrop: EMBERISLE_BACKDROP,
+}))(ARENA);
+STORY_LEVELS.push(EMBERISLE_BOSS_ARENA);

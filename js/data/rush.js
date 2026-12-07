@@ -16,7 +16,8 @@
 // layout on ARENA's bounds (js/validate.js), so the rush curve and the combat bounds are the same everywhere.
 const RUSH = {
   health: { bellWarden: 0.85, oswin: 0.85, ostrey: 0.85, varn: 0.9 },
-  arenas: { pillagerCaptain: 'corvel-boss-arena' },
+  arenas: { pillagerCaptain: 'corvel-boss-arena', bellWarden: 'hushfall-boss-arena', ostrey: 'guststrait-boss-arena',
+    kindlingTree: 'emberisle-boss-arena', oswin: 'confettikey-boss-arena' },
   modifiers: [
     { id: 'quickened', name: 'Faster', from: 4, pace: 1.12 },
     { id: 'restless', name: 'Fewer pauses', from: 4, rest: 1.5 },

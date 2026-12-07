@@ -253,3 +253,35 @@ const GUSTSTRAIT = (() => {
   };
 })();
 STORY_LEVELS.push(GUSTSTRAIT);
+// (pass 502, R5) Old Ostrey's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js):
+// the sea wharf's deck and rails on ARENA's own bounds, under Gust Strait's pale sky. No `story`. Every box and prop sits
+// outside the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const GUSTSTRAIT_BACKDROP = (() => {
+  const C = GUSTSTRAIT.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(-13.5, 15.6, 21, 2.8, C.coping); block(13.5, 15.6, 21, 2.8, C.coping);        // the stone toll quays either side of the jetty
+  block(0, -15.6, 48, 2.8, C.coping); block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  block(0, -22, 52, 10, C.wall);                                                      // the town's ground behind the quays
+  // the canal's lock: two gate leaves in their walls, a gap between, on the east side of the ring
+  block(25.5, -8, 3.2, 9, C.coping, 3.6, TOP); block(25.5, 8, 3.2, 9, C.coping, 3.6, TOP);
+  B.push([24.2, TOP, -6.4, 1.0, 5.2, 0.4, C.plank2]); B.push([24.2, TOP, 6.4, 1.0, 5.2, 0.4, C.plank2]);   // the gate leaves
+  B.push([24.2, TOP, 0, 0.5, 2.6, 0.5, C.post]);                                       // the lock's bollard between them
+  // the windmill on the west, its tower and cross-sails
+  block(-27.5, -18, 5, 5, C.rock3, 12, TOP); B.push([-27.5, 12, -18, 3.4, 2.4, 3.4, C.dark]);   // tower and cap
+  B.push([-27.5, 12.2, -18, 0.5, 9, 0.4, C.beam]); B.push([-27.5, 12.2, -18, 9, 0.5, 0.4, C.beam]);   // the sails' cross
+  B.push([-27.5, 12.2, -15.4, 1.0, 1.0, 0.8, C.post]);                                 // the hub
+  // a toll house by the quay with a lit lamp, and the barrier pole
+  block(-12.5, 17.5, 4.6, 3.6, C.plank, 3.8, TOP); B.push([-12.5, 4.6, 17.5, 4.8, 0.5, 4, C.dark]);   // the roof
+  B.push([-12.5, 3.2, 16.0, 0.4, 0.4, 0.4, C.fireGlow, true]);                          // the toll lamp
+  B.push([-19.6, 1.4, 14.6, 0.2, 2.8, 0.2, C.post]);                                    // the toll pole
+  P.push({ kind: 'cart', x: 19.6, z: -15.5, yaw: 0.2 }, { kind: 'crates', x: -20.6, z: -5.5, yaw: 0.6 },
+    { kind: 'barrels', x: 21.4, z: 9.5, yaw: 0 }, { kind: 'stall', x: -6.5, z: 16.5, yaw: Math.PI });
+  return { boxes: B, props: P };
+})();
+const GUSTSTRAIT_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+  ...arena, id: 'guststrait-boss-arena', name: 'Gust Strait, the toll quay',
+  description: 'Old Ostrey\'s island: the sea wharf\'s deck and rails, with the canal lock, windmill and toll quays about it.',
+  help: 'The sea wharf\'s deck and rails, with Gust Strait\'s lock gates, windmill and toll quays about it, under a pale sky.',
+  atmosphere: GUSTSTRAIT.atmosphere, bonfires: [], dispersed: [], backdrop: GUSTSTRAIT_BACKDROP,
+}))(ARENA);
+STORY_LEVELS.push(GUSTSTRAIT_BOSS_ARENA);
