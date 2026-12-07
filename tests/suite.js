@@ -3445,7 +3445,7 @@
     expect.ok(e.hp === e.def.hp && !log.includes('fallDamage'), 'no fall damage from his own leap');
   });
 
-  test('Title: Boss Rush, Story, Tutorial and Practice each start in one click, and Practice fights anything within two picks', withSparring(S => {
+  test('Title: Boss Rush and Story start in one click, Tutorial and Practice from More, and Practice fights anything within two picks', withSparring(S => {
     sim.begin();   // the stepped clock: a pick's loading card builds the fight at once (alone, the runner's own clock hid this)
     S.forget({ done: true });   // a fresh page is a new player, whom Boss Rush sends to the sparring scene first (pass 97)
     const pick = (screen, name) => {
@@ -3471,7 +3471,7 @@
     showcase.play = o => { shown++; o.onEnd(); return true; }; S.start = o => { spar = o; };
     try { pick('more', 'Tutorial'); } finally { showcase.play = play; S.start = start; }
     expect.ok(shown === 1 && spar && spar.back === 'main', 'Tutorial plays the show, then the sparring scene, back to the title');
-    pick('main', 'Practice'); expect.ok(Game.screen === 'practice', 'Practice opens');
+    pick('more', 'Practice'); expect.ok(Game.screen === 'practice', 'Practice opens, from the title\'s More');
     const boss = ENEMY_DEFS.find(isBossDef), foe = ENEMY_DEFS.find(d => !isBossDef(d));
     pick('practice', 'Fight a boss'); pick('practiceBosses', boss.name);
     expect.ok(Game.mode === 'play' && Game.kind === 'arena' && Game.enemies.map(e => e.baseDef.id).join() === boss.id, `a boss, fought at once (${Game.kind})`);
@@ -3583,9 +3583,10 @@
       input.suspended = false;   // a headless page may not have focus
       gamepad.release(); gamepad.neutralRequired = false; gamepad.read = () => idle;
       Game.showMenu('main');
-      until('PadDown', 'Practice'); press('PadA'); expect.ok(Game.screen === 'practice', `A starts the chosen mode (${Game.screen})`);
+      until('PadDown', 'More'); press('PadA'); until('PadDown', 'Practice'); press('PadA'); expect.ok(Game.screen === 'practice', `A starts the chosen mode (${Game.screen})`);
       until('PadDown', 'Fight a boss'); press('PadA'); expect.ok(Game.screen === 'practiceBosses', 'and opens a list');   // past the Tutorial (pass 97)
       press('PadB'); expect.ok(Game.screen === 'practice', 'B goes back a screen');
+      press('PadB'); expect.ok(Game.screen === 'more', 'to More, where Practice lives');
       press('PadB'); expect.ok(Game.screen === 'main', 'and back to the title');
       // The title's More (PLAN S2b): Options, Controls and the changelog behind it, each returning there.
       until('PadDown', 'More'); press('PadA'); expect.ok(Game.screen === 'more', `More opens (${Game.screen})`);

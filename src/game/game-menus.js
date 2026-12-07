@@ -87,13 +87,17 @@ Object.assign(Game, {
         // Story's own menu (js/story-run.js), as Boss Rush has its lobby: the pirate story from Gull Rock (PLAN S4; the old
         // Ashmere road left the title in pass 262 and lives on in Practice's levels and the Test Grounds' jumps).
         { name: 'Story', size: 'mode', line: '', go: () => late.storyRun.open(this, 'main') },
-        { name: 'Practice', size: 'mode', line: '', go: () => this.showMenu('practice') },
+        // The Open World (docs/open-world/PLAN.md): its own page and code (src/ow), built from scratch; nothing here
+        // reaches into it, the title only opens it. It took Practice's place on the title (four choices at most, PLAN
+        // S2b): Practice, a test bed now (open world PLAN decision 1), leads the title's More.
+        { name: 'Open World', size: 'mode', line: '', go: () => location.assign(new URL('open-world.html', location.href).href) },
         { name: 'More', size: 'mode', line: '', go: () => this.showMenu('more') },
         ...(DEV ? [{ name: 'Test Grounds', size: 'foot', go: () => this.showMenu('tests') }] : []),
         ...(update('title') ? [update('title')] : []),
       ] },
       // The title's More: everything that is not a mode. Options and Controls come back here.
       more: { title: 'More', layout: 'mode', back: 'main', items: [
+        { name: 'Practice', desc: 'Any boss or foe, a level, or Boss vs Boss.', go: () => this.showMenu('practice') },
         { name: 'Tutorial', desc: 'Watch a fight, then learn the moves against a sparring partner.', go: () => this.playTutorial() },
         // Abilities (js/crate-screen.js): your level, the crates to open, the abilities you own and which are on.
         ...(typeof late.crateScreen !== 'undefined' ? [{ name: 'Abilities', desc: late.crateScreen.titleLine(), info: true, collection: true,
@@ -118,7 +122,7 @@ Object.assign(Game, {
         ...CHANGELOG.map(c => ({ name: `${c.version}  ·  ${c.title}`, desc: c.text })),
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('more') }] },
       // Practice: any enemy, boss or level, fighting within two picks. It replaced the 1v1 Arena and the Levels menu.
-      practice: { title: 'Practice', back: 'main', items: [
+      practice: { title: 'Practice', back: 'more', items: [
         { name: 'Tutorial', desc: 'The moves, one at a time, against a sparring partner.', go: () => late.sparring.start({ back: 'practice' }) },
         { name: 'Fight a boss', desc: 'Any boss of the story, alone against you.', go: () => { this.practiceAdding = false; this.showMenu('practiceBosses'); } },
         { name: 'Fight an enemy', desc: 'Any common foe of the story, alone against you.', go: () => { this.practiceAdding = false; this.showMenu('practiceEnemies'); } },
