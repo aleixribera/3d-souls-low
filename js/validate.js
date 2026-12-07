@@ -104,6 +104,8 @@ function validateData({ visual = true } = {}) {
     const Hm = A.hitMarks, hmOk = P => P && hex(P.color) && pos(P.length) && pos(P.width) && P.show > 0 && P.show < 1 && pos(P.boost) && Number.isInteger(P.sparks) && P.sparks >= 0;
     need(Hm && hmOk(Hm.light) && hmOk(Hm.heavy) && Hm.draw > 0 && Hm.draw < Hm.light.show && Hm.dust && Number.isInteger(Hm.dust.puffs) && pos(Hm.dust.radius) && pos(Hm.dust.scorch) && Hm.flatBelow >= 0 && Hm.flatBelow < 1 && Math.abs(Hm.flatTilt) < 1.6,
       'ANIM_SETTINGS.hitMarks: light and heavy (colour, length and width m, show under 1 s, boost, a whole count of sparks), draw (s, shorter than a light\'s show) dust (puffs, radius m, scorch m), flatBelow (0 to 1) and flatTilt (rad).');
+    need(Hm && Hm.climb && [Hm.climb.size, Hm.climb.sparks, Hm.climb.boost].every(x => x >= 0 && x <= 3),
+      'ANIM_SETTINGS.hitMarks.climb (pass 529): size, sparks and boost (0 to 3): how much more a plain blow\'s mark, sparks and brightness grow at a full combo.');
     need(Hm && Hm.stunFlare && hex(Hm.stunFlare.color) && pos(Hm.stunFlare.size) && Hm.stunFlare.wave >= 0 && Hm.stunFlare.wave <= 2 && Number.isInteger(Hm.stunFlare.dust) && Hm.stunFlare.dust >= 0,
       'ANIM_SETTINGS.hitMarks.stunFlare: a colour and a size (m), the star at the stun hit (pass 428); wave (0 to 2) and a whole count of dust puffs (pass 438).');
     const Sr = A.stunReel, srPose = q => q && typeof q === 'object' && Object.entries(q).every(([b, v]) => (b === 'crouch' || b === 'lean') ? Number.isFinite(v) : POSE_BONES.includes(b) && Array.isArray(v) && v.length === 3 && v.every(Number.isFinite));

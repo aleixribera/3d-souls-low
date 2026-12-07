@@ -77,7 +77,7 @@ const PLAYER_DEF = {
                    markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingHeavy', vel: 0.85 }],
                    damage: 100, poise: 56, knock: 7, lunge: 3.4, hitstop: 0.13, riposte: { damage: 2 },
                    box: { w: 1.3, h: 2.6, d: 2.8, fwd: 1.55, y: 1.3 } },
-      finisher4: { id: 'finisher4', combo: { from: 12, finisher: true },  mark: { kind: 'arc' },  poseScale: 1, anim: 'sweep', pose: 'comboSpin2', feel: 'heavy', hits: [{ startup: 0.52, active: 0.17, follow: 0.2 }], recovery: 0.72,
+      finisher4: { id: 'finisher4', combo: { from: 12, finisher: true },  mark: { kind: 'slash', tilt: 1.2 },  poseScale: 1, anim: 'sweep', pose: 'comboSpin2', feel: 'heavy', hits: [{ startup: 0.52, active: 0.17, follow: 0.2 }], recovery: 0.72,
                    markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingHeavy', vel: 1 }],
                    damage: 124, poise: 70, knock: 9, lunge: 3, hitstop: 0.16, riposte: { damage: 2 },
                    box: { w: 3.8, h: 2.2, d: 3.6, fwd: 0.7, y: 1.2 } },

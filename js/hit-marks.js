@@ -22,7 +22,7 @@ const hitMarks = (() => {
     for (let i = 0; i < 6; i++) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: line, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, fog: false }));
       s.visible = false; s.renderOrder = 13; scene.add(s); pooledFx.push(s);
-      pool.push({ s, line, arc, age: Infinity, kind: 'slash', heavy: false, big: 1, x: 0, y: 0, z: 0 });
+      pool.push({ s, line, arc, age: Infinity, kind: 'slash', heavy: false, big: 1, bright: 1, x: 0, y: 0, z: 0 });
     }
   }
   // The on-screen angle of a flat direction through a point (for a thrust's line).
@@ -42,9 +42,11 @@ const hitMarks = (() => {
     const K = S(), heavy = a.feel === 'heavy' || !!a.charge, P = heavy ? K.heavy : K.light, t = d.target, at = d.at;
     const M = pool.find(m => m.age === Infinity) || pool.reduce((x, y) => (y.age > x.age ? y : x));
     const dir = typeof ultraFx !== 'undefined' ? ultraFx.dirOf(p, t) : [Math.sin(p.yaw), 0, Math.cos(p.yaw)];
-    // (pass 420) the combo's count grows every mark and its sparks, so the flow reads flashier as it climbs
-    const flow = comboFlow(p);
-    M.kind = a.mark.kind; M.heavy = heavy; M.age = 0; M.big = Math.max(1, (t.radius || 0.5) / 0.6) ** 0.5 * (d.strike.riposte ? 1.3 : 1) * (1 + 0.45 * flow);
+    // (pass 420) the combo's count grows every mark and its sparks, so the flow reads flashier as it climbs; (pass 529)
+    // a plain blow climbs fast from its first few (sqrt), a heavy straight (ANIM_SETTINGS.hitMarks.climb)
+    const flow = comboFlow(p), C = K.climb, climb = heavy ? flow : Math.sqrt(flow);
+    M.kind = a.mark.kind; M.heavy = heavy; M.age = 0; M.bright = 1 + C.boost * climb;
+    M.big = Math.max(1, (t.radius || 0.5) / 0.6) ** 0.5 * (d.strike.riposte ? 1.3 : 1) * (1 + C.size * climb);
     M.x = at.x; M.y = at.y; M.z = at.z;
     let rot = a.mark.tilt || 0;
     if (M.kind === 'smash') rot = Math.PI / 2 + (a.mark.tilt || 0);
@@ -56,7 +58,7 @@ const hitMarks = (() => {
     M.s.material.rotation = rot; M.s.visible = true;
     // What flies off it: sparks along the cut (out the back for a thrust), dust at the feet for an overhead.
     if (typeof ultraFx === 'undefined' || !ultraFx.on()) return;
-    const n = Math.round(P.sparks * (1 + flow) * (reducedMotion() ? 0.4 : 1)), kind = heavy ? 'ember' : 'clash';
+    const n = Math.round(P.sparks * (1 + C.sparks * climb) * (reducedMotion() ? 0.4 : 1)), kind = heavy ? 'ember' : 'clash';
     if (M.kind === 'pierce') {
       spot.x = at.x + dir[0] * (t.radius || 0.5); spot.y = at.y; spot.z = at.z + dir[2] * (t.radius || 0.5);
       ultraFx.sparkBurst(spot, n, kind, dir, 0.7, 1.3);
@@ -103,7 +105,7 @@ const hitMarks = (() => {
       if (M.kind === 'arc') M.s.scale.set(l * 1.1, l * 0.5, 1);
       else M.s.scale.set(M.kind === 'pierce' ? l * 1.25 : l, P.width * 8 * (1 - 0.5 * f), 1);
       M.s.material.opacity = Math.min(1, fade * 1.2);
-      M.s.material.color.setHex(P.color).multiplyScalar(P.boost * (0.6 + 0.4 * fade));
+      M.s.material.color.setHex(P.color).multiplyScalar(P.boost * M.bright * (0.6 + 0.4 * fade));
       M.s.position.set(M.x, M.y, M.z);
     }
   }

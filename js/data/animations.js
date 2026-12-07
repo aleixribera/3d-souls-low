@@ -232,6 +232,10 @@ const ANIM_SETTINGS = {
     stunFlare: { color: 0xfff0d0, size: 1.4, wave: 0.7, dust: 8 },   // (pass 428) the stun's blunt star at contact (js/hit-marks.js stunBurst); (pass 438) its shock's strength and the dust puffs at the foe's feet
     draw: 0.04, dust: { puffs: 10, radius: 1.1, scorch: 2.2 },
     flatBelow: 0.04, flatTilt: 0.12,   // a thrust whose path spans less than that much of the screen's width is drawn at flatTilt rad
+    // (pass 529, the combo's judges: "a plain hit grows little with the count") a plain blow's mark, its sparks and its
+    // brightness climb with the combo: the sqrt of its flow (so the first few blows already show), `size` x more mark
+    // and `sparks` x more sparks and `boost` x more bright at a full combo. A heavy blow climbs straight, as before.
+    climb: { size: 0.8, sparks: 1.2, boost: 0.5 },
     // (pass 425, the combo's judges: "a stun the eye can see") a stunned foe wears a ring of `stars` small stars over its
     // head for its whole stun, `size` m each on a ring `radius` m (both grown with the body), `lift` m over the head,
     // turning `spin` rad/s (still under reduced motion), fading over the last `fade` s.

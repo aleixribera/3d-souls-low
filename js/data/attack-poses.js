@@ -596,7 +596,9 @@ ATTACK_POSES.playerStun = {
 // stands with the blade out low at his right.
 {
   const end = (pose, E, hold) => { const h = ATTACK_POSES[pose].hits[0]; if (!hold) h.follow = { ...E }; const { tip, ...held } = E; h.via = { recovery: [{ t: hold || 0.3, ...held }] }; };
-  end('playerKick', { crouch: 0, lean: -0.04, legL: [-0.15, 0, 0.06], kneeL: [0.05, 0, 0], legR: [0.18, 0, -0.08], kneeR: [0.05, 0, 0],
+  // (pass 529, the judges: "the kick's ending still sits a little low") the planted leg is lifted out to the side so the foot
+  // ends at mid-shin rather than the floor, a crisp high-mid strike held into the recovery
+  end('playerKick', { crouch: 0, lean: -0.04, legL: [-0.15, 0, 0.06], kneeL: [0.05, 0, 0], legR: [-0.2, 0, -0.5], kneeR: [0.05, 0, 0],
     spin: [0, -0.35, 0], chest: [-0.04, -0.2, 0], neck: [0, 0.2, 0], head: [0, 0.22, 0],
     armR: [-0.95, 0, -1.15], elbowR: [0, 0, 0], weapon: [0.95, 0, 0], armL: [-1.2, 0, 0.45], elbowL: [-0.3, 0, 0] }, 0.3);
   end('playerLeap', { crouch: 0, lean: -0.06, legL: [-0.3, 0, 0.12], kneeL: [0.05, 0, 0], legR: [0.3, 0, -0.12], kneeR: [0.05, 0, 0],
@@ -749,6 +751,8 @@ ATTACK_POSES.comboLeapSmash = {
               armR: [-0.85, 0, -0.1], elbowR: [0, 0, 0], weapon: [1.1, 0, 0], armL: [0.85, 0, 0.85], elbowL: [-0.05, 0, 0] },
   }],
 };
-// Double spin (the finisher deep in a combo): the spinning cut turned twice round before it lands.
+// Double spin (finisher 4, deep in a combo): the spinning cut turned twice round, the blade hauled up over his head as it
+// comes round (pass 529: finisher 1's flat sweep and this one looked alike at the game camera) and chopped down at the end.
 ATTACK_POSES.comboSpin2 = { ...ATTACK_POSES.comboSpin, hits: ATTACK_POSES.comboSpin.hits.map(h => ({ ...h,
-  strike: { ...h.strike, tip: [0, 4 * Math.PI - 0.2, 0] }, follow: { ...h.follow, tip: [0, 4 * Math.PI, 0] } })) };
+  strike: { ...h.strike, tip: [0, 4 * Math.PI - 0.2, 0], armR: [-2.6, 0, 0.2], elbowR: [-0.3, 0, 0], weapon: [-0.2, 0, 0] },
+  follow: { ...h.follow, tip: [0, 4 * Math.PI, 0], armR: [-1.9, 0, 0.5], elbowR: [-0.1, 0, 0], weapon: [0.9, 0, 0] } })) };

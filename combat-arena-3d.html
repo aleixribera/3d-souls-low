@@ -384,6 +384,10 @@
   #pComboReady { grid-column: 3; grid-row: 1; align-self: end; justify-self: start; margin-left: 12px; padding-bottom: 3px; font-size: 14px;
     letter-spacing: 0.5px; color: #f2d68a; text-shadow: 0 1px 0 #000, 0 0 6px #000; display: none; }
   #pComboReady .key { margin-right: 7px; }
+  /* (pass 529, the judges: "the phone's Takedown label is small") on a touch screen the label is a size up, still tucked
+     beside the meter's end so the touch buttons keep their room. */
+  html.touch #pComboReady { font-size: 18px; letter-spacing: 0.4px; margin-left: 10px; padding-bottom: 2px; }
+  html.touch #pComboReady .key { margin-right: 6px; }
   #pCombo.ready #pComboReady { display: inline-block; }
   /* Takedown ready: the meter thickens, full gold, capped by a gold diamond, and the count turns gold. Static: no pulse. */
   #pCombo.ready #pComboMeter { position: relative; height: 6px; background: #f2c45a; box-shadow: 0 0 0 1px #000000d0, 0 0 10px 2px #f2c45ab0; }
