@@ -17,6 +17,7 @@ export { PHASE, POISE, attackTimeline, tickPoise, applyPoise, type Phase, type P
 export { braceStep, stunBraced, stunOnlyChecks, stunLanded, stunReel, burstCatches, type StunTuning, type StunDef, type Stunnable, type StunOutcome, type BurstFoe } from './combat/stun.ts';
 export { guardCut, floorBlow, type GuardTuning, type WornPerks, type PerkCuts, type Taken, type LastChanceTuning, type Floored } from './combat/defence.ts';
 export { runSpeed, runStep, pivotStep, stepOffPush, type RunTuning, type PivotTuning, type Runner } from './player/move.ts';
+export { dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal, type LungeTuning, type Draught } from './player/actions.ts';
 export { crackable, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, type FinisherTuning, type Guarded } from './combat/finisher.ts';
 export { canParryAttack, canParryHit, signOf, type SignAttack, type Signer } from './combat/signs.ts';
 export { Crowd, type CrowdFoe, type CrowdHost, type CrowdTuning, type TurnRules, type Facing } from './crowd.ts';

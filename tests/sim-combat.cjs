@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, runSpeed, runStep, pivotStep, stepOffPush } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -279,5 +279,22 @@ const assert = require('node:assert/strict');
     b.yaw = 3.0; pivotStep(b, Math.PI, 10, 0.01, P); assert.equal(b.pivot, 0, 'round: done');
     assert.equal(stepOffPush(false, 0, 0, 3, R), 1); assert.equal(stepOffPush(true, 0, 0, 3, R), 0.5); assert.equal(stepOffPush(true, 0.1, 0, 3, R), 1, 'out of a blow: sharp');
   }
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence, the run and pivot passed.');
+  // --- The player's actions in time.
+  {
+    assert.equal(dashSpeed(0, 0.4, 10, 0.5), 10); assert.equal(dashSpeed(0.4, 0.4, 10, 0.5), 5);
+    assert.equal(blowClock(0.1, 0.1, 0.1, true, Infinity, false, 2), 0.1, 'a held charge stands still');
+    assert.ok(Math.abs(blowClock(0.1, 0.1, 0.1, false, Infinity, true, 2) - 0.15) < 1e-12, 'a whiff over-swings');
+    assert.equal(blowClock(0.1, 0.1, 0.1, false, 0.15, false, 2), 0.15, 'a zip waits short of the blow');
+    const at = (phase, hitIndex = 0, p = 0) => ({ phase, hitIndex, p });
+    assert.ok(whiffs(at('follow', 1), 2, false, false) && !whiffs(at('follow', 0), 2, false, false) && !whiffs(at('recovery', 1), 2, true, false));
+    assert.ok(strikeOpens(at('active', 0), at('startup', 0)) && strikeOpens(at('active', 1), at('active', 0)) && !strikeOpens(at('active', 0), at('active', 0)));
+    const T = { lungeStart: 0.5, walkSpeed: 4, carryTime: 1 }, b = { carry: 6 };
+    assert.equal(blowSpeed(b, at('startup', 0, 0.2), 3, null, false, 0.25, T), 5, 'the carried run, easing'); assert.equal(b.carry, 5);
+    assert.equal(blowSpeed({ carry: 0 }, at('startup', 0, 0.6), 3, null, false, 0.25, T), 3, 'past its start: the lunge');
+    assert.equal(blowSpeed({ carry: 0 }, at('startup', 0, 0.6), 3, 0.7, false, 0.25, T), 0, 'a chargeable one lunges past its charge point');
+    assert.equal(blowSpeed({ carry: 9 }, at('active'), 3, null, true, 0.25, T), 0, 'a held charge plants the feet');
+    const I = { heal: 100, healStart: 0.5, healDuration: 1 };
+    assert.equal(drinkHeal(0.4, 0.1, 1, I), 0); assert.ok(Math.abs(drinkHeal(1, 0.5, 1, I) - 50) < 1e-9); assert.equal(drinkHeal(1, 0.5, 1, { healStart: 0, healDuration: 1 }), 0);
+  }
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence, the run and pivot, the actions in time passed.');
 })().catch(e => { console.error(e); process.exit(1); });

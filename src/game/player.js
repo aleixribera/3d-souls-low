@@ -967,9 +967,8 @@ class Player {
         break;
       }
       case PS.ROLL: {
-        const p = this.stateTime / C.rollTime;
         if (this.vault) this.phasing = true;   // over the foe, not into him
-        const sp = C.rollSpeed * (1 - C.rollSlow * p * p);
+        const sp = ArenaSim.dashSpeed(this.stateTime, C.rollTime, C.rollSpeed, C.rollSlow);   // src/sim/player/actions.ts
         this.vx = fx * sp; this.vz = fz * sp;
         // A dash attack: an attack pressed in the dash (held in the buffer) comes out of it once past dashAttackFrom;
         // after a perfect dodge in this dash, the counter instead.
@@ -992,7 +991,7 @@ class Player {
         if (Z) Z.t += dt;
         // (pass 408) the zip: the wind-up's clock waits a step short of the blow until the body has reached the foe
         const waitAt = Z && !Z.arrived && Z.t < C.zip.wait ? a.hits[0].startup - 1e-4 : Infinity;
-        if (this.charge !== 1) this.attackT = Math.min(Math.max(t0, waitAt), this.attackT + (this.whiffed ? dt / C.commit.whiffMul : dt));   // a whiff over-swings (pass 308)
+        this.attackT = ArenaSim.blowClock(t0, this.attackT, dt, this.charge === 1, waitAt, this.whiffed, C.commit.whiffMul);   // a whiff over-swings (pass 308)
         if (ch && this.charge === 0 && this.attackT >= a.hits[0].startup * ch.at) {
           if (this.ctl.isHeld(ch.action)) { this.attackT = a.hits[0].startup * ch.at; this.charge = 1; } else this.charge = 2;
         }
@@ -1004,18 +1003,16 @@ class Player {
         // A fresh hitbox (and hit list) for each strike of the attack. One that met anyone (a hit, a guard, a turned blow)
         // is a touch; a blow whose last strike is out with none is a whiff (CONFIG.player.commit.whiffMul).
         if (this.hitbox && this.hitbox.hit.size) this.blowTouched = true;
-        if (!this.blowTouched && !this.whiffed && tl.hitIndex === a.hits.length - 1 && (tl.phase === PHASE.FOLLOW || tl.phase === PHASE.RECOVERY)) this.whiffed = true;
-        if (tl.phase === PHASE.ACTIVE && (prev.phase !== PHASE.ACTIVE || prev.hitIndex !== tl.hitIndex)) {
+        if (ArenaSim.whiffs(tl, a.hits.length, this.blowTouched, this.whiffed)) this.whiffed = true;
+        if (ArenaSim.strikeOpens(tl, prev)) {
           this.hitbox = new late.Hitbox(this, a.box, this.payload);
           if (prev.phase !== PHASE.ACTIVE && tl.hitIndex === 0 && late.isComboHeavy(a)) late.abilityReport(this, 'comboHeavy', { x: this.x, y: this.y, z: this.z });   // Iron Cyclone
         }
         if (tl.phase !== PHASE.ACTIVE) this.hitbox = null;
         // A chargeable swing lunges only after its charge point, and a held charge plants the feet.
-        const lungeFrom = ch ? Math.max(C.lungeStart, ch.at) : C.lungeStart;
-        const lunging = this.charge !== 1 && (tl.phase === PHASE.ACTIVE || (tl.phase === PHASE.STARTUP && tl.p > lungeFrom));
         // The run carried in eases off over momentum.carryTime; the lunge takes over when it is the faster.
-        this.carry = Math.max(0, (this.carry || 0) - C.walkSpeed / C.momentum.carryTime * dt);
-        const sp = this.charge === 1 ? 0 : Math.max(lunging ? a.lunge : 0, this.carry);
+        const sp = ArenaSim.blowSpeed(this, tl, a.lunge, ch ? ch.at : null, this.charge === 1, dt, this.lungeTuning || (this.lungeTuning = {
+          get lungeStart() { return CONFIG.player.lungeStart; }, get walkSpeed() { return CONFIG.player.walkSpeed; }, get carryTime() { return CONFIG.player.momentum.carryTime; } }));
         if (Z) this.zipMove(a, Z, tl, dt);
         else approachVel(this, fx * sp, fz * sp, C.accel * dt);
         if (a.flashStep) this.flashMove(a.flashStep, tl, fx, fz, dt);
@@ -1048,11 +1045,7 @@ class Player {
         const I = this.usingItem, rate = this.drinkRate(), ds = C.walkSpeed * C.drinkSpeedMul;   // Quick Draught: the whole drink runs faster
         if (mv.has && face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);
         approachVel(this, mv.x * ds, mv.z * ds, (mv.has ? C.accel : C.decel) * dt);
-        if (I.heal) {   // heal spread over [healStart, healStart + healDuration]
-          const t0 = (this.stateTime - dt) * rate, t1 = this.stateTime * rate;
-          const healed = clamp(t1 - I.healStart, 0, I.healDuration) - clamp(t0 - I.healStart, 0, I.healDuration);
-          this.hp = Math.min(this.hpCap(), this.hp + I.heal * healed / I.healDuration);
-        }
+        if (I.heal) this.hp = Math.min(this.hpCap(), this.hp + ArenaSim.drinkHeal(this.stateTime, dt, rate, I));   // heal spread over [healStart, healStart + healDuration]
         if (this.stateTime * rate >= I.useTime) this.setState(PS.IDLE);
         break;
       }
