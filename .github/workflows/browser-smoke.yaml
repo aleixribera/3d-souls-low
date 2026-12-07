@@ -60,7 +60,7 @@ jobs:
         # a job of its own: under SwiftShader it outgrew the 7 minutes beside reconnect-story (run 47536944159).
         run: |
           if [ "${{ matrix.part }}" = startup-alone-calling ]; then
-            node tests/run-all.cjs --bail --timeout 4 startup-browser alone-browser calling-browser
+            node tests/run-all.cjs --bail --timeout 4 startup-browser built-browser alone-browser calling-browser
           elif [ "${{ matrix.part }}" = input-schemes ]; then
             node tests/run-all.cjs --bail --timeout 5 input-schemes-browser
           else

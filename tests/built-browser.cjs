@@ -1,0 +1,44 @@
+'use strict';
+// The built page (dist/, `npm run build`) through the production server, in a real browser: the dev server runs the
+// game's modules one by one, the build bundles them into shared chunks, and only this sees the difference (the build of
+// 1855081e lost the Story's levels: a shared chunk ran before the levels pushed themselves, vite.config.mts).
+//   - the page boots to the title in the players' order (`?lazy`) with no error on its console;
+//   - Boss Rush alone's frame (alone.html) builds its simulation.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('./browser.cjs');
+const { createServer } = require('../server/index.cjs');
+
+if (!fs.existsSync(path.join(__dirname, '..', 'dist', 'combat-arena-3d.html'))) { console.error('built-browser: run `npm run build` first'); process.exit(1); }
+const KNOWN = [/^Model "lancerOfAsh" has \d+ triangles/];   // warnings the game prints on purpose
+
+(async () => {
+  const app = createServer({ replayDir: null });
+  await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${app.server.address().port}`;
+  const browser = await chromium.launch({ headless: true, ...(process.env.ARENA_EDGE_PATH
+    ? { executablePath: process.env.ARENA_EDGE_PATH } : { channel: 'msedge' }) });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !KNOWN.some(k => k.test(m.text()))) errors.push(`${m.type()}: ${m.text()}`); });
+    await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'bare', volume: 0 })));
+    await page.goto(`${origin}/combat-arena-3d.html?lazy`);
+    await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+    assert.equal(await page.evaluate(() => STORY_LEVELS.length > 10 && ALL_LEVELS.some(l => l.id === 'corvel')), true, 'the Story\'s levels are in');
+    await page.waitForTimeout(1500);   // the title's first frames
+    assert.deepEqual(errors, [], 'a clean console on the built page');
+
+    const frame = await browser.newPage(), frameErrors = [];
+    frame.on('pageerror', e => frameErrors.push(e.message));
+    await frame.goto(`${origin}/alone.html`);
+    await frame.waitForFunction(() => window.host && window.ArenaLobby, null, { timeout: 60000 });
+    assert.equal(await frame.evaluate(() => { window.host.start('arena', 'hollow'); return window.host.inspect().Game.enemies.length > 0; }), true,
+      'Boss Rush alone\'s frame starts a fight');
+    assert.deepEqual(frameErrors, [], 'no errors in the alone frame');
+    console.log('built-browser: the built page boots clean in the players\' order; the alone frame builds its simulation');
+  } finally {
+    await browser.close(); app.server.close();
+  }
+})().catch(e => { console.error(e); process.exit(1); });

@@ -417,7 +417,7 @@ async function startServer() {
   const { createServer } = require(path.join(root, 'server/index.cjs'));
   const app = createServer({ replayDir: null });
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
-  return { app, url: `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html` };
+  return { app, url: `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html?lazy` };   // ?lazy: the players' load order, not a test page's (src/main.ts)
 }
 
 async function newPage(browser, { throttle = false } = {}) {

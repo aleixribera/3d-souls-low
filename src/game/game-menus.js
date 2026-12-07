@@ -12,6 +12,7 @@ import { events } from './events.js';
 import { rushPace } from './enemy.js';
 import { Game } from './game.js';
 import { late } from './late.js';
+import { bakedLoad, bakedReady } from './baked/packs.js';
 // ============================================================================
 // 11a. Game: menus and play flow
 // ============================================================================
@@ -256,7 +257,9 @@ Object.assign(Game, {
     this.pendingLoad = true;   // a second click while the screen paints starts nothing more
     late.$('loadName').textContent = ''; late.$('loadTip').textContent = '';
     late.$('loading').classList.add('show');
-    requestAnimationFrame(() => requestAnimationFrame(go));
+    // the show builds levels and bosses from packs that may still be streaming in behind the title (src/main.ts)
+    requestAnimationFrame(() => requestAnimationFrame(() => bakedReady() ? go()
+      : bakedLoad().then(go, e => { console.error(e); window.__bootError?.('The game did not load.\nReload the page, or check your connection.'); })));
   },
   // The title's mode under the pointer or the keys: the line under the rows describes it.
   chooseMode(i) {
@@ -693,9 +696,14 @@ Object.assign(Game, {
     late.$('loadName').textContent = name; late.$('loadTip').textContent = tip || ''; late.$('loadPadText').textContent = CONFIG.hud.text.controller;
     late.$('loading').classList.add('show'); late.$('menu').classList.add('hidden');
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      this.pendingLoad = false;
-      // The build's textures bake in the background (js/textures.js); tickLoading holds the screen until they are in.
-      try { if (typeof late.TEXLIB !== 'undefined') late.TEXLIB.deferred(fn); else fn(); } finally { this.loadStarted = null; }
+      const build = () => {
+        this.pendingLoad = false;
+        // The build's textures bake in the background (js/textures.js); tickLoading holds the screen until they are in.
+        try { if (typeof late.TEXLIB !== 'undefined') late.TEXLIB.deferred(fn); else fn(); } finally { this.loadStarted = null; }
+      };
+      // The models' packs still streaming in behind the title (src/main.ts): the card stays up until they are in.
+      if (bakedReady()) build();
+      else bakedLoad().then(build, e => { console.error(e); window.__bootError?.('The game did not load.\nReload the page, or check your connection.'); });
     }));
   },
   // What a level's loading screen says: its name and description.

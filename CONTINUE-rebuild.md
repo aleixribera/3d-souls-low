@@ -1,5 +1,5 @@
 # CONTINUE: rebuild 3d-souls-low on Vite + TypeScript + Three r187 (3 modes: Story, Boss Rush, Open World)
-Updated 2026-12-07 19:20 by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-07 19:50 by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -87,10 +87,13 @@ Plan, in order (each step leaves main green):
   frame = alone.html + src/alone-frame.ts. Node tests moved (tests/classic.cjs for the old text-in-a-VM ones,
   tests/baked-data.cjs for meshes); node group 145/145. Docker image on the laptop passes tests/container-smoke.cjs
   (the factory sits beside server/node_modules so `three` resolves; /alone.html is served).
+- Lazy packs: the page fetches only the boot/title packs (src/game/baked/boot.js, from tools/baked-moments.cjs), the
+  rest behind the title; Game.loadingFirst and the Tutorial wait for them. Laptop cold load to first frame ~1.3 s,
+  throttled ~1.85 s (was 3.1-3.4 s): docs/perf/rebuild-stage7-lazy-packs.json. The production build needed
+  rolldown strictExecutionOrder (shared chunks with alone.html ran before the levels pushed themselves);
+  tests/built-browser.cjs guards it in CI.
 
 ## Next
-- Load each level's baked packs only when it is entered (today src/main.ts awaits all of them; 14 modules build
-  models at load, so those need their packs first or must build lazily).
 - Combat into `src/sim/combat/`, one rule at a time, each with a Node test, the src/game player/enemy calling it
   (Might is done): the bind table (src/game/input.js DEFAULT_ACTIONS, gamepad.js chords), counter windows (instant /
   perfect / multi), freeflow zip target pick (Player.flowPick, autoAim), stun + flurry, executions, Might Blast,

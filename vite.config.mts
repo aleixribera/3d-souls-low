@@ -22,6 +22,9 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: true,
     assetsInlineLimit: 0,
-    rolldownOptions: { input: { main: 'combat-arena-3d.html', alone: 'alone.html' } },
+    // The page and Boss Rush alone's frame share chunks of the game's modules. The game's modules depend on running in
+    // their import order (a level pushes itself into STORY_LEVELS before data/levels.js reads it), and without
+    // strictExecutionOrder a shared chunk's modules run before an entry's own.
+    rolldownOptions: { input: { main: 'combat-arena-3d.html', alone: 'alone.html' }, output: { strictExecutionOrder: true } },
   },
 });

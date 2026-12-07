@@ -1,0 +1,3 @@
+// The baked packs the game builds models from while it loads and on the title: the page fetches these before the
+// game starts and the rest behind the title (src/main.ts). Written by tools/baked-moments.cjs --write: do not edit.
+export const BAKED_BOOT = ["ash-bear","ash-legion","bone-archer","cataclysm-slabs","cinder-fox","colossus","ember-twin","ghost-bell","glass-mantis","great-wave","guardian","hound","ice-lotus","ink-crows","lancer-of-ash","lantern-spirit","mire-serpent","night-owl","phoenix","puppet-knight","ronin-shade","seven-founder","shade-clone","sky-blade","thunder-hawk","town-bits","young-pirate"];

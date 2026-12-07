@@ -42,8 +42,12 @@ are rebuilt into the core.
   `tools/music/make-music.py`. Blender models: `tools/blender/<name>.py` (`blender -b --factory-startup -P
   tools/blender/run_asset.py -- <stem> --export`), packed by `node tools/pack-baked.cjs <stem>` into binary packs
   `assets/baked/<stem>.bin` plus their index `src/game/baked/index.js` (format: `tools/baked-format.cjs`). The page
-  fetches the packs before the game loads (`src/game/baked/packs.js`); loading each level's packs only when it is
-  entered is next.
+  fetches the packs the boot and title build from (`src/game/baked/boot.js`) before the game starts and streams the
+  rest behind the title; `Game.loadingFirst` holds a level's card until they are in (`src/game/baked/packs.js`). A new
+  model built while the game loads or on the title: `node tools/baked-moments.cjs --write`. Test and `#dev` pages
+  load every pack first (`?lazy` keeps the players' order).
+- **Production build**: the page and `alone.html` share chunks; `vite.config.mts` keeps the modules' run order
+  (`strictExecutionOrder`). `tests/built-browser.cjs` boots the built page (after `npm run build`).
 
 ## Rules that keep it working
 
