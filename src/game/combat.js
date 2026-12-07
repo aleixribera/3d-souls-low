@@ -6,7 +6,7 @@ import { ES, PS } from './states.js';
 import { events } from './events.js';
 import { clampToWorld, gateBetween } from './character.js';
 import { late } from './late.js';
-import { Hitbox as SimHitbox, makeStrike as simStrike, counterOpen as simCounterOpen, bossCounterIn, strikeIn, dashOutlasts as simDashOutlasts } from '../sim/index.ts';
+import { Hitbox as SimHitbox, makeStrike as simStrike, counterOpen as simCounterOpen, bossCounterIn, strikeIn, dashOutlasts as simDashOutlasts, aheadInto as simAheadInto, blowLean, separatePair as simSeparatePair, separateBodies as simSeparateBodies } from '../sim/index.ts';
 // ============================================================================
 // 7. Hitbox helper
 // ============================================================================
@@ -281,48 +281,16 @@ function resolveTeamCombat(game) {
 // only the way it faces: a hound that had turned its back on the player still drew its lean 1.5 m into him, and its sim
 // body let it stand at 0.
 const OFF_BALANCE = [ES.PARRIED, ES.STAGGER, ES.RECOVER, ES.HURT];
-function aheadInto(body, tx, tz, d) {
-  const k = body.bodyAhead ? body.bodyAhead() : 0;
-  if (!(k > 0) || !(d > 1e-4)) return 0;
-  if (body.def && OFF_BALANCE.includes(body.state)) return k;
-  return k * Math.max(0, (Math.sin(body.yaw) * tx + Math.cos(body.yaw) * tz) / d);
-}
-// (pass 305, docs/combat-feel-2026-12-04.md) A blow's lean only stops the striker closing: a swing begun in contact slid
-// him back at 2 m/s, a hop at the moment of striking. It holds him where the step began (`px`, `pz`: Player.savePrev),
-// so a blow begun further off still stands off by the whole lean, and nothing is shoved out of reach.
-function blowLean(a, b, la, r) {
-  if (!(la > 0) || !a.leanShoves || !a.leanShoves() || a.px === undefined) return la;
-  return Math.max(0, Math.min(la, Math.hypot(a.px - b.x, a.pz - b.z) - r));
-}
-function separatePair(a, b, shareA) {
-  if (b.immovable || (b.def && b.def.rooted) || b.pinned > 0) shareA = 1; else if (a.immovable || (a.def && a.def.rooted) || a.pinned > 0) shareA = 0;   // a rooted phase (pass 50) and a pinned enemy (abilityPin) are not shoved
-  // (pass 453, Batman parity: bodies never overlap) a fallen foe is a corpse that the living give way to: it stays put and
-  // a live body (the player too) is moved clear of it; two corpses are left to lie as they fell.
-  const deadA = !a.alive(), deadB = !b.alive();
-  // (pass 463) a body that is not drawn blocks nobody: a GONE foe, a corpse past its death fade, a culled or buried foe (solidBody)
-  if (!(a.solidBody ? a.solidBody() : true) || !(b.solidBody ? b.solidBody() : true) || (deadA && deadB)) return;
-  if (deadA) { if (shareA === 1) return; shareA = 0; } else if (deadB) { if (shareA === 0) return; shareA = 1; }
-  if (Math.abs(a.y - b.y) >= Math.min(a.height, b.height)) return;
-  if (a.phasing) return;   // a flash step passes through (Player.flashMove)
-  if ((a.burrowed && a.burrowed()) || (b.burrowed && b.burrowed())) return;   // under the floor (a hit's `burrow`)
-  const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), r = (a.bodyRadius ?? a.radius) + (b.bodyRadius ?? b.radius);
-  const min = r + blowLean(a, b, aheadInto(a, -dx, -dz, d), r) + blowLean(b, a, aheadInto(b, dx, dz, d), r);
-  if (d >= min) return;
-  const nx = d > 1e-4 ? dx / d : Math.sin(b.yaw), nz = d > 1e-4 ? dz / d : Math.cos(b.yaw), push = min - d;
-  // (pass 436) a big shove (a foe landing on you) goes in steps no longer than a rail is thick, each one collided: in one
-  // jump it carried a body clean past a deck's rail into the sea (collideSolids only resolves an overlap)
-  const n = Math.max(1, Math.ceil(push * Math.max(shareA, 1 - shareA) / CONFIG.height.railThickness)), k = push / n;
-  for (let i = 0; i < n; i++) {
-    a.x += nx * k * shareA; a.z += nz * k * shareA; b.x -= nx * k * (1 - shareA); b.z -= nz * k * (1 - shareA);
-    clampToWorld(a); clampToWorld(b);
-  }
-}
-function separateBodies(p, enemies) {
-  for (let i = 0; i < enemies.length; i++) {
-    if (enemies[i].state !== ES.EXECUTED) separatePair(p, enemies[i], 0.85);   // held through a Finishing Blow: the striker steps through it
-    for (let j = i + 1; j < enemies.length; j++) separatePair(enemies[i], enemies[j], 0.5);
-  }
-}
+// src/sim/combat/bodies.ts; the world's walls (clampToWorld) keep each body in through a shove.
+let bodyTune = null;
+const bodyTuning = () => {
+  const t = CONFIG.height.railThickness;
+  if (!bodyTune || bodyTune.railThickness !== t) bodyTune = { railThickness: t, offBalance: OFF_BALANCE };
+  return bodyTune;
+};
+function aheadInto(body, tx, tz, d) { return simAheadInto(body, bodyTuning(), tx, tz, d); }
+function separatePair(a, b, shareA) { simSeparatePair(a, b, shareA, bodyTuning(), clampToWorld); }
+function separateBodies(p, enemies) { simSeparateBodies(p, enemies, bodyTuning(), clampToWorld, 0.85, ES.EXECUTED); }   // held through a Finishing Blow: the striker steps through it
 
-late.register({ get makeStrike() { return makeStrike; }, set makeStrike(v) { makeStrike = v; }, get hitPause() { return hitPause; }, set hitPause(v) { hitPause = v; }, get localPause() { return localPause; }, set localPause(v) { localPause = v; }, get Hitbox() { return SimHitbox; }, get counterOpen() { return counterOpen; }, set counterOpen(v) { counterOpen = v; }, get counterWide() { return counterWide; }, get parryTiming() { return parryTiming; }, set parryTiming(v) { parryTiming = v; }, get counterTarget() { return counterTarget; }, set counterTarget(v) { counterTarget = v; }, get blowKey() { return blowKey; }, get STANCE_STATES() { return STANCE_STATES; }, get canDeflectNow() { return canDeflectNow; }, get dashOutlasts() { return dashOutlasts; }, set dashOutlasts(v) { dashOutlasts = v; }, get perfectDodge() { return perfectDodge; }, set perfectDodge(v) { perfectDodge = v; }, get blowLanded() { return blowLanded; }, set blowLanded(v) { blowLanded = v; }, get deflectBlow() { return deflectBlow; }, set deflectBlow(v) { deflectBlow = v; }, get resolveCombat() { return resolveCombat; }, set resolveCombat(v) { resolveCombat = v; }, get isAreaHitbox() { return isAreaHitbox; }, set isAreaHitbox(v) { isAreaHitbox = v; }, get applyEnemyStrike() { return applyEnemyStrike; }, set applyEnemyStrike(v) { applyEnemyStrike = v; }, get resolveTeamCombat() { return resolveTeamCombat; }, set resolveTeamCombat(v) { resolveTeamCombat = v; }, get OFF_BALANCE() { return OFF_BALANCE; }, get aheadInto() { return aheadInto; }, set aheadInto(v) { aheadInto = v; }, get blowLean() { return blowLean; }, set blowLean(v) { blowLean = v; }, get separatePair() { return separatePair; }, set separatePair(v) { separatePair = v; }, get separateBodies() { return separateBodies; }, set separateBodies(v) { separateBodies = v; } });
+late.register({ get makeStrike() { return makeStrike; }, set makeStrike(v) { makeStrike = v; }, get hitPause() { return hitPause; }, set hitPause(v) { hitPause = v; }, get localPause() { return localPause; }, set localPause(v) { localPause = v; }, get Hitbox() { return SimHitbox; }, get counterOpen() { return counterOpen; }, set counterOpen(v) { counterOpen = v; }, get counterWide() { return counterWide; }, get parryTiming() { return parryTiming; }, set parryTiming(v) { parryTiming = v; }, get counterTarget() { return counterTarget; }, set counterTarget(v) { counterTarget = v; }, get blowKey() { return blowKey; }, get STANCE_STATES() { return STANCE_STATES; }, get canDeflectNow() { return canDeflectNow; }, get dashOutlasts() { return dashOutlasts; }, set dashOutlasts(v) { dashOutlasts = v; }, get perfectDodge() { return perfectDodge; }, set perfectDodge(v) { perfectDodge = v; }, get blowLanded() { return blowLanded; }, set blowLanded(v) { blowLanded = v; }, get deflectBlow() { return deflectBlow; }, set deflectBlow(v) { deflectBlow = v; }, get resolveCombat() { return resolveCombat; }, set resolveCombat(v) { resolveCombat = v; }, get isAreaHitbox() { return isAreaHitbox; }, set isAreaHitbox(v) { isAreaHitbox = v; }, get applyEnemyStrike() { return applyEnemyStrike; }, set applyEnemyStrike(v) { applyEnemyStrike = v; }, get resolveTeamCombat() { return resolveTeamCombat; }, set resolveTeamCombat(v) { resolveTeamCombat = v; }, get OFF_BALANCE() { return OFF_BALANCE; }, get aheadInto() { return aheadInto; }, set aheadInto(v) { aheadInto = v; }, get blowLean() { return blowLean; }, get separatePair() { return separatePair; }, set separatePair(v) { separatePair = v; }, get separateBodies() { return separateBodies; }, set separateBodies(v) { separateBodies = v; } });
 export { makeStrike, hitPause, localPause, SimHitbox as Hitbox, counterOpen, counterWide, parryTiming, counterTarget, blowKey, STANCE_STATES, canDeflectNow, dashOutlasts, perfectDodge, blowLanded, deflectBlow, resolveCombat, isAreaHitbox, applyEnemyStrike, resolveTeamCombat, OFF_BALANCE, aheadInto, blowLean, separatePair, separateBodies };

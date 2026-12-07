@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, rallyStep, rallyLanded, regenStep } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, rallyStep, rallyLanded, regenStep, separatePair, separateBodies } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -135,5 +135,24 @@ const assert = require('node:assert/strict');
   regenStep(r, { delay: 2, rate: 0.01 }, false, 1); assert.equal(r.hp, 51, 'then heals slowly');
   regenStep(r, { delay: 2, rate: 0.01 }, true, 1); assert.equal(r.regenCalm, 0, 'an attack breaks the calm');
   r.hp = 40; regenStep(r, { delay: 2, rate: 0.01 }, false, 1); assert.equal(r.regenCalm, 0, 'and so does a loss');
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks and healing passed.');
+
+  // --- Bodies never overlap: the player barely moves, a corpse stays put, a big shove goes in wall-checked steps.
+  const BT = { railThickness: 0.1, offBalance: ['parried', 'stagger', 'recover', 'hurt'] };
+  const B = (x, z, more = {}) => ({ x, y: 0, z, yaw: 0, radius: 0.5, height: 2, alive: () => true, ...more });
+  let keeps = 0; const keep = () => { keeps++; };
+  const pl = B(0, 0), fo = B(0, 0.6, { def: {} });
+  separatePair(pl, fo, 0.85, BT, keep);
+  assert.ok(Math.abs(Math.hypot(pl.x - fo.x, pl.z - fo.z) - 1) < 1e-9, 'pushed exactly apart');
+  assert.ok(Math.abs(pl.z + 0.34) < 1e-9 && Math.abs(fo.z - 0.66) < 1e-9, 'the player takes his share of the push');
+  assert.ok(keeps >= 2 * Math.ceil(0.4 * 0.85 / 0.1), 'in rail-thin steps, each kept inside the world');
+  const corpse = B(0, 0.6, { def: {}, alive: () => false }), liv = B(0, 0);
+  separatePair(liv, corpse, 0.85, BT, keep); assert.equal(corpse.z, 0.6, 'a corpse stays put');
+  const rooted = B(0, 0.6, { def: { rooted: true } }), q = B(0, 0);
+  separatePair(q, rooted, 0.5, BT, keep); assert.equal(rooted.z, 0.6, 'a rooted body is not shoved');
+  const lunging = B(0, 0, { bodyAhead: () => 0.4 }), front = B(0, 1.2, { def: {} });
+  separatePair(lunging, front, 0.5, BT, keep);
+  assert.ok(Math.hypot(front.x - lunging.x, front.z - lunging.z) >= 1.4 - 1e-9, 'a figure thrown ahead stands further off');
+  const held = B(0, 0.6, { def: {}, state: 'executed' }), striker = B(0, 0);
+  separateBodies(striker, [held], BT, keep, 0.85, 'executed'); assert.equal(held.z, 0.6, 'a foe held through a Finishing Blow is stepped through');
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing and body separation passed.');
 })().catch(e => { console.error(e); process.exit(1); });

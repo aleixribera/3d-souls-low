@@ -95,9 +95,9 @@ Plan, in order (each step leaves main green):
 
 ## Next
 - Combat into `src/sim/combat/`, one rule at a time, each with a Node test (tests/sim-combat.cjs), the src/game
-  player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker, target picks (findEnemies, zipTarget, autoAim), rally + regeneration.
-  Left: the bind table (src/game/input.js DEFAULT_ACTIONS, gamepad.js chords), stun + flurry, executions (src/game/finisher.js), Might Blast, attack signs,
-  body separation (combat.js separatePair). Then enemies/bosses as typed instances. Replace `late.X` uses with imports
+  player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker, target picks (findEnemies, zipTarget, autoAim), rally + regeneration, body separation.
+  Left: the bind table (src/game/input.js DEFAULT_ACTIONS, gamepad.js chords), stun + flurry, executions (src/game/finisher.js), Might Blast, attack signs.
+  Then enemies/bosses as typed instances. Replace `late.X` uses with imports
   as parts are rebuilt. Keep imported sim names out of module-level code in src/game (tools/body-check.cjs and
   tools/signal-map.cjs still run those files as plain scripts in a VM, tests/classic.cjs).
 - Showcase and title hitches on the laptop: the 250 ms texture upload in the showcase (pre-upload textures at load).
