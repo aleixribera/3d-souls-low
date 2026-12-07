@@ -140,7 +140,7 @@ const CONFIG = {
   // tilt and sensitivity 5 (the Options value scales them like the mouse). A flick switches lock-on target
   // when the right stick passes `flick` sideways after resting below `flickReset`. Menus repeat a held
   // direction after `menuDelay`, then every `menuRepeat` s.
-  gamepad: { deadzone: 0.2, trigger: 0.35, unlock: 0.9, unlockHold: 0.3,   // (pass 410) a right stick held past `unlock` for `unlockHold` s lets a lock go and turns the camera (a flick is quicker)
+  gamepad: { deadzone: 0.2, chordWindow: 0.1, trigger: 0.35, unlock: 0.9, unlockHold: 0.3,   // (pass 410) a right stick held past `unlock` for `unlockHold` s lets a lock go and turns the camera (a flick is quicker)
               lookYaw: 2.6, lookPitch: 1.4, flick: 0.75, flickReset: 0.35,
              menuStick: 0.6, menuDelay: 0.35, menuRepeat: 0.12,
              scroll: 900,               // a list's scroll at full right-stick tilt (px/s)
@@ -393,6 +393,11 @@ const CONFIG = {
   // (pass 458) `stun.brace`: s after its reel a stunned foe stays braced, a new stun glancing off it (Enemy.stunned); the
   // stun counts nothing toward the takedown and wins no health back (resolveCombat).
   combo: { keep: 2.4, finisherEvery: 4, far: 3.2, takedown: 8, stun: { time: 1.5, brace: 2.5 }, serverSlack: 2 },
+  // Might (pass 531, Shadow of War's Might meter): 0 to max. Built by landed blows (strike), counters and perfect dodges;
+  // spent whole on the Execution (F, Player.takedown) and the Might Blast (G, Player.mightBlast). Unused, it drains at
+  // decay a second after decayWait s with no gain; a blow taken costs hurt. blastRadius: the Might Blast's reach (m).
+  might: { max: 100, strike: 3, counter: 12, dodge: 10, hurt: 8, decayWait: 6, decay: 4, blastRadius: 6,
+    blastDamage: 14, blastPoise: 60, blastKnock: 7 },
   // Lanterns (pass 409, js/lanterns.js): a level's checkpoints. A zone's `lantern` ({ x, z, yaw }: where a death brings the
   // player back) has its post `ahead` m on along its yaw, on the way. (pass 458, Aleix 2026-12-06: no F: it lights by itself
   // once its zone is clear and the player walks up to it, Game.passLantern) it refills health and becomes the checkpoint,

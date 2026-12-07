@@ -176,6 +176,7 @@ function dashOutlasts(p, hb) {
 function perfectDodge(p, hb) {
   hb.dodged = true; hb.markHit(p);
   p.openCounter(CONFIG.player.counterTime, 'dodge', hb.owner);
+  p.gainMight(CONFIG.might.dodge);   // (pass 531) a perfect dodge fills Might
   if (hb.owner.dashedThroughBy) hb.owner.dashedThroughBy();   // a boss recovers longer from it (CONFIG.bossMove.dodged)
   const no = hb.owner.attackNo || 0;   // the number keys fill once an attack dodged, as the server counts it online
   if (p.dodgeGainBy !== hb.owner || p.dodgeGainNo !== no) { p.dodgeGainBy = hb.owner; p.dodgeGainNo = no; p.gainCharge(CONFIG.abilities.press.gain.dodge); }
@@ -273,7 +274,7 @@ function resolveCombat(game) {
       if (a && a.stringEnd) abilityReport(p, 'stringEnd', { enemy: e, strike });   // Ember Lick
       if (a && (a.id === PLAYER_DEF.moveset.dash.light || a.id === PLAYER_DEF.moveset.dash.heavy)) abilityReport(p, 'dashStrike', { enemy: e, strike });   // Petal Cut
     }
-    if (strike.riposte && !res.blocked) abilityReport(p, 'counter', { enemy: e });   // a counter landed (Pyre, Breaker's mark)
+    if (strike.riposte && !res.blocked) { abilityReport(p, 'counter', { enemy: e }); if (p.gainMight) p.gainMight(CONFIG.might.counter); }   // a counter landed (Pyre, Breaker's mark); (pass 531) and fills Might
     if (!net && e.cracks > cracks) abilityReport(p, 'crack', { enemy: e });   // Shatter Guard (online: the server sees the crack)
     if (res.opened) p.openCounter(CONFIG.parry.riposteTime, 'break', e);   // a stance broken, a wind-up faltered: open
     if (res.finisher) finisher.start(p, e);   // the counter on a guard cracked to the last (online: the server grants it)

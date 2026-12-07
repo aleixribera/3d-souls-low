@@ -2535,7 +2535,7 @@
   test('the keyboard way: no lesson, tip or help asks for the mouse; L counters (pass 408)', () => {
     const mouse = /mouse|LMB|RMB|click/i, D = DEFAULT_ACTIONS;
     expect.ok(D.counter[0] === 'KeyL' && ACTIONS.parry === ACTIONS.counter && D.attack.includes('KeyJ') && D.attack.includes('Mouse0') && D.counter.includes('Mouse2')
-      && D.stun.includes('KeyE') && D.stun.includes('Mouse1') && !bound('lock') && !bound('heavy') && !bound('block'),
+      && D.stun.includes('KeyE') && !bound('lock') && !bound('heavy') && !bound('block'),
       'the keys of the Inputs table (the mouse buttons beside them); lock-on, heavy and block on no key');
     input.use('keyboard');
     withLessons(() => {
@@ -2570,16 +2570,16 @@
   });
   test('Controls: the laptop layout, and a key moved in Controls (swaps, spares, refusals, saved)', () => {
     const has = (a, c) => ACTIONS[a].includes(c);
-    expect.ok(has('roll', 'ShiftLeft') && has('jump', 'Space') && has('light', 'KeyJ') && has('counter', 'KeyL') && has('parry', 'KeyL')
-      && has('stun', 'KeyE') && has('rest', 'KeyF') && has('talk', 'KeyF') && has('interact', 'KeyF') && has('recenter', 'KeyI'), 'Shift, Space, J, L, E, F, I (pass 410)');
-    expect.ok(!['KeyK', 'KeyQ', 'Tab', 'KeyU', 'KeyO'].some(c => GAME_CODES.has(c)), 'K, Q, Tab, U and O are free');
+    expect.ok(has('dodge', 'Space') && has('roll', 'Space') && has('jump', 'KeyQ') && has('light', 'KeyJ') && has('counter', 'KeyL') && has('parry', 'KeyL')
+      && has('stun', 'KeyE') && has('execute', 'KeyF') && has('blast', 'KeyG') && has('rest', 'KeyT') && has('talk', 'KeyT') && has('interact', 'KeyT') && has('recenter', 'KeyI'), 'Space, J, L, E, F, G, Q, T, I (pass 531: the Shadow of War keys)');
+    expect.ok(!['KeyK', 'Tab', 'KeyU', 'KeyO'].some(c => GAME_CODES.has(c)) && GAME_CODES.has('ShiftLeft'), 'K, Tab, U and O are free; Shift is the ground execution modifier');
     expect.ok([1, 2, 3, 4].every(n => has(`ability${n}`, `Digit${n}`)), 'the number row holds the four ability keys');
-    expect.ok(!GAME_CODES.has('KeyC') && !GAME_CODES.has('KeyG'), 'the old block and flask keys are gone');
+    expect.ok(!GAME_CODES.has('KeyC'), 'the old block key is gone');
     try {
       expect.ok(bindKey('roll', 'KeyX') && has('roll', 'KeyX') && !has('roll', 'ShiftLeft') && GAME_CODES.has('KeyX'), `X dodges (${ACTIONS.roll})`);
       const p = trainingAt(null); tap('KeyX'); sim.step();
       expect.ok(p.state === PS.ROLL, `X pressed: a dodge (${p.state})`);
-      expect.ok(bindKey('jump', 'KeyX') && has('jump', 'KeyX') && has('roll', 'Space') && !has('roll', 'KeyX'), 'a held key swaps over');
+      expect.ok(bindKey('jump', 'KeyX') && has('jump', 'KeyX') && has('roll', 'KeyQ') && !has('roll', 'KeyX'), 'a held key swaps over (the jump key goes to dodge)');
       expect.ok(bindKey('stun', 'ArrowUp') && has('stun', 'ArrowUp') && !has('up', 'ArrowUp') && has('up', 'KeyW'), 'a spare taken leaves its action');
       expect.ok(bindKey('block', 'KeyK') && ACTIONS.counter[0] === 'KeyK' && has('parry', 'KeyK') && !has('parry', 'KeyL'), 'the counter key moves (its old name follows)');
       expect.ok(!bindKey('light', 'Escape') && !bindKey('light', 'KeyR') && !bindKey('light', 'F1') && !bindKey('light', 'ControlLeft'), 'Esc, R, F1 and Ctrl stay the game\'s');
@@ -2599,9 +2599,9 @@
       const rows = [...document.querySelectorAll('#menuSide .menu-binds .bind')];
       expect.ok(rows.length === BIND_SLOTS.length, `${rows.length} rows`);
       const row = rows.find(b => b.querySelector('.n').textContent === 'Dodge'), v = () => row.querySelector('.v').textContent;
-      expect.ok(v() === 'Shift', `Dodge: ${v()}`);
+      expect.ok(v() === 'Space', `Dodge: ${v()}`);
       row.click(); expect.ok(v() === 'Press a key', `waiting: ${v()}`);
-      key('KeyR'); expect.ok(v() === 'Another key' && has_('roll', 'ShiftLeft'), `R refused: ${v()}`);
+      key('KeyR'); expect.ok(v() === 'Another key' && has_('roll', 'Space'), `R refused: ${v()}`);
       key('KeyX'); expect.ok(v() === 'X' && ACTIONS.roll.includes('KeyX'), `X: ${v()}`);
       row.click(); key('Enter'); expect.ok(v() === 'X' && !Game.rebinding, `Enter again lets the row be (${v()})`);
       row.click(); key('Escape');
@@ -2625,7 +2625,7 @@
   // gone, and an ordinary foe never takes it.
   test('Freeflow: no lock-on keys; a boss fight frames the boss by itself, an ordinary foe never', () => {
     expect.ok(!('lock' in ACTIONS) && !('switchTarget' in ACTIONS), 'no lock or switch action');
-    expect.ok(!Object.values(ACTIONS).some(c => c.includes('KeyQ') || c.includes('Tab') || c.includes('KeyK')), 'Q, Tab and K take nothing');
+    expect.ok(!Object.values(ACTIONS).some(c => c.includes('Tab') || c.includes('KeyK')), 'Tab and K take nothing');
     Game.startFight('pillagerCaptain'); sim.begin();
     const e = Game.enemies.find(x => x.isBoss());
     sim.until(() => Game.lock === e, 3);
@@ -3760,10 +3760,10 @@
       until('PadDown', 'Controls'); press('PadA');
       const binding = name => { const row = [...document.querySelectorAll('#menuSide .menu-binds .bind')].find(r => r.querySelector('.n').textContent === name); return row && row.querySelector('.v').textContent; };
       const fixed = name => { const row = [...document.querySelectorAll('#menuSide .menu-controls div')].find(r => r.firstChild.textContent === name); return row && row.lastChild.textContent; };
-      expect.ok(Game.screen === 'controls' && on() === 'Back' && binding('Dodge') === '◯' && binding('Attack') === '☐',
+      expect.ok(Game.screen === 'controls' && on() === 'Back' && binding('Dodge') === '✕' && binding('Attack') === '☐',
         `Controls lists the pad's buttons, starting on Back (${Game.screen}, ${on()}: Dodge ${binding('Dodge')}, Attack ${binding('Attack')})`);
-      expect.ok(binding('Counter') === '△' && binding('Stun') === 'R2' && binding('Interact') === 'R1' && !fixed('Help'), `the Batman layout, F1 left out (${binding('Counter')}, ${binding('Stun')}, ${binding('Interact')})`);
-      input.use('keyboard'); expect.ok(binding('Dodge') === 'Shift' && binding('Counter') === 'L / RMB' && fixed('Help') === 'F1', `the keys after a key press (${binding('Dodge')}, ${binding('Counter')})`);
+      expect.ok(binding('Counter') === '△' && binding('Stun') === '◯' && binding('Interact') === 'R1' && !fixed('Help'), `the Batman layout, F1 left out (${binding('Counter')}, ${binding('Stun')}, ${binding('Interact')})`);
+      input.use('keyboard'); expect.ok(binding('Dodge') === 'Space' && binding('Counter') === 'L / RMB' && fixed('Help') === 'F1', `the keys after a key press (${binding('Dodge')}, ${binding('Counter')})`);
       input.use('pad');
       press('PadB'); expect.ok(Game.screen === 'more', 'B leaves Controls for More');
       until('PadDown', 'Changelog'); press('PadA');

@@ -76,6 +76,8 @@ class Player {
     // last takedown spent (`comboSpent`), plain strikes since the last finisher (`flowSince`), the moves picked lately
     // (`flowLast`, so the next one differs) and the picks' own seed (the same presses pick the same moves).
     this.combo = 0; this.comboIdle = 0; this.comboSpent = 0; this.flowSince = 0; this.flowLast = []; this.flowSeed = 420;
+    // Might (pass 531, CONFIG.might): the meter (0 to max), and s since it last rose (`mightIdle`, which drains it after decayWait).
+    this.might = 0; this.mightIdle = 0;
     this.savePrev();
   }
   // Story's permanent abilities (pass 513, STORY_ABILITIES): their `mods` added to this body's kit. Story only (Game.spawnPlayer
@@ -282,6 +284,7 @@ class Player {
   comboLanded(e) {
     if (!this.alive()) return;
     this.combo++; this.comboIdle = 0;
+    this.gainMight(CONFIG.might.strike);
     events.emit('combo', { player: this, n: this.combo, enemy: e, ready: this.takedownReady() });
   }
   // The combo is lost: a blow taken (`hit`), nothing landed for CONFIG.combo.keep s (`time`), a death or a rest.
@@ -291,7 +294,38 @@ class Player {
   }
   // Blows landed since the last takedown, toward the next (CONFIG.combo.takedown).
   comboToward() { return Math.max(0, this.combo - this.comboSpent); }
-  takedownReady() { return this.comboToward() >= CONFIG.combo.takedown; }
+  takedownReady() { return this.mightFull(); }   // Shadow of War: the Execution needs a full Might meter (pass 531)
+  // Might (pass 531, CONFIG.might): the meter rises on landed blows, counters, perfect dodges and blows taken; it drains
+  // once `decayWait` s pass with no gain. A full meter is spent whole on the Execution (F) or the Might Blast (G).
+  mightFull() { return this.might >= CONFIG.might.max; }
+  gainMight(n) {
+    if (!(n > 0) || !this.alive()) return;
+    const was = this.mightFull();
+    this.might = Math.min(CONFIG.might.max, this.might + n); this.mightIdle = 0;
+    events.emit('might', { player: this, n: this.might });
+    if (!was && this.mightFull()) events.emit('mightFull', { player: this });
+  }
+  mightStep(dt) {
+    if (!(this.might > 0)) return;
+    this.mightIdle += dt;
+    if (this.mightIdle > CONFIG.might.decayWait) this.might = Math.max(0, this.might - CONFIG.might.decay * dt);
+  }
+  // The Might Blast (G, full Might): a shockwave round the body that stuns every foe in `blastRadius` m, and spends the meter.
+  // Online the blast is local only for now (the server does not check it yet).
+  mightBlast(enemies) {
+    if (!this.mightFull() || !this.alive()) return false;
+    const M = CONFIG.might;
+    this.might = 0; this.mightIdle = 0;
+    events.emit('mightBlast', { player: this });
+    for (const e of enemies || []) {
+      if (!e.alive() || e.training || e.invulnerable() || e.state === ES.EXECUTED || e.npc) continue;
+      if (Math.abs((e.y || 0) - this.y) > CONFIG.player.zip.levelGap) continue;
+      if (Math.hypot(e.x - this.x, e.z - this.z) - (e.radius || 0) > M.blastRadius) continue;
+      const strike = makeStrike({ id: 'mightBlast', damage: M.blastDamage, poise: M.blastPoise, knock: M.blastKnock, stun: true });
+      e.takeHit(strike, this);
+    }
+    return true;
+  }
   // A step of the combo's clock: it holds through a blow under way or a takedown, then breaks after `keep` s with none landed.
   comboStep(dt) {
     if (!(this.combo > 0)) return;
@@ -345,7 +379,7 @@ class Player {
   // The takedown (pass 420): the Finishing Blow on `e` (js/finisher.js), a crowd foe downed by it; it spends the combo's
   // count toward the next. Online the server checks the claim and grants it (Simulation.takedown).
   takedown(e) {
-    this.comboSpent = this.combo; this.buffer = null;
+    this.comboSpent = this.combo; this.might = 0; this.mightIdle = 0; this.buffer = null;
     events.emit('takedown', { player: this, enemy: e });
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) { multiplayer.takedown(e); return; }
     finisher.start(this, e, { takedown: true });
@@ -706,7 +740,6 @@ class Player {
   // An attack key pressed (or kept in the buffer) now: the stun key with the combo ready is the takedown; else the blow it
   // picks. True when a blow started here (a takedown online waits for the server's grant).
   pressAttack(action, mv, face, enemies) {
-    if (action === 'stun') { const e = this.takedownTarget(mv, enemies); if (e) { this.takedown(e); return false; } }
     this.startAttack(this.nextAttack(action, mv, enemies), mv, face, enemies);
     return true;
   }
@@ -777,6 +810,10 @@ class Player {
     for (const [id, item] of Object.entries(ITEMS)) {
       if (this.item(id).count > 0 && this.ctl.consume(item.action)) { this.useItem(id); return true; }
     }
+    // Shadow of War's keys (pass 531): F Execution and Shift+J ground execution spend a full Might on the foe in reach;
+    // G Might Blast spends it on the foes round the body.
+    if (this.ctl.consume('execute') || this.ctl.consume('groundExec')) { const e = this.takedownTarget(mv, enemies); if (e) { this.takedown(e); return true; } }
+    if (this.ctl.consume('blast') && this.mightBlast(enemies)) return true;
     if (this.ctl.consume('jump')) { this.vy = C.jumpVelocity; this.setState(PS.JUMP); this.tookOff(enemies); return true; }
     if (this.ctl.isHeld('block') && this.ctl !== (typeof input !== 'undefined' ? input : null)) { this.setState(PS.BLOCK); return true; }   // (pass 408) a bot's held guard; the player's L only counters
     return false;
@@ -890,6 +927,7 @@ class Player {
     this.regenStep(dt);
     this.rallyStep(dt);
     this.comboStep(dt);
+    this.mightStep(dt);
     if (this.rewind && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.rewindStep(dt); return; }   // Hourglass's glide: nothing else moves the body
     if (this.trail) this.trailStep(dt);
     if (this.blink && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.blinkStep(dt); return; }   // Counterstep's step: nothing else moves the body
@@ -1238,7 +1276,7 @@ class Player {
   die() {
     if (this.exec) finisher.abandon(this); if (this.held) this.releaseHold(false); this.blink = null; this.rewind = null; this.dive = null;
     if (this.trail) { this.trail.n = 0; this.trail.acc = 0; }   // Hourglass never reaches back past a death
-    this.hp = 0; this.hitbox = null; this.climb = null; this.breakCombo('death'); this.setState(PS.DEAD);
+    this.hp = 0; this.hitbox = null; this.climb = null; this.breakCombo('death'); this.might = 0; this.mightIdle = 0; this.setState(PS.DEAD);
   }
   // After moving: death in a pit, or damage from a hard landing (a brief stumble if it doesn't kill).
   checkFall() {
@@ -1366,7 +1404,7 @@ class Player {
     this.hp = saved ? Math.min(this.hp, floor) : Math.max(0, this.hp - damage);
     if (last) { this.hitbox = null; this.execGrace = Math.max(this.execGrace, LC.grace); this.stunTime = C.staggerTime; this.setState(PS.STAGGER);
       events.emit('lastChance', { body: this, enemy: foe }); this.breakCombo('hit'); return { blocked: false, saved: true, lastChance: true }; }
-    if (!blocked && damage > 0) this.breakCombo('hit');   // (pass 420) a blow taken breaks the combo
+    if (!blocked && damage > 0) { this.breakCombo('hit'); this.gainMight(CONFIG.might.hurt); }   // (pass 420) a blow taken breaks the combo; (pass 531) and fills Might
     if (saved) events.emit('abilityPerk', { body: this, perk: 'press/undying', saved: true });
     if (damage > 0) this.root = 0;   // a blow taken ends a held strike (js/abilities.js ends its thrusts too)
     if (this.state === PS.HELD) {   // already in a grip: the blow hurts, but nothing throws you out of it

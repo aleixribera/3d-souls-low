@@ -127,11 +127,11 @@ const COURSE_STEPS = [
   // The combo's takedown (pass 420: blows landed fill the combo; with it full the stun key takes a foe down, healing a
   // chunk) on the first real foe, a dock thug ashore: he fights back blue and red, so the combo is built as in a crowd.
   // Opens on a wound, so the takedown's heal shows on the bar. Done as his takedown's cuts land (`finisher`).
-  { id: 'takedown', title: 'TAKEDOWN', keys: ['attack', 'stun'], foe: true, hurt: COURSE_WOUND, text: () => 'Land blows on the thug to fill the combo, then Stun to take him down and heal.',
+  { id: 'takedown', title: 'TAKEDOWN', keys: ['attack', 'execute'], foe: true, hurt: COURSE_WOUND, text: () => 'Land blows on the thug to fill Might, then Execution (F) to take him down and heal.',
     on: (type, d, t, g) => type === 'finisher' && courseBy(d, g) && !!d.takedown,
     check: (g, t) => {
       const ready = g.player.takedownReady();
-      if (ready && !t.flags.ready) t.hint = 'Combo full: Stun now';
+      if (ready && !t.flags.ready) t.hint = 'Might full: Execution now';
       t.flags.ready = ready;
       return false;
     } },

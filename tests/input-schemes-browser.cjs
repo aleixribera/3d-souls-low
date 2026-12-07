@@ -191,16 +191,16 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     const key = code => async () => { await page.keyboard.down(code); await frames(3); await page.keyboard.up(code); };
     await act('J attacks', key('KeyJ'), { state: PS_ATTACK() });
     await act('L counters', key('KeyL'), { event: COUNTER_EVENTS });
-    await act('Shift dodges', key('ShiftLeft'), { state: 'roll' });
-    await act('Space jumps', key('Space'), { state: 'jump' });
+    await act('Space dodges', key('Space'), { state: 'roll' });
+    await act('Q jumps', key('KeyQ'), { state: 'jump' });
     await act('E stuns', async () => { await page.keyboard.down('KeyE'); await frames(2); await page.keyboard.up('KeyE'); }, { state: PS_ATTACK() });   // (pass 420) the stun is a blow
-    await act('F interacts', async () => { await page.keyboard.down('KeyF'); const r = await buffered('interact'); await page.keyboard.up('KeyF'); return r; }, {});
+    await act('T interacts', async () => { await page.keyboard.down('KeyT'); const r = await buffered('interact'); await page.keyboard.up('KeyT'); return r; }, {});
     // (the lock a foe's first sight still takes goes with the freeflow camera; here it is let go as Q did)
     await page.evaluate(() => { Game.setLock(null); Game.retarget = false; Game.cam.yaw = Game.player.yaw + 1.2; });
     await key('KeyI')(); await gameWait(1.5);
     b = await page.evaluate(() => Math.abs(angDiff(Game.player.yaw, Game.cam.yaw)));
     check(b < 0.15, `I brings the camera behind (${b.toFixed(2)} rad off his back)`);
-    await tips('keyboard', ['Attackj', 'Counterl', 'DodgeShift', 'JumpSpace', 'Stune']);
+    await tips('keyboard', ['Attackj', 'Counterl', 'DodgeSpace', 'Jumpq', 'Stune']);
 
     // ---- keyboard and mouse ----
     console.log('-- keyboard and mouse');
@@ -216,15 +216,14 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     check(lock.held && lock.fake && lock.webdriver && lock.mode === 'play', `the click takes the page's own pointer lock, never the real one (${JSON.stringify(lock)})`);
     await act('LMB attacks', click(0), { state: PS_ATTACK() });
     await act('RMB counters', click(2), { event: COUNTER_EVENTS });
-    await act('Middle button stuns', async () => { await mouse('mousedown', 1); await frames(2); await mouse('mouseup', 1); }, { state: PS_ATTACK() });
-    await act('Shift dodges', key('ShiftLeft'), { state: 'roll' });
-    await act('Space jumps', key('Space'), { state: 'jump' });
+    await act('Space dodges', key('Space'), { state: 'roll' });
+    await act('Q jumps', key('KeyQ'), { state: 'jump' });
     check(await page.evaluate(() => input.device) === 'mouse', 'walking and dodging on the keys keeps the mouse\'s prompts');
     a = await pos();
     for (let i = 0; i < 10; i++) { await mouse('mousemove', 0, { movementX: 60, movementY: 0 }); await frames(1); }
     b = await pos();
     check(Math.abs(angDiff(a.yaw, b.yaw)) > 0.2 && !(await page.evaluate(() => Game.lock)), `the mouse turns the camera (${angDiffN(a.yaw, b.yaw).toFixed(2)} rad), any lock let go`);
-    await tips('mouse', ['AttackLMB', 'CounterRMB', 'Stune', 'DodgeShift']);   // (pass 453) E taught, the middle button not
+    await tips('mouse', ['AttackLMB', 'CounterRMB', 'Stune', 'DodgeSpace']);   // (pass 453) E taught, the middle button not
     await restsAndEasesBack('mouse', async () => { for (let i = 0; i < 6; i++) { await mouse('mousemove', 0, { movementX: -60, movementY: 0 }); await frames(1); } });
     await page.evaluate(() => document.exitPointerLock());
     // leaving the lock pauses, as Escape does, once the browser reports it; then play resumes
@@ -251,9 +250,8 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     await act('X attacks', pad('x'), { state: PS_ATTACK() });
     // (pass 453) the counter is instant: a press on a blue sign lands it ('parry'); with no sign it only arms ('deflectPress')
     await act('Y counters', pad('y'), { event: COUNTER_EVENTS });
-    await act('B dodges', pad('b'), { state: 'roll' });
-    await act('A jumps', pad('a'), { state: 'jump' });
-    await act('RT stuns', async () => { await btn(PAD.rt, true); await frames(4); await btn(PAD.rt, false); }, { state: PS_ATTACK() });
+    await act('A dodges', pad('a'), { state: 'roll' });
+    await act('B stuns', pad('b'), { state: PS_ATTACK() });
     await act('RB interacts', async () => { await btn(PAD.rb, true); const r = await arrives('interact'); await btn(PAD.rb, false); return r; }, {});
     await page.evaluate(() => { Game.cam.yaw = Game.player.yaw + 1.2; });
     await pad('r3')(); await gameWait(1.5);
@@ -263,7 +261,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     await axes([0, 0, 1, 0]); await gameWait(0.4);
     b = await pos();
     check(Math.abs(angDiff(a.yaw, b.yaw)) > 0.2, `the right stick turns the camera (${angDiffN(a.yaw, b.yaw).toFixed(2)} rad)`);
-    await tips('pad', ['AttackX', 'CounterY', 'DodgeB', 'JumpA', 'StunRT']);
+    await tips('pad', ['AttackX', 'CounterY', 'DodgeA', 'StunB']);
     await restsAndEasesBack('pad', async () => { await axes([0, 0, -1, 0]); await gameWait(0.3); await axes([0, 0, 0, 0]); await frames(2); });
     check(!errors.length, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   } finally {

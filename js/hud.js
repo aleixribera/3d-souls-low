@@ -53,6 +53,7 @@ const hud = {
     const basics = [   // the device used last: keys, the mouse's buttons, or the pad's (pass 410, docs/combat-freeflow.md "Inputs")
       ['Attack', keyBind('attack')], ['Counter', keyBind('counter')], ['Dodge', keyBind('dodge')],
       ['Jump', keyBind('jump')], ['Stun', keyBind('stun')],
+      ['Execution', keyBind('execute')], ['Might Blast', keyBind('blast')],
     ];
     for (const [label, binding] of basics) {
       const row = document.createElement('div'), name = document.createElement('span'), key = document.createElement('span');
@@ -159,29 +160,37 @@ const hud = {
     }
   },
   // The combo (pass 420, CONFIG.combo; js/player.js comboLanded): the count from the second blow, a bump on each new one
-  // (none with reduced motion), the meter toward the takedown, and once it is full the stun key's takedown named. A broken
-  // combo keeps its last count, reddened, while it fades. Written only when something changes.
+  // (none with reduced motion). A broken combo keeps its last count, reddened, while it fades. Written only when something changes.
   syncCombo(p) {
     if (!this.comboEl) {
-      this.comboEl = $('pCombo'); this.comboN = $('pComboN'); this.comboFill = $('pComboFill'); this.comboKey = $('pComboKey');
-      this.comboShown = -1; this.comboReady = null; this.comboOn = null; this.comboKeyText = ''; this.comboKeyAt = 0; this.comboDevice = null;
+      this.comboEl = $('pCombo'); this.comboN = $('pComboN');
+      this.comboShown = -1; this.comboOn = null;
     }
     const n = p.alive() ? p.combo : 0, on = n >= 2;
     if (on !== this.comboOn) { this.comboOn = on; this.comboEl.classList.toggle('on', on); this.comboEl.classList.toggle('broken', !on && this.comboShown >= 2); }
     if (on && n !== this.comboShown) {
       this.comboN.textContent = n;
       if (n > this.comboShown && !reducedMotion()) { this.comboN.classList.remove('bump'); void this.comboN.offsetWidth; this.comboN.classList.add('bump'); }
-      this.comboFill.style.width = Math.min(1, p.comboToward() / CONFIG.combo.takedown) * 100 + '%';
     }
     if (on) this.comboShown = n;
-    // (pass 438) the takedown named only with a foe it can take at hand: a full combo as the last foe falls is the plain stun
-    const ready = on && p.takedownInReach(Game.enemies);
-    if (ready !== this.comboReady) { this.comboReady = ready; this.comboEl.classList.toggle('ready', ready); }
-    if (ready && (input.device !== this.comboDevice || this.clock >= this.comboKeyAt)) {   // the key's label as the ability keys': on a device change, else once a second
-      this.comboDevice = input.device; this.comboKeyAt = this.clock + 1;
-      const code = usingPad() ? ACTIONS.stun.find(isPadCode) : (usingMouse() && mouseCode('stun')) || ACTIONS.stun.find(isKeyCode);
+  },
+  // Might (pass 531, CONFIG.might; js/player.js gainMight): the meter under the combo, full gold and glowing when it can be spent
+  // on the Execution (F) or the Might Blast (G). The Execution is named with its key only with a foe in reach to take. Written only on change.
+  syncMight(p) {
+    if (!this.mightEl) {
+      this.mightEl = $('pMight'); this.mightFill = $('pMightFill'); this.mightKey = $('pMightKey');
+      this.mightShown = -1; this.mightWasFull = null; this.mightReady = null; this.mightKeyText = ''; this.mightKeyAt = 0; this.mightDevice = null;
+    }
+    const v = p.alive() ? p.might : 0, full = p.mightFull();
+    if (v !== this.mightShown) { this.mightShown = v; this.mightFill.style.width = Math.min(1, v / CONFIG.might.max) * 100 + '%'; }
+    if (full !== this.mightWasFull) { this.mightWasFull = full; this.mightEl.classList.toggle('full', full); }
+    const ready = full && p.takedownInReach(Game.enemies);
+    if (ready !== this.mightReady) { this.mightReady = ready; this.mightEl.classList.toggle('ready', ready); }
+    if (ready && (input.device !== this.mightDevice || this.clock >= this.mightKeyAt)) {   // the key's label as the ability keys': on a device change, else once a second
+      this.mightDevice = input.device; this.mightKeyAt = this.clock + 1;
+      const code = usingPad() ? ACTIONS.execute.find(isPadCode) : (usingMouse() && mouseCode('execute')) || ACTIONS.execute.find(isKeyCode);
       const k = keyLabel(code);
-      if (k !== this.comboKeyText) { this.comboKeyText = k; this.comboKey.textContent = k; }
+      if (k !== this.mightKeyText) { this.mightKeyText = k; this.mightKey.textContent = k; }
     }
   },
   // The number keys (pass 87): one square per key, bottom centre (pass 96, Aleix), shown once any key holds an ability. A held one shows
@@ -414,6 +423,7 @@ const hud = {
     this.syncDashes(p);
     this.syncAbilityKeys(p);
     this.syncCombo(p);
+    this.syncMight(p);
 
     // Screen edge: a steady red at low health, beating with the heart; a flare when a blow lands.
     // Reduced motion (js/visuals.js): the low-health edge holds steady and the hurt flare is softer.

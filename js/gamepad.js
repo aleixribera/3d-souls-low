@@ -9,6 +9,9 @@
 // buttons are the Batman / Shadow of War layout (js/input.js DEFAULT_ACTIONS); in menus the D-pad or left stick moves,
 // A confirms, B goes back.
 // Button indices of the standard mapping.
+// The chords (pass 531): the code each pair of buttons makes, and the buttons that can start one.
+const PAD_CHORDS = { 'PadY+PadB': ['PadY', 'PadB'], 'PadX+PadA': ['PadX', 'PadA'], 'PadRT+PadX': ['PadRT', 'PadX'] };
+const PAD_CHORDS_BUTTONS = new Set(Object.values(PAD_CHORDS).flat());
 const PAD_BUTTONS = ['PadA', 'PadB', 'PadX', 'PadY', 'PadLB', 'PadRB', 'PadLT', 'PadRT', 'PadBack', 'PadStart',
                      'PadL3', 'PadR3', 'PadUp', 'PadDown', 'PadLeft', 'PadRight'];
 const gamepad = {
@@ -93,16 +96,39 @@ const gamepad = {
     if (typeof multiplayer !== 'undefined' && multiplayer.abilityPad(pressed)) return;
     if (typeof multiplayer !== 'undefined' && multiplayer.spectatorPad(pressed)) return;
     if (typeof abilityLab !== 'undefined' && abilityLab.pad(pressed, dt)) return;   // the ability grounds' list
-    if (Game.mode === 'play') this.playInput(pressed, dt);
+    if (Game.mode === 'play') this.playInput(pressed, dt, released);
     else this.menuInput(pressed, dt);
   },
   // Nothing connected (or unplugged): let go of everything the pad was holding.
   release() {
     for (const c of this.down) input.up(c);
+    for (const ch of new Set((this.chorded || new Map()).values())) input.up(ch);
+    if (this.pending) this.pending.clear();
+    if (this.chorded) this.chorded.clear();
     this.down.clear(); this.move = { x: 0, y: 0 }; this.look = { x: 0, y: 0 };
     this.menuDir = null; this.menuTimer = 0; this.flickArmed = true;
   },
-  playInput(pressed, dt) {
+  // Chords (pass 531, Shadow of War's Y+B execution, X+A Might Blast, RT+X ground execution): two buttons held together
+  // are one action, the code 'PadY+PadB'. A chord button pressed alone waits CONFIG.gamepad.chordWindow s for its partner
+  // (`pending`), then acts alone; a chord ends when either button comes up (`chorded`: each button -> the chord's code).
+  // Returns the pressed buttons that act alone this poll.
+  chords(pressed, released, dt) {
+    const P = this.pending || (this.pending = new Map()), C = this.chorded || (this.chorded = new Map()), out = [];
+    for (const c of released) {
+      if (C.has(c)) { const ch = C.get(c); input.up(ch); for (const b of PAD_CHORDS[ch]) C.delete(b); }
+      else if (P.has(c)) { P.delete(c); out.push(c); }   // a quick tap: pressed and let go inside the window
+    }
+    for (const [c, t] of P) { if (t + dt >= CONFIG.gamepad.chordWindow) { P.delete(c); out.push(c); } else P.set(c, t + dt); }
+    for (const c of pressed) {
+      const hit = Object.keys(PAD_CHORDS).find(ch => PAD_CHORDS[ch].includes(c) && P.has(PAD_CHORDS[ch].find(b => b !== c)));
+      if (hit) { const other = PAD_CHORDS[hit].find(b => b !== c); P.delete(other); C.set(c, hit); C.set(other, hit); input.down(hit); }
+      else if (PAD_CHORDS_BUTTONS.has(c)) P.set(c, 0);
+      else out.push(c);
+    }
+    return out;
+  },
+  playInput(pressed, dt, released) {
+    pressed = this.chords(pressed, released, dt);
     for (const c of pressed) {
       if (c === SYSTEM_PAD.pause) Game.pause(false);
       else if (c === SYSTEM_PAD.restart) Game.requestRestart();

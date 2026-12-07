@@ -98,7 +98,7 @@ function swing(p, action, mv = null) {
   assert.equal(e.takeHit(light, p).blocked, undefined, 'reeling, the cut lands');
 }
 
-// 3. The key: E alone is the stun; with the combo ready it is the takedown, which downs a crowd foe and heals.
+// 3. The keys (pass 531, Shadow of War): E is always the stun, even with Might full; with Might full F (Execution) is the takedown, which downs a crowd foe and heals.
 {
   sim.start('arena', 'hollow', Array(3).fill('hollow'));
   const crowd = sim.inspect().Game.enemies; crowd.forEach(still);
@@ -108,14 +108,17 @@ function swing(p, action, mv = null) {
   pressed.add('stun'); p.update(dt, toward, crowd, null);
   assert.equal(p.state, PS.ATTACK, 'E alone swings the stun'); assert.equal(p.attack.id, 'stun');
   p.setState(PS.IDLE);
-  p.combo = K.takedown; p.hp = p.maxHp / 2;
-  const hp0 = p.hp;
+  p.combo = K.takedown; p.might = CONFIG.might.max; p.hp = p.maxHp / 2;
   pressed.add('stun'); p.update(dt, toward, crowd, null);
-  assert.equal(p.state, PS.EXECUTE, 'with the combo ready, E is the takedown');
+  assert.equal(p.state, PS.ATTACK, 'with Might full, E is still the stun');
+  assert.equal(p.attack.id, 'stun'); p.setState(PS.IDLE);
+  const hp0 = p.hp;
+  pressed.add('execute'); p.update(dt, toward, crowd, null);
+  assert.equal(p.state, PS.EXECUTE, 'with Might full, F is the takedown');
   for (let i = 0; i < 300 && p.state === PS.EXECUTE; i++) p.update(dt, toward, crowd, null);
   assert.ok(!e.alive(), 'the takedown downs the crowd foe');
   assert.ok(p.hp >= hp0 + p.maxHp * CONFIG.finisher.heal - 1e-6, 'and heals a chunk');
-  assert.equal(p.takedownReady(), false, 'the takedown spends the count toward the next');
+  assert.equal(p.takedownReady(), false, 'the takedown spends the Might');
   assert.equal(p.combo, K.takedown, 'the combo itself goes on');
 }
 
@@ -151,18 +154,18 @@ function swing(p, action, mv = null) {
   thug.x = 0; thug.z = 5; dummy.x = 1.4; dummy.z = 1.6; dummy.y = thug.y;   // the thug straight ahead and far, the dummy near, off to the side
   const push = { x: 0, z: 1, has: true };
   assert.equal(p.zipTarget(push, [thug, dummy]), thug, 'pushed at the thug, the blow goes to him, not the nearer dummy');
-  p.combo = K.takedown;
+  p.might = CONFIG.might.max;
   assert.equal(p.takedownTarget(push, [thug, dummy]), thug, 'the takedown too');
   assert.equal(p.takedownTarget({ x: 0, z: 0, has: false }, [thug, dummy]), thug, 'nothing pushed: the nearest that can be taken down, past the dummy');
-  pressed.add('stun'); p.update(dt, push, [thug, dummy], null);
-  assert.equal(p.state, PS.EXECUTE, `the stun key is the takedown on the thug (${p.state})`);
+  pressed.add('execute'); p.update(dt, push, [thug, dummy], null);
+  assert.equal(p.state, PS.EXECUTE, `Execution (F) is the takedown on the thug (${p.state})`);
 }
 // 6. The combo full with no foe to take down (pass 438; pass 430's fresh player believed a takedown had landed when the
 // combo filled as the last foe fell): E is the plain stun, seen, and the HUD names the takedown only with a foe in reach.
 {
   sim.start('arena', 'hollow', ['hollow', 'hollow']);
   const [a, b] = sim.inspect().Game.enemies; [a, b].forEach(still);
-  const p = body(); p.x = 0; p.z = 0; p.y = a.y; p.yaw = 0; p.combo = K.takedown;
+  const p = body(); p.x = 0; p.z = 0; p.y = a.y; p.yaw = 0; p.might = CONFIG.might.max;
   a.x = 0; a.z = 2; b.x = 40; b.z = 40;
   assert.equal(p.takedownInReach([a, b]), true, 'a foe at hand: the takedown is offered');
   a.hp = 0; a.setState(ES.DEAD);

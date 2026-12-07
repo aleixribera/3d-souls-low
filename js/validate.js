@@ -192,6 +192,11 @@ function validateData({ visual = true } = {}) {
   for (const k of ['notice', 'spacing', 'startX', 'rowWidth', 'victoryTime']) need(num(CONFIG.bossBattle[k]) && CONFIG.bossBattle[k] > 0, `Boss battle: ${k} must be positive.`);
   for (const [k, v] of Object.entries(CONFIG.bossBattle.camera)) need(num(v) && v > 0, `Boss battle camera: ${k} must be positive.`);
   need(num(CONFIG.camera.fitRate) && CONFIG.camera.fitRate > 0, 'CONFIG.camera.fitRate must be positive.');
+  { const Mi = CONFIG.might, Mk = ['strike', 'counter', 'dodge', 'hurt', 'decayWait', 'decay', 'blastDamage', 'blastPoise', 'blastKnock'];   // (pass 531) Might
+    need(Mi && num(Mi.max) && Mi.max > 0 && Mk.every(k => num(Mi[k]) && Mi[k] >= 0) && num(Mi.blastRadius) && Mi.blastRadius > 0,
+      'CONFIG.might: max above 0; strike, counter, dodge, hurt, decayWait, decay, blastDamage, blastPoise and blastKnock 0 or more; blastRadius above 0.'); }
+  need(num(CONFIG.gamepad.chordWindow) && CONFIG.gamepad.chordWindow >= 0 && CONFIG.gamepad.chordWindow <= 0.5,
+    'CONFIG.gamepad.chordWindow (s) from 0 to 0.5: how long a chord button waits for its partner.');
   need(num(CONFIG.rooms.floorLift) && CONFIG.rooms.floorLift > 0 && CONFIG.rooms.floorLift <= 0.014, 'CONFIG.rooms.floorLift (m) above 0, at most 0.014 (two steps stay under the blob shadows and scorch at 0.03).');
   { const Cs = CONFIG.camera.see; need(Cs && num(Cs.amount) && Cs.amount > 0 && Cs.amount < 1 && num(Cs.margin) && Cs.margin >= 0 && num(Cs.rate) && Cs.rate > 0 && num(Cs.cell) && Cs.cell >= 2 && num(Cs.edge) && Cs.edge > 0 && Cs.edge < 1 && Array.isArray(Cs.ink) && Cs.ink.length === 3 && Cs.ink.every(v => num(v) && v >= 0 && v <= 1) && num(Cs.tone) && Cs.tone >= 0 && Cs.tone <= 1, 'CONFIG.camera.see: amount above 0 and under 1, margin 0 or more, rate positive, cell 2 px or more, edge between 0 and 1, ink three numbers 0 to 1, tone 0 to 1.'); }
   need(num(CONFIG.camera.railTop) && CONFIG.camera.railTop >= 0, 'CONFIG.camera.railTop (m) 0 or more.');

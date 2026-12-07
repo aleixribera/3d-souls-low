@@ -92,7 +92,7 @@
     dodge: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && here('dodge'); i++) { answer(e, 'dodge'); approach(e); } steps('dodge', 1.5); },
     jump: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && here('jump'); i++) { answer(e, 'jump'); sim.until(() => P().isFree(), 2); } steps('jump', 1.5); },
     mixed: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 * COURSE_DRILL && here('mixed'); i++) { answer(e); approach(e); } steps('mixed', 1.5); },
-    // the dock thug: blows on him (a counter on his blue, a dodge from his red) until the combo is full, then the stun key
+    // the dock thug: blows on him (a counter on his blue, a dodge from his red) until Might is full, then Execution (F)
     takedown: () => {
       const foe = () => Game.enemies.find(e => !e.training && e.alive());
       for (let i = 0; i < 120 && here('takedown'); i++) {
@@ -103,7 +103,7 @@
           else sim.press('counter');
           sim.step(3); sim.move(null); sim.until(() => P().isFree(), 1.5); continue;
         }
-        to(); sim.press(P().takedownReady() ? 'stun' : 'attack'); sim.step(3); sim.move(null);
+        to(); sim.press(P().takedownReady() ? 'execute' : 'attack'); sim.step(3); sim.move(null);
         sim.until(() => P().isFree() || e.state === ES.WINDUP, 1.5);
       }
       steps('takedown', 3);

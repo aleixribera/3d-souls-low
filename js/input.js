@@ -8,12 +8,16 @@
 // flick presses 'PadFlickL' or 'PadFlickR'.
 // Three ways to play, all always on, no setting to switch (pass 410; docs/combat-freeflow.md "Inputs", Aleix's table):
 // each maps onto the named actions of js/data/actions.js, which is all the combat code reads.
-// - Keyboard alone: WASD move, J attack, L counter, Shift dodge, Space jump, E stun (the takedown with a high combo),
-//   F interact, 1-4 the abilities; the camera turns itself, I brings it behind.
-// - Keyboard and mouse: the same keys, with the left button attacking, the right one countering, the middle one
-//   stunning, and the mouse turning the camera (js/game-view.js mouseLook; the automatic camera eases back once it rests).
-// - Controller, in the Batman / Shadow of War layout: X attack, Y counter, B dodge, A jump, RT stun, RB interact, the
-//   D-pad the abilities, the left stick moves, the right one turns the camera and R3 brings it behind.
+// Shadow of War's layout (pass 531, Aleix: "exactly like Middle-earth: Shadow of War"; docs/combat-freeflow.md "Inputs"):
+// - Keyboard alone: WASD move, J attack, L counter (both also on the mouse's buttons), Space dodge / vault over a foe,
+//   E stun, F execution (a full Might), G Might Blast (a full Might), Shift + J ground execution, 1-4 the abilities;
+//   the camera turns itself, I brings it behind. Q jumps (Shadow of War has no jump key of its own).
+// - Keyboard and mouse: the same keys, with LMB attacking, RMB countering and Shift + LMB the ground execution.
+//   The mouse turns the camera (js/game-view.js mouseLook; the automatic camera eases back once it rests).
+// - Controller: X attack, Y counter, A dodge, B stun, Y+B execution, X+A Might Blast, RT+X ground execution, RB interact,
+//   the D-pad the abilities, the left stick moves, the right one turns the camera and R3 brings it behind. A chord is
+//   two buttons held together (js/gamepad.js chords): its code is 'PadY+PadB', and each single button waits
+//   CONFIG.gamepad.chordWindow for its partner before it acts.
 // No block, no heavy, no lock-on keys (Aleix; the flasks went in pass 409): those actions keep only their touch buttons until the freeflow
 // rework retires them, so nothing on a keyboard, mouse or pad presses them (`bound`).
 // The player changes any key on the Controls screen (BIND_SLOTS, settings.keys). ACTIONS always holds the live bindings,
@@ -23,16 +27,21 @@ const DEFAULT_ACTIONS = Object.freeze({
   attack: ['KeyJ', 'Mouse0', 'PadX', 'TouchLight'],   // no Ctrl anywhere: the browser keeps Ctrl+W
   // A press arms the counter (on a boss, the parry: Player.pressDeflect); it counters a blow that lands within it.
   counter: ['KeyL', 'Mouse2', 'PadY', 'TouchBlock'],
-  dodge: ['ShiftLeft', 'ShiftRight', 'PadB', 'TouchDodge'], jump: ['Space', 'PadA', 'TouchJump'],
-  stun: ['KeyE', 'Mouse1', 'PadRT'],   // any time; with a high combo, the takedown (no touch button yet: the phone keeps its own)
-  interact: ['KeyF', 'PadRB', 'TouchInteract'],   // one interact key: light a lantern, talk, read
+  dodge: ['Space', 'PadA', 'TouchDodge'],   // roll away, or vault over a foe's back
+  jump: ['KeyQ', 'TouchJump'],
+  stun: ['KeyE', 'PadB'],
+  // Shadow of War's specials (pass 531): the Execution and the Might Blast spend a full Might; the ground execution
+  // (Shift + LMB, RT + X) is for a knocked-down foe (Pass B). Until then it strikes like the attack.
+  execute: ['KeyF', 'PadY+PadB'], blast: ['KeyG', 'PadX+PadA'],
+  groundExec: ['Shift+KeyJ', 'Shift+Mouse0', 'PadRT+PadX'],
+  interact: ['KeyT', 'PadRB', 'TouchInteract'],   // one interact key: light a lantern, talk, read
   // The four ability keys (Strike, Guard, Summon, Ultimate), bound here so they can be changed and shown; what each
   // fires is the moveset's (a press of `ability1`..`ability4`).
   ability1: ['Digit1', 'PadUp', 'TouchAbility1'], ability2: ['Digit2', 'PadRight', 'TouchAbility2'], ability3: ['Digit3', 'PadDown', 'TouchAbility3'], ability4: ['Digit4', 'PadLeft', 'TouchAbility4'],
   recenter: ['KeyI', 'PadR3'],   // the camera round behind the player (js/game-view.js keyLook)
   // Retired from every device (pass 408: no lock-on, no held block, no heavy key): `heavy` and `block` stay as names a
   // bot's hands and the tests press, on codes no device sends; the touch deflect button is the counter's alone, so a
-  // tap there always counters. The stun on E takes the heavy's swing when the combo pass builds it.
+  // tap there always counters.
   heavy: ['TouchHeavy'], block: ['TouchGuard'], camLeft: [], camRight: [],
 });
 const ACTIONS = {};
@@ -59,7 +68,9 @@ const BIND_SLOTS = [
   { id: 'light', name: 'Attack', actions: ['attack'] },
   { id: 'block', name: 'Counter', actions: ['counter'], desc: 'Tap while a blue sign shows.' },
   { id: 'roll', name: 'Dodge', actions: ['dodge'], desc: 'Toward a foe, vault over him.' }, { id: 'jump', name: 'Jump', actions: ['jump'] },
-  { id: 'stun', name: 'Stun', actions: ['stun'], desc: 'Dazes a foe; with a high combo, the takedown.' },
+  { id: 'stun', name: 'Stun', actions: ['stun'], desc: 'Dazes a foe.' },
+  { id: 'execute', name: 'Execution', actions: ['execute'], desc: 'A full Might: takes a foe down.' },
+  { id: 'blast', name: 'Might Blast', actions: ['blast'], desc: 'A full Might: a shockwave round you.' },
   { id: 'interact', name: 'Interact', actions: ['interact'], desc: 'Talk, read.' },
   { id: 'ability1', name: 'Ability 1', actions: ['ability1'] }, { id: 'ability2', name: 'Ability 2', actions: ['ability2'] },
   { id: 'ability3', name: 'Ability 3', actions: ['ability3'] }, { id: 'ability4', name: 'Ability 4', actions: ['ability4'] },
@@ -86,7 +97,7 @@ function applyBindings() {
   }
   aliasActions();
   GAME_CODES.clear();
-  for (const c of [].concat(...Object.values(ACTIONS), Object.values(SYSTEM_KEYS))) GAME_CODES.add(c);
+  for (const c of [].concat(...Object.values(ACTIONS), Object.values(SYSTEM_KEYS), ['ShiftLeft', 'ShiftRight'])) GAME_CODES.add(c);   // (Shift: the modifier of groundExec)
   input.bindings++;
 }
 // Give a slot a key (the Controls screen). A key another slot holds swaps over: that slot takes this one's old key.
@@ -125,6 +136,7 @@ function padFamily(ids) {
 const padName = code => PAD_NAMES.any[code] || (PAD_NAMES[typeof gamepad !== 'undefined' && gamepad.family] || PAD_NAMES.ps)[code];
 function keyLabel(code) {
   if (!code) return '';   // an action with nothing on this device (a retired one): no label
+  if (code.includes('+')) return code.split('+').map(keyLabel).join(' + ');   // a chord: "Y + B", "Shift + j"
   if (isPadCode(code)) return padName(code) || code;
   if (KEY_LABELS[code]) return KEY_LABELS[code];
   if (code.startsWith('Key')) return code.slice(3).toLowerCase();
@@ -180,7 +192,8 @@ function controlRows(online) {
     ['Camera behind', keyBind('recenter'), ''],
     ['Attack', keyBind('attack'), 'zips into the foe you push toward'], ['Counter', keyBind('counter'), 'tap while a blue sign shows'],
     ['Dodge', keyBind('dodge'), 'red blows; toward a foe, vault over him'], ['Jump', keyBind('jump'), ''],
-    ['Stun', keyBind('stun'), 'dazes a foe; with a high combo, the takedown'],
+    ['Stun', keyBind('stun'), 'dazes a foe'],
+    ['Execution', keyBind('execute'), 'a full Might: takes a foe down'], ['Might Blast', keyBind('blast'), 'a full Might: a shockwave round you'],
     ['Abilities', abilityLabel(), ''], ['Interact', keyBind('interact'), 'talk, read'],
     online ? ['Lobby', systemLabel('restart'), ''] : ['Restart', systemLabel('restart'), 'twice'],
     [online ? 'Game menu' : 'Pause', systemLabel('pause'), ''],
@@ -207,8 +220,17 @@ const input = {
   clock: 0,
   tick(dt) { this.clock += dt; },
   now() { return this.clock; },
-  down(code) { if (!this.held.has(code)) { this.held.add(code); this.pressed.set(code, this.now()); } },
-  up(code) { this.held.delete(code); },
+  // A press with Shift held is its Shift code ('Shift+KeyJ', groundExec) when the action takes one; up() releases that code.
+  shifted: new Map(),
+  down(code) {
+    if (this.held.has(code)) return;
+    if (this.held.has('ShiftLeft') || this.held.has('ShiftRight')) {
+      const s = 'Shift+' + code;
+      if (ACTIONS.groundExec.includes(s)) { this.shifted.set(code, s); code = s; }
+    }
+    if (!this.held.has(code)) { this.held.add(code); this.pressed.set(code, this.now()); }
+  },
+  up(code) { const m = this.shifted.get(code) || code; this.shifted.delete(code); this.held.delete(m); },
   bindings: 0,          // bumped on every change of the key bindings (applyBindings), so drawn key caps can follow
   isHeld(action) { return ACTIONS[action].some(c => this.held.has(c)); },
   // The local player is guarding (a counter code shared with block counts only from the guard: touch's, since pass 410).
