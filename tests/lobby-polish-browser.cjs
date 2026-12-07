@@ -5,7 +5,7 @@ const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
 const WS = require('../server/node_modules/ws');
 const { build } = require('../server/headless.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 (async () => {
   const app = createServer({ dev: true }), errors = [];
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));

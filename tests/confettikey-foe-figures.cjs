@@ -10,16 +10,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/confettikey-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/confettikey-models.js'), 'utf8'), ctx);
-const kinds = path.join(root, 'js/data/confettikey-kinds.js');
-if (fs.existsSync(kinds)) vm.runInContext(fs.readFileSync(kinds, 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS;
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const kinds = path.join(root, 'src/game/data/confettikey-kinds.js');
+if (fs.existsSync(kinds)) vm.runInContext(require('./classic.cjs').classic(kinds), ctx);
+const BAKED = require('./baked-data.cjs').bakedTable(["confettikey-foes"]), M = ctx.MODEL_DEFS;
 const SCALE = { ckReveller: 1.35, ckTumbler: 1.25, ckStilt: 1.9, ckGiant: 2.6 };   // until the kinds are written
 const scaleOf = id => { const d = Object.values(ctx.ENEMY_BY_ID).find(e => e.model === id) || ctx.ENEMY_DEFS.find(e => e.model === id); return d ? d.scale : SCALE[id]; };
-const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
+const triBudget = vm.runInNewContext('(' + require('./classic.cjs').classic(path.join(root, 'src/game/data/models.js')).match(/triBudget: (\{[^}]*\})/)[1] + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const HIP = 0.9, FOOT_Y = 0.12;   // js/bodykit.js: the shared skeleton's hips, and where a stature's stretch starts
 
@@ -63,7 +60,7 @@ assert.ok(M.ckTumbler.posture.chest[0] > 0.15 && M.ckTumbler.posture.kneeL[0] > 
 // Their fights (js/data/confettikey-kinds.js), each its own way, and the parade's (js/parade.js)
 const fs2 = require('node:fs'), path2 = require('node:path'), vm2 = require('node:vm'), root2 = path2.join(__dirname, '..');
 const K = { ENEMY_DEFS: [], ENEMY_BY_ID: {}, Math }; vm2.createContext(K);
-vm2.runInContext(fs2.readFileSync(path2.join(root2, 'js/data/confettikey-kinds.js'), 'utf8'), K);
+vm2.runInContext(require('./classic.cjs').classic(path2.join(root2, 'src/game/data/confettikey-kinds.js')), K);
 const D = K.ENEMY_BY_ID, style = id => D[id].moves && D[id].moves.approach && D[id].moves.approach.style;
 assert.ok(new Set(Object.keys(FIG).map(style)).size === 4, `each moves its own way (${Object.keys(FIG).map(id => `${id} ${style(id)}`).join(', ')})`);
 assert.ok(D.ckTumbler.moves.pounce && style('ckTumbler') === 'dart', 'the tumbler is the mover: cartwheels and springs');
@@ -73,7 +70,7 @@ for (const id of Object.keys(FIG)) {
   assert.ok(sig.has('blue') && sig.has('red'), `${id}: a blow to counter and one to dodge`);
   assert.equal(D[id].model, id, `${id} wears its own figure`);
 }
-const src = fs2.readFileSync(path2.join(root2, 'js/levels/confettikey.js'), 'utf8'), KIND = vm2.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
-const F = vm2.runInNewContext(fs2.readFileSync(path2.join(root2, 'js/levels/confettikey-foes.js'), 'utf8') + ';CONFETTIKEY_FOES');
+const src = require('./classic.cjs').classic(path2.join(root2, 'src/game/levels/confettikey.js')), KIND = vm2.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
+const F = vm2.runInNewContext(require('./classic.cjs').classic(path2.join(root2, 'src/game/levels/confettikey-foes.js')) + ';CONFETTIKEY_FOES');
 for (const [spot, z] of Object.entries(F)) for (const q of z.foes) assert.ok(KIND[q.kind] in FIG, `Confetti Key's ${spot}: its ${q.kind} is its own foe (${KIND[q.kind]})`);
 console.log('confettikey-foe-figures: ok', Object.entries(S).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m`).join(', '));

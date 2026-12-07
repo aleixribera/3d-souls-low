@@ -117,7 +117,7 @@ for (const [kind, id] of Object.entries(IDS)) {
     'mire-serpent': [['serpent:', ['seg__body', 'seg__spine', 'head__body', 'head__spine', 'head__tooth', 'jaw__body', 'jaw__tooth']], 800],
   };
   for (const [file, [[pre, parts], budget]] of Object.entries(want)) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/baked', file + '.js'), 'utf8'), ctx);
+    ctx.BAKED = require('./baked-data.cjs').bakedTable(file);   // the packs the page fetches (assets/baked)
     const names = Object.keys(ctx.BAKED).filter(n => n.startsWith(pre));
     for (const q of parts) assert.ok(names.includes(pre + q), `${file}: ${pre + q}`);
     let tris = 0;

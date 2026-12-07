@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { pinRush, selectRush } = require('./browser-adventure.cjs');
 const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s] ${name}`);   // where a hang stops, in CI's log
 (async () => {
   const app = createServer({ dev: true, firstPick: false });

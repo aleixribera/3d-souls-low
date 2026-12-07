@@ -77,7 +77,7 @@ for (const kind of ['parry', 'dodged']) {
     const context = { CONFIG, NO_KIT: kit, game, gateBetween: () => false, abilityStrike: (k, perk, foe, s) => s, abilityOwlStrike: (foe, s) => s, abilityOwlLanded() {}, abilityBlocked() {},
       events: { emit() {} }, abilityReport() {}, clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
       finisher: { start() {} }, PS: { ROLL: 'roll' }, ES: { STAGGER: 'stagger', EXECUTED: 'executed' } };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/combat.js'), 'utf8') + '\nresolveCombat(game);', context);
+    vm.runInNewContext(require('./classic.cjs').classic(path.join(__dirname, '../src/game/combat.js')) + '\nresolveCombat(game);', context);
     assert.equal(p.hp, riposte ? 120 : 110, riposte ? 'counter cancels same-step enemy damage' : 'ordinary simultaneous hits still trade');
   }
 }
@@ -86,7 +86,7 @@ for (const kind of ['parry', 'dodged']) {
 // body (Enemy.throwClear, from Simulation.parry here and from the counter in the page).
 {
   sim.start('arena', 'hollow');
-  const G = sim.inspect().Game, e = G.duel || G.enemies[0], R = G.update.constructor('return PLAYER_DEF')().radius;
+  const G = sim.inspect().Game, e = G.duel || G.enemies[0], R = sim.inspect().fn('return PLAYER_DEF')().radius;
   const a = e.def.attacks.find(a => !a.noParry && !a.projectile), pz = e.z + e.radius + R - 0.05;   // bodies touching
   const stand = () => sim.setPlayers([{ id: 'a', x: e.x, y: e.y, z: pz, hp: 120, state: 'idle' }]);
   stand(); e.beginAttack(a); sim.tick(dt);

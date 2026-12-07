@@ -7,23 +7,22 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 
-const ctx = { BAKED: undefined, MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {} }; vm.createContext(ctx);
-for (const f of ['../js/baked/corvel-foes.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx);
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["corvel-foes"]);
 // The figure data only: the Brute's def and the executioner's figure are what corvel-officers.js builds on.
 ctx.MODEL_DEFS.ashExecutioner = { materials: { blade: {}, iron: {}, leather: {}, sash: {} }, parts: [] };
 ctx.ENEMY_BY_ID.pillagerBrute = { attacks: [], guard: {} };
 // (pass 321) the plain Brute's figure as js/data/corvel-crew.js names it: Corvel's Brute wears the same pieces as dbrute:.
-const crewSrc = fs.readFileSync(path.join(__dirname, '../js/data/corvel-crew.js'), 'utf8');
+const crewSrc = fs.readFileSync(path.join(__dirname, '../src/game/data/corvel-crew.js'), 'utf8');
 const bruteParts = crewSrc.slice(crewSrc.indexOf("parts: baked('brute'"), crewSrc.indexOf('softJoints', crewSrc.indexOf("parts: baked('brute'")));
 const piecesOf = vm.runInNewContext('(' + bruteParts.slice(bruteParts.indexOf('{'), bruteParts.lastIndexOf('}') + 1) + ')');
 ctx.MODEL_DEFS.pillagerBrute = { materials: { skin: {}, eye: {}, dark: {}, beard: {}, cap: {}, brass: {}, vest: {}, sash: {}, trousers: {}, boots: {}, door: {}, char: {}, iron: {}, rope: {}, burn: {} },
   eyes: null, parts: Object.entries(piecesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `brute:${bone}__${s}`, bone, slot: s }))) };
 ctx.MODEL_DEFS.torchboy = { materials: {}, parts: [] };   // (pass 386) the Powder Monkey's figure is the Torchboy's, recoloured
-vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/data/corvel-officers.js'), 'utf8'), ctx);
 
 const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
 function mesh(name) {
-  const B = ctx.BAKED[name]; assert.ok(B, `${name} is baked`);
+  const B = BAKED[name]; assert.ok(B, `${name} is baked`);
   const raw = new Int16Array(bytes(B.p).buffer), nor = new Int8Array(bytes(B.q).buffer);
   const idx = B.wide ? new Uint32Array(bytes(B.i).buffer) : new Uint16Array(bytes(B.i).buffer);
   const P = i => [0, 1, 2].map(k => B.min[k] + (raw[i * 3 + k] + 32767) / 65534 * B.span[k]);
@@ -65,12 +64,12 @@ for (const [model, prefix] of [['crewHarpooner', 'harp:'], ['crewMate', 'odo:'],
     const { B, tris: t } = mesh(part.mesh); tris += t; top = Math.max(top, B.min[1] + B.span[1]); bottom = Math.min(bottom, B.min[1]);
   }
   const named = new Set(M.parts.map(p => p.mesh));
-  for (const n of Object.keys(ctx.BAKED).filter(n => n.startsWith('dbrute:'))) assert.ok(named.has(n), `crewDoorBrute: baked piece ${n} is worn`);
+  for (const n of Object.keys(BAKED).filter(n => n.startsWith('dbrute:'))) assert.ok(named.has(n), `crewDoorBrute: baked piece ${n} is worn`);
   assert.ok(tris <= 3500, `crewDoorBrute: ${tris} triangles, within an enemy's budget`);
   assert.ok(bottom >= -0.01 && bottom < 0.05, `crewDoorBrute: stands on the floor (lowest ${bottom.toFixed(3)})`);
-  const harpTop = Math.max(...ctx.MODEL_DEFS.crewHarpooner.parts.filter(p => p.bone !== 'weapon').map(p => { const b = ctx.BAKED[p.mesh]; return b.min[1] + b.span[1]; }));
+  const harpTop = Math.max(...ctx.MODEL_DEFS.crewHarpooner.parts.filter(p => p.bone !== 'weapon').map(p => { const b = BAKED[p.mesh]; return b.min[1] + b.span[1]; }));
   assert.ok(top * D.scale >= harpTop * H.scale + 0.25, `crewDoorBrute: ${(top * D.scale).toFixed(2)} m tall in the game, a head over the Harpooner's ${(harpTop * H.scale).toFixed(2)}`);
-  const door = ctx.BAKED['dbrute:elbowL__door'], iron = ctx.BAKED['dbrute:elbowL__iron'];
+  const door = BAKED['dbrute:elbowL__door'], iron = BAKED['dbrute:elbowL__iron'];
   assert.ok(door.span[1] >= 1.2 && door.span[0] >= 0.8, `crewDoorBrute: a big door (${door.span[0].toFixed(2)} x ${door.span[1].toFixed(2)} m)`);
   assert.ok(iron.min[2] + iron.span[2] >= door.min[2] + door.span[2] + 0.15, 'crewDoorBrute: spikes stand out of the door face');
 }
@@ -85,7 +84,7 @@ for (const [model, prefix] of [['crewHarpooner', 'harp:'], ['crewMate', 'mateaxe
     else { top = Math.max(top, B.min[1] + B.span[1]); bottom = Math.min(bottom, B.min[1]); }
   }
   const named = new Set(M.parts.map(p => p.mesh));
-  for (const n of Object.keys(ctx.BAKED).filter(n => n.startsWith(prefix))) assert.ok(named.has(n), `${model}: baked piece ${n} is worn`);
+  for (const n of Object.keys(BAKED).filter(n => n.startsWith(prefix))) assert.ok(named.has(n), `${model}: baked piece ${n} is worn`);
   // Both hands on the haft, in the guard too; the haft runs past the left hand's whole span ahead of the right fist.
   assert.ok(M.weapon === null && M.grip && M.grip.held === true, `${model}: the weapon is the figure's, held in both hands`);
   assert.ok(zMax >= M.grip.span[1] + 0.2, `${model}: the haft reaches ${zMax.toFixed(2)} m ahead of the fist, past the left hand's ${M.grip.span[1]}`);

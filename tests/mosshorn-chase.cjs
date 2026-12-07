@@ -17,10 +17,9 @@ const path = require('node:path');
 const { engineContext, root } = require('../server/headless.cjs');
 
 const ctx = engineContext({ seed: 7 });
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), ctx, { filename: 'validate.js' });
 const errors = vm.runInContext('validateData({ visual: false })', ctx);
 assert.equal(errors.length, 0, `the game's data passes its check:\n${errors.join('\n')}`);
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'story-chase.js'), 'utf8'), ctx, { filename: 'story-chase.js' });
+vm.runInContext(require('./classic.cjs').classic('src/game/story-chase.js'), ctx, { filename: 'story-chase.js' });
 const run = code => { const v = vm.runInContext(code, ctx); return v === undefined || v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)); };   // this realm's arrays
 
 // The level as the Story frame plays it: its floors, its zones (gates shut), a player body that reads like the game's.

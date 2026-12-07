@@ -11,7 +11,7 @@ const { once } = require('node:events');
 const { createServer } = require('../server/index.cjs');
 const { build } = require('../server/headless.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 
 const minutes = Number(process.argv[2] || 4), dir = path.resolve(process.argv[3] || '.scratch/replays');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));

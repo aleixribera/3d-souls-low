@@ -10,12 +10,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/brassdeep-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/brassdeep-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["brassdeep-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -59,8 +56,8 @@ assert.ok(D.bdCraneman.attacks.some(a => a.hits.some(h => h.bolt)) && D.bdCranem
 assert.ok(D.bdBellhead.flinchTime === 0 && D.bdBellhead.attacks.some(a => a.heavy && a.signal === 'red'), 'the bellhead never flinches and stamps');
 assert.ok(D.bdIronlung.duel && D.bdIronlung.attacks.some(a => a.signal === 'blue' && a.hits.some(h => h.pump)), 'Old Ironlung, the miniboss, cranks the pump (blue: counter it)');
 // Brassdeep's fights wear them, every foe on a line
-const src = fs.readFileSync(path.join(root, 'js/levels/brassdeep.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
-const F = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/levels/brassdeep-foes.js'), 'utf8') + ';BRASSDEEP_FOES');
+const src = fs.readFileSync(path.join(root, 'src/game/levels/brassdeep.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
+const F = require('../server/headless.cjs').shared().BRASSDEEP_FOES;
 for (const [spot, z] of Object.entries(F)) for (const f of z.foes) {
   assert.ok(KIND[f.kind] in FIG, `Brassdeep's ${spot}: its ${f.kind} is its own foe (${KIND[f.kind]})`);
   assert.ok(f.line && z.foes.filter(o => o.line === f.line).length >= 2, `Brassdeep's ${spot}: its ${f.kind} is on a line with a partner`);

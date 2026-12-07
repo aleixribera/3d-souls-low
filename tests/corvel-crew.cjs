@@ -87,16 +87,15 @@ const hold = (b, x, z) => () => { b.maxHp = Math.max(b.maxHp, 1e6); b.hp = b.max
 
 // ---- the figures (tools/blender/torchboy.py, pillager_brute.py, roof_rat.py) -------------------------------------------
 {
-  const ctx = { BAKED: undefined, MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {} }; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/baked/corvel-crew.js'), 'utf8'), ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/data/corvel-crew.js'), 'utf8'), ctx);
+  const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+  const BAKED = require('./baked-data.cjs').bakedTable(["corvel-crew"]);
   const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
   // (pass 248) the Torchboy's pot handle rises over his head: 2.3 at the top
   for (const [model, height] of [['torchboy', [1.95, 2.3]], ['pillagerBrute', [1.8, 2.1]], ['roofRat', [2.0, 2.25]]]) {
     const M = ctx.MODEL_DEFS[model];
     let tris = 0, top = -1, bottom = 9;
     for (const part of M.parts) {
-      const B = ctx.BAKED[part.mesh]; assert.ok(B, `${model}: ${part.mesh} is baked`);
+      const B = BAKED[part.mesh]; assert.ok(B, `${model}: ${part.mesh} is baked`);
       assert.ok(part.slot in M.materials, `${model}: ${part.mesh}'s slot "${part.slot}" has a material`);
       const raw = new Int16Array(bytes(B.p).buffer), nor = new Int8Array(bytes(B.q).buffer);
       const idx = B.wide ? new Uint32Array(bytes(B.i).buffer) : new Uint16Array(bytes(B.i).buffer);
@@ -117,13 +116,13 @@ const hold = (b, x, z) => () => { b.maxHp = Math.max(b.maxHp, 1e6); b.hp = b.max
     assert.ok(top >= height[0] && top <= height[1], `${model}: ${top.toFixed(2)} m tall at scale 1`);
     // Every baked piece of the figure is worn: none left out of the model.
     const prefix = M.parts[0].mesh.split(':')[0] + ':', named = new Set(M.parts.map(p => p.mesh));
-    for (const n of Object.keys(ctx.BAKED).filter(n => n.startsWith(prefix))) assert.ok(named.has(n), `${model}: baked piece ${n} is worn`);
+    for (const n of Object.keys(BAKED).filter(n => n.startsWith(prefix))) assert.ok(named.has(n), `${model}: baked piece ${n} is worn`);
   }
   // (pass 256, BACKLOG pass 248: the sling unseen at the game's camera) the Rat's cords run long, the coal at their end,
   // and his wind-up whirls them two turns with a ribbon of fire at the coal's reach.
   // Pieces are baked at the rest pose; the weapon bone's origin is the right wrist, 0.95 m up (tools/blender/crew_lib.py WR).
-  const R = ctx.MODEL_DEFS.roofRat, WR = 0.95, sling = R.parts.filter(p => p.bone === 'weapon').map(p => ctx.BAKED[p.mesh]);
-  const low = Math.min(...sling.map(B => B.min[1])) - WR, coal = ctx.BAKED[R.parts.find(p => p.bone === 'weapon' && p.slot === 'burn').mesh];
+  const R = ctx.MODEL_DEFS.roofRat, WR = 0.95, sling = R.parts.filter(p => p.bone === 'weapon').map(p => BAKED[p.mesh]);
+  const low = Math.min(...sling.map(B => B.min[1])) - WR, coal = BAKED[R.parts.find(p => p.bone === 'weapon' && p.slot === 'burn').mesh];
   assert.ok(low <= -0.85, `the sling hangs ${(-low).toFixed(2)} m from his wrist (long enough to whirl wide)`);
   const shot = ctx.ENEMY_BY_ID.roofRat.attacks.find(a => a.id === 'slingShot'), W = shot.windupTrail;
   const c0 = coal.min[1] - WR, c1 = c0 + coal.span[1];

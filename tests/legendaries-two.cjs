@@ -179,14 +179,14 @@ const away = o => Game.enemies.splice(Game.enemies.indexOf(o), 1);
 // ---- The shade clone's model (tools/blender/shade_clone.py, packed): every piece its drawing hangs, in budget, no mesh
 // inside out (each triangle's winding agrees with its stored normals: the game culls back faces and inks along them).
 {
-  const ctx = { BAKED: undefined }; vm.createContext(ctx);
+  const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+  const BAKED = require('./baked-data.cjs').bakedTable(["shade-clone"]);
   const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/baked/shade-clone.js'), 'utf8'), ctx);
-  const names = Object.keys(ctx.BAKED).filter(n => n.startsWith('shade:'));
+  const names = Object.keys(BAKED).filter(n => n.startsWith('shade:'));
   for (const q of ['head__ink', 'head__eye', 'chest__ink', 'chest__split', 'elbowR__ink', 'kneeL__ink', 'capeA__ink', 'capeC__ink']) assert.ok(names.includes('shade:' + q), 'shade:' + q);
   let tris = 0;
   for (const n of names) {
-    const B = ctx.BAKED[n], raw = new Int16Array(bytes(B.p).buffer), nor = new Int8Array(bytes(B.q).buffer);
+    const B = BAKED[n], raw = new Int16Array(bytes(B.p).buffer), nor = new Int8Array(bytes(B.q).buffer);
     const idx = B.wide ? new Uint32Array(bytes(B.i).buffer) : new Uint16Array(bytes(B.i).buffer);
     const P = i => [0, 1, 2].map(k => B.min[k] + (raw[i * 3 + k] + 32767) / 65534 * B.span[k]);
     let agree = 0;

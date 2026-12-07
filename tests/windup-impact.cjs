@@ -10,17 +10,17 @@ const path = require('node:path');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
 sim.start('arena', 'hollow');
-const realm = sim.inspect().Game.update.constructor;
+const realm = sim.inspect().fn;
 const events = realm('return events')();
 const root = path.resolve(__dirname, '..');
 // Runs a browser file in the realm with the given stub globals and returns what it exposes.
-const load = (file, names, values, expose) => realm(...names, fs.readFileSync(path.join(root, file), 'utf8') + `\nreturn ${expose};`)(...values);
+const load = (file, names, values, expose) => realm(...names, require('./classic.cjs').classic(path.join(root, file)) + `\nreturn ${expose};`)(...values);
 
 let calm = false;
 const reducedMotion = Object.assign(() => calm, { force: v => { calm = v === null || v === undefined ? false : !!v; } });
-const impactFx = load('js/impact.js', ['visuals', 'reducedMotion', 'makeSwordTrail'],
+const impactFx = load('src/game/impact.js', ['visuals', 'reducedMotion', 'makeSwordTrail'],
   [{ quality: () => ({ combatFx: true }) }, reducedMotion, () => null], 'impactFx');
-const audioMod = load('js/audio.js', ['visuals', 'reducedMotion', 'document', 'window', 'requestAnimationFrame'],
+const audioMod = load('src/game/audio.js', ['visuals', 'reducedMotion', 'document', 'window', 'requestAnimationFrame'],
   [{ quality: () => ({}) }, reducedMotion, { addEventListener() {}, hidden: false }, { addEventListener() {} }, () => 0],
   '({ audio, WINDUP, registerAudioListeners })');
 audioMod.registerAudioListeners();

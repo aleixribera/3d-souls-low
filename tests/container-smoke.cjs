@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { setTimeout: delay } = require('node:timers/promises');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C, FrameDecoder } = require('../js/net-protocol.js');
+const { config: C, FrameDecoder } = require('../src/game/net-protocol.js').ArenaNet;
 const origin = process.argv[2] || 'http://127.0.0.1:3080';
-const version = fs.readFileSync('js/config.js', 'utf8').match(/const VERSION = '([^']+)'/)[1];
+const version = fs.readFileSync('src/game/config.js', 'utf8').match(/const VERSION = '([^']+)'/)[1];
 (async () => {
   let healthy = false;
   for (let n = 0; n < 120; n++) {
@@ -16,7 +16,9 @@ const version = fs.readFileSync('js/config.js', 'utf8').match(/const VERSION = '
   const info = await (await fetch(origin + '/api/lobby')).json();
   assert.equal(info.protocol, C.protocol);
   const html = await (await fetch(origin)).text(); assert.ok(html.includes(`content="${info.build}"`), 'page and container use the same build');
-  for (const file of ['/server/index.cjs', '/.env', '/tests/suite.js']) assert.equal((await fetch(origin + file)).status, 404);
+  for (const file of ['/server/index.cjs', '/.env', '/tests/suite.js', '/src/game/net-protocol.js', '/server/engine.built.mjs']) assert.equal((await fetch(origin + file)).status, 404);
+  // Boss Rush alone's frame and the baked packs the page fetches before the game loads
+  for (const file of ['/alone.html', '/assets/baked/hollow.bin']) assert.equal((await fetch(origin + file)).status, 200, file);
   const ws = new WebSocket(origin.replace(/^http/, 'ws') + C.path, { origin });
   const decoder = new FrameDecoder();
   try {

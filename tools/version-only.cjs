@@ -10,10 +10,10 @@ const vm = require('node:vm');
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
 const show = (rev, file) => { try { return git('show', `${rev}:${file}`); } catch { return null; } };
-const versionAt = rev => /const VERSION = 'v(\d+\.\d+\.\d+)'/.exec(show(rev, 'js/config.js') ?? '')?.[1];
+const versionAt = rev => /const VERSION = 'v(\d+\.\d+\.\d+)'/.exec(show(rev, 'src/game/config.js') ?? '')?.[1];
 // Same as ci.yaml's paths-ignore.
 const NOTES = [/\.md$/, /^\.claude\//, /^docs\/[^/]*\.csv$/, /^docs\/scorecard\//];
-const BUMPED = ['js/config.js', 'package.json', 'package-lock.json', 'server/package.json',
+const BUMPED = ['src/game/config.js', 'package.json', 'package-lock.json', 'server/package.json',
   'server/package-lock.json'];
 
 function check(base, head) {
@@ -30,17 +30,17 @@ function check(base, head) {
       if (al.length !== bl.length) return `${file}: lines added or removed`;
       const bad = al.findIndex((line, i) => line !== bl[i] && line.split(from).join(to) !== bl[i]);
       if (bad >= 0) return `${file}:${bad + 1} changed beyond the version`;
-    } else if (file === 'js/data/changelog.js') {
+    } else if (file === 'src/game/data/changelog.js') {
       const al = a.split('\n'), bl = b.split('\n');
       const at = bl.findIndex((line, i) => line !== al[i]);
       if (bl.length !== al.length + 1 || bl.slice(at + 1).join('\n') !== al.slice(at).join('\n')) {
-        return 'js/data/changelog.js: more than one line added';
+        return 'src/game/data/changelog.js: more than one line added';
       }
       // The whole line is the entry and nothing else: no code can ride in behind it.
       const str = "'(?:[^'\\\\]|\\\\.)*'";
       const entry = `^\\s*\\{ version: 'v${to.replace(/\./g, '\\.')}', title: ${str}, text: ${str} \\},\\s*$`;
       if (!new RegExp(entry).test(bl[at])) {
-        return 'js/data/changelog.js: the new line is not the release entry';
+        return 'src/game/data/changelog.js: the new line is not the release entry';
       }
       let list;
       try { list = vm.runInNewContext(`${b}\n;CHANGELOG`, {}, { timeout: 1000 }); } catch (e) { return `changelog.js: ${e.message}`; }

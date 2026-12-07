@@ -7,9 +7,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const V = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'baked', 'straw-dummy.js'), 'utf8'), V);
-const BAKED = vm.runInContext('BAKED', V);
+const BAKED = require('./baked-data.cjs').bakedTable('straw-dummy');   // the packs the page fetches (assets/baked)
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const names = Object.keys(BAKED).filter(n => n.startsWith('straw:'));
 let total = 0;
@@ -29,7 +27,7 @@ for (const name of names) {
 }
 assert.ok(total <= 3000, `the straw dummy stays inside an enemy's 3000 triangles (${total})`);
 // every piece the model definition names is baked, and nothing baked goes unused
-const src = fs.readFileSync(path.join(root, 'js', 'data', 'models-enemies.js'), 'utf8');
+const src = fs.readFileSync(path.join(root, 'src', 'game', 'data', 'models-enemies.js'), 'utf8');
 const def = (src.match(/MODEL_DEFS\.strawDummy = \{[\s\S]*?parts: Object\.entries\(\{([\s\S]*?)\}\)/) || [])[1];
 assert.ok(def, 'MODEL_DEFS.strawDummy names its parts');
 const want = [...def.matchAll(/(\w+): \[([^\]]*)\]/g)].flatMap(([, bone, list]) => list.match(/'([\w.]+)'/g).map(q => `straw:${bone}__${q.slice(1, -1)}`));

@@ -5,7 +5,7 @@
 // node tests/arena-kit.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const net = require('../js/net-protocol.js');
+const net = require('../src/game/net-protocol.js').ArenaNet;
 
 const STEP = 1 / 60;
 const sim = createSimulation({ seed: 7 });

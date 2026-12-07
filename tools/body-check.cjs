@@ -21,16 +21,15 @@ const root = path.join(__dirname, '..');
 
 function load() {
   const html = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8');
-  const files = require('../js/game-files.json').game;
-  const engine = new Set(['config.js', 'net-protocol.js', 'helpers.js', 'terrain.js', 'states.js', 'registries.js', 'events.js', 'world.js', 'character.js', 'player.js', 'enemy.js', 'crowd.js', 'combat.js', 'finisher.js', 'abilities.js', 'bot-navigation.js', 'bot.js', 'game.js', 'game-menus.js', 'game-view.js', 'game-level.js', 'attack-anim.js']);
+  const files = require('../tests/classic.cjs').engineFiles();
   const V = vm.createContext(vm.constants.DONT_CONTEXTIFY);
   Object.assign(V, { console, performance, THREE: { Vector3: class { constructor() { this.x = this.y = this.z = 0; } } }, THREE_ADDONS: {}, Rig: class { dispose() {} },
     location: { hash: '' }, window: { addEventListener() {} }, projectiles: { fire() {} }, bindLabel: () => '' });
   const byFile = {};   // data file -> the attack poses it adds
   const poses = () => { try { return vm.runInContext('Object.keys(ATTACK_POSES)', V); } catch { return []; } };
-  for (const f of files.filter(f => engine.has(f) || f.startsWith('data/') || f.startsWith('levels/'))) {
-    const had = new Set(poses()); vm.runInContext(fs.readFileSync(path.join(root, 'js', f), 'utf8'), V, { filename: f });
-    byFile['js/' + f] = poses().filter(k => !had.has(k));
+  for (const f of files) {
+    const had = new Set(poses()); vm.runInContext(require('../tests/classic.cjs').classic(path.join(root, 'src', 'game', f)), V, { filename: f });
+    byFile['src/game/' + f] = poses().filter(k => !had.has(k));
   }
   return { ...vm.runInContext('({ ENEMY_DEFS, ATTACK_POSES, poseAttackKeys, phaseSpan, isBossDef })', V), byFile };
 }
@@ -91,9 +90,9 @@ function bossAttacks(def) {
 function systemBosses(G) {
   const dir = path.join(root, 'docs', 'bosses'), ids = [];
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.md') && !['system.md', 'figure-method.md'].includes(f))) {
-    const m = fs.readFileSync(path.join(dir, f), 'utf8').match(/Data:\s+`(js\/data\/[\w\/.-]+\.js)`/);
-    if (!m || !(G.byFile[m[1]] || []).length) throw new Error(`docs/bosses/${f} names no data file of key poses`);
-    const own = new Set(G.byFile[m[1]]);   // the bosses whose attacks use the poses that file adds
+    const m = fs.readFileSync(path.join(dir, f), 'utf8').match(/Data:\s+`(?:js|src\/game)\/(data\/[\w\/.-]+\.js)`/), file = m && 'src/game/' + m[1];
+    if (!m || !(G.byFile[file] || []).length) throw new Error(`docs/bosses/${f} names no data file of key poses`);
+    const own = new Set(G.byFile[file]);   // the bosses whose attacks use the poses that file adds
     ids.push(...G.ENEMY_DEFS.filter(d => G.isBossDef(d) && bossAttacks(d).some(a => own.has(a.pose))).map(d => d.id).filter(id => !ids.includes(id)));
   }
   return ids;

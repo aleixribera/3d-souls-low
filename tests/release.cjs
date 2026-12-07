@@ -7,8 +7,8 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 
 const root = path.join(__dirname, '..');
-const FILES = ['tools/release.cjs', 'js/config.js', 'combat-arena-3d.html', 'package.json', 'server/package.json',
-  'package-lock.json', 'server/package-lock.json', 'js/data/changelog.js', 'STATE.md'];
+const FILES = ['tools/release.cjs', 'src/game/config.js', 'combat-arena-3d.html', 'package.json', 'server/package.json',
+  'package-lock.json', 'server/package-lock.json', 'src/game/data/changelog.js', 'STATE.md'];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'release-test-'));
 // No inherited GIT_DIR and the like (a hook's environment would aim every command at the real repo), the test's own
 // hooks folder, and no signing.
@@ -22,7 +22,7 @@ const hook = body => {
   fs.mkdirSync(path.join(dir, '.git', 'hooks'), { recursive: true });
   fs.writeFileSync(path.join(dir, '.git', 'hooks', 'pre-commit'), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
 };
-const version = () => /const VERSION = 'v([\d.]+)'/.exec(fs.readFileSync(path.join(dir, 'js/config.js'), 'utf8'))[1];
+const version = () => /const VERSION = 'v([\d.]+)'/.exec(fs.readFileSync(path.join(dir, 'src/game/config.js'), 'utf8'))[1];
 
 try {
   git('init', '-q');
@@ -57,8 +57,8 @@ try {
   assert.equal(git('tag', '--points-at', 'HEAD'), `v${next}`);
   assert.equal(git('log', '-1', '--format=%B'), `v${next}: Title\n\nCo-Authored-By: X <x@x>`);
   assert.deepEqual(git('show', '--name-only', '--format=', 'HEAD').split('\n').sort(),
-    ['js/config.js', 'js/data/changelog.js', 'package-lock.json', 'package.json',
-      'server/package-lock.json', 'server/package.json']);
+    ['package-lock.json', 'package.json', 'server/package-lock.json', 'server/package.json',
+      'src/game/config.js', 'src/game/data/changelog.js']);
   assert.equal(git('status', '--porcelain'), 'M  STATE.md');
   assert.match(r.stdout, new RegExp(`git push --atomic origin HEAD:main v${next}`));
 

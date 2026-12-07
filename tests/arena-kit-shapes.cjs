@@ -13,7 +13,6 @@ const path = require('node:path');
 const { engineContext, root } = require('../server/headless.cjs');
 
 const ctx = engineContext({ seed: 3 });
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), ctx, { filename: 'validate.js' });
 const run = code => vm.runInContext(code, ctx);
 
 // A square of eight uneven sides; a street into it turned 0.45 rad (its west end inside the square); a quay bending

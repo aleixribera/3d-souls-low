@@ -12,7 +12,7 @@ const { chromium } = require('./browser.cjs');
   fs.mkdirSync(shots, { recursive: true });
   // the page and nothing else: Vite's own server, no lobby (and no hot reload) behind it
   const vite = await (await import('vite')).createServer({ configFile: path.join(__dirname, '..', 'vite.config.mts'), logLevel: 'error',
-    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null } });
+    server: { host: '127.0.0.1', port: 0, hmr: false, ws: false, watch: null } });
   await vite.listen();
   const base = vite.resolvedUrls.local[0];
   const browser = await chromium.launch({ channel: 'msedge', headless: true });

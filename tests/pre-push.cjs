@@ -41,5 +41,5 @@ assert.ok(/gh run watch/.test(inFlight.text), 'and says to wait for it');
 assert.strictEqual(decide(two, feature, { ARENA_PUSH_ON_RED: '1' }).block, false, 'the override passes');
 
 for (const f of ['STATE.md', '.claude/iterate.md', 'docs/passes.csv', 'docs/rejected.csv']) assert.ok(NOTES.test(f), f);
-for (const f of ['js/config.js', 'tests/x.cjs', 'docs/bosses/x.png', '.github/workflows/ci.yaml']) assert.ok(!NOTES.test(f), f);
+for (const f of ['src/game/config.js', 'tests/x.cjs', 'docs/bosses/x.png', '.github/workflows/ci.yaml']) assert.ok(!NOTES.test(f), f);
 console.log('pre-push: ok');

@@ -9,9 +9,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const V = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'baked', 'guststrait-places.js'), 'utf8'), V);
-const BAKED = vm.runInContext('BAKED', V);
+const BAKED = require('./baked-data.cjs').bakedTable('guststrait-places');   // the packs the page fetches (assets/baked)
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const SIZE = { 'gs-bollard': [[0.4, 0.8], [0.7, 1.0], [0.4, 0.8]], 'gs-gate': [[12, 15], [5.5, 7.5], [0.4, 1]], 'gs-booth': [[5, 8], [3, 4], [1.6, 2.6]] };
 const out = [];
@@ -40,7 +38,7 @@ for (const model of Object.keys(SIZE)) {
 }
 // where it is placed, each slot has its colour, and each model is placed (js/levels/guststrait.js harbour)
 const ctx = vm.createContext({ STORY_LEVELS: [], Math });
-for (const f of ['guststrait-foes.js', 'guststrait.js']) vm.runInContext(fs.readFileSync(path.join(root, 'js', 'levels', f), 'utf8').replace(/^const (\w+) =/m, 'var $1 ='), ctx);
+for (const f of ['guststrait-foes.js', 'guststrait.js']) vm.runInContext(require('./classic.cjs').classic(path.join(root, 'src', 'game', 'levels', f)).replace(/^const (\w+) =/m, 'var $1 ='), ctx);
 const H = vm.runInContext('STORY_LEVELS[0].harbour', ctx);
 for (const model of Object.keys(SIZE)) assert.ok(H.pieces.some(p => p[0] === model), `Gust Strait places ${model}`);
 for (const n of Object.keys(BAKED)) assert.ok(Number.isInteger(H.pieceColors[n.split('__')[1]]), `Gust Strait paints ${n}`);

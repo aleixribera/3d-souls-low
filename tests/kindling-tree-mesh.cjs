@@ -6,9 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const V = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'baked', 'kindling-tree.js'), 'utf8'), V);
-const BAKED = vm.runInContext('BAKED', V);
+const BAKED = require('./baked-data.cjs').bakedTable('kindling-tree');   // the packs the page fetches (assets/baked)
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const names = Object.keys(BAKED).filter(n => n.startsWith('tree:'));
 assert.ok(names.length > 20, `the tree is baked in pieces (${names.length})`);
@@ -33,7 +31,7 @@ for (const name of names) {
 }
 assert.ok(total <= 14000, `the tree stays inside a boss's 14000 triangles (${total})`);
 // every piece the model definition names is baked
-const want = (fs.readFileSync(path.join(root, 'js', 'data', 'bosses', 'kindling-tree.js'), 'utf8').match(/parts: Object\.entries\(\{[\s\S]*?\}\)/) || [''])[0];
+const want = (fs.readFileSync(path.join(root, 'src', 'game', 'data', 'bosses', 'kindling-tree.js'), 'utf8').match(/parts: Object\.entries\(\{[\s\S]*?\}\)/) || [''])[0];
 assert.ok(want, 'the model definition names its parts');
 for (const [, bone, list] of want.matchAll(/(\w+): \[([^\]]*)\]/g))
   for (const slot of list.match(/'(\w+)'/g).map(q => q.slice(1, -1))) assert.ok(names.includes(`tree:${bone}__${slot}`), `tree:${bone}__${slot} is baked`);

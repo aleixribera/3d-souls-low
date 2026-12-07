@@ -13,7 +13,7 @@ const { once } = require('node:events');
 const { createSimulation, build } = require('../server/headless.cjs');
 const { createServer } = require('../server/index.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 
 const root = path.join(__dirname, '..');
 const plain = x => JSON.parse(JSON.stringify(x));   // an object from the other realm, comparable here
@@ -22,7 +22,7 @@ const sorted = list => [...list].sort();
 // A browser's progress in its own realm, over `storage` (a Map, or a store whose calls throw).
 function browser(storage) {
   const ctx = vm.createContext({ console, Math, JSON, localStorage: storage });
-  for (const f of ['js/net-protocol.js', 'js/config.js', 'js/data/abilities.js', 'js/data/crates.js', 'js/progress.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+  for (const f of ['src/game/net-protocol.js', 'src/game/config.js', 'src/game/data/abilities.js', 'src/game/data/crates.js', 'src/game/progress.js']) vm.runInContext(require('./classic.cjs').classic(f), ctx, { filename: f });
   const all = vm.runInContext('({ progress, CRATES, CRATE_MIN, ABILITIES, ABILITY_BY_ID, CONFIG })', ctx);
   // A story ability (a `given` rarity, pass 159) is given on the road, never in a crate: the crates' pool is the rest.
   return { ...all, ABILITIES: all.ABILITIES.filter(b => !all.CONFIG.abilities.rarity[b.rarity].given) };

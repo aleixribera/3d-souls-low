@@ -2,7 +2,7 @@
 // A fight's numbers per player (Simulation.fightTally): what Boss Rush's run summary adds up.
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const sim = createSimulation();
 function begin(kind = 'arena', id = 'ostrey') {
   sim.start(kind, id);

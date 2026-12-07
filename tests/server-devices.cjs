@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { createServer } = require('../server/index.cjs');
 const { createDevices, clean } = require('../server/devices.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 
 const report = (extra = {}) => ({ session: 'abc123def456', seq: 0, version: 'v7.230.0', os: 'iOS 18.2', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X)',
   standalone: true, touch: true, preset: 'normal', graphics: 'auto', gpu: 'Apple GPU', cores: 6, memory: 0,

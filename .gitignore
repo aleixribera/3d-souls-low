@@ -11,3 +11,4 @@ docs/design-audit/*/after/
 design/abilities/originals/
 docs/menus/[abc]-*.jpg
 dist/
+server/engine.built.mjs*

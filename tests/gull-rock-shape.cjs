@@ -14,7 +14,6 @@ const path = require('node:path');
 const { engineContext, root } = require('../server/headless.cjs');
 
 const ctx = engineContext({ seed: 5 });
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), ctx, { filename: 'validate.js' });
 const run = code => vm.runInContext(code, ctx);
 const errors = run('validateData({ visual: false })');
 assert.equal(errors.length, 0, `the game's data passes its check:\n${errors.join('\n')}`);

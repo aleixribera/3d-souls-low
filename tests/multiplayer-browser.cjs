@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const output = path.resolve(process.argv[2] || '.scratch/multiplayer-browser');
 fs.mkdirSync(output, { recursive: true });
 (async () => {

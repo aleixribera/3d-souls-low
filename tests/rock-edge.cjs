@@ -13,7 +13,6 @@ const path = require('node:path');
 const { engineContext, root } = require('../server/headless.cjs');
 
 const ctx = engineContext({ seed: 3 });
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), ctx, { filename: 'validate.js' });
 const run = code => vm.runInContext(code, ctx);
 
 // A shaped yard with rock on two sides (a crag and a rim), a rail and a wall; a turned path rising off it, rock on both

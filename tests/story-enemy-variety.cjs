@@ -22,7 +22,6 @@ const DEFS = vm.runInContext('ENEMY_BY_ID', context);
 const byId = new Map(levels.map(l => [l.id, l]));
 
 // The validation the server and the browser run (js/validate.js, loaded as server/headless.cjs loads it): no errors.
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'validate.js'), 'utf8'), context, { filename: 'validate.js' });
 const errors = vm.runInContext('validateData({ visual: false })', context);
 assert.equal(errors.length, 0, `validateData({ visual: false }) has ${errors.length} error(s):\n- ${errors.join('\n- ')}`);
 

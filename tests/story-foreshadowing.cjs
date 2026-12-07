@@ -10,13 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8');
-const files = require('../js/game-files.json').game;
-const engine = new Set(['config.js', 'net-protocol.js', 'helpers.js', 'terrain.js', 'states.js', 'registries.js', 'events.js', 'world.js', 'character.js', 'player.js', 'enemy.js', 'crowd.js', 'combat.js', 'finisher.js', 'abilities.js', 'bot-navigation.js', 'bot.js', 'game.js', 'game-menus.js', 'game-view.js', 'game-level.js', 'attack-anim.js']);
-const V = vm.createContext(vm.constants.DONT_CONTEXTIFY);
-Object.assign(V, { console, performance, THREE: { Vector3: class { constructor() { this.x = this.y = this.z = 0; } } }, THREE_ADDONS: {}, Rig: class { dispose() {} },
-  location: { hash: '' }, window: { addEventListener() {} }, projectiles: { fire() {} }, bindLabel: () => '' });
-for (const f of files.filter(f => engine.has(f) || f.startsWith('data/') || f.startsWith('levels/') || f === 'levels/story-greybox.js')) vm.runInContext(fs.readFileSync(path.join(root, 'js', f), 'utf8'), V, { filename: f });
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), V, { filename: 'validate.js' });
+const V = require('../server/headless.cjs').engineContext();   // the engine's modules, every name live (src/game/late.js)
 const G = vm.runInContext('({ STORY_LEVELS, validateData })', V);
 
 // The record: per level id, the far-horizon elements it must show. islands: [x, z]; fires: [x, z]. Each entry names the

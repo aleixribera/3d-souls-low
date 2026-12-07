@@ -1,8 +1,8 @@
-// assets/ (music, app icons) ships as-is under dist/assets: the legacy game builds those URLs at run time.
+// assets/ (music, app icons) ships as-is under dist/assets: the game builds those URLs at run time.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { ROOT } from './legacy.mts';
+import { ROOT } from './suites.mts';
 
 export default function assets(): Plugin {
   let outDir = 'dist';

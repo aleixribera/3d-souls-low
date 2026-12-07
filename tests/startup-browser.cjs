@@ -1,6 +1,6 @@
 'use strict';
 // A slow game bundle must recover (the slow-load note clears once the game is ready); a bundle that fails to load must
-// remain an error. The page is served by Vite with no lobby (src/main.ts loads the legacy bundle, tools/vite/legacy.mts).
+// remain an error. The page is served by Vite with no lobby (src/main.ts imports the game's modules, src/game/index.js).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,7 +9,7 @@ const out = path.join(__dirname, '../.scratch/startup');
 const baseline = process.argv.includes('--baseline');
 (async () => {
   const vite = await (await import('vite')).createServer({ configFile: path.join(__dirname, '..', 'vite.config.mts'), logLevel: 'error',
-    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null } });
+    server: { host: '127.0.0.1', port: 0, hmr: false, ws: false, watch: null } });
   await vite.listen();
   fs.mkdirSync(out, { recursive: true });
   let browser;
@@ -22,7 +22,7 @@ const baseline = process.argv.includes('--baseline');
     await page.routeWebSocket('**', socket => socket.close());
     let release;
     const delayed = new Promise(resolve => { release = resolve; });
-    await page.route('**/legacy/game.js', async route => { await delayed; await route.continue(); });
+    await page.route('**/src/game/index.js*', async route => { await delayed; await route.continue(); });
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.locator('#bootError:not(.hidden)').waitFor({ timeout: 20000 });
     const slowText = await page.locator('#bootError .msg').textContent();
@@ -45,7 +45,7 @@ const baseline = process.argv.includes('--baseline');
     await page.close();
     const failed = await browser.newPage({ viewport: { width: 360, height: 740 } });
     await failed.routeWebSocket('**', socket => socket.close());
-    await failed.route('**/legacy/game.js', route => route.abort());
+    await failed.route('**/src/game/index.js*', route => route.abort());
     await failed.goto(url, { waitUntil: 'domcontentloaded' });
     await failed.waitForFunction(() => window.__bootShown, null, { timeout: 30000 });
     assert.match(await failed.locator('#bootError .msg').textContent(), /did not load/);

@@ -1,6 +1,6 @@
 'use strict';
-// A town's houses, baked (pass 433 for Aurel; every town since pass 460): runs the layout in js/levels/<level>.js (its
-// <NAME>_REBAKE flag set) and writes the result to js/levels/<level>-houses.js, which the level reads instead of laying
+// A town's houses, baked (pass 433 for Aurel; every town since pass 460): runs the layout in src/game/levels/<level>.js (its
+// <NAME>_REBAKE flag set) and writes the result to src/game/levels/<level>-houses.js, which the level reads instead of laying
 // the town out in every simulation a test builds (AGENTS.md "Test time budget").
 // Run it after changing the level's places, streets or layout:   node tools/bake-houses.cjs <level> [--check]
 // --check writes nothing and exits 1 when the baked file no longer matches (each level's *-blockout test runs it).
@@ -10,18 +10,17 @@ const { engineContext } = require('../server/headless.cjs');
 const TOWNS = { aurel: 'AUREL', confettikey: 'CONFETTIKEY' };   // level id: the level's const (its houses are <NAME>_HOUSES)
 const id = process.argv.slice(2).find(a => !a.startsWith('--')), NAME = TOWNS[id];
 if (!NAME) { console.error(`usage: node tools/bake-houses.cjs <${Object.keys(TOWNS).join('|')}> [--check]`); process.exit(2); }
-const file = path.join(__dirname, '..', 'js', 'levels', `${id}-houses.js`);
+const file = path.join(__dirname, '..', 'src', 'game', 'levels', `${id}-houses.js`);
 
 function bake() {
   const ctx = engineContext();
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', `${id}.js`), 'utf8')
+  const src = require('../tests/classic.cjs').classic(path.join(__dirname, '..', 'src', 'game', 'levels', `${id}.js`))
     .replace(new RegExp(`^const ${NAME} =`, 'm'), 'globalThis.__town =').replace(/^STORY_LEVELS\.push.*$/m, '');
   // The engine context already loaded this level file (its top-level consts exist): run it inside a function so its
   // declarations (AUREL_BACKDROP and the like) do not collide with those.
   const wrapped = `(() => {\n${src}\n})();`;
   vm.runInContext(`var ${NAME}_REBAKE = true;`, ctx);
   vm.runInContext(wrapped, ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'validate.js'), 'utf8'), ctx);
   // The game's own data check decides: every house it refuses (off a floor, over a room, over another house) is
   // dropped, and the check runs again until it refuses none. The layout offers more than stands; this keeps what does.
   let houses = vm.runInContext('__town.houses', ctx), dropped = 0;
@@ -38,17 +37,20 @@ function bake() {
   houses = JSON.stringify(houses);
   const rows = JSON.parse(houses).map(H => '  ' + JSON.stringify(H)).join(',\n');
   const title = id === 'aurel' ? 'Aurel\'s' : `${vm.runInContext('__town.name', ctx)}'s`;
-  return `'use strict';
-// ${title} houses, baked by tools/bake-houses.cjs from the layout in js/levels/${id}.js: do not edit by hand.
-// A function, so each build of the level gets its own objects (js/terrain.js and js/town.js read and mark them).
+  return `// ${title} houses, baked by tools/bake-houses.cjs from the layout in src/game/levels/${id}.js: do not edit by hand.
+// A function, so each build of the level gets its own objects (src/game/terrain.js and town.js read and mark them).
+import { late } from '../late.js';
 const ${NAME}_HOUSES = () => [
 ${rows},
 ];
+
+late.register({ get ${NAME}_HOUSES() { return ${NAME}_HOUSES; } });
+export { ${NAME}_HOUSES };
 `;
 }
 const text = bake();
 if (process.argv.includes('--check')) {
   const now = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : '';
-  if (now !== text) { console.error(`js/levels/${id}-houses.js is stale: run node tools/bake-houses.cjs ${id}`); process.exit(1); }
+  if (now !== text) { console.error(`src/game/levels/${id}-houses.js is stale: run node tools/bake-houses.cjs ${id}`); process.exit(1); }
   console.log(`${id}-houses: current`);
 } else { fs.writeFileSync(file, text); console.log(`wrote ${path.relative(process.cwd(), file)} (${(text.length / 1024).toFixed(0)} KB)`); }

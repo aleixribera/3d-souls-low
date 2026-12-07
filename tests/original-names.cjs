@@ -7,13 +7,13 @@ const root = path.join(__dirname, '..');
 const names = fs.readFileSync(path.join(root, 'docs/old-names.txt'), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
 assert.ok(names.length >= 6, 'the list of old names reads');
 const re = new RegExp(`\\b(${names.join('|')})`, 'i');
-const skip = new Set([path.join(root, 'js/data/changelog.js')]);
+const skip = new Set([path.join(root, 'src/game/data/changelog.js')]);
 const files = [path.join(root, 'combat-arena-3d.html')];
 const walk = dir => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
   const p = path.join(dir, e.name);
   if (e.isDirectory()) { if (e.name !== 'node_modules') walk(p); } else if (/\.(c?js|html)$/.test(e.name)) files.push(p);
 } };
-for (const d of ['js', 'tests', 'server']) walk(path.join(root, d));
+for (const d of ['src', 'tests', 'server']) walk(path.join(root, d));
 const found = [];
 for (const f of files) {
   if (skip.has(f)) continue;

@@ -162,7 +162,7 @@ for (const [file, prefix, pieces, most] of [
 ]) {
   const ctx = { BAKED: undefined }; vm.createContext(ctx);
   const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
-  vm.runInContext(fs.readFileSync(path.join(__dirname, `../js/baked/${file}.js`), 'utf8'), ctx);
+  ctx.BAKED = require('./baked-data.cjs').bakedTable(file);   // the packs the page fetches (assets/baked)
   const names = Object.keys(ctx.BAKED).filter(n => n.startsWith(prefix));
   for (const q of pieces) assert.ok(names.includes(prefix + q), prefix + q);
   let tris = 0;

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const source = file => fs.readFileSync(path.join(root, file), 'utf8');
+const source = file => require('./classic.cjs').classic(path.join(root, file));
 const plain = value => JSON.parse(JSON.stringify(value));
 
 function options(raw, denied = false) {
@@ -15,8 +15,8 @@ function options(raw, denied = false) {
     localStorage: { getItem() { if (denied) throw new Error('Storage denied'); return raw; } },
     performance: { now: () => 1000 }, events: { emit() {} },
   });
-  vm.runInContext(source('js/data/actions.js'), context);
-  vm.runInContext(source('js/input.js'), context);
+  vm.runInContext(source('src/game/data/actions.js'), context);
+  vm.runInContext(source('src/game/input.js'), context);
   return { context, settings: plain(vm.runInContext('settings', context)) };
 }
 const defaults = options(null).settings;
@@ -54,7 +54,7 @@ vm.runInContext(`
   CONFIG.gamepad = { deadzone: 0.2 };
   const navigator = {};
 `, context);
-vm.runInContext(source('js/gamepad.js'), context);
+vm.runInContext(source('src/game/gamepad.js'), context);
 vm.runInContext(`
   input.down('PadRB'); gamepad.down.add('PadRB');
   gamepad.move = { x: 1, y: 0 }; gamepad.menuDir = 'down'; gamepad.flickArmed = false;

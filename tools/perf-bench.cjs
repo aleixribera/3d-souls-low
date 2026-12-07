@@ -454,7 +454,7 @@ async function measureLoad(page, cdp, url) {
     const m = window.__bench.marks, nav = performance.getEntriesByType('navigation')[0];
     const res = performance.getEntriesByType('resource');
     const scripts = res.filter(r => r.initiatorType === 'script' || r.name.endsWith('.js') || r.name.includes('.js?'));
-    const game = scripts.filter(r => r.name.includes('/js/')), three = res.filter(r => r.name.includes('cdn.jsdelivr.net'));
+    const game = scripts.filter(r => /\/(assets|src)\//.test(r.name)), three = res.filter(r => r.name.includes('cdn.jsdelivr.net'));
     const end = list => list.length ? Math.max(...list.map(r => r.responseEnd)) : null;
     const r1 = v => v == null ? null : Math.round(v);
     return {

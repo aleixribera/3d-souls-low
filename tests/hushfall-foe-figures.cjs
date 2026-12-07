@@ -12,12 +12,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/hushfall-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/hushfall-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["hushfall-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -65,8 +62,8 @@ assert.ok(D.hfTimekeeper.beat && D.hfTimekeeper.beat.blows > 0 && D.hfTimekeeper
 assert.ok(D.hfCarillon.duel && D.hfCarillon.attacks.some(a => a.hits.some(h => h.bell === 'toll')), 'the Carillon is the miniboss, and a blow of his tolls a bell');
 for (const d of Object.keys(FIG).map(id => D[id])) assert.ok(d.kite === 0, `${d.id} never backs off (kite 0)`);
 // Hushfall's fights wear them: every kind the island places is its own foe now
-const src = fs.readFileSync(path.join(root, 'js/levels/hushfall.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
-const F = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/levels/hushfall-foes.js'), 'utf8') + ';HUSHFALL_FOES');
+const src = fs.readFileSync(path.join(root, 'src/game/levels/hushfall.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
+const F = require('../server/headless.cjs').shared().HUSHFALL_FOES;
 let count = 0;
 for (const [spot, z] of Object.entries(F)) for (const f of z.foes) { count++; assert.ok(KIND[f.kind] in D, `Hushfall's ${spot}: its ${f.kind} is its own foe (${KIND[f.kind]})`); }
 assert.ok(count >= 25, `Hushfall keeps 25 foes or more (${count})`);

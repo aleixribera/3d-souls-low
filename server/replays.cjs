@@ -17,7 +17,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { randomBytes } = require('node:crypto');
 const { StringDecoder } = require('node:string_decoder');
-const net = require('../js/net-protocol.js');
+const { ArenaNet: net } = require('../src/game/net-protocol.js');
 
 const FORMAT = 1, DAY = 86400000;
 const round = n => Math.round(n * 1000) / 1000;
@@ -478,7 +478,7 @@ function replayDoor(replays, serveFile, devices = null) {
     }
     if (pathname === '/' || pathname === '/index.html') { serveFile(req, res, '/replays/index.html', query); return; }
     if (pathname === '/watch') { serveFile(req, res, '/combat-arena-3d.html', query, true); return; }
-    if (pathname.startsWith('/replays/') || pathname.startsWith('/js/') || pathname.startsWith('/assets/')) { serveFile(req, res, pathname, query); return; }
+    if (pathname.startsWith('/replays/') || pathname === '/src/game/ui-theme.js' || pathname.startsWith('/assets/')) { serveFile(req, res, pathname, query); return; }
     res.writeHead(404).end();
   };
 }

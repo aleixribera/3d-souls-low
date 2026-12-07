@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const out = process.env.CALLING_SHOTS || '.scratch/calling';
 (async () => {
   const app = createServer({ dev: true, firstPick: false, activityNow: () => 0 }), errors = [];   // the free first pick: tests/rush-alone-browser.cjs; a frozen activity clock keeps the leader on a slow runner (tests/lobby-leader.cjs covers idling)

@@ -8,7 +8,7 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 
 const RELEASE_FILES = new Set([
-  'combat-arena-3d.html', 'js/config.js', 'js/data/changelog.js',
+  'combat-arena-3d.html', 'src/game/config.js', 'src/game/data/changelog.js',
   'package.json', 'package-lock.json', 'server/package.json', 'server/package-lock.json',
 ]);
 

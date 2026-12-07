@@ -13,7 +13,7 @@ const execFile = promisify(require('node:child_process').execFile);
 const { chromium, devices } = require('playwright');
 require('../tests/browser.cjs');   // idle priority for the browser
 const { createServer } = require('../server/index.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arena-device-check-'));

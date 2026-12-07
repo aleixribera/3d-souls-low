@@ -62,7 +62,7 @@ const llState = ll.state; ll.state = ES.DEAD;
 assert.ok(!ll.alive() && L.lit(gl, Game, null), 'his lamp out, the court reflections can be broken');
 ll.state = llState;
 // The server allows a claim the beam's turn over CONFIG.lamps.lag s: an edge the browser drew lit still lands.
-assert.ok(CONFIG.lamps.lag > 0 && /lampLight\.slack = CONFIG\.lamps\.lag/.test(fs.readFileSync(path.join(__dirname, '..', 'js', 'lobby-sim.js'), 'utf8')), 'the server sets the slack');
+assert.ok(CONFIG.lamps.lag > 0 && /lampLight\.slack = CONFIG\.lamps\.lag/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'game', 'lobby-sim.js'), 'utf8')), 'the server sets the slack');
 { const was = L.slack; assert.ok(was === CONFIG.lamps.lag, 'the server host judges with the slack'); L.slack = 0; L.reset(); toLight(); const edge = () => L.litNow(foe, Game, p); let n = 0; while (edge() && n < 6000) { L.update(Game, dt); n++; }
   L.slack = was; const kept = edge(); assert.ok(kept, 'just past the edge, the server still counts it lit'); }
 
@@ -82,7 +82,7 @@ assert.ok(CONFIG.lamps.lag > 0 && /lampLight\.slack = CONFIG\.lamps\.lag/.test(f
 // A browser takes the server's clock.
 const was = L.time; L.present({ time: was + 3 }); assert.ok(Math.abs(L.time - was - 3) < 1e-9, 'a browser takes the server\'s lamp clock');
 // Both hosts step it: alone (Game.update) and the server's level step (js/lobby-sim.js), and the browser between clocks.
-const src = f => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'game', f), 'utf8');
 assert.ok(/lampLight\.update\(this, dt\)/.test(src('game.js')) && /lampLight\.update\(Game, CONFIG\.step, true\)/.test(src('lobby-sim.js'))
   && /lampLight\.present\(d\)/.test(src('multiplayer.js')), 'the lamps turn alone, on the server, and each browser takes its clock');
 assert.ok(/res\.blocked && !res\.opened && !res\.glance\) bounced/.test(src('combat.js')), 'a glance does not bounce the blade back');

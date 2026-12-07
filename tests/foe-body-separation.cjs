@@ -12,7 +12,7 @@ const sim = createSimulation({ seed: 13 });
 sim.addBot();
 sim.start('arena', 'torchboy'); sim.setPlayers([]);
 const { Game } = sim.inspect(), foe = Game.enemies[0], body = [...sim.inspect().bots.values()][0].body;
-const g = name => Game.update.constructor('return ' + name)();
+const g = name => sim.inspect().fn('return ' + name)();
 const ES = g('ES'), separatePair = g('separatePair');
 
 // The player at (0, z) and the foe at the origin, facing +z: `away` puts the player behind it, `toward` in front.

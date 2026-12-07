@@ -8,7 +8,7 @@ const { once } = require('node:events');
 const { build } = require('../server/headless.cjs');
 const { createServer } = require('../server/index.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function peer(origin, name) {

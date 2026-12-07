@@ -12,12 +12,13 @@ import { WebSocketServer } from 'ws';
 import { createSimulation, build, root } from './engine.mjs';
 
 const require = createRequire(import.meta.url);
-const net = require('../js/net-protocol.js');
+const { ArenaNet: net } = require('../src/game/net-protocol.js');
 const { createBoard } = require('./board.cjs');
-const { createLobby, runTitles } = require('../js/lobby-host.js');
+const { ArenaLobby: { createLobby, runTitles } } = require('../src/game/lobby-host.js');
 const { createReplays, replayDoor } = require('./replays.cjs');
 const { createDevices, deviceDoor } = require('./devices.cjs');
 const dist = path.join(root, 'dist');
+const UI_THEME = '/src/game/ui-theme.js';   // the game's UI tokens, which the replay door's own page uses too
 const C = net.config;
 
 // The client's address: the socket's own, or the last X-Forwarded-For entry added by a loopback/private proxy
@@ -65,7 +66,7 @@ function createServer(options = {}) {
   // Dev: Vite serves the page (TS, legacy bundles, assets, tests); started lazily, requests wait for it.
   const dev = !!options.dev;
   const vite = dev ? import('vite').then(v => v.createServer({ root, configFile: path.join(root, 'vite.config.mts'), appType: 'custom',
-    server: { middlewareMode: true, hmr: false, watch: options.watch ? undefined : null }, logLevel: 'warn' })) : null;
+    server: { middlewareMode: true, hmr: false, ws: false, watch: options.watch ? undefined : null }, logLevel: 'warn' })) : null;
   if (!dev && !fs.existsSync(path.join(dist, 'combat-arena-3d.html'))) throw new Error('dist/ has no built game: run `npm run build` first (or createServer({ dev: true })).');
   // Built files carry content hashes in their names (dist/assets/*-<hash>.*): cached for good.
   // Vite's own output (dist/assets/<name>-<hash>.<ext>, flat): immutable. The copied assets in subfolders (music,
@@ -110,14 +111,14 @@ function createServer(options = {}) {
     if (pathname === '/favicon.ico') { res.writeHead(204).end(); return; }
     if (dev) { devServe(req, res, pathname, false).catch(e => { console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }); return; }
     // Serve only the built page and its assets, never source control, server code, homelab files or the replays.
-    if (!['/combat-arena-3d.html', '/index.html'].includes(pathname) && !pathname.startsWith('/assets/')) { res.writeHead(404).end(); return; }
+    if (!['/combat-arena-3d.html', '/alone.html', '/index.html'].includes(pathname) && !pathname.startsWith('/assets/')) { res.writeHead(404).end(); return; }
     serveFile(req, res, pathname, query);
   });
   // One static file from the game's folder (this port's allow-list above; the replay door's in server/replays.cjs).
   // The game's files come from dist/ (dev: through Vite); the replay door's own page and the few game sources it loads
-  // (replays/, js/) from the repo. The lobby's port never asks for js/ (its allow-list above).
+  // (replays/, src/game/ui-theme.js) from the repo. The lobby's port never asks for those (its allow-list above).
   function serveFile(req, res, pathname, query, replay = false) {
-    const source = pathname.startsWith('/replays/') || pathname.startsWith('/js/');
+    const source = pathname.startsWith('/replays/') || pathname === UI_THEME;
     if (dev && !source) { devServe(req, res, pathname, replay).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); }); return; }
     const base = source ? root : dist;
     const file = path.resolve(base, '.' + pathname);

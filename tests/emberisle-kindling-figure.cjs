@@ -14,7 +14,7 @@ const root = path.join(__dirname, '..');
 const emptyHit = () => ({ windup: {}, strike: {}, follow: {} });
 const ctx = { MODEL_DEFS: new Proxy({}, { get: () => ({ materials: {} }) }), ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: new Proxy({}, { get: () => ({ hits: [emptyHit()] }) }), Math };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/bosses/kindling-tree.js'), 'utf8'), ctx, { filename: 'js/data/bosses/kindling-tree.js' });
+vm.runInContext(require('./classic.cjs').classic(path.join(root, 'src/game/data/bosses/kindling-tree.js')), ctx, { filename: 'src/game/data/bosses/kindling-tree.js' });
 const T = ctx.ENEMY_BY_ID.kindlingTree;
 assert.ok(T && T.model === 'kindlingTree', 'kindlingTree is a foe with its model');
 assert.ok(T.bodyRadius >= T.radius && T.bodyRadius <= T.radius * 1.6, `kindlingTree: bodyRadius ${T.bodyRadius} from its radius to 1.6x (${T.radius})`);

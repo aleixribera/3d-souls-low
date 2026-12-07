@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const rush = 'calling/' + C.calling.id, weekly = 'calling/' + C.weekly.id, adventures = [rush, weekly];   // online play is these two only
 (async () => {
   const app = createServer({ dev: true });

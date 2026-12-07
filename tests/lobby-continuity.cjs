@@ -4,7 +4,7 @@ const { once } = require('node:events');
 const { createServer } = require('../server/index.cjs');
 const { build, createSimulation } = require('../server/headless.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 async function join(origin, name, token) {
   const ws = new WebSocket(origin.replace('http', 'ws') + C.path, { origin }), queue = [], waiters = [];
   ws.on('message', data => {

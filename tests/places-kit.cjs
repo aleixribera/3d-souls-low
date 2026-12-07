@@ -2,15 +2,13 @@
 // Shared checks for an island's places kit (pass 459; the pattern of tests/gs-places-mesh.cjs): a baked kit's data
 // invariants, and where its level places it. Required by tests/frostgate-places.cjs and tests/wreckthrone-places.cjs.
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 // The kit's meshes: every piece faces outward (its triangles wind the way its normals point: the game culls back faces),
 // each model within its triangle budget and about its size (SIZE: model -> [[lo, hi] per axis x, y, z] in m).
 function checkKit(file, SIZE, budget) {
-  const V = vm.createContext({});
-  vm.runInContext(fs.readFileSync(path.join(root, 'js', 'baked', file), 'utf8'), V);
-  const BAKED = vm.runInContext('BAKED', V);
+  const BAKED = require('./baked-data.cjs').bakedTable(file.replace(/\.js$/, ''));   // the pack the page fetches
   const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
   const out = [];
   for (const model of Object.keys(SIZE)) {

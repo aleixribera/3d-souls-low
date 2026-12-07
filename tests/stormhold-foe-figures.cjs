@@ -11,12 +11,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/stormhold-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/stormhold-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["stormhold-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -61,7 +58,7 @@ assert.ok(D.shStormWife.attacks.some(a => a.hits.some(h => h.bolt)), 'the storm 
 assert.ok(D.shWhaler.flinchTime === 0 && D.shWhaler.attacks.some(a => a.heavy && a.signal === 'red'), 'the whaler never flinches and bows into a heavy blow');
 assert.ok(D.shBrother.duel && D.shBrother.attacks.some(a => a.hits.some(h => h.seize)), 'the Rending Brother, the miniboss, never lets go');
 // Stormhold's fights wear them
-const src = fs.readFileSync(path.join(root, 'js/levels/stormhold.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
-const F = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/levels/stormhold-foes.js'), 'utf8') + ';STORMHOLD_FOES');
+const src = fs.readFileSync(path.join(root, 'src/game/levels/stormhold.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
+const F = require('../server/headless.cjs').shared().STORMHOLD_FOES;
 for (const [spot, z] of Object.entries(F)) for (const f of z.foes) assert.ok(KIND[f.kind] in FIG, `Stormhold's ${spot}: its ${f.kind} is its own foe (${KIND[f.kind]})`);
 console.log('stormhold-foe-figures: ok', Object.entries(S).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m`).join(', '));

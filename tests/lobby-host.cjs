@@ -6,8 +6,8 @@
 const assert = require('node:assert/strict');
 const { randomBytes, randomUUID } = require('node:crypto');
 const { createSimulation } = require('../server/headless.cjs');
-const { createLobby } = require('../js/lobby-host.js');
-const { config: C } = require('../js/net-protocol.js');
+const { createLobby } = require('../src/game/lobby-host.js').ArenaLobby;
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 
 // The test's clock: performance.now is everyone's (the lobby's and the simulation's), turned one tick at a time.
 let clock = performance.now();

@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-const source = file => fs.readFileSync(path.join(root, file), 'utf8');
+const source = file => require('./classic.cjs').classic(path.join(root, file));
 
 // js/input.js alone: the saved settings as the game reads them (as tests/experience.cjs loads it).
 function input(raw) {
@@ -18,8 +18,8 @@ function input(raw) {
     localStorage: { getItem() { return raw; } },
     performance: { now: () => 1000 }, events: { emit() {} },
   });
-  vm.runInContext(source('js/data/actions.js'), context);
-  vm.runInContext(source('js/input.js'), context);
+  vm.runInContext(source('src/game/data/actions.js'), context);
+  vm.runInContext(source('src/game/input.js'), context);
   return context;
 }
 const saved = raw => vm.runInContext('settings.cameraMotion', input(raw));
@@ -47,16 +47,16 @@ assert.equal(saved(JSON.stringify({ cameraMotion: 30.4 })), 30, 'a fraction roun
 // 2: reducedMotion() at each setting.
 function world(percent, { reduced = false } = {}) {
   const config = vm.createContext({ console });
-  vm.runInContext(source('js/config.js'), config);
+  vm.runInContext(source('src/game/config.js'), config);
   const context = vm.createContext({
     CONFIG: vm.runInContext('CONFIG', config), clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
     localStorage: { getItem() { return JSON.stringify({ cameraMotion: percent }); } },
     performance: { now: () => 1000 }, events: { emit() {}, on() {} }, matchMedia: undefined,
   });
-  vm.runInContext(source('js/data/actions.js'), context);
-  vm.runInContext(source('js/input.js'), context);
+  vm.runInContext(source('src/game/data/actions.js'), context);
+  vm.runInContext(source('src/game/input.js'), context);
   // reducedMotion (js/visuals.js): the real function, pulled out of the file and run here.
-  const v = source('js/visuals.js'), start = v.indexOf('const reducedMotion = (() => {'), end = v.indexOf('})();', start) + 5;
+  const v = source('src/game/visuals.js'), start = v.indexOf('const reducedMotion = (() => {'), end = v.indexOf('})();', start) + 5;
   vm.runInContext(v.slice(start, end), context);
   if (reduced) vm.runInContext('reducedMotion.force(true)', context);
   return { context };

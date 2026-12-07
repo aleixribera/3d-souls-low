@@ -35,12 +35,12 @@ const edit = (rel, from, to) => {
   edits.set(rel, after);
 };
 
-const current = /const VERSION = 'v(\d+)\.(\d+)\.(\d+)'/.exec(read('js/config.js'));
-if (!current) throw new Error('js/config.js: no VERSION');
+const current = /const VERSION = 'v(\d+)\.(\d+)\.(\d+)'/.exec(read('src/game/config.js'));
+if (!current) throw new Error('src/game/config.js: no VERSION');
 const was = `${current[1]}.${current[2]}.${current[3]}`, next = `${current[1]}.${+current[2] + 1}.0`;
 const q = s => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(lineBreak, ' ')}'`;
 
-edit('js/config.js', `const VERSION = 'v${was}'`, `const VERSION = 'v${next}'`);
+edit('src/game/config.js', `const VERSION = 'v${was}'`, `const VERSION = 'v${next}'`);
 for (const pkg of ['package.json', 'server/package.json']) edit(pkg, `"version": "${was}"`, `"version": "${next}"`);
 // The lock's own version, at the top and under packages[""]: what `npm install --package-lock-only` changes for a bump.
 for (const lock of ['package-lock.json', 'server/package-lock.json']) {
@@ -49,12 +49,14 @@ for (const lock of ['package-lock.json', 'server/package-lock.json']) {
   json.version = next; json.packages[''].version = next;
   edits.set(lock, JSON.stringify(json, null, 2) + '\n');
 }
-edit('js/data/changelog.js', /^const CHANGELOG = \[\n/m,
+edit('src/game/data/changelog.js', /^const CHANGELOG = \[\n/m,
   `const CHANGELOG = [\n  { version: 'v${next}', title: ${q(title)}, text: ${q(text)} },\n`);
 
 // Check before writing: the changelog parses and its first entry is this release, word for word.
 const ctx = vm.createContext({});
-vm.runInContext(`${edits.get('js/data/changelog.js')}\nthis.out = CHANGELOG[0];`, ctx);
+// (a module: its import, registry line and export left out, the rest runs as a script)
+const changelog = edits.get('src/game/data/changelog.js').replace(/^(?:import|export|late\.register)\b[^\n]*$/gm, '');
+vm.runInContext(`${changelog}\nthis.out = CHANGELOG[0];`, ctx);
 const first = ctx.out;
 if (first.version !== `v${next}` || first.title !== title || first.text !== text.replace(lineBreak, ' ')) throw new Error('the changelog entry did not read back as written');
 

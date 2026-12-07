@@ -19,8 +19,8 @@ const WORLD = {
 };
 
 const ids = [];
-for (const f of fs.readdirSync(path.join(root, 'js/data/bosses'))) {
-  const src = fs.readFileSync(path.join(root, 'js/data/bosses', f), 'utf8');
+for (const f of fs.readdirSync(path.join(root, 'src/game/data/bosses'))) {
+  const src = fs.readFileSync(path.join(root, 'src/game/data/bosses', f), 'utf8');
   for (const m of src.matchAll(/^\s*(?:\{ \.\.\.base, )?id: '(\w+)', model: '/gm)) ids.push(m[1]);
 }
 assert.ok(ids.length >= 14, `found the bosses (${ids.length})`);

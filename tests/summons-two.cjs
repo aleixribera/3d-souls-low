@@ -158,7 +158,7 @@ for (const id of Object.values(IDS)) assert.ok(BY[id] && BY[id].rarity === 'rare
     'bone-archer': [['bonearcher:', ['head__bone', 'head__light', 'chest__cloth', 'elbowL__wood', 'elbowL__light', 'elbowR__light', 'legL__bone', 'kneeR__bone']], 4000],
   };
   for (const [file, [[pre, parts], budget]] of Object.entries(want)) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/baked', file + '.js'), 'utf8'), ctx);
+    ctx.BAKED = require('./baked-data.cjs').bakedTable(file);   // the packs the page fetches (assets/baked)
     const names = Object.keys(ctx.BAKED).filter(n => n.startsWith(pre));
     for (const q of parts) assert.ok(names.includes(pre + q), `${file}: ${pre + q}`);
     let tris = 0;

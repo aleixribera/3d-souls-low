@@ -6,7 +6,7 @@ const { once } = require('node:events');
 const { createServer } = require('../server/index.cjs');
 const { build, createSimulation } = require('../server/headless.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C, FrameDecoder } = require('../js/net-protocol.js');
+const { config: C, FrameDecoder } = require('../src/game/net-protocol.js').ArenaNet;
 async function join(origin, name) {
   const ws = new WebSocket(origin.replace('http', 'ws') + C.path, { origin }), queue = [], waiters = [], decoder = new FrameDecoder();
   ws.on('message', data => {

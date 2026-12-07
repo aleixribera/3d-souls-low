@@ -21,7 +21,7 @@ const idle = { x: 0, z: 0, has: false };
 const presses = new Set();
 const hands = { peek: k => presses.has(k), consume: k => presses.delete(k) };
 // The game's own `input` is not loaded headless: the person's hands are this source (counterPress reads `input` as a person).
-sim.inspect().fn('return globalThis')().input = hands;
+sim.inspect().late.input = hands;
 const place = (e, x, z) => { e.x = x; e.z = z; e.y = 0; e.update = () => {}; e.step = () => {}; };
 const phaseAt = (p) => attackTimeline(p.attack, p.attackT).phase;
 

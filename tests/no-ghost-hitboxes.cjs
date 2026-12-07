@@ -74,7 +74,7 @@ for (const id of Object.keys(ENEMY_BY_ID)) {
 // (a drawn state always blocks). Headless has no scene rig to pose, so this reads js/enemy.js: any new `root.visible = <hide>`
 // in pose() fails here until solidBody() learns that state too.
 const states = Object.keys(ES).map(k => [k, ES[k]]);
-const enemySrc = fs.readFileSync(path.join(__dirname, '..', 'js', 'enemy.js'), 'utf8').split('\n');
+const enemySrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'game', 'enemy.js'), 'utf8').split('\n');
 const hides = enemySrc.filter(l => /case ES\.\w+:.*root\.visible\s*=/.test(l) && !/root\.visible\s*=\s*true/.test(l)).map(l => l.match(/case ES\.(\w+)/)[1]);
 check('pose hides only GONE and DEAD', () => assert.deepEqual(hides.sort(), ['DEAD', 'GONE'], `pose hides ${hides.join(', ')}; solidBody must know them`));
 for (const id of Object.keys(ENEMY_BY_ID)) {

@@ -1,5 +1,5 @@
 'use strict';
-// "New version — Reload" (v7.61.0, js/version-check.js): a page left open on an older build learns from /api/lobby that
+// "New version — Reload" (v7.61.0, src/game/version-check.js): a page left open on an older build learns from /api/lobby that
 // the server runs a newer one, and the title and the pause menu offer a reload. It asks off the title too, without
 // touching play; the button loads the new build; a page with no lobby behind it shows nothing and stops asking.
 const assert = require('node:assert/strict');
@@ -14,10 +14,10 @@ const { createServer } = require('../server/index.cjs');
   const out = '.scratch/version-notice';
   fs.mkdirSync(out, { recursive: true });
   const OLD = 'v0.0.1';
-  // An older page: the server's own files, with an older VERSION in js/config.js and as the changelog's first entry
+  // An older page: the server's own files, with an older VERSION in src/game/config.js and as the changelog's first entry
   // (validation holds the two together).
-  const OLD_FILES = [['**/js/config.js*', /const VERSION = 'v[\d.]+'/, `const VERSION = '${OLD}'`],
-                     ['**/js/data/changelog.js*', /version: 'v[\d.]+'/, `version: '${OLD}'`]];
+  const OLD_FILES = [['**/src/game/config.js*', /const VERSION = 'v[\d.]+'/, `const VERSION = '${OLD}'`],
+                     ['**/src/game/data/changelog.js*', /version: 'v[\d.]+'/, `version: '${OLD}'`]];
   async function serveOld(page) {
     for (const [glob, from, to] of OLD_FILES) await page.route(glob, async route => {
       const response = await route.fetch(), body = await response.text();

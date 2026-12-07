@@ -11,12 +11,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math, CONFIG: { wind: { rise: 0.5 } } };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/guststrait-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/guststrait-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["guststrait-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -62,7 +59,7 @@ assert.ok(W('gsStilt').topple > 0, 'the Stiltman topples');
 assert.ok(W('gsKite').ride > 0 && D.gsKite.moves.approach.style === 'dart', 'the Kite Runner darts and rides the wind');
 assert.ok(D.gsVane.duel && D.gsVane.attacks.some(a => a.wind === 'call'), 'the Weathervane is the miniboss and calls the wind');
 // The island's fights wear them
-const F = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/levels/guststrait-foes.js'), 'utf8') + ';GUSTSTRAIT_FOES');
+const F = require('../server/headless.cjs').shared().GUSTSTRAIT_FOES;
 const KIND = vm.runInContext('GUSTSTRAIT_KINDS', ctx);
 for (const [spot, z] of Object.entries(F)) for (const f of z.foes) assert.ok(KIND[f.kind] in D, `Gust Strait's ${spot}: its ${f.kind} is its own foe`);
 console.log('guststrait-foe-figures: ok', Object.entries(S).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m`).join(', '));

@@ -3796,10 +3796,12 @@
   // Quality changes made here go back to the player's own setting afterwards.
   const restoreQuality = () => { applySettings.graphics = undefined; applySettings(); };
   const ultraWarnings = () => [...warned].filter(w => w.startsWith('Ultra'));
-  test('Release: the legacy game loads as one bundle, after the new core (src/main.ts)', () => {
-    const scripts = [...document.scripts].filter(s => s.src && /legacy[/-]game/.test(new URL(s.src).pathname));
-    expect.ok(scripts.length === 1, `one legacy game bundle (${scripts.map(s => s.src).join(', ')})`);
-    expect.ok(![...document.scripts].some(s => s.src && new URL(s.src).pathname.includes('/js/')), 'no js/ file loads on its own');
+  test('Release: the game loads as modules after the new core, its meshes as binary packs (src/main.ts)', () => {
+    const scripts = [...document.scripts].filter(s => s.src && !new URL(s.src).pathname.endsWith('/legacy/suites.js'));   // these suites aside (#dev)
+    expect.ok(scripts.length && scripts.every(s => s.type === 'module'), `only module scripts (${scripts.map(s => s.src).join(', ')})`);
+    const loaded = performance.getEntriesByType('resource').map(r => new URL(r.name).pathname);
+    expect.ok(!loaded.some(p => p.includes('/js/')), 'no js/ file loads');
+    expect.ok(loaded.some(p => /\/assets\/baked\/[\w-]+\.bin$/.test(p)), 'the baked meshes come as binary packs');
     expect.ok(typeof window.ArenaCore === 'undefined' || !!window.music, 'the core installed the music before the game');
   });
   test('Graphics: one preset, Normal, and no quality choice in Options', () => {

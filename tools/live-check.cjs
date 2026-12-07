@@ -10,10 +10,10 @@ const versionOf = src => /const VERSION = '(v[\d.]+)'/.exec(src)?.[1] ?? '?';
 
 (async () => {
   const link = fs.readFileSync(path.join(root, 'PLAY-LINK.txt'), 'utf8').trim();
-  const repo = versionOf(fs.readFileSync(path.join(root, 'js/config.js'), 'utf8'));
+  const repo = versionOf(fs.readFileSync(path.join(root, 'src/game/config.js'), 'utf8'));
   let live;
   try {
-    const res = await fetch(new URL('js/config.js', link.endsWith('/') ? link : link + '/'), { signal: AbortSignal.timeout(15000) });
+    const res = await fetch(new URL('src/game/config.js', link.endsWith('/') ? link : link + '/'), { signal: AbortSignal.timeout(15000) });
     live = res.ok ? versionOf(await res.text()) : `HTTP ${res.status}`;
   } catch (e) { live = `unreachable (${e.message})`; }
   console.log(`${link}\n  players get ${live}; this checkout is ${repo}${live === repo ? '' : '   <- behind'}`);

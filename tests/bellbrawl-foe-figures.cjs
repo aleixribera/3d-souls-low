@@ -9,12 +9,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/bellbrawl-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/bellbrawl-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["bellbrawl-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -58,7 +55,7 @@ assert.ok(D.bbHeavy.stunToThrow && D.bbHeavy.flinchTime === 0 && D.bbHeavy.attac
 assert.ok(D.bbCannonball.duel && D.bbCannonball.attacks.some(a => a.ropeRun), 'the Cannonball, the miniboss, comes off the ropes');
 for (const id of Object.keys(FIG)) for (const a of D[id].attacks) for (const h of a.hits) assert.ok(h.tell && h.tell in M[id].tells, `${id} ${a.id}: its blow glows on the limb that throws it (${h.tell})`);
 // Bellbrawl's fights wear them
-const src = fs.readFileSync(path.join(root, 'js/levels/bellbrawl.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
-const F = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/levels/bellbrawl-foes.js'), 'utf8') + ';BELLBRAWL_FOES');
+const src = fs.readFileSync(path.join(root, 'src/game/levels/bellbrawl.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
+const F = require('../server/headless.cjs').shared().BELLBRAWL_FOES;
 for (const [spot, z] of Object.entries(F)) for (const f of z.foes) assert.ok(KIND[f.kind] in FIG, `Bellbrawl's ${spot}: its ${f.kind} is its own foe (${KIND[f.kind]})`);
 console.log('bellbrawl-foe-figures: ok', Object.entries(S).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m`).join(', '));

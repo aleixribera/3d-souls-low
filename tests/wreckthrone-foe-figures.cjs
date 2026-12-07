@@ -11,12 +11,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/wreckthrone-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/wreckthrone-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["wreckthrone-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -61,7 +58,7 @@ assert.ok(D.wtSurgeon.duel && D.wtSurgeon.moves.raise, 'the Surgeon is the minib
 for (const id of Object.keys(FIG)) assert.ok(D[id].kite === 0, `${id} never backs off (kite 0)`);
 for (const id of Object.keys(FIG)) for (const a of D[id].attacks) assert.ok(['blue', 'red'].includes(a.signal), `${id} ${a.id}: signals blue or red`);
 // The island's fights wear them
-const src = fs.readFileSync(path.join(root, 'js/levels/wreckthrone.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
-const F = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/levels/wreckthrone-foes.js'), 'utf8') + ';WRECKTHRONE_FOES');
+const src = fs.readFileSync(path.join(root, 'src/game/levels/wreckthrone.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
+const F = require('../server/headless.cjs').shared().WRECKTHRONE_FOES;
 for (const [spot, z] of Object.entries(F)) for (const f of z.foes) assert.ok(KIND[f.kind] in D, `the Wreck Throne's ${spot}: its ${f.kind} is its own foe (${KIND[f.kind]})`);
 console.log('wreckthrone-foe-figures: ok', Object.entries(S).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m`).join(', '));

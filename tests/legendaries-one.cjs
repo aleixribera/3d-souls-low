@@ -103,14 +103,14 @@ const away = o => Game.enemies.splice(Game.enemies.indexOf(o), 1);
 // ---- The Ember Twin's model (tools/blender/ember_twin.py, packed): every piece its drawing hangs, in budget, no mesh
 // inside out (each triangle's winding agrees with its stored normals: the game culls back faces and inks along them).
 {
-  const ctx = { BAKED: undefined }; vm.createContext(ctx);
+  const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+  const BAKED = require('./baked-data.cjs').bakedTable(["ember-twin"]);
   const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/baked/ember-twin.js'), 'utf8'), ctx);
-  const names = Object.keys(ctx.BAKED).filter(n => n.startsWith('twin:'));
+  const names = Object.keys(BAKED).filter(n => n.startsWith('twin:'));
   for (const q of ['head__ash', 'head__crack', 'head__eye', 'chest__ash', 'chest__crack', 'elbowR__ash', 'kneeL__crack', 'capeA__ash', 'capeC__crack']) assert.ok(names.includes('twin:' + q), 'twin:' + q);
   let tris = 0;
   for (const n of names) {
-    const B = ctx.BAKED[n], raw = new Int16Array(bytes(B.p).buffer), nor = new Int8Array(bytes(B.q).buffer);
+    const B = BAKED[n], raw = new Int16Array(bytes(B.p).buffer), nor = new Int8Array(bytes(B.q).buffer);
     const idx = B.wide ? new Uint32Array(bytes(B.i).buffer) : new Uint16Array(bytes(B.i).buffer);
     const P = i => [0, 1, 2].map(k => B.min[k] + (raw[i * 3 + k] + 32767) / 65534 * B.span[k]);
     let agree = 0;

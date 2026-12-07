@@ -70,7 +70,7 @@ function stamp() {
     }
   };
   for (const f of ['combat-arena-3d.html']) { try { newest = Math.max(newest, fs.statSync(path.join(root, f)).mtimeMs); } catch (e) { /* none */ } }
-  walk(path.join(root, 'js'));
+  walk(path.join(root, 'src'));
   for (const f of fs.readdirSync(path.join(root, 'tests'))) if (/\.js$/.test(f)) newest = Math.max(newest, fs.statSync(path.join(root, 'tests', f)).mtimeMs);
   return newest;
 }

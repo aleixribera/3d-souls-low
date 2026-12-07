@@ -14,7 +14,7 @@ const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), 
 // The binds live in js/input.js and js/gamepad.js, browser scripts the headless simulation does not load: their
 // table literals are read from the source and evaluated here, so the test checks the shipped table itself.
 function literal(file, decl, end) {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'game', file), 'utf8');
   const at = src.indexOf(decl); assert.ok(at >= 0, `${file} declares ${decl}`);
   const stop = src.indexOf(end, at) + end.length;
   const name = decl.split(' ')[1];

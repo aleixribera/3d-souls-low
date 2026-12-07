@@ -7,7 +7,7 @@ const { once } = require('node:events');
 const { createServer } = require('../server/index.cjs');
 const { createSimulation, build } = require('../server/headless.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const pose = (x = 0, z = 0, extra = {}) => ({ x, z, y: 0, yaw: 0, hp: 120, state: 'idle', stateTime: 0,
   grounded: true, attack: null, attackT: 0, charge: 0, chargeT: 0, walkPhase: 0, ...extra });
@@ -209,7 +209,7 @@ function connect(url, origin, headers = {}) {
       const chunks = []; res.on('data', c => chunks.push(c)); res.on('end', () => resolve({ res, body: Buffer.concat(chunks) }));
     }));
     assert.equal(zlib.gunzipSync(raw.body).toString(), text);
-    assert.equal((await fetch(origin + '/js/net-protocol.js')).status, 404, 'game sources are not served, only the build');
+    assert.equal((await fetch(origin + '/src/game/net-protocol.js')).status, 404, 'game sources are not served, only the build');
     // Byte ranges on binary files (Safari plays the music's <audio> only from a server that answers them).
     const icon = '/assets/app/icon-192.png', whole = Buffer.from(await (await fetch(origin + icon)).arrayBuffer());
     r = await fetch(origin + icon, { headers: { Range: 'bytes=10-19' } });

@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
-const { EnemyTrack, FrameEncoder, FrameDecoder, cameraView, config: C } = require('../js/net-protocol.js');
+const { EnemyTrack, FrameEncoder, FrameDecoder, cameraView, config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const { createSimulation } = require('../server/headless.cjs');
 const sample = (time, state, extras = {}) => ({ time, value: { id: 'test', state, ...extras }, events: [], shots: [] });
 const track = new EnemyTrack();

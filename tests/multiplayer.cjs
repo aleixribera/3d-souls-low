@@ -5,8 +5,8 @@ const { once } = require('node:events');
 const { createSimulation, build } = require('../server/headless.cjs');
 const { createServer } = require('../server/index.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const C = require('../js/net-protocol.js').config;
-const { FrameDecoder } = require('../js/net-protocol.js');
+const C = require('../src/game/net-protocol.js').ArenaNet.config;
+const { FrameDecoder } = require('../src/game/net-protocol.js').ArenaNet;
 const lightDamage = sim => sim.inspect().fn('return PLAYER_DEF')().moveset.attacks.light.damage;   // a light's own damage (42 since pass 308)
 const pose = (x = 0, z = 0) => ({ x, z, y: 0, yaw: 0, hp: 120, state: 'idle', stateTime: 0,
   grounded: true, attack: null, attackT: 0, charge: 0, chargeT: 0, walkPhase: 0 });

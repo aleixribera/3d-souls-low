@@ -13,7 +13,7 @@ const path = require('node:path');
 const [bossId, out, frames = '7'] = process.argv.slice(2);   // anim-strip wraps past 7 a row
 if (!bossId || !out) { console.error('usage: node tools/weapon-sheet.cjs <bossId> <out.jpg> [frames=7]'); process.exit(2); }
 // the boss's attack ids, read from its data file without a browser
-const root = path.join(__dirname, '..'), dirs = [path.join(root, 'js', 'data', 'bosses'), path.join(root, 'js', 'data')];   // (pass 248) a foe's file too (corvel-crew.js)
+const root = path.join(__dirname, '..'), dirs = [path.join(root, 'src', 'game', 'data', 'bosses'), path.join(root, 'src', 'game', 'data')];   // (pass 248) a foe's file too (corvel-crew.js)
 const file = dirs.flatMap(d => fs.readdirSync(d).filter(f => f.endsWith('.js')).map(f => path.join(d, f))).find(f => fs.readFileSync(f, 'utf8').includes(`id: '${bossId}'`));
 if (!file) { console.error(`no boss file names id '${bossId}'`); process.exit(2); }
 // every attack the file defines, in its order (ATTACK ids: each `id:` but the boss's own); ATTACKS=<a,b> picks some

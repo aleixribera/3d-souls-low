@@ -12,12 +12,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-for (const f of ['js/baked/emberisle-foes.js', 'js/data/hushfall-kinds.js', 'js/data/emberisle-kinds.js', 'js/data/emberisle-models.js'])
-  vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID, P = ctx.ATTACK_POSES;
-const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable('emberisle-foes'), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID, P = ctx.ATTACK_POSES;
+const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -70,7 +67,7 @@ for (const id of Object.keys(FIG)) {
   }
 }
 // The island's fights wear them
-const src = fs.readFileSync(path.join(root, 'js/levels/emberisle.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
-const F = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/levels/emberisle-foes.js'), 'utf8') + ';EMBERISLE_FOES');
+const src = fs.readFileSync(path.join(root, 'src/game/levels/emberisle.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
+const F = require('../server/headless.cjs').shared().EMBERISLE_FOES;
 for (const [spot, z] of Object.entries(F)) for (const f of z.foes) assert.ok(KIND[f.kind] in D, `Ember Isle's ${spot}: its ${f.kind} is its own foe (${KIND[f.kind]})`);
 console.log('emberisle-foe-figures: ok', Object.entries(S).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m`).join(', '));

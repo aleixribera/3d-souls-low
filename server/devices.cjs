@@ -9,7 +9,7 @@
 //   home server), so an update keeps them. Without a file they live until the next restart.
 // - Out: GET /api/devices?since=<ms> on the replay door only (tailnet), never on the public port.
 const fs = require('node:fs');
-const { config: C } = require('../js/net-protocol.js');
+const { ArenaNet: { config: C } } = require('../src/game/net-protocol.js');
 const D = C.device;
 
 const text = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max) : null;

@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(process.env.STARTUP_ROOT || path.join(__dirname, '..'));
 const html = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8');
-const boot = fs.readFileSync(path.join(root, 'js/boot.js'), 'utf8');
+const boot = require('./classic.cjs').classic('src/game/boot.js');
 const guard = html.match(/<script>\s*([\s\S]*?window\.__bootError[\s\S]*?)<\/script>/)[1];
 function fixture(available = true) {
   const classes = new Set(['hidden']), message = { textContent: '' }, timers = new Map(), listeners = new Map();

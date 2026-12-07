@@ -18,7 +18,7 @@ const MARGIN = 1.5;   // an island may cost up to this many Corvels (same-code r
 
 // The level file as a function in the context: its top-level consts local to the call, its push into the Story left out.
 function levelScript(ctx, file) {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(/^STORY_LEVELS\.push\(.*$/m, '');
+  const src = require('./classic.cjs').classic(path.join(__dirname, '..', 'src', 'game', 'levels', file)).replace(/^STORY_LEVELS\.push\(.*$/m, '');
   return vm.runInContext(`(function () {\n${src}\n})`, ctx, { filename: file });
 }
 
@@ -50,8 +50,8 @@ module.exports = { levelScript, leastTimes, levelCost, MARGIN };
 if (require.main === module) {
   const { engineContext } = require('../server/headless.cjs');
   const ctx = engineContext(), n = Number(process.argv[2]) || 5;
-  const files = fs.readdirSync(path.join(__dirname, '..', 'js', 'levels')).filter(f => /^[a-z]+\.js$/.test(f) && f !== 'corvel.js'
-    && /^STORY_LEVELS\.push\(/m.test(fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', f), 'utf8')));
+  const files = fs.readdirSync(path.join(__dirname, '..', 'src', 'game', 'levels')).filter(f => /^[a-z]+\.js$/.test(f) && f !== 'corvel.js'
+    && /^STORY_LEVELS\.push\(/m.test(require('./classic.cjs').classic(path.join(__dirname, '..', 'src', 'game', 'levels', f))));
   for (const f of files) {
     const cs = Array.from({ length: n }, () => levelCost(ctx, f, f)), rs = cs.map(c => c.ratio);
     console.log(`${f.padEnd(16)} ${rs.map(r => r.toFixed(2)).join(' ')}  (spread ${(Math.max(...rs) / Math.min(...rs)).toFixed(2)}; ${cs[0].mine.toFixed(2)} ms, Corvel ${cs[0].corvel.toFixed(2)} ms)`);

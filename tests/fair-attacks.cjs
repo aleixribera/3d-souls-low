@@ -12,13 +12,7 @@ const { createSimulation, root } = require('../server/headless.cjs');
 
 // The engine and data in a VM of their own, for the data checks (the server's VM keeps its globals to itself).
 const html = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8');
-const files = require('../js/game-files.json').game;
-const engine = new Set(['config.js', 'net-protocol.js', 'helpers.js', 'terrain.js', 'states.js', 'registries.js', 'events.js', 'world.js', 'character.js', 'player.js', 'enemy.js', 'crowd.js', 'combat.js', 'finisher.js', 'abilities.js', 'bot-navigation.js', 'bot.js', 'game.js', 'game-menus.js', 'game-view.js', 'game-level.js', 'attack-anim.js']);
-const V = vm.createContext(vm.constants.DONT_CONTEXTIFY);
-Object.assign(V, { console, performance, THREE: { Vector3: class { constructor() { this.x = this.y = this.z = 0; } } }, THREE_ADDONS: {}, Rig: class { dispose() {} },
-  location: { hash: '' }, window: { addEventListener() {} }, projectiles: { fire() {} }, bindLabel: () => '' });
-for (const f of files.filter(f => engine.has(f) || f.startsWith('data/') || f.startsWith('levels/'))) vm.runInContext(fs.readFileSync(path.join(root, 'js', f), 'utf8'), V, { filename: f });
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), V, { filename: 'validate.js' });
+const V = require('../server/headless.cjs').engineContext();   // the engine's modules, every name live (src/game/late.js)
 const G = vm.runInContext('({ ENEMY_DEFS, CONFIG, PLAYER_DEF, areaHit, areaDwell, areaShape, hitReach, isBossDef, canParryHit, validateData, Hitbox })', V);
 const A = G.CONFIG.area, bosses = G.ENEMY_DEFS.filter(G.isBossDef);
 const errors = () => [...G.validateData({ visual: false })];   // an array of this realm

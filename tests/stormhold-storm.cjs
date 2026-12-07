@@ -80,4 +80,4 @@ assert.equal(storm.wearer(Game), null, 'the fight over, no mark');
 Game.stormState = { zone: zone, holder: p, left: 3, count: 7, guard: 0, wait: 0, marks: 0, bolts: 0 };
 storm.reset(Game); assert.equal(storm.wearer(Game), null, 'a level loaded clears the mark');
 console.log(`stormhold-storm: ${heard.stormMark.length} marks, ${heard.stormBolt.length} bolts (count ${L.count} s, pass ${L.pass} s, bolt ${JSON.stringify(L.bolt)}): ok`);
-assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'game.js'), 'utf8'), /riot\.reset\(\);[^\n]*stormMark\.reset\(this\)/, 'and Game.load calls it beside the riot\'s');
+assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'game', 'game.js'), 'utf8'), /riot\.reset\(\);[^\n]*stormMark\.reset\(this\)/, 'and Game.load calls it beside the riot\'s');

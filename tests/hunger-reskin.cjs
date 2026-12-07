@@ -9,19 +9,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8');
-const files = require('../js/game-files.json').game;
-const engine = new Set(['config.js', 'net-protocol.js', 'helpers.js', 'terrain.js', 'states.js', 'registries.js', 'events.js', 'world.js', 'character.js', 'player.js', 'enemy.js', 'crowd.js', 'combat.js', 'finisher.js', 'abilities.js', 'bot-navigation.js', 'bot.js', 'game.js', 'game-menus.js', 'game-view.js', 'game-level.js', 'attack-anim.js']);
-const V = vm.createContext(vm.constants.DONT_CONTEXTIFY);
-Object.assign(V, { console, performance, THREE: { Vector3: class { constructor() { this.x = this.y = this.z = 0; } } }, THREE_ADDONS: {}, Rig: class { dispose() {} },
-  location: { hash: '' }, window: { addEventListener() {} }, projectiles: { fire() {} }, bindLabel: () => '' });
-for (const f of files.filter(f => engine.has(f) || f.startsWith('data/') || f.startsWith('levels/'))) vm.runInContext(fs.readFileSync(path.join(root, 'js', f), 'utf8'), V, { filename: f });
-vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), V, { filename: 'validate.js' });
+const V = require('../server/headless.cjs').engineContext();   // the engine's modules, every name live (src/game/late.js)
 const G = vm.runInContext('({ ENEMY_BY_ID, ATTACK_POSES, BOSS_FX, FX_ELEMENTS, validateData })', V);
 assert.deepEqual([...G.validateData({ visual: false })], [], 'the data passes the server\'s validation');
 
 // What plays: the attack without its name (its hits' `impact` stays: it also shakes the camera and sounds a blow), and
 // the boss without its idle style (pass 379: drawn only; 'sway' lifted a foreleg of the four-legged stance).
-const LOOK = new Set(['name', 'idle']);
+const LOOK = new Set(['name', 'idle', 'signal', 'frameTop', 'lean']);   // added to all data after the snapshot: signal (every attack's sign, pass 408), frameTop (the camera's framing), lean (his pose)
 const plays = v => JSON.parse(JSON.stringify(v, (k, x) => (LOOK.has(k) ? undefined : x)));
 const C = G.ENEMY_BY_ID.antlered;
 const now = { attacks: Object.fromEntries(C.attacks.map(a => [a.id, plays(a)])),

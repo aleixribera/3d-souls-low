@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 (async () => {
   const shots = process.argv[2] || '.scratch/rush-alone', app = createServer({ dev: true }), errors = [];
   fs.mkdirSync(shots, { recursive: true });

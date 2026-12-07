@@ -10,12 +10,12 @@ const path = require('node:path');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
 sim.start('arena', 'hollow');
-const realm = sim.inspect().Game.update.constructor;
+const realm = sim.inspect().fn;
 const events = realm('return events')();
 const root = path.resolve(__dirname, '..');
-const load = (file, names, values, expose) => realm(...names, fs.readFileSync(path.join(root, file), 'utf8') + `\nreturn ${expose};`)(...values);
+const load = (file, names, values, expose) => realm(...names, require('./classic.cjs').classic(path.join(root, file)) + `\nreturn ${expose};`)(...values);
 
-const audioMod = load('js/audio.js', ['visuals', 'reducedMotion', 'document', 'window', 'requestAnimationFrame'],
+const audioMod = load('src/game/audio.js', ['visuals', 'reducedMotion', 'document', 'window', 'requestAnimationFrame'],
   [{ quality: () => ({}) }, Object.assign(() => false, { force() {} }), { addEventListener() {}, hidden: false }, { addEventListener() {} }, () => 0],
   '({ audio, SLOWMO, slowMoHz, registerAudioListeners })');
 audioMod.registerAudioListeners();

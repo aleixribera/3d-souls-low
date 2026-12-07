@@ -6,11 +6,11 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-const visual = fs.readFileSync(path.join(root, 'js/visuals.js'), 'utf8');
-const source = fs.readFileSync(process.argv[2] || path.join(root, 'js/textures.js'), 'utf8');
+const visual = require('./classic.cjs').classic(path.join(root, 'src/game/visuals.js'));
+const source = require('./classic.cjs').classic(process.argv[2] || path.join(root, 'src/game/textures.js'));
 const context = vm.createContext({});
 vm.runInContext(visual.slice(visual.indexOf('function seeded('), visual.indexOf('const between =')) +
-  fs.readFileSync(path.join(root, 'js/data/textures.js'), 'utf8') +
+  require('./classic.cjs').classic(path.join(root, 'src/game/data/textures.js')) +
   source.slice(source.indexOf('function TEXCORE_FACTORY('), source.indexOf('const TEXLIB =')) +
   ';this.core = TEXCORE_FACTORY(TEXTURE_SETTINGS, seeded); this.defs = TEXTURE_DEFS; this.seed = strSeed;', context);
 const fixture = path.join(__dirname, 'texture-fingerprints.json');

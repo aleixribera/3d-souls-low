@@ -10,12 +10,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/hookrock-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/hookrock-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["hookrock-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext(require('./classic.cjs').classic(path.join(root, 'src/game/data/models.js')).match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -61,6 +58,6 @@ assert.ok(M.hrBolter.posture.chest[0] > 0.6 && M.hrBolter.limbs.armL.len > 1.3, 
 assert.ok(S.hrTrusty.h > 2.8 && S.hrTrusty.w > S.hrTurnkey.w * 1.25, `the Trusty the biggest (${S.hrTrusty.h.toFixed(2)} m, ${S.hrTrusty.w.toFixed(2)} wide; the Turnkey ${S.hrTurnkey.w.toFixed(2)})`);
 // Hook Rock's fights wear them: every kind the island places is its own foe now
 const L = vm.createContext({ ENEMY_BY_ID: D });
-vm.runInContext(fs.readFileSync(path.join(root, 'js/levels/hookrock-foes.js'), 'utf8') + ';this.K = HOOKROCK_KINDS', L);
+vm.runInContext(require('./classic.cjs').classic(path.join(root, 'src/game/levels/hookrock-foes.js')) + ';this.K = HOOKROCK_KINDS', L);
 for (const [kind, k] of Object.entries(L.K)) assert.ok(k.enemy in D, `Hook Rock's ${kind} is its own foe (${k.enemy})`);
 console.log('hookrock-foe-figures: ok', Object.entries(S).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m`).join(', '));

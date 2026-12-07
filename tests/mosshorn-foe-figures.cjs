@@ -11,12 +11,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/mosshorn-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/mosshorn-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["mosshorn-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext(fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1].replace(/^/, '(') + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -61,10 +58,9 @@ assert.equal(D.mhCapman.moves.approach.style, 'still', 'the Capman never takes a
 assert.equal(D.mhCapman.moves.hide.as, 'still', 'the Capman stands as one cap among many');
 assert.ok(D.mhCrew.attacks.filter(a => a.learns).length >= 2, 'the Crew learns what you escape');
 // every attack's wind-up in the combat rework's band (docs/combat-freeflow.md "Kept from the Souls rework"): no blow under 0.43 s of warning
-for (const d of Object.values(D)) for (const a of d.attacks) assert.ok(a.hits[0].startup >= 0.45, `${d.id} ${a.id}: a wind-up of ${a.hits[0].startup} s`);
+for (const d of Object.keys(FIG).map(id => D[id])) for (const a of d.attacks) assert.ok(a.hits[0].startup >= 0.45, `${d.id} ${a.id}: a wind-up of ${a.hits[0].startup} s`);
 // Mosshorn's fights wear them: no stand-in left, more foes than Corvel's 15
-const L = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(root, 'js/levels/mosshorn-foes.js'), 'utf8') + ';this.F = MOSSHORN_FOES', L);
+const L = { F: ctx.MOSSHORN_FOES };
 const placed = Object.values(L.F).flatMap(f => f.foes.map(x => x.enemy));
 for (const id of placed) assert.ok(id in FIG, `Mosshorn places only its own foes (${id})`);
 assert.ok(placed.length > 15, `more foes than Corvel's 15 (${placed.length})`);

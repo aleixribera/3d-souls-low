@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const { randomBytes, randomUUID } = require('node:crypto');
 const { createSimulation } = require('../server/headless.cjs');
 const { createReplays } = require('../server/replays.cjs');
-const { createLobby } = require('../js/lobby-host.js');
-const { config: C } = require('../js/net-protocol.js');
+const { createLobby } = require('../src/game/lobby-host.js').ArenaLobby;
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 
 let now = performance.now();
 performance.now = () => now;

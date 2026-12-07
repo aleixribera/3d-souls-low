@@ -15,7 +15,7 @@ const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
 const { build } = require('../server/headless.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C } = require('../js/net-protocol.js');
+const { config: C } = require('../src/game/net-protocol.js').ArenaNet;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const shots = process.argv[2] || '.scratch/summons-party';
 // One run: Ash (the page) holds mine, Bram holds his (the twin and the guardian, each way round: a twin is its holder's

@@ -11,6 +11,7 @@
     "test": "cd .. && node tests/run-all.cjs net-timing multiplayer lobby-leader lobby-continuity"
   },
   "dependencies": {
+    "three": "0.187.0",
     "ws": "8.22.0"
   }
 }

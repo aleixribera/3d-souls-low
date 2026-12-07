@@ -10,18 +10,18 @@ const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 const ctx = {};
-vm.runInNewContext(read('js/data/menu-scenes.js') + '\n;globalThis.MENU_SCENES = MENU_SCENES;', ctx, { filename: 'menu-scenes.js' });
+vm.runInNewContext(read('src/game/data/menu-scenes.js') + '\n;globalThis.MENU_SCENES = MENU_SCENES;', ctx, { filename: 'menu-scenes.js' });
 const S = ctx.MENU_SCENES.deck;
 assert.ok(S, 'the deck scene exists');
 
 // The ship's plank top, from its builder: planks are BoxGeometry(0.5, 0.05, …) translated up by 0.025 (js/props-world.js).
-const world = read('js/props-world.js');
+const world = read('src/game/props-world.js');
 const plankH = Number(world.match(/BoxGeometry\(0\.5, ([\d.]+),/)[1]), plankY = Number(world.match(/q\.translate\(x, ([\d.]+),/)[1]);
 const deckTop = plankY * 2;
 assert.ok(Math.abs(deckTop - plankH) < 1e-9, 'the planks sit on y 0 (their top is their height)');
 
 // Every piece names a prop the game draws (a builder in js/props-world.js or js/town.js), with finite numbers.
-const sources = read('js/props-world.js') + read('js/town.js');
+const sources = read('src/game/props-world.js') + read('src/game/town.js');
 const pieces = S.pieces;
 assert.ok(pieces.length > 0, 'the deck has pieces');
 for (const P of pieces) {

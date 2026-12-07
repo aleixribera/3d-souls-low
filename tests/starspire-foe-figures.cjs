@@ -10,12 +10,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const ctx = { MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {}, ATTACK_POSES: {}, Math };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/baked/starspire-foes.js'), 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'js/data/starspire-kinds.js'), 'utf8'), ctx);
-const BAKED = vm.runInContext('BAKED', ctx), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
-const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'js/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
+const ctx = require('../server/headless.cjs').shared();   // the engine's names, live (src/game/late.js)
+const BAKED = require('./baked-data.cjs').bakedTable(["starspire-foes"]), M = ctx.MODEL_DEFS, D = ctx.ENEMY_BY_ID;
+const triBudget = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'src/game/data/models.js'), 'utf8').match(/triBudget: (\{[^}]*\})/)[1] + ')');
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 function piece(name) {
@@ -54,7 +51,7 @@ assert.ok(S.ssSentinel.h > S.ssGlassling.h + 0.4 && S.ssLamplighter.h > S.ssGlas
 assert.ok(M.ssFlicker.posture.chest[0] > 0.15 && D.ssFlicker.moves.approach.style === 'dart', 'the Flicker leans into its dart: the mover');
 assert.ok(D.ssSentinel.moves.hide.as === 'still', 'the Sentinel stands as a statue until you come near');
 assert.ok(D.ssLamplighter.duel && D.ssLamplighter.glass.carry && M.ssLamplighter.parts.some(p => p.slot === 'lamp') && M.ssLamplighter.materials.lamp.glow, 'the Lamplighter, the miniboss, carries his lit lamp');
-const src = fs.readFileSync(path.join(root, 'js/levels/starspire.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
-const F = vm.runInNewContext(fs.readFileSync(path.join(root, 'js/levels/starspire-foes.js'), 'utf8') + ';STARSPIRE_FOES');
+const src = fs.readFileSync(path.join(root, 'src/game/levels/starspire.js'), 'utf8'), KIND = vm.runInNewContext('(' + src.match(/const KIND = (\{[^}]*\})/)[1] + ')');
+const F = require('../server/headless.cjs').shared().STARSPIRE_FOES;
 for (const [spot, z] of Object.entries(F)) for (const f of z.foes) assert.ok(KIND[f.kind] in FIG, `Starspire's ${spot}: its ${f.kind} is its own foe (${KIND[f.kind]})`);
 console.log('starspire-foe-figures: ok', Object.entries(S).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m`).join(', '));

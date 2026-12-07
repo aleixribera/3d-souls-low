@@ -1,7 +1,8 @@
-// The legacy game's globals (js/, quarantined), typed only as far as the new core reads them. Classic-script `const`
-// and `function` declarations live in the page's global lexical scope, which ES modules see too: these resolve at
-// call time, after the legacy bundle has run. Only src/legacy/ may touch them; the systems in src/systems/ never do.
+// The legacy game's names (src/game, moved from js/ and not typed yet), typed only as far as the new core reads them,
+// read through the game's registry of live top-level names (src/game/late.js) at call time. Only src/legacy/ may touch
+// them; the systems in src/systems/ never do.
 import type { MusicData } from '../systems/music/director.ts';
+import { late } from '../game/late.js';
 
 export interface LegacyFoe {
   x: number; z: number; baseDef?: { id: string; phases?: unknown };
@@ -17,18 +18,15 @@ export interface LegacyAudio {
   masterLevel(): number; warned: Set<string>;
 }
 
-declare const MUSIC: MusicData;
-declare const Game: LegacyGame;
-declare const audio: LegacyAudio;
-declare const ALL_LEVELS: LegacyLevel[];
-declare const ENEMY_BY_ID: Record<string, unknown>;
+const L = late as unknown as {
+  MUSIC?: MusicData; Game?: LegacyGame; audio?: LegacyAudio; ALL_LEVELS?: LegacyLevel[]; ENEMY_BY_ID?: Record<string, unknown>;
+};
 
-const has = (f: () => unknown) => { try { f(); return true; } catch { return false; } };
 export const legacy = {
-  ready: () => has(() => MUSIC) && has(() => Game),
-  music: (): MusicData => MUSIC,
-  game: (): LegacyGame => Game,
-  audio: (): LegacyAudio | null => has(() => audio) ? audio : null,
-  levels: (): LegacyLevel[] => has(() => ALL_LEVELS) ? ALL_LEVELS : [],
-  foeIds: (): Set<string> | null => has(() => ENEMY_BY_ID) ? new Set(Object.keys(ENEMY_BY_ID)) : null,
+  ready: () => L.MUSIC !== undefined && L.Game !== undefined,
+  music: (): MusicData => L.MUSIC as MusicData,
+  game: (): LegacyGame => L.Game as LegacyGame,
+  audio: (): LegacyAudio | null => L.audio ?? null,
+  levels: (): LegacyLevel[] => L.ALL_LEVELS ?? [],
+  foeIds: (): Set<string> | null => L.ENEMY_BY_ID ? new Set(Object.keys(L.ENEMY_BY_ID)) : null,
 };

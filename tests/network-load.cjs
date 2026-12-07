@@ -8,7 +8,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const { createServer } = require('../server/index.cjs');
 const { build } = require('../server/headless.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
-const { config: C, FrameDecoder } = require('../js/net-protocol.js');
+const { config: C, FrameDecoder } = require('../src/game/net-protocol.js').ArenaNet;
 (async () => {
   const app = createServer({ firstPick: false }), peers = [];
   let poseTimer, pingTimer, measuring = false, legacyTime = -Infinity, legacySignature = '', legacyBytes = 0;

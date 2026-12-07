@@ -1,5 +1,5 @@
 # CONTINUE: rebuild 3d-souls-low on Vite + TypeScript + Three r187 (3 modes: Story, Boss Rush, Open World)
-Updated 2026-12-07 (evening) by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-07 19:20 by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -60,18 +60,47 @@ AGENTS.md rewritten; main releasable.
   (3.1-3.4 s throttled), big area 60 fps (1% low 58.8), title 58.4 avg with hitches, showcase 59.5 avg with one
   250 ms texture-upload hitch.
 
+
+## Stage 7 (Aleix 2026-12-07: "Move everything into the new system. Combat, loading, everything... Don't start building the open world.")
+Plan, in order (each step leaves main green):
+1. Modules: `tools/migrate/to-modules.mjs` turns every js/ classic script into an ES module under `src/game/`
+   (same relative paths). Backward references become static imports (true dependencies, so load order holds);
+   forward references (cycles) and engine-to-view references go through `src/game/late.js`, a registry of live
+   getters/setters each module fills when it loads (`late.X` marks a cycle or a seam to cut later). The engine graph
+   (what the server runs) then contains only engine files, checked by the bundler. Analysis tools:
+   `tools/migrate/report.mjs` (no forward refs at load, 3 cross-file writes: world, particleCursor,
+   burstOverride), `tools/migrate/engine-seams.mjs` (view names the engine reaches).
+2. Server engine = a rolldown bundle of the engine entry wrapped as a factory (per lobby), replacing the concat.
+   Tests: dev pages expose module names on window (getters/setters, `#dev` only) so suites keep working;
+   `server/headless.cjs` evaluates through the same registry.
+3. Loading: `js/baked/*.js` become binary assets fetched when a level needs them.
+4. Rebuild combat (SoW) and enemies as typed, instance-based TS in `src/sim` (Simulation object, no singletons),
+   moving tests along; legacy player/enemy/combat files deleted as they are replaced.
+5. Rendering, HUD, menus typed as they are touched; js/ deleted.
+
+- Stage 7 steps 1-3 (modules, engine factory, binary packs): js/ is gone. Every legacy file is an ES module under
+  src/game/ (tools/migrate/to-modules.mjs; regenerate from the old tree with
+  `git archive <commit-before> js | tar -x -C .scratch/oldtree` then `node tools/migrate/to-modules.mjs --from
+  .scratch/oldtree/js`). Cycles go through src/game/late.js. Server engine = rolldown bundle of src/game/engine.js as
+  a factory (server/engine-bundle.mjs; image: server/engine.built.mjs). Baked meshes are binary packs
+  (assets/baked/*.bin, index src/game/baked/index.js) fetched by src/main.ts before the game imports. Boss Rush alone
+  frame = alone.html + src/alone-frame.ts. Node tests moved (tests/classic.cjs for the old text-in-a-VM ones,
+  tests/baked-data.cjs for meshes); node group 145/145. Docker image on the laptop passes tests/container-smoke.cjs
+  (the factory sits beside server/node_modules so `three` resolves; /alone.html is served).
+
 ## Next
-- Combat into `src/sim/combat/`, one rule at a time, each with a Node test, legacy player/enemy calling it (Might is
-  done): the bind table (js/input.js DEFAULT_ACTIONS, js/gamepad.js chords), counter windows (instant / perfect /
-  multi), freeflow zip target pick (Player.flowPick, autoAim), stun + flurry, executions, Might Blast, attack signs.
-- Stream `js/baked/*` as binary files fetched when a level needs them (they are most of the 9 MB first load; the
-  throttled load is the one over 3 s).
+- Load each level's baked packs only when it is entered (today src/main.ts awaits all of them; 14 modules build
+  models at load, so those need their packs first or must build lazily).
+- Combat into `src/sim/combat/`, one rule at a time, each with a Node test, the src/game player/enemy calling it
+  (Might is done): the bind table (src/game/input.js DEFAULT_ACTIONS, gamepad.js chords), counter windows (instant /
+  perfect / multi), freeflow zip target pick (Player.flowPick, autoAim), stun + flurry, executions, Might Blast,
+  attack signs. Then enemies/bosses as typed instances. Replace `late.X` uses with imports as parts are rebuilt.
 - Showcase and title hitches on the laptop: the 250 ms texture upload in the showcase (pre-upload textures at load).
-- Open World mode itself: a sea scene on `src/world` (ship, islands streamed from the Story's island list), a menu entry.
-- Dead CONFIG keys of the old camera (camera.follow.settle/wall, camera.group.tight, lock.clear) once js/validate.js
-  no longer checks them.
-- Confirm CI is green on main for 2c77b72d (it was red before this work since pass 531).
-- Release (`node tools/release.cjs`) once CI is green on main.
+- Dead CONFIG keys of the old camera (camera.follow.settle/wall, camera.group.tight, lock.clear) once
+  src/game/validate.js no longer checks them.
+- The node group takes about 2 min on this PC against its 60 s budget (it did before stage 7 too: bot/weekly/revive
+  each ~15-19 s both before and after).
+- Release (`node tools/release.cjs`) once CI is green on main. Open World stays a scaffold (Aleix: don't build it yet).
 
 ## How to run and measure
 - `npm run dev` (Vite), `npm run build`, `npm run typecheck`, `npm run serve` (lobby + game).

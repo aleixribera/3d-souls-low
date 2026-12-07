@@ -9,7 +9,7 @@ const path = require('node:path');
 const { engineContext, root } = require('../server/headless.cjs');
 
 const ctx = engineContext({ seed: 5 });
-const src = fs.readFileSync(path.join(root, 'js', 'sea-dress.js'), 'utf8');
+const src = fs.readFileSync(path.join(root, 'src', 'game', 'sea-dress.js'), 'utf8');
 const pick = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); assert.ok(a >= 0 && b > a, `sea-dress.js still has ${from}`); return src.slice(a, b); };
 const consts = src.match(/const MAX_HULLS = .*;/)[0];
 const outlineOf = src.match(/const outlineOf = .*;/)[0];
