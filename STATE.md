@@ -3,11 +3,9 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Shipped v7.311-v7.325: P1, freeflow/SoW combat & camera (462/465/485/488/491), 1 song/level + crossfades (483/487), linear Story + no scorecard (481/484), enemy variety & foreshadowing (479/482), miniboss bar/auto-heal/signs/lantern kneel (475-480), HUD left-lane clear (494), Rush R5a dusk sea-wharf (495, v7.324.0), Frostgate spacing/zfight + off-balance body separation clearing Hook Rock overlap 22->0/0 (497+499, v7.325.0).
-- On `main` (`fb0b667b`): Rush R5 5 boss arenas (500: `RUSH.arenas`, `duelArena`, `buildArenaBackdrop`, Corvel; 502: Hushfall, Gust Strait, Ember Isle, Confetti Key; 503+505: CI fixes for `way-finding`, `ARENA` guard, `visuals.js` warm-up double draw, Ostrey moon shadow). **Cut `v7.326.0` once CI on `fb0b667b` is green!**
-- Parked (`origin/wip/pass-504`): 5 more Rush R5 arenas (Aurel, Hook Rock, Mosshorn, Brassdeep, Wreck Throne); needs `if (typeof ARENA !== 'undefined')` guard before landing.
-- Pass 501 z-fight root cause: `js/sea-dress.js` `shapedLand` draws cap & coping top coplanar at `y1` (~0.25 m edge overlap + coping corners). Fix `sea-dress.js` + `glitch-sweep` attribution to clear Frostgate & unblock `wip/pass-460`.
-- Next: cut `v7.326.0` on green `fb0b667b`, land `wip/pass-504` (+ remaining 5 Rush arenas & S2b ship-deck lobby), fix `sea-dress.js` `shapedLand` z-fight, S4b bosses (`wip/pass-452`, `wip/pass-461`).
+- Shipped v7.311-v7.326: P1, freeflow/SoW combat & camera (462/465/485/488/491), 1 song/level + crossfades (483/487), linear Story + no scorecard (481/484), enemy variety & foreshadowing (479/482), miniboss bar/auto-heal/signs/lantern kneel (475-480), HUD left-lane clear (494), Rush R5a dusk sea-wharf (495, v7.324.0), Frostgate spacing/zfight + off-balance body separation (497+499, v7.325.0), first 5 Rush R5 island boss arenas + `FOLLOW_IF.near` reach fix (500/502/503/505/508, v7.326.0).
+- On `main`: Passes 504+506+509 (final 9 Rush R5 island boss arenas — Aurel, Hook Rock, Mosshorn, Brassdeep, Wreck Throne, Bellbrawl, Frostgate, Starspire, Stormhold — all 14 built islands now in `RUSH.arenas`!) + Pass 507 (`js/sea-dress.js` mitred `copingRing` z-fight fix + `tools/glitch-sweep.cjs` per-piece attribution). **Cut `v7.327.0` once CI on `main` is green!**
+- Next: cut `v7.327.0` on green CI, resume `wip/pass-460` (Confetti Key houses + Aurel z-fight/camera now unblocked by Pass 507 `sea-dress.js` fix), Rush R5 remaining items (S2b ship-deck lobby, Gemini's arena), S4b bosses (`wip/pass-452`, `wip/pass-461`).
 - 460/492/496 (places 2): `wip/pass-460` (`3f03cffe`, `docs/story/CONTINUE-pass-460.md`; 492 fixed sea-dress weed strip 1596 m2 pair + town.js shopFront plinth y=0.4 pairs; 496 tested/reverted 4 depth tweaks).
 - 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
 - 452/461 (S4b figure kit): parked `wip/pass-452` (Oswin 0/3), `wip/pass-461` (unrendered).
