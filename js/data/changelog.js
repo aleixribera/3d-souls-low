@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.327.0', title: 'All fourteen island arenas in Boss Rush', text: 'Every built Story island\'s boss arena is now live in Boss Rush and Practice (Aurel, Hook Rock, Mosshorn, Brassdeep, Wreck Throne, Bellbrawl, Frostgate, Starspire, and Stormhold join the first five), and stone coping along shaped island cliffs no longer flickers.' },
   { version: 'v7.326.0', title: 'Boss Rush arenas on their islands', text: 'Boss Rush and Practice now fight the Pillager Captain, Bell Warden, Old Ostrey, Kindling Tree and Oswin on their own islands\' arenas (Corvel, Hushfall, Gust Strait, Ember Isle, Confetti Key), plus a fix for near follow-up attack reach.' },
   { version: 'v7.325.0', title: 'Cleaner off-balance body spacing & Frostgate polish', text: 'Off-balance foes (parried, staggered, recovering, hurt) keep their body lean clear of the player in close quarters, clearing Hook Rock\'s overlap, and Frostgate\'s frigate and ravelin ranks are cleanly spaced.' },
   { version: 'v7.324.0', title: 'Sea wharf arena for Boss Rush and Practice (R5a)', text: 'Replaced the dusk ruins with a cel-shaded dusk sea-wharf deck, railings, piles, and jetty for all Boss Rush and Practice fights (3/3 blind judge PASS; rush curve, solo, and online unchanged).' },
