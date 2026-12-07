@@ -29,6 +29,15 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 ## Now
 
 Done: P, P1, S1-S3, S4a, S4c, S7, R1-R5, S6 (v7.328), Auto-lanterns, Music 1/level+boss + crossfades (v7.321), Linear Story + no scorecard (v7.321), Enemy draw 200 m + Miniboss bar + Slow-drip regen + Boss blue/red signs + Lantern kneel (v7.320), Corvel CLEAR + SoW HUD (v7.323), Windup/squash/hitstop/slowmo audio + Camera slider (v7.330-331).
+**#1 BUG (urgent): Music randomly switches to boss track mid-level & miniboss rhythm missing** (Aleix, 2026-12-07:
+"The music is broken, it changes tracks randomly to the boss fight in the middle of levels, and not a single miniboss
+had a different music or different rhythm, really make sure the music logic is built well."): audit EVERY caller and
+state condition driving `Music` (`js/music.js`, `js/game.js`, `js/story-run.js`, `js/boss-battle.js`, `js/enemy.js`)
+end-to-end so: (a) boss track plays ONLY when the actual level boss is actively engaged in the boss fight (never mid-
+level from spawned/distant bosses, minibosses, or wrong flags); (b) every miniboss fight audibly shifts into a clear
+exciting/suspenseful rhythm variation of the level's own song (and returns smoothly after); (c) lamps/normal fights
+never interrupt or reset the level song. Check: real in-page playthrough test walking spawn -> normal fight -> miniboss
+fight -> boss arena across Story levels (fail before fix, pass after) + `music-one-song.cjs` + `music-check.cjs`.
 **#1 PRIORITY — Middle-earth: Shadow of War systems & feel in our pirate world** (Aleix, 2026-12-07: "Let's make this
 game's combat exactly like Middle Earth Shadow of War. Same keybinds, same attacks and special attacks, same mechanics."
 + "Make the game progressively more similar to Middle Earth Shadow of War with the One Piece world with each pass.
