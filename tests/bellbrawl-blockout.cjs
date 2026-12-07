@@ -80,7 +80,7 @@ assert.ok(w > rw + 8 && d > rd + 4, `the champion's deck ${w.toFixed(0)} x ${d.t
 // The data check (validateData, as at load) passes with the island in, and a simulation starts it.
 const sim = createSimulation({ seed: 3 });
 sim.start('level', 'bellbrawl');
-const g = n => sim.inspect().Game.update.constructor('return ' + n)();
+const g = n => sim.inspect().fn('return ' + n)();
 assert.equal(g('Game.level.id'), 'bellbrawl', 'the simulation plays Bellbrawl');
 assert.equal(g('Game.enemies').length, foes + 1, 'every foe and her stand in their places');
 

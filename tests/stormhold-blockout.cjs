@@ -64,7 +64,7 @@ for (const [m, x, , z] of pieces) assert.ok(clear(x, z, FOOT[m]), `${m} at (${x}
 // The data check (validateData, as at load) passes with the island in, and a simulation starts it.
 const sim = createSimulation({ seed: 3 });
 sim.start('level', 'stormhold');
-const g = n => sim.inspect().Game.update.constructor('return ' + n)();
+const g = n => sim.inspect().fn('return ' + n)();
 assert.equal(g('Game.level.id'), 'stormhold', 'the simulation plays Stormhold');
 assert.equal(g('Game.enemies').length, foes + 1, 'every foe and her stand in their places');
 

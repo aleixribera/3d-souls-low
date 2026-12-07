@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 
 const sim = createSimulation({ maxBots: 1 }); sim.addBot(); sim.start('level', 'corvel');
-const G = n => sim.inspect().Game.update.constructor('return ' + n)();
+const G = n => sim.inspect().fn('return ' + n)();
 const Game = G('Game'), ALL_LEVELS = G('ALL_LEVELS'), STORY_ABILITIES = G('STORY_ABILITIES'), ENEMY_BY_ID = G('ENEMY_BY_ID');
 const storyAbilitiesOf = G('storyAbilitiesOf'), ABILITY_MODS = G('ABILITY_MODS');
 // the engine runs in a VM realm: its objects and arrays compare by content, not prototype

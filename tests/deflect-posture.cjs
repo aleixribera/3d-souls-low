@@ -47,7 +47,7 @@ assert.equal(n, Math.ceil((1 - 2 * D) / D - 1e-9), `after the shares it lacked (
   assert.ok(Math.abs(e.posture - 2 * D) < 1e-9, `a late claim for blow 1 adds nothing (${e.posture})`);
 }
 // A training dummy that is not crackable gains nothing.
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const dummy = { training: true, def: {}, state: 'idle', cracks: 0 };
 g('deflectPosture')(dummy, null, true);
 assert.ok(!dummy.posture && dummy.cracks === 0, 'a dummy that is not crackable gains nothing');

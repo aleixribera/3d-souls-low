@@ -5,10 +5,10 @@
 // `low` and draws at its own height.
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation(), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation(), g = name => sim.inspect().fn('return ' + name)();
 const ALL_LEVELS = g('ALL_LEVELS'), terrainFor = g('terrainFor'), CONFIG = g('CONFIG'), collideSolids = g('collideSolids');
 const L = ALL_LEVELS.find(l => l.id === 'corvel'), T = terrainFor(L);
-sim.inspect().Game.update.constructor('w', 'world = w')({ solids: T.solids, gates: [], slabs: T.slabs });
+sim.inspect().fn('w', 'world = w')({ solids: T.solids, gates: [], slabs: T.slabs });
 const apex = CONFIG.player.jumpVelocity ** 2 / (2 * CONFIG.gravity);   // the highest a jump lifts the feet
 const rails = T.solids.filter(s => s.kind === 'rail');
 assert.ok(rails.length >= 8, `Corvel has its rails (${rails.length})`);

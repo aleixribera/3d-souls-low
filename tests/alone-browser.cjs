@@ -1,16 +1,20 @@
 'use strict';
-// Boss Rush alone, with no server (js/alone.js; PLAN.md track B item 1): the page opened as a file plays a whole run. The
-// title's Boss Rush fails to join (no lobby answers a file) and the lobby screen offers Play in private; the run is the lobby's own (js/lobby-host.js) in
+// Boss Rush alone, with no lobby (js/alone.js; PLAN.md track B item 1): the page served with no lobby behind it (a plain
+// Vite server) plays a whole run. The title's Boss Rush fails to join (no lobby answers) and the lobby screen offers Play in private; the run is the lobby's own (js/lobby-host.js) in
 // a frame of the page, from the free pick to fight 5; the pause holds it; a fall ends it on the end screen, whose xp
 // gives a level and a crate that are still there after a reload. node tests/alone-browser.cjs [screenshot directory]
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
 const { chromium } = require('./browser.cjs');
 (async () => {
   const shots = process.argv[2] || '.scratch/alone', errors = [];
   fs.mkdirSync(shots, { recursive: true });
+  // the page and nothing else: Vite's own server, no lobby (and no hot reload) behind it
+  const vite = await (await import('vite')).createServer({ configFile: path.join(__dirname, '..', 'vite.config.mts'), logLevel: 'error',
+    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null } });
+  await vite.listen();
+  const base = vite.resolvedUrls.local[0];
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
@@ -23,7 +27,7 @@ const { chromium } = require('./browser.cjs');
       localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'bare', volume: 0 }));
       localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
     });
-    await page.goto(pathToFileURL(path.join(__dirname, '..', 'combat-arena-3d.html')).href);
+    await page.goto(new URL('combat-arena-3d.html', base).href);
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
 
     // The title: Boss Rush leads; a file has no lobby, so joining fails and the lobby screen offers Play in private.
@@ -106,6 +110,6 @@ const { chromium } = require('./browser.cjs');
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     assert.deepEqual(await page.evaluate(() => ({ xp: progress.xp, level: progress.level.level, crates: progress.crates })), earned, 'kept after a reload');
     assert.deepEqual(errors, [], 'no page errors');
-    console.log(`Boss Rush alone: a file page played to fight 5, paused, fell, and kept ${JSON.stringify(earned)} after a reload.`);
-  } finally { await browser.close(); }
+    console.log(`Boss Rush alone: a page with no lobby played to fight 5, paused, fell, and kept ${JSON.stringify(earned)} after a reload.`);
+  } finally { await browser.close(); await vite.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -10,13 +10,8 @@ const alone = (() => {
   let booting = null, lobby = null, ticker = null;
   const hex = bytes => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, '0')).join('');
   const uuid = () => { const h = hex(16); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
-  // The engine's scripts as this page loaded them (in order, with their cache keys), then the lobby's two.
-  function scripts() {
-    const base = new URL('js/', document.baseURI).href;
-    const urls = [...document.querySelectorAll('script[src]')].map(s => s.src).filter(u => u.startsWith(base) && ArenaNet.engineScript(u.slice(base.length).split('?')[0]));
-    const query = urls.length ? new URL(urls[0]).search : '';
-    return urls.concat(ArenaNet.hostFiles.map(f => base + f + query));
-  }
+  // The engine's scripts and the lobby's two, as one bundle (tools/vite/legacy.ts, set by src/main.ts).
+  function scripts() { return [new URL(window.__arenaLegacy.engine, document.baseURI).href]; }
   function boot() {
     if (booting) return booting;
     booting = new Promise((resolve, reject) => {
@@ -24,7 +19,9 @@ const alone = (() => {
       frame.hidden = true; frame.tabIndex = -1; frame.title = 'Boss Rush'; frame.setAttribute('aria-hidden', 'true');
       // The server's stand-ins (server/headless.cjs): a Vector3 and a Rig that hold nothing, no projectiles, no key labels.
       const stand = 'class Vector3 { constructor() { this.x = this.y = this.z = 0; } }\nclass Rig { dispose() {} }\n'
-        + 'var THREE = { Vector3 }, THREE_ADDONS = {}, projectiles = { fire() {} }, bindLabel = () => \'\', SIM_MAX_BOTS = null;';
+        + 'var THREE = { Vector3 }, THREE_ADDONS = {}, projectiles = { fire() {} }, bindLabel = () => \'\', SIM_MAX_BOTS = null;'
+        // the simulation's TS half (src/sim, stateless): the page's own copy, before the engine's scripts run
+        + '\nvar ArenaSim = parent.ArenaSim;';
       frame.srcdoc = `<!doctype html><meta charset="utf-8"><script>${stand}<\/script>`
         + scripts().map(src => `<script src="${src.replace(/"/g, '&quot;')}"><\/script>`).join('');
       frame.onload = () => {

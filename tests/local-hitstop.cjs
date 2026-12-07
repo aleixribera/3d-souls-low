@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
 sim.start('arena', 'pillagerCaptain');
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), PLAYER_DEF = g('PLAYER_DEF'), Enemy = g('Enemy'), ENEMY_BY_ID = g('ENEMY_BY_ID');
 const Hitbox = g('Hitbox'), makeStrike = g('makeStrike'), resolveCombat = g('resolveCombat');
 const dt = CONFIG.step;

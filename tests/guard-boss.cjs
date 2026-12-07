@@ -5,7 +5,7 @@
 // a ward and an answer claimed against a real blow, once, a dome told to every browser, a sealed attack told and framed.
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const realm = sim => name => sim.inspect().Game.update.constructor('return ' + name)();
+const realm = sim => name => sim.inspect().fn('return ' + name)();
 
 const sim = createSimulation({ seed: 7 }), g = realm(sim);
 sim.start('arena', 'pillagerCaptain');

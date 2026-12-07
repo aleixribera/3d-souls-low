@@ -13,7 +13,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { createSimulation } = require('../server/headless.cjs');
 const { createBoard } = require('../server/board.cjs');
-const realm = sim => name => sim.inspect().Game.update.constructor('return ' + name)();
+const realm = sim => name => sim.inspect().fn('return ' + name)();
 
 // ---- 1. Two hounds on one boss ------------------------------------------------------------------------------------
 {

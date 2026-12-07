@@ -1,7 +1,7 @@
 // Exit 0 when <head> differs from <base> only by a release bump (tools/release.cjs) and notes CI ignores: then CI's
 // green run on <base> tested the code <head> publishes, and the container need not wait ~10 min for a run of its own.
 //   node tools/version-only.cjs <base> <head>        (git revisions; prints why not, exit 1)
-// The bump: VERSION (js/config.js), LOAD_STAMP (combat-arena-3d.html), "version" in both package and lock files,
+// The bump: VERSION (js/config.js), "version" in both package and lock files,
 // each line changed only by the old version turning into the new one, and one new entry on top of js/data/changelog.js
 // that evaluates. Why: v7.296.0 took 25+ min from tag to players, most of it CI on code already tested (pass 302).
 'use strict';
@@ -13,7 +13,7 @@ const show = (rev, file) => { try { return git('show', `${rev}:${file}`); } catc
 const versionAt = rev => /const VERSION = 'v(\d+\.\d+\.\d+)'/.exec(show(rev, 'js/config.js') ?? '')?.[1];
 // Same as ci.yaml's paths-ignore.
 const NOTES = [/\.md$/, /^\.claude\//, /^docs\/[^/]*\.csv$/, /^docs\/scorecard\//];
-const BUMPED = ['js/config.js', 'combat-arena-3d.html', 'package.json', 'package-lock.json', 'server/package.json',
+const BUMPED = ['js/config.js', 'package.json', 'package-lock.json', 'server/package.json',
   'server/package-lock.json'];
 
 function check(base, head) {

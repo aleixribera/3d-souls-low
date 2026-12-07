@@ -1449,7 +1449,9 @@ const visuals = (() => {
   function updateVisible(o, force) {
     if (o.matrixAutoUpdate) o.updateMatrix();
     if (o.matrixWorldNeedsUpdate || force) {
-      if (o.parent === null) o.matrixWorld.copy(o.matrix);
+      // three.js r187's rule: an object with matrixWorldAutoUpdate off keeps its own matrixWorld, its children still update.
+      if (o.matrixWorldAutoUpdate !== true) { /* kept */ }
+      else if (o.parent === null) o.matrixWorld.copy(o.matrix);
       else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
       o.matrixWorldNeedsUpdate = false;
       force = true;
@@ -1463,7 +1465,7 @@ const visuals = (() => {
       const c = kids[i];
       // A hidden bone still poses the skinned meshes bound to it (a rig hides its weapon bone): only other things wait.
       if (!c.visible && !c.isBone) { if (force) c.matrixWorldNeedsUpdate = true; continue; }
-      if (c.matrixWorldAutoUpdate === true || force === true) updateVisible(c, force);
+      updateVisible(c, force);
     }
   }
 

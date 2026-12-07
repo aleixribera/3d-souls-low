@@ -9,7 +9,7 @@
 // node tests/foe-sense.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'mosshorn');
 const Game = sim.inspect().Game, noise = g('noise'), ES = g('ES'), CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), events = g('events');
 const L = Game.level, N = CONFIG.noise.story, dt = 1 / 60;
@@ -58,7 +58,7 @@ assert.ok(lone, 'a foe standing alone');
 
 // ---- A level's own noise keeps its rules: only its hearing zones hear
 {
-  const H = createSimulation({ seed: 7 }), hg = n => H.inspect().Game.update.constructor('return ' + n)();
+  const H = createSimulation({ seed: 7 }), hg = n => H.inspect().fn('return ' + n)();
   H.start('level', 'hushfall');
   const HG = H.inspect().Game, hn = hg('noise');
   assert.equal(hn.of(HG.level), HG.level.noise, 'Hushfall runs its own noise');

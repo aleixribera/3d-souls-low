@@ -60,7 +60,7 @@ assert.ok(area(stage) > area(parade), `the stage (${area(stage).toFixed(0)} m2) 
 // The data check (validateData, as at load) passes with the island in, and a simulation starts it.
 const sim = createSimulation({ seed: 3 });
 sim.start('level', 'confettikey');
-const g = n => sim.inspect().Game.update.constructor('return ' + n)();
+const g = n => sim.inspect().fn('return ' + n)();
 assert.equal(g('Game.level.id'), 'confettikey', 'the simulation plays Confetti Key');
 assert.equal(g('Game.enemies').length, foes + 1, 'every parader stands at its place, Oswin alone on his stage');
 

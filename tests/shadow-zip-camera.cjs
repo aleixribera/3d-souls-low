@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
 sim.start('arena', 'hollow', Array(3).fill('hollow'));
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), crowd = g('crowd');
 const Game = sim.inspect().Game, foes = Game.enemies;
 const Z = CONFIG.player.zip;

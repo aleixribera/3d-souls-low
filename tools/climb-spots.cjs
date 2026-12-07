@@ -4,13 +4,13 @@
 // spots of each kind, so a run can be scripted at them (tools/frames.cjs) and a level change that adds or loses them is seen.
 // node tools/climb-spots.cjs [levelId=corvel] [step m=1]
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation(), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation(), g = name => sim.inspect().fn('return ' + name)();
 const id = process.argv[2] || 'corvel', step = +(process.argv[3] || 1);
 const ALL_LEVELS = g('ALL_LEVELS'), terrainFor = g('terrainFor'), makeWorld = g('makeWorld'), Player = g('Player');
 const L = ALL_LEVELS.find(l => l.id === id);
 if (!L) { console.error(`no level ${id}`); process.exit(1); }
 const T = terrainFor(L), W = makeWorld(L, { terrain: T, solids: T.solids, slabs: T.slabs, gates: [], traps: [] });   // gates open: every way
-sim.inspect().Game.update.constructor('w', 'world = w')(W);
+sim.inspect().fn('w', 'world = w')(W);
 const body = Object.create(Player.prototype);
 const D = g('PLAYER_DEF'); Object.assign(body, { radius: D.radius, height: g('BODY_HEIGHT') * D.look.scale, x: 0, y: 0, z: 0 });   // the player's own body
 const out = { vault: [], climb: [] };

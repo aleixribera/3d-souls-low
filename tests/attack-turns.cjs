@@ -5,7 +5,7 @@
 // Rush has no turns. node tests/attack-turns.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const G = (sim, n) => sim.inspect().Game.update.constructor('return ' + n)();
+const G = (sim, n) => sim.inspect().fn('return ' + n)();
 
 // One fight in the arena as Corvel's (crowd.forLevel), `bots` bodies; per player id, blows and the most mid-attack at once.
 function fight(ids, { bots = 1, level = 'corvel', seconds = 30, seed = 4100, mash = false, idle = false, each = null } = {}) {

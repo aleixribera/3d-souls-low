@@ -67,7 +67,7 @@ async function serve(options) {
 
     // ---- Two weekly runs over the wire meet the same bosses and offers ----
     // Fight 2 brings two bosses at once here (the pairs start at fight 9 in play), so the tally below has a pair.
-    const E = sim.inspect().Game.update.constructor('return CONFIG')().endless, pairs = [E.pairFrom, E.pairEvery];
+    const E = sim.inspect().fn('return CONFIG')().endless, pairs = [E.pairFrom, E.pairEvery];
     E.pairFrom = 2; E.pairEvery = 5;
     let session;
     const a = await peer(origin, 'Ash'); peers.push(a);

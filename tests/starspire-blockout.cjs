@@ -70,7 +70,7 @@ for (const [m, x, , z, yaw] of pieces) {
 }
 const sim = createSimulation({ seed: 3 });
 sim.start('level', 'starspire');
-const g = n => sim.inspect().Game.update.constructor('return ' + n)();
+const g = n => sim.inspect().fn('return ' + n)();
 assert.equal(g('Game.level.id'), 'starspire', 'the simulation plays Starspire');
 assert.ok(g('lampLight.on(Game)'), 'its lamps turn in the simulation');
 // Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).

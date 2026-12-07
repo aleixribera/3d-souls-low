@@ -91,7 +91,7 @@ fs.mkdirSync(output, { recursive: true });
       p.x = -14; p.z = -9; delete p.invulnerable;
     });
     // Margit's bar is scaled for the group (v7.35.0): one light blow off whatever bar the server gave her.
-    const light = app.sim.inspect().Game.update.constructor('return PLAYER_DEF')().moveset.attacks.light.damage;
+    const light = app.sim.inspect().fn('return PLAYER_DEF')().moveset.attacks.light.damage;
     const full = app.sim.inspect().Game.duel.def.hp, left = full - light;
     await a.waitForFunction(left => Game.duel.hp <= left, left);
     await b.waitForFunction(left => Game.duel.hp <= left, left);

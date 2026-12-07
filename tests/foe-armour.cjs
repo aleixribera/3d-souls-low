@@ -8,7 +8,7 @@ require('./low-priority.cjs');
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), PLAYER_DEF = g('PLAYER_DEF'), makeStrike = g('makeStrike'), ES = g('ES'), Enemy = g('Enemy'), ENEMY_BY_ID = g('ENEMY_BY_ID');
 sim.start('arena', 'hollow');
 const e = sim.inspect().Game.duel;

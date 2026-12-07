@@ -75,7 +75,7 @@ if (process.env.ENDLESS) Object.assign(global(probe, 'CONFIG').endless, JSON.par
 const ALL = probe.catalog().bosses.map(b => b.id);
 const only = process.env.ONLY ? process.env.ONLY.split(',') : ALL;
 
-function global(sim, name) { return sim.inspect().Game.update.constructor('return ' + name)(); }
+function global(sim, name) { return sim.inspect().fn('return ' + name)(); }
 function setup(sim) {
   if (curve) Object.assign(global(sim, 'CONFIG').pace, curve);
   if (process.env.ENDLESS) Object.assign(global(sim, 'CONFIG').endless, JSON.parse(process.env.ENDLESS));
@@ -210,7 +210,7 @@ function work(job) {
       const g = probe.calling(run, won), mods = process.env.MODS === '0' ? [] : g.modifiers;
       const f = fight(g.boss, won, 9000 + n * 101 + won, g.partners, mods);
       fights.push({ number: won + 1, time: f.time, win: f.result === 'win', breaks: f.breaks, par: f.par, might: f.might, grown: f.grown, bosses: 1 + g.partners.length, split: f.split });
-      if (f.result !== 'win' || won >= 40) return { run: n, reached: won + 1, fell: f.result !== 'win' ? [g.boss, ...g.partners].join('+') : null, pace: probe.inspect().Game.update.constructor('return rushPace')()(won), fights };
+      if (f.result !== 'win' || won >= 40) return { run: n, reached: won + 1, fell: f.result !== 'win' ? [g.boss, ...g.partners].join('+') : null, pace: probe.inspect().fn('return rushPace')()(won), fights };
     }
   });
 }
@@ -250,7 +250,7 @@ if (process.env.RUSH_CHILD) {
       }
       rows = [...merged.values()];
       rows.sort((a, b) => ALL.indexOf(a.boss) - ALL.indexOf(b.boss));
-      console.log(`# alone, ${count} fights each at the pace for ${fightArg} won (x${probe.inspect().Game.update.constructor('return rushPace')()(fightArg).toFixed(2)}), ${kitList.length ? `KIT ${process.env.KIT} (the first ${fightArg})` : 'no abilities'}, ${skill === 1 ? 'the default bot' : 'SKILLED'}`);
+      console.log(`# alone, ${count} fights each at the pace for ${fightArg} won (x${probe.inspect().fn('return rushPace')()(fightArg).toFixed(2)}), ${kitList.length ? `KIT ${process.env.KIT} (the first ${fightArg})` : 'no abilities'}, ${skill === 1 ? 'the default bot' : 'SKILLED'}`);
       let w = 0, n = 0, wt = 0, ws = 0;
       const all = {}, counts = {};
       const perMin = (c, t) => Object.entries(c).map(([k, v]) => `${k} ${(v / (t / 60)).toFixed(1)}`).join(' ') + ' a minute';

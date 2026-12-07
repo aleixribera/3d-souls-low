@@ -15,11 +15,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation({ seed: 463 });
-const G = n => sim.inspect().Game.update.constructor('return ' + n)();
+const G = n => sim.inspect().fn('return ' + n)();
 const ES = G('ES'), CONFIG = G('CONFIG'), Enemy = G('Enemy'), Player = G('Player'), ENEMY_BY_ID = G('ENEMY_BY_ID'), PLAYER_DEF = G('PLAYER_DEF');
 const separatePair = G('separatePair'), separateBodies = G('separateBodies'), FoeMoves = G('FoeMoves'), ALL_LEVELS = G('ALL_LEVELS');
 // A flat open arena for the separation to clamp against (the engine's clampToWorld reads the level's world).
-const flatWorld = half => sim.inspect().Game.update.constructor(`world = { minX: -${half}, maxX: ${half}, minZ: -${half}, maxZ: ${half}, halfZ: ${half}, gates: [], gateThickness: 0.5, solids: null, killY: -99, groundAt: () => 0 };`)();
+const flatWorld = half => sim.inspect().fn(`world = { minX: -${half}, maxX: ${half}, minZ: -${half}, maxZ: ${half}, halfZ: ${half}, gates: [], gateThickness: 0.5, solids: null, killY: -99, groundAt: () => 0 };`)();
 flatWorld(60);
 const FRAMES = 60;   // a second of the living and the corpse meeting, every frame
 const fade = def => def.deathFade || CONFIG.enemy.deathFade;

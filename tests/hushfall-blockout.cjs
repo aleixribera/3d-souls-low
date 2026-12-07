@@ -74,7 +74,7 @@ assert.ok(cost.ok, cost.line);
 // half), a walk 30 or 50 degrees off its line reaches 5 m on (the rails once ran to the pillar's rim, a V that held it).
 {
   const { createSimulation } = require('../server/headless.cjs');
-  const sim = createSimulation({ seed: 7 }), g = n => sim.inspect().Game.update.constructor('return ' + n)();
+  const sim = createSimulation({ seed: 7 }), g = n => sim.inspect().fn('return ' + n)();
   sim.start('level', 'hushfall');
   const world = g('world'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), H = g('HUSHFALL'), held = [];
   for (const r of H.rooms.filter(r => /^span-.*-land[AB]$/.test(r.id))) {

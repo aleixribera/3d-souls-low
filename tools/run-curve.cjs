@@ -9,7 +9,7 @@ const fs = require('node:fs'), path = require('node:path');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
 sim.start('arena', 'pillagerCaptain');
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF');
 const dt = CONFIG.step, W = CONFIG.player.walkSpeed, R = CONFIG.player.run.speed;
 const hands = (pressed, held) => ({ consume: a => pressed.delete(a), isHeld: a => held.includes(a), peek: a => pressed.has(a) });

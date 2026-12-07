@@ -1107,6 +1107,11 @@ globalThis.host = (() => {
     // Server-side whitelist for relayed poses: a real player attack id (own property) or nothing.
     playerAttack: id => ArenaNet.own(PLAYER_DEF.moveset.attacks, id) ? id : null,
     // Test harnesses can inspect state without giving public clients a debug API.
-    inspect: () => ({ Game, world, players, crowd, bot, bots, CONFIG, abilityPowers, holderOf, beginFinisher }),
+    // fn(...params, body): a function compiled in the simulation's own scope (its globals), for tests and tools; the
+    // same under node:vm (server/headless.cjs) and the server's factory module (server/engine.mjs).
+    inspect: () => ({ Game, world, players, crowd, bot, bots, CONFIG, abilityPowers, holderOf, beginFinisher,
+      fn: (...args) => { const body = args.pop(); return eval(`(function (${args.join(', ')}) {
+${body}
+})`); } }),
   };
 })();

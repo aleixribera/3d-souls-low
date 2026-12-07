@@ -15,7 +15,7 @@
 // node tests/hushfall-foes.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'hushfall');
 const Game = sim.inspect().Game, bells = g('bells'), noise = g('noise'), ES = g('ES'), CONFIG = g('CONFIG'), events = g('events');
 const L = Game.level, C = CONFIG.bells, dt = 1 / 60;

@@ -37,7 +37,7 @@ const PROTO = ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueO
   // Honest contact at reach; the riposte flag needs this player's own accepted parry.
   let hp = e.hp;
   assert.equal(sim.hit('a', { enemy: e.netId, attack: 'light', charge: 0, riposte: true }), true, 'in-range hit accepted');
-  const lightDamage = sim.inspect().Game.update.constructor('return PLAYER_DEF')().moveset.attacks.light.damage;
+  const lightDamage = sim.inspect().fn('return PLAYER_DEF')().moveset.attacks.light.damage;
   assert.equal(hp - e.hp, lightDamage, 'riposte bonus refused without a parry');   // a light's own damage (30 since pass 173), no counter's
   // Per player/enemy budget: a burst of claimed swings is capped.
   let accepted = 1;
@@ -192,22 +192,24 @@ function connect(url, origin, headers = {}) {
     await a.next('roster', m => m.session === null);
     assert.ok([...app.clients.values()].every(p => !p.ready && !p.pose), 'players are reset by the stop');
 
-    // Static files: immutable versioned scripts, ETag revalidation and gzip.
+    // Static files (the built page in dist/): hashed assets immutable, the rest revalidated by ETag, text gzipped.
     const html = await (await fetch(origin + '/')).text();
-    const stamp = html.match(/const LOAD_STAMP = '([^']+)'/)[1];
-    assert.ok(html.includes(`'?v=' + LOAD_STAMP + '-${build}'`) && html.includes(`content="${build}"`), 'the page versions scripts by build');
-    let r = await fetch(`${origin}/js/net-protocol.js?v=${stamp}-${build}`);
+    assert.ok(html.includes(`content="${build}"`), 'the page carries the build');
+    const main = html.match(/src="\.?\/?(assets\/main-[^"]+\.js)"/)?.[1];
+    assert.ok(main, 'the page loads its hashed entry');
+    let r = await fetch(`${origin}/${main}`);
     assert.match(r.headers.get('cache-control'), /immutable/);
     assert.equal(r.headers.get('content-encoding'), 'gzip', 'text is compressed when accepted');
     const text = await r.text();
-    r = await fetch(origin + '/js/net-protocol.js?v=old');
-    assert.equal(r.headers.get('cache-control'), 'no-cache', 'an old version string is not immutable');
+    r = await fetch(origin + '/assets/app/manifest.webmanifest');
+    assert.equal(r.headers.get('cache-control'), 'no-cache', 'an unhashed file is not immutable');
     const etag = r.headers.get('etag'); assert.ok(etag);
-    assert.equal((await fetch(origin + '/js/net-protocol.js', { headers: { 'If-None-Match': etag } })).status, 304);
-    const raw = await new Promise(resolve => require('node:http').get(origin + '/js/net-protocol.js', { headers: { 'Accept-Encoding': 'gzip' } }, res => {
+    assert.equal((await fetch(origin + '/assets/app/manifest.webmanifest', { headers: { 'If-None-Match': etag } })).status, 304);
+    const raw = await new Promise(resolve => require('node:http').get(`${origin}/${main}`, { headers: { 'Accept-Encoding': 'gzip' } }, res => {
       const chunks = []; res.on('data', c => chunks.push(c)); res.on('end', () => resolve({ res, body: Buffer.concat(chunks) }));
     }));
     assert.equal(zlib.gunzipSync(raw.body).toString(), text);
+    assert.equal((await fetch(origin + '/js/net-protocol.js')).status, 404, 'game sources are not served, only the build');
     // Byte ranges on binary files (Safari plays the music's <audio> only from a server that answers them).
     const icon = '/assets/app/icon-192.png', whole = Buffer.from(await (await fetch(origin + icon)).arrayBuffer());
     r = await fetch(origin + icon, { headers: { Range: 'bytes=10-19' } });
@@ -218,7 +220,7 @@ function connect(url, origin, headers = {}) {
     assert.equal((await fetch(origin + icon, { headers: { Range: `bytes=${whole.length}-` } })).status, 416);
     assert.equal((await fetch(origin + icon, { headers: { Range: 'bytes=9-2' } })).status, 200, 'a reversed range: the whole file');
     assert.equal((await fetch(origin + icon, { headers: { Range: 'bytes=0-1', 'If-Range': 'W/"old"' } })).status, 200, 'a stale If-Range: the whole file');
-    assert.equal((await fetch(origin + '/js/%2e%2e/server/index.cjs')).status, 404, 'traversal guard intact');
+    assert.equal((await fetch(origin + '/assets/%2e%2e/server/index.mjs')).status, 404, 'traversal guard intact');
     assert.equal((await fetch(origin + '/server/index.cjs')).status, 404);
     console.log('Transport: pending/per-address/hello caps, capacity at hello, roster coalescing, wire prototype ids, baselines, kicks, tick failure and static caching passed.');
   } finally { for (const p of all) p.ws.terminate(); await app.close(); }

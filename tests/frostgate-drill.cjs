@@ -7,7 +7,7 @@
 // node tests/frostgate-drill.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 5 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 5 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'frostgate');
 const Game = sim.inspect().Game, drill = g('drill'), ES = g('ES'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), events = g('events');
 const dt = 1 / 60, zone = Game.zones.find(z => z.id === 'fg-landing'), D = zone.drill;

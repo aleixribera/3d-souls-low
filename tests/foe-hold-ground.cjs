@@ -10,7 +10,7 @@
 // Usage: node tests/foe-hold-ground.cjs [seconds=40]
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const G = (sim, n) => sim.inspect().Game.update.constructor('return ' + n)();
+const G = (sim, n) => sim.inspect().fn('return ' + n)();
 const SECS = Number(process.argv[2] || 40), REACH = 2.4, DT = 1 / 60, PRESS = 1.6, WAIT = 1.2;
 const probe = createSimulation(), byId = G(probe, 'ENEMY_BY_ID'), isBoss = G(probe, 'isBossDef');
 const types = [...new Set(Object.values(G(probe, 'CORVEL_FOES')).flatMap(f => f.foes.map(m => m.enemy)))].filter(id => !isBoss(byId[id]));

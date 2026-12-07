@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
 sim.start('arena', 'hollow', Array(3).fill('hollow'));
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), crowd = g('crowd');
 const PS = g('PS'), ES = g('ES'), PHASE = g('PHASE'), attackTimeline = g('attackTimeline'), canParryHit = g('canParryHit');
 const Game = sim.inspect().Game, foes = Game.enemies;
@@ -21,7 +21,7 @@ const idle = { x: 0, z: 0, has: false };
 const presses = new Set();
 const hands = { peek: k => presses.has(k), consume: k => presses.delete(k) };
 // The game's own `input` is not loaded headless: the person's hands are this source (counterPress reads `input` as a person).
-sim.inspect().Game.update.constructor('return globalThis')().input = hands;
+sim.inspect().fn('return globalThis')().input = hands;
 const place = (e, x, z) => { e.x = x; e.z = z; e.y = 0; e.update = () => {}; e.step = () => {}; };
 const phaseAt = (p) => attackTimeline(p.attack, p.attackT).phase;
 

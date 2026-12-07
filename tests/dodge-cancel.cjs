@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
 sim.start('arena', 'torchboy', ['torchboy']);
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), PS = g('PS'), PHASE = g('PHASE'), attackTimeline = g('attackTimeline');
 const dt = CONFIG.step, Game = sim.inspect().Game;
 const SHIPPED = CONFIG.player.commit.active;

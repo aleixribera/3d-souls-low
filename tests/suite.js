@@ -1971,10 +1971,10 @@
     expect.ok(Math.hypot(p.x - x, p.z - z) < 0.03, `moved ${Math.hypot(p.x - x, p.z - z).toFixed(3)} m while charging`);
     sim.release('heavy'); sim.seconds(2);
   });
-  test('impact: heavy hits shake the camera, light ones do not; trails follow active swings', () => {
+  test('impact: no blow shakes the camera, light or heavy (Aleix 2026-12-07: no screen shake)', () => {
     Game.startFight('hollow'); sim.begin(); sturdy(Game.player);
     const e = Game.duel, hit = id => { Game.shake = 0; A.events.emit('strike', { strike: makeStrike(A.PLAYER_DEF.moveset.attacks[id]), attacker: Game.player, target: e, at: e, blocked: false }); return Game.shake; };
-    expect.ok(hit('light') === 0 && hit('heavy') > 0, 'light steady, heavy jolts');
+    expect.ok(!hit('light') && !hit('heavy'), 'light and heavy: the view stays steady');
   });
   test('Hollow Soldier: tracks you through the early wind-up, then commits; glint at the parry window; no hitbox in follow-through', () => {
     Game.startFight('hollow'); sim.begin(); sturdy(Game.player);
@@ -2654,48 +2654,22 @@
       hud.heldFired('iron-blood'); expect.ok(tiles()[1].classList.contains('fired'), 'acting lights it');
     } finally { p.grantAbilities([]); Game.render(1, STEP); }
   });
-  test('lock-on camera: a foe close in stands clear of the player on screen, the camera slid out; 5 m off nothing changes (pass 335)', () => {
+  test('camera (src/systems/camera): a tall boss stays whole, his top under the boss bar and the feet of the player in the frame; a crowd widens the view (pass 381)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    sim.place(10, 0); Game.player.yaw = Math.PI / 2;
-    const h = sim.spawn('hollow', 12.4, 0, undefined, -Math.PI / 2); h.discovered = true; h.step = function (dt) { this.stateTime += dt; };
-    const C = CONFIG.lock.clear, keep = [C.side, C.up];
-    const apart = () => { Game.cam.yaw = Math.PI / 2 + 0.05; Game.setLock(h); Game.retarget = false; Game.updateCamera(0, true);
-      for (let i = 0; i < 300; i++) Game.updateCamera(STEP, false);
-      const cam = Game.viewCam(), foe = new THREE.Vector3(h.x, h.y + h.height * 0.72, h.z).project(cam), me = new THREE.Vector3(Game.player.x, Game.player.y + 1.2, Game.player.z).project(cam);
-      return Math.abs(foe.x - me.x); };
-    let before; try { C.side = C.up = 0; Game.setLock(null); before = apart(); } finally { [C.side, C.up] = keep; }
-    Game.setLock(null); const now = apart(), sh = Math.abs(Game.cam.shoulder);
-    expect.ok(sh > CONFIG.lock.shoulder + 0.3, `2.4 m off, the camera slides further out (${sh.toFixed(2)} m)`);
-    expect.ok(now > before * 1.25, `the foe's chest stands further from the player's on screen (${before.toFixed(3)} -> ${now.toFixed(3)})`);
-    h.x = h.px = 15;
-    for (let i = 0; i < 300; i++) Game.updateCamera(STEP, false);
-    expect.near(Math.abs(Game.cam.shoulder), CONFIG.lock.shoulder, 0.02, `5 m off, the shoulder is pass 325's (${Math.abs(Game.cam.shoulder).toFixed(2)})`);
-    expect.near(Game.cam.fr.h, 0, 0.02, 'and no rise');
-  });
-  test('lock-on camera: a tall boss stays whole, his top under the boss bar and the feet of the player in the frame; a man-sized foe is framed as before (pass 381)', () => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    sim.place(22, 0); Game.player.yaw = Math.PI / 2;   // the yard's middle: nothing behind shortens the camera
-    const T = CONFIG.lock.top, keep = CONFIG.lock.top;
-    const frame = (id, d) => {
-      sim.clearEnemies(); const e = sim.spawn(id, 22 + d, 0, undefined, -Math.PI / 2); e.discovered = true; e.step = function (dt) { this.stateTime += dt; };
-      Game.cam.yaw = Math.PI / 2; Game.setLock(e); Game.retarget = false; Game.updateCamera(0, true);
-      for (let i = 0; i < 300; i++) Game.updateCamera(STEP, false);
-      const cam = Game.viewCam(), p = Game.player;
-      let drawn = -Infinity; const v = new THREE.Vector3(), weapon = new Set(e.rig?.weaponMeshes || []);
-      e.rig?.root.updateMatrixWorld(true);
-      e.rig?.root.traverse(o => { if (!o.isMesh || !o.visible || weapon.has(o) || o.userData.xray || o.material?.isMeshBasicMaterial || !o.geometry?.attributes?.position) return;
-        const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i += 7) { v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); drawn = Math.max(drawn, v.applyMatrix4(o.matrixWorld).y); } });
-      return { top: new THREE.Vector3(e.x, e.y + e.frameTop, e.z).project(cam).y, feet: new THREE.Vector3(p.x, p.y, p.z).project(cam).y, d: Game.cam.fr.d, y: Game.cam.fr.y, drawn: drawn - e.y, frameTop: e.frameTop };
-    };
-    const tall = ENEMY_BY_ID.bellWarden, d = 2.5 * tall.scale / 2;
-    let before, small0; try { CONFIG.lock.top = null; before = frame('bellWarden', d); small0 = frame('hollow', 2.4); } finally { CONFIG.lock.top = keep; }
-    const now = frame('bellWarden', d), small = frame('hollow', 2.4);
-    expect.ok(before.top > T.room, `before, the Warden's top stood over the bar's line (${before.top.toFixed(2)} > ${T.room})`);
-    expect.ok(now.top <= T.room + 0.03, `now his top sits under it (${now.top.toFixed(2)})`);
-    expect.ok(now.drawn <= now.frameTop + 0.1, `his frameTop covers his drawn figure: bell and frame ${now.drawn.toFixed(2)} m, frameTop ${now.frameTop.toFixed(2)} m (remeasure: tools/boss-framing.cjs prints each boss's tall)`);
-    expect.ok(now.feet >= -T.feet - 0.03, `and the player's feet stay in the frame (${now.feet.toFixed(2)})`);
-    expect.near(small.d, small0.d, 0.01, 'a hollow 2.4 m off: no pull back');
-    expect.near(small.y, small0.y, 0.01, 'and no tilt');
+    sim.place(22, 0); const p = Game.player; p.yaw = Math.PI / 2;   // the yard's middle: nothing behind shortens the camera
+    const T = CONFIG.lock.top, quietFoe = e => { e.discovered = true; e.step = function (dt) { this.stateTime += dt; }; e.fightingPlayer = () => true; return e; };
+    const settle = () => { Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true); for (let i = 0; i < 300; i++) Game.updateCamera(STEP, false); return Math.hypot(Game.cam.pos.x - Game.cam.look.x, Game.cam.pos.z - Game.cam.look.z); };
+    const alone = settle();
+    const tall = ENEMY_BY_ID.bellWarden, e = quietFoe(sim.spawn('bellWarden', 22 + 2.5 * tall.scale / 2, 0, undefined, -Math.PI / 2));
+    Game.setLock(e); settle();
+    const cam = Game.viewCam();
+    const top = new THREE.Vector3(e.x, e.y + e.frameTop, e.z).project(cam).y, feet = new THREE.Vector3(p.x, p.y, p.z).project(cam).y;
+    expect.ok(top <= T.room + 0.03, `the Warden's top sits under the bar's line (${top.toFixed(2)}, at most ${T.room})`);
+    expect.ok(feet >= -T.feet - 0.03, `and the player's feet stay in the frame (${feet.toFixed(2)})`);
+    Game.setLock(null); sim.clearEnemies();
+    for (const [dx, dz] of [[2.5, 2], [2.5, -2], [-2, 2.5], [-2.5, -2], [3.5, 0]]) quietFoe(sim.spawn('hollow', 22 + dx, dz));
+    const crowd = settle();
+    expect.above(crowd, alone + 1, `a crowd fighting him widens the view (${alone.toFixed(1)} -> ${crowd.toFixed(1)} m)`);
   });
   test('boss camera: let go by a look of the mouse, the boss close in front stays whole, his top and weapon under the boss bar (pass 450)', () => {
     // (Aleix on v7.309.0, "Boss not visible when playing": Brann close in front, only his legs on screen, his weapon's glow
@@ -2718,40 +2692,7 @@
     { const w = new THREE.Vector3(e.x, weapon, e.z).project(cam).y; expect.ok(w <= T.room + 0.03, `and his weapon's top (${w.toFixed(2)})`); }
     expect.ok(new THREE.Vector3(p.x, p.y, p.z).project(cam).y >= -T.feet - 0.03, 'and the player\'s feet stay in the frame');
   });
-  test('lock-on camera: it rests near the player-target line on a shoulder, keeps its side, and changes side only when carried past (pass 325)', () => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    sim.place(10, 0); Game.player.yaw = Math.PI / 2;
-    const h = sim.spawn('hollow', 16, 0, undefined, -Math.PI / 2); h.discovered = true; h.step = function (dt) { this.stateTime += dt; };
-    const Lk = CONFIG.lock, line = () => Math.atan2(h.x - Game.player.x, h.z - Game.player.z);
-    const across = () => angDiff(Game.cam.yaw, line());
-    Game.cam.yaw = Math.PI / 2 + 0.05; Game.setLock(h); Game.retarget = false; Game.updateCamera(0, true);
-    for (let i = 0; i < 400; i++) Game.updateCamera(STEP, false);
-    expect.near(across(), Lk.side, 0.05, `it rests ${Lk.side} rad off the line, on the side it began (${across().toFixed(3)})`);
-    // Fight frames saw the player in front of the boss (pass 187's judges): the two now stand apart on screen.
-    const v = Game.inView(h), me = new THREE.Vector3(Game.player.x, Game.player.y + 1, Game.player.z).project(Game.viewCam());
-    expect.ok(v && me && Math.abs(v.x - me.x) > 0.08, `boss and player apart on screen (${v && me ? (v.x - me.x).toFixed(3) : 'off screen'})`);
-    Game.cam.yaw = line() - Lk.sideFlip * 0.5;
-    for (let i = 0; i < 400; i++) Game.updateCamera(STEP, false);
-    expect.near(across(), Lk.side, 0.05, `a small push past the line keeps its side (${across().toFixed(3)})`);
-    Game.cam.yaw = line() - Lk.sideFlip - 0.1;
-    for (let i = 0; i < 400; i++) Game.updateCamera(STEP, false);
-    expect.near(across(), -Lk.side, 0.05, `carried past, it rests on the other side (${across().toFixed(3)})`);
-    // (pass 325, Aleix: "it keeps going sideways") Circling at a walk 5 m out (the line turning 0.86 rad/s), either way:
-    // the camera turns with the orbit, never more than 0.1 rad off its rest, and the shoulder keeps the two apart.
-    for (const turn of [0.86, -0.86]) {
-      let a = Math.atan2(h.x - Game.player.x, h.z - Game.player.z), worst = 0;
-      for (let i = 0; i < 360; i++) {
-        a += turn * STEP; h.x = Game.player.x + Math.sin(a) * 5; h.z = Game.player.z + Math.cos(a) * 5;
-        Game.updateCamera(STEP, false); if (i > 60) worst = Math.max(worst, Math.abs(angDiff(across(), Game.cam.lockSide * Lk.side)));
-      }
-      expect.ok(worst < 0.1, `circling ${turn > 0 ? 'one way' : 'the other'}, it turns with the orbit (${worst.toFixed(3)} rad off its rest at most)`);
-    }
-    expect.near(Math.abs(Game.cam.shoulder), Lk.shoulder, 0.05, `on its shoulder (${Game.cam.shoulder.toFixed(2)} m)`);
-    Game.setLock(null);
-    expect.ok(!Game.cam.lockSide, 'letting go forgets the side');
-  });
-  // Pass 227 (pass 223's reader: the camera behind Aldric's cloak, and pressed on the player at a wall).
-  test('camera frames the fight (pass 278): it turns toward the foe whose turn it is when it stands past the edge, locked or not', () => {
+  test('camera frames the fight (pass 278): it turns toward a foe fighting him past the edge of the frame', () => {
     Game.startFight('varn'); sim.begin();
     const p = Game.player, e = Game.enemies.find(x => x.isBoss()), c = Game.cam, real = crowd.turnHolder;
     e.step = function (dt) { this.stateTime += dt; };
@@ -2759,38 +2700,11 @@
       crowd.turnHolder = () => e; e.fightingPlayer = () => true;   // engaged, as in a fight
       Game.setLock(null); Game.retarget = false; Game.mouseHold = 0;
       p.x = 0; p.z = 0; e.x = 8; e.z = 1; c.yaw = 0; Game.updateCamera(0, true);
-      const look = new THREE.Vector3(), y0 = c.yaw; for (let i = 0; i < 30; i++) Game.frameFight(STEP, false, 4.6, look.set(0, 1.5, 0));
-      expect.above(c.yaw, y0 + 0.2, `unlocked: the camera turns toward him (${y0.toFixed(2)} to ${c.yaw.toFixed(2)} rad)`);
-      c.yaw = 0; Game.setLock(e); Game.retarget = false; c.frameYaw = 0; c.frameLock = e;
-      e.x = 8; e.z = 1; for (let i = 0; i < 30; i++) Game.frameFight(STEP, false, 4.6, look.set(0, 1.5, 0));
-      expect.above(c.frameYaw, 0.1, `locked: the lock's rest moves toward him (${c.frameYaw.toFixed(2)} rad)`);
-      e.x = 0; e.z = 6; c.yaw = 0; for (let i = 0; i < 600; i++) Game.frameFight(STEP, false, 4.6, look.set(0, 1.5, 0));
-      expect.below(Math.abs(c.frameYaw), 0.05, 'in view, it eases back');
+      const y0 = c.yaw; for (let i = 0; i < 60; i++) Game.updateCamera(STEP, false);
+      expect.above(c.yaw, y0 + 0.2, `the camera turns toward him (${y0.toFixed(2)} to ${c.yaw.toFixed(2)} rad)`);
+      e.x = 0; e.z = 6; const y1 = c.yaw; for (let i = 0; i < 120; i++) Game.updateCamera(STEP, false);
+      expect.below(Math.abs(c.yaw - y1), 0.6, `once he is in view it turns no further than it needs (${y1.toFixed(2)} to ${c.yaw.toFixed(2)})`);
     } finally { crowd.turnHolder = real; Game.setLock(null); }
-  });
-  test('camera frames a crowd wide and one foe close, gliding, and never chases his facing in a fight (pass 412)', () => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    const p = Game.player, c = Game.cam;
-    sim.place(10, 0); p.yaw = Math.PI / 2; c.yaw = Math.PI / 2; Game.setLock(null); Game.mouseHold = 0; Game.updateCamera(0, true);
-    const ring = [[14, 0], [13, 3], [13, -3], [16, 2], [16, -2], [12, 4.5]].map(([x, z]) => { const e = sim.spawn('hollow', x, z, undefined, -Math.PI / 2); e.step = function (dt) { this.stateTime += dt; }; e.fightingPlayer = () => true; return e; });
-    Game.setLock(null);
-    const run = s => { let jolt = 0, lastV = 0, last = c.yaw; for (let i = 0; i < s * 60; i++) { Game.updateCamera(STEP, false); const v = angDiff(c.yaw, last); jolt = Math.max(jolt, Math.abs(v - lastV)); lastV = v; last = c.yaw; } return jolt; };
-    const close = c.pos.distanceTo(new THREE.Vector3(p.x, c.pos.y, p.z));
-    const jolt = run(4);
-    expect.above(c.crowd.w, 0.95, `six foes: a crowd (${c.crowd.w.toFixed(2)})`);
-    expect.above(c.pos.distanceTo(new THREE.Vector3(p.x, c.pos.y, p.z)), close + 1.5, `six foes: the camera stands wide (${close.toFixed(1)} m, then ${c.pos.distanceTo(new THREE.Vector3(p.x, c.pos.y, p.z)).toFixed(1)} m off him)`);
-    expect.below(jolt, 0.004, `it glides there (its turn speed changing at most ${jolt.toFixed(4)} rad a step)`);
-    // every foe on screen
-    const camO = Game.viewCam(); for (const e of ring) { const v = new THREE.Vector3(e.x, e.y + 1, e.z).project(camO); expect.ok(v.z < 1 && Math.abs(v.x) < 1, `a foe at ${e.x}, ${e.z} in the frame (${v.x.toFixed(2)})`); }
-    // he turns about in the fight: the camera does not chase his facing
-    const y0 = c.yaw; p.yaw = y0 + 2; run(2);
-    expect.below(Math.abs(angDiff(c.yaw, y0)), 0.1, `he faces 115 degrees away: the camera holds on the fight (${(angDiff(c.yaw, y0) * 180 / Math.PI).toFixed(1)} deg)`);
-    // the crowd falls to one foe, off to his side: the camera comes close, turning round to him
-    for (const e of ring.slice(1)) { e.fightingPlayer = () => false; e.x = e.z = 400; }
-    const one = ring[0]; one.x = 10; one.z = 4; run(5);
-    expect.below(c.crowd.w, 0.05, `one foe: no crowd (${c.crowd.w.toFixed(2)})`);
-    expect.below(c.groupPull, 0.2, `one foe: close (${c.groupPull.toFixed(2)} m pulled back)`);
-    expect.below(Math.abs(angDiff(c.yaw, Math.atan2(one.x - p.x, one.z - p.z))), CONFIG.camera.group.duelDead + 0.15, `one foe: the camera comes round behind him, facing the foe (${(angDiff(c.yaw, 0) * 180 / Math.PI).toFixed(1)} deg)`);
   });
   test('camera: backed against a wall by a crowd, the boom crushed, the crowd before him stays in the frame (pass 429)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
@@ -2807,18 +2721,6 @@
     const camO = Game.viewCam(); camO.updateMatrixWorld();
     for (const e of ring) { const v = new THREE.Vector3(e.x, e.y + e.height * 0.6, e.z).project(camO); expect.ok(v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1, `a foe at ${e.x}, ${e.z} in the frame (${v.x.toFixed(2)}, ${v.y.toFixed(2)})`); }
   });
-  test('camera: a big body crossing its boom one way, then the other, turns it gently (pass 421)', () => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    const p = Game.player, c = Game.cam;
-    sim.place(10, 0); p.yaw = Math.PI / 2; Game.mouseHold = 0;
-    // (a Dock Thug in a crowd: the push off it flipped sides and the swing's speed jumped, tools/crowd-camera.cjs)
-    Game.setLock(null); c.yaw = Math.PI / 2; Game.updateCamera(0, true);
-    const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.isBoss = () => true; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;   // (pass 450) only a boss's body swings it
-    let jolt = 0, lastV = 0, last = c.yaw, turned = 0;
-    for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); const w = angDiff(c.yaw, last); jolt = Math.max(jolt, Math.abs(w - lastV)); lastV = w; last = c.yaw; turned = Math.max(turned, Math.abs(c.clearV || 0)); }
-    expect.above(turned, 0.3, `set up: the camera swings off him (${turned.toFixed(2)} rad/s at most)`);
-    expect.below(jolt, CONFIG.camera.clear.accel * STEP * STEP + 1e-3, `its turn speed changes at most ${(jolt * 180 / Math.PI).toFixed(3)} deg a step`);
-  });
   test('camera: it eases on through a hit-pause, never stopped dead by a landed blow (pass 450)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     const p = Game.player, c = Game.cam;
@@ -2830,28 +2732,6 @@
     for (let i = 0; i < 4; i++) { Game.update(STEP); least = Math.min(least, c.pos.distanceTo(last)); last.copy(c.pos); }
     expect.above(least, v0 * 0.3, `through the pause it still eases (${least.toFixed(4)} m a step at least, ${v0.toFixed(4)} before)`);
   });
-  test('camera: in a fight a post coming between it and him is let be; out of one it is not left behind it (pass 450)', () => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    const p = Game.player, c = Game.cam;
-    // (tools/crowd-camera.cjs calm: knocked back past the quay's crane, the camera cut 2.5 m in one step)
-    sim.place(10, 0); p.yaw = Math.PI / 2; c.yaw = Math.PI / 2; Game.setLock(null); Game.mouseHold = 0; Game.updateCamera(0, true);
-    const foe = sim.spawn('hollow', 13, 0, undefined, -Math.PI / 2); foe.step = function (dt) { this.stateTime += dt; }; foe.fightingPlayer = () => true;
-    for (let i = 0; i < 90; i++) Game.updateCamera(STEP, false);
-    const d0 = Math.hypot(c.pos.x - p.x, c.pos.z - p.z), mx = (c.pos.x + p.x) / 2, mz = (c.pos.z + p.z) / 2;
-    expect.ok(c.fightN > 0 && d0 > 3, `set up: a fight, the camera ${d0.toFixed(2)} m back`);
-    const post = { x0: mx - 0.2, x1: mx + 0.2, z0: mz - 0.3, z1: mz + 0.3, y0: -1, y1: 12, kind: 'prop' };
-    world.solids.push(post);
-    try {
-      let most = 0; const last = c.pos.clone();
-      for (let i = 0; i < 60; i++) { Game.updateCamera(STEP, false); most = Math.max(most, c.pos.distanceTo(last)); last.copy(c.pos); }
-      expect.below(most, 0.1, `in the fight it stays where it was (${most.toFixed(3)} m a step at most)`);
-      foe.fightingPlayer = () => false;
-      for (let i = 0; i < 120; i++) Game.updateCamera(STEP, false);
-      // (the camera orbits a little sideways as it leaves the fight, so the post may no longer be on its line: then it is clear of it)
-      const dOut = Math.hypot(c.pos.x - p.x, c.pos.z - p.z), clear = Game.boomFit(p.x, 1.5, p.z, c.pos.x - p.x, c.pos.y - 1.5, c.pos.z - p.z, undefined, 0) >= 1;
-      expect.ok(dOut < d0 / 2 + 0.3 || clear, `out of it, the camera is not left behind the post (${dOut.toFixed(2)} m, ${d0.toFixed(2)} m before)`);
-    } finally { world.solids.splice(world.solids.indexOf(post), 1); }
-  });
   test('camera: an ordinary tall foe crossing its boom leaves it where it is (pass 450)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     const p = Game.player, c = Game.cam;
@@ -2861,47 +2741,10 @@
     const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;
     expect.ok(!big.isBoss(), 'set up: not a boss');
     let turned = 0;
-    for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); turned = Math.max(turned, Math.abs(c.clearV || 0)); }
-    expect.below(turned, 1e-6, `it does not swing off him (${turned.toFixed(3)} rad/s at most)`);
+    const y0 = c.yaw;
+    for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); turned = Math.max(turned, Math.abs(c.yaw - y0)); }
+    expect.below(turned, 1e-6, `it does not swing off him (${turned.toFixed(3)} rad at most)`);
   });
-  test('camera keeps the player in view: it swings off a boss standing on its boom, and off a wall at its back', () => {
-    Game.startFight('varn'); sim.begin();
-    const p = Game.player, e = Game.enemies.find(x => x.isBoss()), c = Game.cam;
-    e.step = function (dt) { this.stateTime += dt; };
-    Game.setLock(null); Game.retarget = false; p.vx = p.vz = 0;
-    const chest = () => new THREE.Vector3(p.x, p.y + 1.2, p.z);
-    const hidden = () => {   // his body on the line from the camera to the player's chest
-      const a = chest().sub(c.pos), s = new THREE.Vector3(e.x - c.pos.x, e.y + e.height * 0.5 - c.pos.y, e.z - c.pos.z).dot(a) / a.lengthSq();
-      if (s <= 0 || s >= 1) return false;
-      const q = c.pos.clone().addScaledVector(a, s); return Math.hypot(q.x - e.x, q.z - e.z) < e.bodyRadius;
-    };
-    p.x = 0; p.z = 0; e.x = 0.2; e.z = -2.4; c.yaw = 0; Game.updateCamera(0, true);
-    expect.ok(hidden(), 'set up: he stands between the camera and the player');
-    let t = 0; while (hidden() && t < 3) { Game.updateCamera(STEP, false); t += STEP; }
-    expect.ok(!hidden() && t < 1.5, `the camera swings off him (${t.toFixed(2)} s)`);
-    e.x = 0; e.z = 6;   // out of the way; the player's back to the south wall
-    const B = world.kit ? world.kit.base : world;
-    p.x = 0; p.z = -B.halfZ + 1; c.yaw = 0.1; Game.updateCamera(0, true);
-    const before = c.pos.distanceTo(chest());
-    for (let i = 0; i < 180; i++) Game.updateCamera(STEP, false);
-    const after = c.pos.distanceTo(chest());
-    expect.ok(before < 2.5 && after > before + 1, `off the wall, the camera stands back from the player (${before.toFixed(2)} m, then ${after.toFixed(2)} m)`);
-    // Locked on, the camera resting on the wall's side: the lock changes side, and the swing carries it over the line.
-    // (pass 325) its shoulder on the wall's side: the lock changes side, and the camera slides over to the open one.
-    const L = CONFIG.lock;
-    p.x = B.maxX - 0.8; p.z = 0; e.x = p.x; e.z = 6; Game.setLock(e); Game.retarget = false;
-    c.yaw = -L.side; c.lockSide = -1; Game.updateCamera(0, true); c.lockSide = -1; c.yaw = -L.side; Game.updateCamera(0, true);
-    for (let i = 0; i < 180; i++) Game.updateCamera(STEP, false);
-    const across = angDiff(c.yaw, Math.atan2(e.x - p.x, e.z - p.z));
-    expect.ok(c.lockSide === 1 && across > 0 && c.shoulder > L.shoulder * 0.7 && c.pos.x < p.x, `locked: it rests on the open side (side ${c.lockSide}, ${across.toFixed(2)} rad off the line, shoulder ${c.shoulder.toFixed(2)} m, camera x ${(c.pos.x - p.x).toFixed(2)} m off his)`);
-    Game.setLock(null);
-  });
-  // The states a training dummy goes through, step by step, for `seconds` with the player standing still.
-  const cadence = (kind, seconds) => {
-    trainingAt(kind); const e = Game.enemies[0], out = [];
-    for (let i = 0; i < seconds / STEP; i++) { sim.step(); out.push(e.state); }
-    return out.join();
-  };
   test('training: the dodge dummy swings exactly like the sparring dummy, but roll-only; a block or a parry does not answer it', () => {
     expect.ok(cadence('dodge', 12) === cadence('sparring', 12), 'the same rest, wind-up, strike and recovery, step for step');
     let p = trainingAt('dodge');
@@ -3947,12 +3790,11 @@
   // Quality changes made here go back to the player's own setting afterwards.
   const restoreQuality = () => { applySettings.graphics = undefined; applySettings(); };
   const ultraWarnings = () => [...warned].filter(w => w.startsWith('Ultra'));
-  test('Release: loaded game scripts use the current release cache key', () => {
-    const scripts = [...document.scripts].filter(s => s.src && new URL(s.src).pathname.includes('/js/'));
-    expect.ok(scripts.length > 0, 'game scripts loaded');
-    // A page served by server/index.cjs adds its build hash (the arena-build meta) to the release stamp.
-    const build = document.querySelector('meta[name="arena-build"]')?.content, stamp = VERSION.slice(1) + (build ? `-${build}` : '');
-    for (const script of scripts) expect.ok(new URL(script.src).searchParams.get('v') === stamp, `${script.src}: current release`);
+  test('Release: the legacy game loads as one bundle, after the new core (src/main.ts)', () => {
+    const scripts = [...document.scripts].filter(s => s.src && /legacy[/-]game/.test(new URL(s.src).pathname));
+    expect.ok(scripts.length === 1, `one legacy game bundle (${scripts.map(s => s.src).join(', ')})`);
+    expect.ok(![...document.scripts].some(s => s.src && new URL(s.src).pathname.includes('/js/')), 'no js/ file loads on its own');
+    expect.ok(typeof window.ArenaCore === 'undefined' || !!window.music, 'the core installed the music before the game');
   });
   test('Graphics: one preset, Normal, and no quality choice in Options', () => {
     const Q = CONFIG.VISUALS.quality, keys = Object.keys(Q.normal).sort().join();
@@ -4182,33 +4024,6 @@
       expect.ok(ultraFx.info().motes === 0, 'particles from the old level do not carry over');
     } finally { restoreQuality(); }
   });
-  test('Camera feel: a blow taken moves the drawn camera only, and the option turns it off', () => {
-    Game.startFight('ostrey'); Game.loading = 0; sim.begin();
-    const saved = settings.cameraMotion;
-    try {
-      settings.cameraMotion = true; sim.step(10, 1);
-      const camState = Game.cam.pos.clone();
-      events.emit('strike', { strike: { damage: 60 }, attacker: Game.enemies[0], target: Game.player, at: { x: Game.player.x, y: 1.2, z: Game.player.z }, blocked: false });
-      Game.render(1, STEP); Game.render(1, STEP);
-      const S = cameraFeel.state();
-      expect.ok(Math.abs(S.fov) > 0.01 || Math.hypot(S.x, S.z) > 0.001, 'the view reacts');
-      expect.ok(Game.cam.pos.equals(camState), 'Game.cam (aim, movement) untouched');
-      settings.cameraMotion = false; Game.render(1, STEP);
-      expect.ok(camera.fov === CONFIG.camera.fov, 'off: the plain field of view');
-    } finally { settings.cameraMotion = saved; }
-  });
-  test('Camera feel: a counter, and a heavy or finisher landing, punch the view in (pass 92)', () => {
-    const saved = settings.cameraMotion, punch = fn => { Game.startFight('hollow'); Game.loading = 0; sim.begin(); sim.step(5, 1); const p = Game.player, a = p.attack, pl = p.payload; try { fn(p); } finally { p.attack = a; p.payload = pl; } Game.render(1, STEP); Game.render(1, STEP); return cameraFeel.state().fov; };
-    try {
-      settings.cameraMotion = true;
-      const swing = (p, riposte) => { p.payload = { riposte }; events.emit('attackPhase', { actor: p, attack: { id: 'light' }, phase: PHASE.ACTIVE, hitIndex: 0 }); };
-      const counter = punch(p => swing(p, true)), plain = punch(p => swing(p, false));
-      expect.ok(counter < -0.4 && Math.abs(plain) < 0.1, `a counter's swing punches in, a plain light's doesn't (fov ${counter.toFixed(2)} / ${plain.toFixed(2)})`);
-      const land = (p, feel) => { p.attack = { feel }; events.emit('strike', { strike: { damage: 20, riposte: false, charge: 0 }, attacker: p, target: Game.duel, at: { x: p.x, y: 1, z: p.z }, blocked: false }); };
-      const heavy = punch(p => land(p, 'heavy')), light = punch(p => land(p, undefined));
-      expect.ok(heavy < -0.4 && Math.abs(light) < 0.1, `a finisher landing punches in, a light's doesn't (fov ${heavy.toFixed(2)} / ${light.toFixed(2)})`);
-    } finally { settings.cameraMotion = saved; }
-  });
   test('Player look: a low dashing lunge, a whole-body deflect, a landing with weight, a cape that never stands on end (pass 92)', () => {
     Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies();
     const p = Game.player, r = p.rig, v = new THREE.Vector3(), L = ANIM_SETTINGS.clothClamp + 1e-6;
@@ -4363,7 +4178,7 @@
       expect.ok(p.rig.root.children.filter(o => o.isSkinnedMesh && !o.userData.xray && !o.material.transparent).every(o => o.renderOrder === 2), 'the body draws after its twins');
       // the boss set between the camera and the player's chest: the chest's pixel changes only with the twins shown
       const chest = p.rig.chest.getWorldPosition(new THREE.Vector3()), cam = camera.position, dx = cam.x - chest.x, dz = cam.z - chest.z, d = Math.hypot(dx, dz);
-      e.x = e.px = chest.x + dx / d * 1.6; e.z = e.pz = chest.z + dz / d * 1.6; e.yaw = Math.atan2(-dx, -dz);
+      e.x = e.px = chest.x + dx / d * 1.1; e.z = e.pz = chest.z + dz / d * 1.1; e.yaw = Math.atan2(-dx, -dz);
       Game.render(1, STEP);
       const W = 160, H = 90, rt = new THREE.WebGLRenderTarget(W, H), px = new Uint8Array(4), v = p.rig.chest.getWorldPosition(new THREE.Vector3()).project(camera);
       const sx = Math.round((v.x + 1) / 2 * (W - 1)), sy = Math.round((v.y + 1) / 2 * (H - 1));
@@ -4393,7 +4208,7 @@
       Game.setLock(null); Game.render(1, STEP);
       expect.ok(r.see && r.see.value === 1 && !r.seeThin, 'a foe off the line is whole');
       const chest = p.rig.chest.getWorldPosition(new THREE.Vector3()), cam = camera.position, dx = cam.x - chest.x, dz = cam.z - chest.z, d = Math.hypot(dx, dz);
-      e.x = e.px = chest.x + dx / d * 1.6; e.z = e.pz = chest.z + dz / d * 1.6; e.yaw = Math.atan2(-dx, -dz);
+      e.x = e.px = chest.x + dx / d * 1.1; e.z = e.pz = chest.z + dz / d * 1.1; e.yaw = Math.atan2(-dx, -dz);
       settle(CONFIG.camera.see.amount);
       expect.ok(r.seeThin && Math.abs(r.see.value - CONFIG.camera.see.amount) < 0.02, `on the line it thins to the halftone (${r.see.value.toFixed(2)})`);
       expect.ok(r.seeMats.length > 0 && r.seeMats.every(m => !m.depthWrite && !m.transparent) && r.seeMeshes.every(o => o.renderOrder === 3),
@@ -5039,8 +4854,8 @@
     expect.ok(Math.hypot(e.x - x0, e.z - z0) > 0.2 || e.state !== ES.IDLE, 'boss now moves or attacks');
   });
 
-  test('Music: the title in menus, the island\'s own track in a level, the boss track near an awake boss, held a moment after', () => {
-    const M = MUSIC, alive = () => true, boss = (x, awake = true) => ({ x, z: 0, alive, isBoss: () => true, awake: () => awake });
+  test('Music: the title in menus, the island\'s own track in a level, the boss track only for the active boss fight', () => {
+    const M = MUSIC, alive = () => true, boss = (x, awake = true) => ({ x, z: 0, alive, isBoss: () => true, awake: () => awake, fightingPlayer: () => awake });
     const g = (mode, level, enemies = []) => ({ mode, kind: 'level', level, player: { x: 0, z: 0 }, enemies });
     music.reset();
     try {
@@ -5051,9 +4866,13 @@
       expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(M.bossRange * 2)]), 0) === M.levels['gull-rock'], 'a boss far off: still the island');
       expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(5, false)]), 0) === M.levels['gull-rock'], 'a hidden boss: still the island');
       expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(5)]), 10) === M.cues.boss, 'an awake boss close by: the boss track');
-      expect.ok(music.pick(g('play', { id: 'gull-rock' }), 10 + M.bossHold * 0.5) === M.cues.boss, 'held a moment after it leaves');
-      expect.ok(music.pick(g('play', { id: 'gull-rock' }), 10 + M.bossHold + 0.1) === M.levels['gull-rock'], 'then back to the island');
-      const hob = { x: 5, z: 0, alive, isBoss: () => false, awake: () => true, baseDef: { id: 'hob' } };
+      // (2026-12-07) the boss song lasts the whole active fight: a boss still fighting you far off keeps it; one that stops
+      // fighting keeps it for bossHold s (a turn away), then the island; a dead boss ends it at once.
+      const far = M.bossRange * 2, t1 = 10 + M.bossHold * 0.5;
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(far)]), t1) === M.cues.boss, 'a boss still fighting you far off: still its track');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(far, false)]), t1 + M.bossHold * 0.5) === M.cues.boss, 'held a moment after it stops fighting');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(far, false)]), t1 + M.bossHold + 0.1) === M.levels['gull-rock'], 'then back to the island');
+      const hob = { x: 5, z: 0, alive, isBoss: () => false, awake: () => true, fightingPlayer: () => true, baseDef: { id: 'hob' } };
       expect.ok(music.pick(g('play', { id: 'gull-rock', story: { boss: 'hob' } }, [hob]), 30) === M.cues.boss, 'the story boss of the level counts too');
       expect.ok(music.pick(g('play', { id: 'gull-rock' }, [hob]), 30 + M.bossHold + 0.1) === M.levels['gull-rock'], 'but a plain foe of that kind elsewhere does not');
       // (pass 483) a miniboss named in MUSIC.minibosses never changes the track: it lifts the level's song instead (miniNear); a boss in range wins

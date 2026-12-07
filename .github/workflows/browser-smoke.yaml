@@ -45,6 +45,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm --prefix server ci --no-audit --no-fund
+          npm run build
           [ -x /opt/microsoft/msedge/msedge ] || npx playwright install --with-deps --force msedge   # the runner image ships Edge (pass 368)
       - name: Check startup, Story saves, and Rush sessions
         env:

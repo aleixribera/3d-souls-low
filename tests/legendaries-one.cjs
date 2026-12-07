@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const { createSimulation } = require('../server/headless.cjs');
-const realm = sim => name => sim.inspect().Game.update.constructor('return ' + name)();
+const realm = sim => name => sim.inspect().fn('return ' + name)();
 
 const sim = createSimulation({ seed: 13 }), g = realm(sim);
 sim.start('arena', 'ostrey');

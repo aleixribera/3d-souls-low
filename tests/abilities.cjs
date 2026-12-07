@@ -14,7 +14,7 @@ const { config: C } = require('../js/net-protocol.js');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} is not ${b}`);
 // The simulation's own globals (Player, CONFIG, parryTiming...): a function made by its realm's Function constructor.
-const realm = sim => name => sim.inspect().Game.update.constructor('return ' + name)();
+const realm = sim => name => sim.inspect().fn('return ' + name)();
 
 // ---- 1. Kits, levels and each ability on a body -------------------------------------------------------------------
 {

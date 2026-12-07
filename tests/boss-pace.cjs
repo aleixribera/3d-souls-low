@@ -53,7 +53,7 @@ assert.equal(at(PC.warm + 1), 1, `fight ${PC.warm + 1} runs at 1x, the boss data
 // warm-up on, every fight a little faster than the one before and never more than 15% faster, gentle through the middle
 // (a skilled player with no good kit falls around fights 12-15), and from CONFIG.pace.steady fights won the same step every
 // fight. The steps are read from the curve itself, fight by fight to 40.
-const paceOf = createSimulation().inspect().Game.update.constructor('return rushPace')(), curve = Array.from({ length: 40 }, (_, won) => paceOf(won) / PC.boss);
+const paceOf = createSimulation().inspect().fn('return rushPace')(), curve = Array.from({ length: 40 }, (_, won) => paceOf(won) / PC.boss);
 for (let won = PC.warm + 1; won < 40; won++) {
   assert.ok(curve[won] > curve[won - 1], `fight ${won + 1} is faster than fight ${won} (x${curve[won - 1].toFixed(2)}, then x${curve[won].toFixed(2)})`);
   assert.ok(curve[won] / curve[won - 1] <= 1.15, `no wall: fight ${won + 1} at most 15% faster than fight ${won} (x${curve[won - 1].toFixed(2)}, then x${curve[won].toFixed(2)})`);

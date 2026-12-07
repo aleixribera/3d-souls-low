@@ -198,7 +198,7 @@ Object.assign(Game, {
       toggle('game', 'Lessons', 'lessons', 'Cards and key hints that teach the controls the first times they are needed.'),
       { size: 'set', cat: 'game', name: 'Show lessons again', desc: 'Forget which lessons you have learned, so every card shows again.',
         go: () => { lessons.forget(); worldHints.forget(); markLines.forget(); hud.forgetControlsTips(); settings.lessons = true; saveSettings(); this.showMenu('options', true); } },
-      slider('camera', 'Camera motion', 'cameraMotion', 0, 100, 'Swing and shake from attacks, rolls and impacts. Off for a steadier view.', 10, '%'),
+      slider('camera', 'Camera motion', 'cameraMotion', 0, 100, 'Finisher camera moves and screen flashes. Off for a steadier view.', 10, '%'),
       slider('camera', 'Camera speed', 'sensitivity', 1, 10, 'How fast the mouse and the right stick turn the camera.'),
       toggle('camera', 'Invert camera', 'invert', '', v => v === true),
       toggle('graphics', 'FPS counter', 'fpsCounter', '', v => v === true),

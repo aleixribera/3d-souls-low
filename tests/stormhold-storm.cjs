@@ -7,7 +7,7 @@
 // node tests/stormhold-storm.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'stormhold');
 const Game = sim.inspect().Game, storm = g('stormMark'), events = g('events'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), ES = g('ES');
 const L = Game.level.storm, dt = 1 / 60;

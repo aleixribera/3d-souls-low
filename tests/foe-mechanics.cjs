@@ -12,7 +12,7 @@ require('./low-priority.cjs');
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const PLAYER_DEF = g('PLAYER_DEF'), makeStrike = g('makeStrike'), ES = g('ES'), PS = g('PS'), Enemy = g('Enemy'), ENEMY_BY_ID = g('ENEMY_BY_ID'), crowd = g('crowd');
 const strike = id => makeStrike(PLAYER_DEF.moveset.attacks[id], false, 0);
 const foe = (id, x = 0, z = 0) => { const e = new Enemy(ENEMY_BY_ID[id], { x, y: 0, z, yaw: 0, behavior: 'gated' }); e.notice = 0; e.setState(ES.CHASE); e.cooldown = 5; return e; };

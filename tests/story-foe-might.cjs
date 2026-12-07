@@ -10,7 +10,7 @@ const { createSimulation } = require('../server/headless.cjs');
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a} against ${b}`);
 for (const lv of ['corvel']) {   // (Gull Rock, level 0, has no foes since pass 313: its dummies only)
   const sim = createSimulation({ maxBots: 1 }); sim.addBot(); sim.start('level', lv);
-  const G = n => sim.inspect().Game.update.constructor('return ' + n)(), Game = G('Game'), CONFIG = G('CONFIG'), F = CONFIG.storyRun.foes;
+  const G = n => sim.inspect().fn('return ' + n)(), Game = G('Game'), CONFIG = G('CONFIG'), F = CONFIG.storyRun.foes;
   assert.ok(F.damage > 1 && F.pace > 1, 'the foe share makes them harder');
   for (const z of Game.zones) if (!z.spawned) Game.spawnZone(z);
   const L = Game.level, A = G('PLAYER_DEF').moveset.attacks;
@@ -43,7 +43,7 @@ for (const lv of ['corvel']) {   // (Gull Rock, level 0, has no foes since pass 
 // Boss Rush (an arena fight) never meets it: its Torchboy and its Captain as written, uncapped, his fires burning.
 for (const id of ['torchboy', 'pillagerCaptain']) {
   const sim = createSimulation({ maxBots: 1 }); sim.addBot(); sim.start('arena', id);
-  const C = sim.inspect().Game.update.constructor('return CONFIG')(), e = sim.inspect().Game.enemies[0], boss = e.isBoss();
+  const C = sim.inspect().fn('return CONFIG')(), e = sim.inspect().Game.enemies[0], boss = e.isBoss();
   const want = boss ? { pace: C.pace.boss, rest: C.enemy.press.rest, chain: C.enemy.press.chain, damage: C.enemy.bossDamage } : { pace: 1, rest: 1, chain: 1, damage: 1 };
   assert.ok(e.pace === want.pace && e.rest === want.rest && e.chain === want.chain && e.damageMul === want.damage && e.health === 1 && e.blowCap === Infinity
     && !e.fireless && e.def.poise === e.baseDef.poise, `Boss Rush's ${id} as written (${e.pace}, ${e.rest}, ${e.chain}, ${e.damageMul}, ${e.health}, ${e.blowCap}, ${e.fireless})`);

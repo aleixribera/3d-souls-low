@@ -8,7 +8,7 @@
 // node tests/bellbrawl-ropes.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 5 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 5 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'bellbrawl');
 const Game = sim.inspect().Game, ropes = g('ringRopes'), events = g('events'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), ES = g('ES'), PS = g('PS');
 const L = Game.level.ringRopes, dt = 1 / 60, M = PLAYER_DEF.moveset;

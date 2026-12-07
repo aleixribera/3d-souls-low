@@ -52,7 +52,7 @@ const tot = zero();
 // without editing js/config.js (objects merge, anything else replaces).
 const tuning = process.env.TUNE ? JSON.parse(process.env.TUNE) : null;
 const merge = (into, from) => { for (const [k, v] of Object.entries(from)) if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k], v); else into[k] = v; };
-const tune = sim => { if (tuning) merge(sim.inspect().Game.update.constructor('return CONFIG')(), tuning); };
+const tune = sim => { if (tuning) merge(sim.inspect().fn('return CONFIG')(), tuning); };
 // Pass 38: swings = attacks a bot starts a bot-min (a chained combo once); waiting = s a bot-min spent free near the boss without swinging (the brain's tally); needless = the share of
 // rolls at a melee blow whose real hitbox reached neither the spot the bot rolled from nor the bot itself (a tracking boss
 // follows the roll); judged: rolls with a melee blow coming. An upper bound: a roll that took the bot out of a tracking

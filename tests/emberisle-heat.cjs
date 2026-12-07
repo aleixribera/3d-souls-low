@@ -9,7 +9,7 @@
 // node tests/emberisle-heat.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'emberisle');
 const Game = sim.inspect().Game, heat = g('groundHeat'), CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), events = g('events');
 const C = CONFIG.heat, L = Game.level, dt = 1 / 60;

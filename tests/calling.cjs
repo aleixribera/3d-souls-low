@@ -30,7 +30,7 @@ async function peer(origin, name) {
   const app = createServer({ firstPick: false }), peers = [];
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + app.server.address().port;
-  const G = name => app.sim.inspect().Game.update.constructor('return ' + name)();
+  const G = name => app.sim.inspect().fn('return ' + name)();
   const E = G('CONFIG').endless, RUSH = G('RUSH'), ABILITY_BY_ID = G('ABILITY_BY_ID');
   let session;
   const pose = (p, dead = false) => p.send({ type: 'pose', epoch: session.epoch, pose: {
@@ -100,7 +100,7 @@ async function peer(origin, name) {
       assert.equal(app.sim.rushHealth(2, 10, id), E.pairHealth * k, `${id}: its share in a pair too`);
     }
     // A pair (pass 67): each boss has CONFIG.endless.pairHealth of its own health (times its RUSH.health), its later bars too.
-    const sharedHp = JSON.stringify([bosses[0], bosses[1]].map(id => app.sim.inspect().Game.update.constructor('return ENEMY_BY_ID')()[id].hp));
+    const sharedHp = JSON.stringify([bosses[0], bosses[1]].map(id => app.sim.inspect().fn('return ENEMY_BY_ID')()[id].hp));
     app.sim.start('arena', bosses[0], [bosses[1]]); app.sim.setRushFight(6);
     const pair = app.sim.inspect().Game.enemies, own = e => e.baseDef.phases ? e.baseDef.phases[e.def.phaseId].hp ?? e.baseDef.hp : e.baseDef.hp;
     const pairShare = e => E.pairHealth * (RUSH.health[e.baseDef.id] || 1);

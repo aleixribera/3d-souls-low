@@ -10,7 +10,7 @@
 // node tests/aurel-gilt.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'aurel');
 const Game = sim.inspect().Game, gilt = g('gilt'), ES = g('ES'), PS = g('PS'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF');
 const L = Game.level, G = L.gilt, dt = 1 / 60;

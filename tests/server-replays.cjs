@@ -119,7 +119,7 @@ const lines = text => text.split('\n').filter(Boolean).map(l => JSON.parse(l));
     assert.equal(watch.status, 200); assert.ok(watch.text.includes('<meta name="arena-replay" content="1">'), 'the viewer is the game page in replay mode');
     assert.equal(watch.headers.get('x-frame-options'), 'DENY');
     assert.equal((await get(door, '/')).status, 200); assert.ok((await get(door, '/')).text.includes('/replays/list.js'));
-    for (const url of ['/js/replay.js', '/js/net-view.js', '/replays/list.js']) assert.equal((await get(door, url)).status, 200, url);
+    for (const url of ['/js/ui-theme.js', '/replays/list.js']) assert.equal((await get(door, url)).status, 200, url);
     for (const url of ['/server/index.cjs', '/package.json', '/.git/config', '/replays/../server/replays.cjs', '/api/runs/nope', '/api/runs/' + run.id + '/stars'])
       assert.equal((await get(door, url)).status, 404, `${url} is not served`);
     assert.equal((await post(door, `/api/runs/${run.id}/star`, { starred: true }, { Origin: 'http://evil.example' })).status, 403, 'another origin');

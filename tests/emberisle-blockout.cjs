@@ -56,7 +56,7 @@ assert.ok(places.every(R => span(R.outline) < span(caldera.outline)), 'the calde
 // The data check (validateData, as at load) passes with the island in, and a simulation starts it.
 const sim = createSimulation({ seed: 3 });
 sim.start('level', 'emberisle');
-const g = n => sim.inspect().Game.update.constructor('return ' + n)();
+const g = n => sim.inspect().fn('return ' + n)();
 assert.equal(g('Game.level.id'), 'emberisle', 'the simulation plays Ember Isle');
 assert.equal(g('Game.enemies.length'), foes + 1, 'every foe placed, and the tree');
 

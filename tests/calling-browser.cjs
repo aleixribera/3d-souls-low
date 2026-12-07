@@ -167,7 +167,7 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     // Its modifiers: one from each CONFIG.endless.mods entry it has reached, and one more for a Crowned fight once they start.
     const mods = app.session.gauntlet.modifiers, E = app.sim.inspect().CONFIG.endless;
     assert.equal(mods.length, E.mods.filter(from => 5 >= from).length + (5 >= E.mods[0] ? 1 : 0), 'a Crowned fight 5: its modifiers');
-    if (mods.length) assert.equal(await a.locator('#rushMods').textContent(), mods.map(id => app.sim.inspect().Game.update.constructor('return RUSH_MODIFIER_BY_ID')()[id].name).join(' · '));
+    if (mods.length) assert.equal(await a.locator('#rushMods').textContent(), mods.map(id => app.sim.inspect().fn('return RUSH_MODIFIER_BY_ID')()[id].name).join(' · '));
     else assert.equal(await a.locator('#rushMods').isVisible(), false, 'none before the modifiers start');
     await a.screenshot({ path: `${out}/crowned-fight.png` });
     // (pass 408) no guard online: the counter key held raises no block, in either browser.

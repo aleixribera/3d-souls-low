@@ -9,7 +9,7 @@ const fs = require('node:fs'), path = require('node:path');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation({ seed: 531 });
 sim.start('arena', 'hollow', Array(3).fill('hollow'));
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), PS = g('PS'), ES = g('ES');
 // The binds live in js/input.js and js/gamepad.js, browser scripts the headless simulation does not load: their
 // table literals are read from the source and evaluated here, so the test checks the shipped table itself.

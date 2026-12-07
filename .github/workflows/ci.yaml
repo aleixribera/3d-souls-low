@@ -66,6 +66,9 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm --prefix server ci --no-audit --no-fund
+      - name: Typecheck and build the page
+        # src/ (TypeScript) must typecheck; dist/ is what the production server (and tests/security-server.cjs) serves.
+        run: npm run typecheck && npm run build
       - name: Run the node group
         run: node tests/run-all.cjs --group node --slice ${{ matrix.slice }}/2
       - name: Upload test logs

@@ -30,7 +30,7 @@ async function peer(origin, name) {
   const app = createServer({ firstPick: false }), peers = [];
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + app.server.address().port;
-  const { Game } = app.sim.inspect(), PD = Game.update.constructor('return PLAYER_DEF')();
+  const { Game, fn } = app.sim.inspect(), PD = fn('return PLAYER_DEF')();
   const light = PD.moveset.attacks.light.id;
   let session = null;
   const feed = new Map();   // each peer's pose, sent every 33 ms like a browser's

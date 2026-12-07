@@ -2,11 +2,17 @@
   "name": "3d-souls-low",
   "version": "7.331.0",
   "private": true,
-  "description": "Combat Arena 3D test tooling. The game itself has no build step or runtime dependencies; the server has its own package in server/.",
-  "engines": { "node": ">=22.8" },
+  "description": "Combat Arena 3D: Vite + TypeScript + Three.js. The legacy game (js/) is bundled by tools/vite/legacy.mts; the server is server/ (ESM).",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json",
+    "preview": "npm run build && node server/index.mjs",
     "setup": "npm --prefix server ci --no-audit --no-fund",
-    "serve": "node -e \"const p=Number(process.env.PORT||3000);require('./server/index.cjs').createServer({dev:true}).server.listen(p,'127.0.0.1',()=>console.log('http://127.0.0.1:'+p+'/combat-arena-3d.html#dev'))\"",
+    "serve": "node -e \"import('./server/index.mjs').then(({createServer})=>{const p=Number(process.env.PORT||3000);createServer({dev:true,watch:true}).server.listen(p,'127.0.0.1',()=>console.log('http://127.0.0.1:'+p+'/combat-arena-3d.html#dev'))})\"",
     "test": "node tests/run-all.cjs --group all",
     "test:node": "node tests/run-all.cjs --group node",
     "test:browser": "node tests/run-all.cjs --group browser",
@@ -14,6 +20,13 @@
     "test:speed": "remote-test --pull .scratch/perf -- bash tools/perf-headed.sh --label speed --only tour --quality normal --spikes --gate"
   },
   "devDependencies": {
-    "playwright": "1.64.1"
+    "@types/node": "^24.19.4",
+    "@types/three": "^0.187.0",
+    "playwright": "1.64.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
   }
 }

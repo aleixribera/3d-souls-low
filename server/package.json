@@ -3,10 +3,14 @@
   "version": "7.331.0",
   "private": true,
   "description": "One public co-op lobby and static game host",
-  "engines": { "node": ">=22.8" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "start": "node index.cjs",
+    "start": "node index.mjs",
     "test": "cd .. && node tests/run-all.cjs net-timing multiplayer lobby-leader lobby-continuity"
   },
-  "dependencies": { "ws": "8.22.0" }
+  "dependencies": {
+    "ws": "8.22.0"
+  }
 }

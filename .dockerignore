@@ -5,8 +5,12 @@
 .scratch
 node_modules
 server/node_modules
-tests
+tests/*
+!tests/suite*.js
 docs
 *.zip
 .env
 *.log
+dist
+design
+reports

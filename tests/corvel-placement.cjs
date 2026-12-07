@@ -10,7 +10,7 @@
 //    camera to its subject no other foe's figure stands (sampled at the shot's start, middle and end).
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation(), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation(), g = name => sim.inspect().fn('return ' + name)();
 const ALL_LEVELS = g('ALL_LEVELS'), terrainFor = g('terrainFor'), ENEMY_BY_ID = g('ENEMY_BY_ID'), statureHeight = g('statureHeight');
 const L = ALL_LEVELS.find(l => l.id === 'corvel'), T = terrainFor(L);
 const CLEAR = 0.6, problems = [];

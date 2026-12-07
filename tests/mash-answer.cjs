@@ -5,7 +5,7 @@ require('./low-priority.cjs');
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), PLAYER_DEF = g('PLAYER_DEF'), ES = g('ES');
 const M = CONFIG.enemy.mash;
 assert.ok(M.foeHits >= 2 && M.foeHits <= 4, 'a short string lands, a long one is answered');

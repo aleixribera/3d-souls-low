@@ -4,7 +4,7 @@
 // its key kept while the boss is out of reach), on a body and through the server's press claim.
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const realm = sim => name => sim.inspect().Game.update.constructor('return ' + name)();
+const realm = sim => name => sim.inspect().fn('return ' + name)();
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} is not ${b}`);
 
 const sim = createSimulation({ seed: 7 }), g = realm(sim);

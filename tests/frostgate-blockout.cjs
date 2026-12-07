@@ -49,7 +49,7 @@ assert.ok(w >= 24 && d >= 24, `the parade ground ${w} x ${d} m: room for two to 
 // The data check (validateData, as at load) passes with the island in, and a simulation starts it.
 const sim = createSimulation({ seed: 3 });
 sim.start('level', 'frostgate');
-const g = n => sim.inspect().Game.update.constructor('return ' + n)();
+const g = n => sim.inspect().fn('return ' + n)();
 assert.equal(g('Game.level.id'), 'frostgate', 'the simulation plays Frostgate');
 assert.ok(g('Game.enemies').filter(e => e.rank !== null).length === fights.reduce((n, z) => n + z.enemies.filter(m => m.rank).length, 0), 'every ranked foe stands in its rank');
 

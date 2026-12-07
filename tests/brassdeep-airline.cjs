@@ -6,7 +6,7 @@
 // node tests/brassdeep-airline.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'brassdeep');
 const Game = sim.inspect().Game, air = g('airline'), events = g('events'), ES = g('ES');
 const L = Game.level.airline, dt = 1 / 60;

@@ -6,7 +6,7 @@ require('./low-priority.cjs');
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation({ seed: +(process.env.SEED || 374) });
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const PLAYER_DEF = g('PLAYER_DEF'), ES = g('ES'), Enemy = g('Enemy'), ENEMY_BY_ID = g('ENEMY_BY_ID'), crowd = g('crowd'), Player = g('Player'), angDiff = g('angDiff');
 sim.start('arena', 'labDart');   // the arena's floor and walls
 const DT = 1 / 60, H = Math.hypot;

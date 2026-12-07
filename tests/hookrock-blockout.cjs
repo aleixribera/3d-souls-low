@@ -55,7 +55,7 @@ assert.ok(hr <= cv * 2 + 2, `Hook Rock's terrain (${hr.toFixed(1)} ms) within tw
 {
   const { createSimulation } = require('../server/headless.cjs');
   for (const id of ['hookrock', 'corvel']) {
-    const sim = createSimulation({ seed: 7 }), g = n => sim.inspect().Game.update.constructor('return ' + n)();
+    const sim = createSimulation({ seed: 7 }), g = n => sim.inspect().fn('return ' + n)();
     sim.start('level', id);
     const world = g('world'), Lv = g(`ALL_LEVELS.find(l => l.id === '${id}')`);
     for (const c of Lv.story.cutscenes.filter(c => c.trigger && c.then && c.then.at)) {

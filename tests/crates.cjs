@@ -186,7 +186,7 @@ const seeded = seed => () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t
 
 // ---- 5. The server's offers: only the active pool ----------------------------------------------------------------------
 {
-  const sim = createSimulation({ seed: 11 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+  const sim = createSimulation({ seed: 11 }), g = name => sim.inspect().fn('return ' + name)();
   const CR = g('CRATES'), ALL = g('ABILITIES').map(b => b.id);
   sim.start('arena', 'ostrey');
   const offered = (id, pools, rounds = 300) => {
@@ -216,7 +216,7 @@ async function lobby() {
   const next = async type => { for (let i = 0; i < 500; i++) { const at = queue.findIndex(m => m.type === type); if (at >= 0) return queue.splice(at, 1)[0]; await wait(20); } throw new Error('Timed out: ' + type); };
   const send = m => ws.send(JSON.stringify(m)), flush = async () => { send({ type: 'ping' }); await next('pong'); };
   try {
-    const g = name => app.sim.inspect().Game.update.constructor('return ' + name)(), CR = g('CRATES');
+    const g = name => app.sim.inspect().fn('return ' + name)(), CR = g('CRATES');
     const first = [...CR.starter, 'cold-riposte'], second = [...CR.starter, 'storm-king'];
     await once(ws, 'open'); send({ type: 'hello', protocol: C.protocol, build, name: 'Ash', abilities: first });
     const id = (await next('welcome')).id;
@@ -239,7 +239,7 @@ async function lobby() {
 
 // ---- 7. The two heal rares on a body ------------------------------------------------------------------------------------
 function heals() {
-  const sim = createSimulation({ seed: 5 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+  const sim = createSimulation({ seed: 5 }), g = name => sim.inspect().fn('return ' + name)();
   sim.addBot(); sim.start('arena', 'ostrey');
   const Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), CONFIG = g('CONFIG'), ES = g('ES'), PS = g('PS'), BY = g('ABILITY_BY_ID');
   const hands = [...sim.inspect().bots.values()][0].body.ctl, e = sim.inspect().Game.enemies[0];

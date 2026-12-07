@@ -10,3 +10,4 @@ docs/design-audit/*/captures/
 docs/design-audit/*/after/
 design/abilities/originals/
 docs/menus/[abc]-*.jpg
+dist/

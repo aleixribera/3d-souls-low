@@ -57,7 +57,7 @@ try {
   assert.equal(git('tag', '--points-at', 'HEAD'), `v${next}`);
   assert.equal(git('log', '-1', '--format=%B'), `v${next}: Title\n\nCo-Authored-By: X <x@x>`);
   assert.deepEqual(git('show', '--name-only', '--format=', 'HEAD').split('\n').sort(),
-    ['combat-arena-3d.html', 'js/config.js', 'js/data/changelog.js', 'package-lock.json', 'package.json',
+    ['js/config.js', 'js/data/changelog.js', 'package-lock.json', 'package.json',
       'server/package-lock.json', 'server/package.json']);
   assert.equal(git('status', '--porcelain'), 'M  STATE.md');
   assert.match(r.stdout, new RegExp(`git push --atomic origin HEAD:main v${next}`));

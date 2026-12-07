@@ -12,10 +12,10 @@ require('./low-priority.cjs');
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation({ seed: 464 });
-const G = n => sim.inspect().Game.update.constructor('return ' + n)();
+const G = n => sim.inspect().fn('return ' + n)();
 const ES = G('ES'), PS = G('PS'), CONFIG = G('CONFIG'), Enemy = G('Enemy'), Player = G('Player'), ENEMY_BY_ID = G('ENEMY_BY_ID'), PLAYER_DEF = G('PLAYER_DEF');
 // A flat open arena, as tests/no-ghost-hitboxes.cjs sets it (the player's update reads the level's world).
-sim.inspect().Game.update.constructor(`world = { minX: -60, maxX: 60, minZ: -60, maxZ: 60, halfZ: 60, gates: [], gateThickness: 0.5, solids: null, killY: -99, groundAt: () => 0 };`)();
+sim.inspect().fn(`world = { minX: -60, maxX: 60, minZ: -60, maxZ: 60, halfZ: 60, gates: [], gateThickness: 0.5, solids: null, killY: -99, groundAt: () => 0 };`)();
 
 const R = CONFIG.player.regen, DT = 1 / 60, NO_MOVE = { x: 0, z: 0, has: false };
 const foeOf = state => { const e = new Enemy(ENEMY_BY_ID.harpooner, { x: 3, y: 0, z: 0, yaw: 0, behavior: 'gated' }); e.setState(state); return e; };

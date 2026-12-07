@@ -11,7 +11,7 @@
 // Fails (exit 1) when, with one turn at a time, two foes' blows came within CONFIG.turns.gap s or two attacked at once.
 const { createSimulation } = require('../server/headless.cjs');
 const level = process.argv[2] || 'corvel', fights = Number(process.argv[3] || 4), off = process.env.TURNS === '0';
-const G = (sim, n) => sim.inspect().Game.update.constructor('return ' + n)();
+const G = (sim, n) => sim.inspect().fn('return ' + n)();
 let bad = 0;
 // The masher's brain in place of the bot's: to the nearest foe, light attack again and again.
 function masher(sim) {

@@ -29,7 +29,7 @@ async function peer(origin, name) {
 
 (async () => {
   const app = createServer(), peers = [];
-  const CONFIG = app.sim.inspect().Game.update.constructor('return CONFIG')(), S = CONFIG.swift;
+  const CONFIG = app.sim.inspect().fn('return CONFIG')(), S = CONFIG.swift;
   // The par: S.par at the base pace, longer as the curve speeds the boss up, half again for a second boss, capped.
   assert.equal(app.sim.rushPar(0), S.par, 'fight 1 par is the fight-length target');
   const pars = [0, 5, 10, 20, 40].map(w => app.sim.rushPar(w));
@@ -38,8 +38,8 @@ async function peer(origin, name) {
   assert.equal(app.sim.rushPar(0, 2), Math.round(S.par * (1 + S.pair)), 'two bosses at once: a longer par');
   // Pass 73: par follows the kit too (CONFIG.swift.might), so a strong kit has to fight for a swift kill.
   const kit = ['keen-edge', 'keen-edge', 'static-edge', 'gale-crescent'], might = 2 * S.might.common + S.might.rare + S.might.legendary;
-  assert.ok(Math.abs(app.sim.inspect().Game.update.constructor('return kitMight')()(kit) - might) < 1e-9, 'a kit weighs its rarities, level by level');
-  const pace6 = app.sim.inspect().Game.update.constructor('return rushPace')()(6);   // fight 7: under the cap with no kit (CONFIG.swift.max)
+  assert.ok(Math.abs(app.sim.inspect().fn('return kitMight')()(kit) - might) < 1e-9, 'a kit weighs its rarities, level by level');
+  const pace6 = app.sim.inspect().fn('return rushPace')()(6);   // fight 7: under the cap with no kit (CONFIG.swift.max)
   assert.equal(app.sim.rushPar(6, 1, might, 1.2), Math.min(S.max, Math.round(S.late * pace6 * 1.2 / (1 + might))), 'after the warm-up, the late par divided by 1 + the might, times what the bars grew by');
   assert.ok(app.sim.rushPar(6, 1, might) < app.sim.rushPar(6), 'a kit shortens the par');
   assert.equal(app.sim.rushPar(0, 1, 0), app.sim.rushPar(3, 1, 0), "the warm-up's par is the base pace's");
@@ -148,7 +148,7 @@ async function peer(origin, name) {
     session = (await a.next('start')).session; await arrive(a);
     let first = await a.next('abilities'); while (!first.offer) first = await a.next('abilities');   // past fight 3's taken pick
     assert.equal(first.offer.length, CONFIG.abilities.offer);
-    const BY = app.sim.inspect().Game.update.constructor('return ABILITY_BY_ID')();
+    const BY = app.sim.inspect().fn('return ABILITY_BY_ID')();
     assert.ok(first.offer.every(id => CONFIG.abilities.first.includes(BY[id].rarity)), `the free pick is rares: ${first.offer}`);
     assert.deepEqual(first.held, [], 'it comes before anything is held');
     await wait(300); await flush(a);

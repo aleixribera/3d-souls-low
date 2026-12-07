@@ -67,7 +67,7 @@ assert.equal(onWalk.length, 0, `the town's pieces stand off the walked floors: $
 // The data check (validateData, as at load) passes with the island in, and a simulation starts it.
 const sim = createSimulation({ seed: 3 });
 sim.start('level', 'brassdeep');
-const g = n => sim.inspect().Game.update.constructor('return ' + n)();
+const g = n => sim.inspect().fn('return ' + n)();
 assert.equal(g('Game.level.id'), 'brassdeep', 'the simulation plays Brassdeep');
 assert.equal(g('Game.enemies').length, foes + 2, 'every foe and the sisters stand in their places');
 

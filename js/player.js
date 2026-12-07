@@ -77,7 +77,7 @@ class Player {
     // (`flowLast`, so the next one differs) and the picks' own seed (the same presses pick the same moves).
     this.combo = 0; this.comboIdle = 0; this.comboSpent = 0; this.flowSince = 0; this.flowLast = []; this.flowSeed = 420;
     // Might (pass 531, CONFIG.might): the meter (0 to max), and s since it last rose (`mightIdle`, which drains it after decayWait).
-    this.might = 0; this.mightIdle = 0;
+    this.mightMeter = new ArenaSim.MightMeter(() => CONFIG.might);   // src/sim/combat/might.ts
     this.savePrev();
   }
   // Story's permanent abilities (pass 513, STORY_ABILITIES): their `mods` added to this body's kit. Story only (Game.spawnPlayer
@@ -297,25 +297,25 @@ class Player {
   takedownReady() { return this.mightFull(); }   // Shadow of War: the Execution needs a full Might meter (pass 531)
   // Might (pass 531, CONFIG.might): the meter rises on landed blows, counters, perfect dodges and blows taken; it drains
   // once `decayWait` s pass with no gain. A full meter is spent whole on the Execution (F) or the Might Blast (G).
-  mightFull() { return this.might >= CONFIG.might.max; }
+  // The meter itself is the simulation's (src/sim/combat/might.ts); `might` and `mightIdle` read and write it.
+  get might() { return this.mightMeter.value; }
+  set might(v) { this.mightMeter.value = v; }
+  get mightIdle() { return this.mightMeter.idle; }
+  set mightIdle(v) { this.mightMeter.idle = v; }
+  mightFull() { return this.mightMeter.full; }
   gainMight(n) {
-    if (!(n > 0) || !this.alive()) return;
-    const was = this.mightFull();
-    this.might = Math.min(CONFIG.might.max, this.might + n); this.mightIdle = 0;
-    events.emit('might', { player: this, n: this.might });
-    if (!was && this.mightFull()) events.emit('mightFull', { player: this });
+    if (!this.alive()) return;
+    const g = this.mightMeter.gain(n);
+    if (!g) return;
+    events.emit('might', { player: this, n: g.value });
+    if (g.filled) events.emit('mightFull', { player: this });
   }
-  mightStep(dt) {
-    if (!(this.might > 0)) return;
-    this.mightIdle += dt;
-    if (this.mightIdle > CONFIG.might.decayWait) this.might = Math.max(0, this.might - CONFIG.might.decay * dt);
-  }
+  mightStep(dt) { this.mightMeter.step(dt); }
   // The Might Blast (G, full Might): a shockwave round the body that stuns every foe in `blastRadius` m, and spends the meter.
   // Online the blast is local only for now (the server does not check it yet).
   mightBlast(enemies) {
-    if (!this.mightFull() || !this.alive()) return false;
+    if (!this.alive() || !this.mightMeter.spend()) return false;
     const M = CONFIG.might;
-    this.might = 0; this.mightIdle = 0;
     events.emit('mightBlast', { player: this });
     for (const e of enemies || []) {
       if (!e.alive() || e.training || e.invulnerable() || e.state === ES.EXECUTED || e.npc) continue;
@@ -379,7 +379,7 @@ class Player {
   // The takedown (pass 420): the Finishing Blow on `e` (js/finisher.js), a crowd foe downed by it; it spends the combo's
   // count toward the next. Online the server checks the claim and grants it (Simulation.takedown).
   takedown(e) {
-    this.comboSpent = this.combo; this.might = 0; this.mightIdle = 0; this.buffer = null;
+    this.comboSpent = this.combo; this.mightMeter.reset(); this.buffer = null;
     events.emit('takedown', { player: this, enemy: e });
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) { multiplayer.takedown(e); return; }
     finisher.start(this, e, { takedown: true });
@@ -1276,7 +1276,7 @@ class Player {
   die() {
     if (this.exec) finisher.abandon(this); if (this.held) this.releaseHold(false); this.blink = null; this.rewind = null; this.dive = null;
     if (this.trail) { this.trail.n = 0; this.trail.acc = 0; }   // Hourglass never reaches back past a death
-    this.hp = 0; this.hitbox = null; this.climb = null; this.breakCombo('death'); this.might = 0; this.mightIdle = 0; this.setState(PS.DEAD);
+    this.hp = 0; this.hitbox = null; this.climb = null; this.breakCombo('death'); this.mightMeter.reset(); this.setState(PS.DEAD);
   }
   // After moving: death in a pit, or damage from a hard landing (a brief stumble if it doesn't kill).
   checkFall() {

@@ -13,7 +13,7 @@
 const { createSimulation } = require('../server/headless.cjs');
 try { require('os').setPriority(0, require('os').constants.priority.PRIORITY_LOW); } catch (e) { /* as is */ }
 const BOSS = process.argv[2] || 'pillagerCaptain', N = Number(process.argv[3] || 8), LEVEL = process.env.LEVEL || 'corvel', LIMIT = 400;
-const G = (sim, n) => sim.inspect().Game.update.constructor('return ' + n)();
+const G = (sim, n) => sim.inspect().fn('return ' + n)();
 const REEL = new Set(['stagger', 'parried', 'hurt']), SWING = new Set(['windup', 'active', 'recover']);
 const per = {}, fights = [];
 const row = id => per[id] || (per[id] = { starts: 0, landed: 0, hits: 0, dmg: 0, onDrink: 0, throughDeflect: 0, top: 0 });

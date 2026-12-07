@@ -12,14 +12,25 @@ const vm = require('node:vm');
 const { engineContext } = require('../server/headless.cjs');
 
 const context = engineContext({ seed: 1, maxBots: 0 });
-// js/music.js is a browser script: the page's globals it touches at load are stubbed here (its loop never runs).
-context.addEventListener = () => {};
-context.requestAnimationFrame = () => 0;
-const musicSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'music.js'), 'utf8');
-vm.runInContext(musicSource, context, { filename: 'js/music.js' });
-const [levels, M, ENEMY_BY_ID, music] = vm.runInContext('[ALL_LEVELS, MUSIC, ENEMY_BY_ID, music]', context);
+const [levels, M, ENEMY_BY_ID] = vm.runInContext('[ALL_LEVELS, MUSIC, ENEMY_BY_ID]', context);
+const musicDir = path.join(__dirname, '..', 'src', 'systems', 'music');
+const musicSource = fs.readdirSync(musicDir).map(f => fs.readFileSync(path.join(musicDir, f), 'utf8')).join('\n');
+
+(async () => {
+// The music is TypeScript (src/systems/music): the director decides, the bridge turns the game into its view.
+const { MusicDirector, validateMusicData } = await import('../src/systems/music/director.ts');
+const { viewOf } = await import('../src/legacy/music-bridge.ts');
+const { curve } = await import('../src/systems/music/player.ts');
+const director = new MusicDirector(M);
+const music = {
+  pick: (g, now) => director.update(viewOf(g, M.minibosses), now).track,
+  miniNear: g => new MusicDirector(M).update(viewOf(g, M.minibosses), 0).minibossNear,
+  reset: () => director.reset(),
+  times: () => ({ fade: M.fade, bossFadeIn: M.bossFadeIn, mood: M.fade }),
+  curve,
+};
 {
-  const errors = [...vm.runInContext('validateMusic()', context)];   // a VM array: copied out so it compares as a plain list
+  const errors = validateMusicData(M, levels, new Set(Object.keys(ENEMY_BY_ID)));
   assert.equal(errors.length, 0, `the music data passes its own check:\n  ${errors.join('\n  ')}`);
 }
 
@@ -134,8 +145,8 @@ for (const m of M.minibosses) assert.ok(ENEMY_BY_ID[m], `miniboss ${m} is a foe`
     assert.equal(music.pick(scene, 320), track, `${L.id}: and holds it through the scene`);
     assert.equal(scene.mode, 'play', `${L.id}: a lantern never pauses the game (the mood reads the mode)`);
   }
-  // The music module itself names no lamp, lantern, rest or cutscene: nothing in it can react to one.
-  assert.doesNotMatch(musicSource, /\b(lamp|lamps|lantern|rest|storyCutscene|PS\.REST)\b/, 'js/music.js has no lamp, lantern, rest or cutscene reference');
+  // The music system itself names no lamp, lantern, rest or cutscene: nothing in it can react to one.
+  assert.doesNotMatch(musicSource.replace(/\/\/.*$/gm, ''), /\b(lamp|lamps|lantern|rest|storyCutscene|PS\.REST)\b/, 'src/systems/music has no lamp, lantern, rest or cutscene reference');
 }
 
 // Smooth transitions (Aleix, pass 484): every change (menu/level, level/boss, the miniboss lift, pause, the next level)
@@ -166,3 +177,4 @@ for (const m of M.minibosses) assert.ok(ENEMY_BY_ID[m], `miniboss ${m} is a foe`
 }
 
 console.log(`Music: one song per level in ${islands.length} Story islands (miniboss keeps the level song; only the boss has its own):\n  ${summary.join('\n  ')}`);
+})().catch(e => { console.error(e); process.exit(1); });

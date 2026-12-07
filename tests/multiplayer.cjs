@@ -7,7 +7,7 @@ const { createServer } = require('../server/index.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
 const C = require('../js/net-protocol.js').config;
 const { FrameDecoder } = require('../js/net-protocol.js');
-const lightDamage = sim => sim.inspect().Game.update.constructor('return PLAYER_DEF')().moveset.attacks.light.damage;   // a light's own damage (42 since pass 308)
+const lightDamage = sim => sim.inspect().fn('return PLAYER_DEF')().moveset.attacks.light.damage;   // a light's own damage (42 since pass 308)
 const pose = (x = 0, z = 0) => ({ x, z, y: 0, yaw: 0, hp: 120, state: 'idle', stateTime: 0,
   grounded: true, attack: null, attackT: 0, charge: 0, chargeT: 0, walkPhase: 0 });
 function peer(url, origin) {
@@ -43,7 +43,7 @@ function peer(url, origin) {
   for (let i = 0; i < 60; i++) sim.tick(1 / 60);
   const e = sim.inspect().Game.duel;
   assert.equal(e.netTarget, 'a', 'server selects nearby player');
-  const hp = e.hp, PLAYER_LIGHT = sim.inspect().Game.update.constructor('return PLAYER_DEF')().moveset.attacks.light.damage;
+  const hp = e.hp, PLAYER_LIGHT = sim.inspect().fn('return PLAYER_DEF')().moveset.attacks.light.damage;
   assert.equal(sim.hit('a', { enemy: e.netId, attack: 'light', charge: 0 }), true);
   assert.equal(e.hp, hp - PLAYER_LIGHT, 'server computes damage from game data');   // the light's own damage (42 since pass 308)
   assert.equal(sim.hit('a', { enemy: e.netId, attack: 'missing', charge: 0 }), false);
@@ -101,9 +101,10 @@ function peer(url, origin) {
   const peers = [];
   try {
     assert.equal((await fetch(origin + '/healthz')).status, 200);
-    assert.equal((await fetch(origin + '/server/index.cjs')).status, 404);
-    assert.equal((await fetch(origin + '/js/%2e%2e/server/index.cjs')).status, 404);
-    assert.equal((await fetch(origin + '/js/net-protocol.js')).status, 200);
+    assert.equal((await fetch(origin + '/server/index.mjs')).status, 404);
+    assert.equal((await fetch(origin + '/assets/%2e%2e/server/index.mjs')).status, 404);
+    assert.equal((await fetch(origin + '/js/net-protocol.js')).status, 404, 'sources are not served, only the build');
+    assert.equal((await fetch(origin + '/')).status, 200);
     const a = peer(url, origin); peers.push(a); const wa = await a.join();
     const b = peer(url, origin); peers.push(b); const wb = await b.join();
     assert.equal(wa.leader, wa.id); assert.equal(wb.leader, wa.id);

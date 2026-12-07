@@ -41,7 +41,6 @@ const was = `${current[1]}.${current[2]}.${current[3]}`, next = `${current[1]}.$
 const q = s => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(lineBreak, ' ')}'`;
 
 edit('js/config.js', `const VERSION = 'v${was}'`, `const VERSION = 'v${next}'`);
-edit('combat-arena-3d.html', `const LOAD_STAMP = '${was}'`, `const LOAD_STAMP = '${next}'`);
 for (const pkg of ['package.json', 'server/package.json']) edit(pkg, `"version": "${was}"`, `"version": "${next}"`);
 // The lock's own version, at the top and under packages[""]: what `npm install --package-lock-only` changes for a bump.
 for (const lock of ['package-lock.json', 'server/package-lock.json']) {

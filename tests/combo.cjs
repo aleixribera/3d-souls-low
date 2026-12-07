@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation({ seed: 420 });
 sim.start('arena', 'hollow', Array(7).fill('hollow'));
-const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), PS = g('PS'), ES = g('ES'), events = g('events');
 const K = CONFIG.combo, A = PLAYER_DEF.moveset.attacks, dt = CONFIG.step, Game = sim.inspect().Game, foes = Game.enemies;
 let seed = 420; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

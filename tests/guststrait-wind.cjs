@@ -12,7 +12,7 @@
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 
-const sim = createSimulation({ seed: 3 }), g = n => sim.inspect().Game.update.constructor('return ' + n)();
+const sim = createSimulation({ seed: 3 }), g = n => sim.inspect().fn('return ' + n)();
 sim.start('level', 'guststrait');
 const world = g('world'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), wind = g('wind'), Game = g('Game'), CONFIG = g('CONFIG');
 const L = Game.level, Enemy = g('Enemy'), ENEMY_BY_ID = g('ENEMY_BY_ID'), ES = g('ES');

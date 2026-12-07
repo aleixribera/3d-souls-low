@@ -41,7 +41,7 @@ const args = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'z
 const zones = (flags.find(f => f.startsWith('--zone=')) || '').slice(7).split(',').filter(Boolean);
 const want = p => (!parts.length && (p !== 'roam' || zones.length)) || parts.includes(p);
 // (pass 366) the level and its zones' grounds from the data (js/levels/): --level, else the level that holds --zone
-const ALL = (() => { const { createSimulation } = require('../server/headless.cjs'); return createSimulation().inspect().Game.update.constructor('return ALL_LEVELS')(); })();
+const ALL = (() => { const { createSimulation } = require('../server/headless.cjs'); return createSimulation().inspect().fn('return ALL_LEVELS')(); })();
 const level = (flags.find(f => f.startsWith('--level=')) || '').slice(8) || (zones.length && (ALL.find(L => (L.gated || []).some(g => g.id === zones[0])) || {}).id) || 'gull-rock', shots = !flags.includes('--no-shots');
 // (pass 364) A zone's own ground (its `ground` in the level's data, js/validate.js): the room it is fought in, where the
 // player comes from to walk in (its entrance plays on the way), and the way over it, [x, z, edge]: `edge` a point at or

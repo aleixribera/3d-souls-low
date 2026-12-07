@@ -66,7 +66,7 @@ assert.ok(cost.ok, cost.line);
 
 // ---- the rule in the simulation ----
 {
-  const sim = createSimulation({ seed: 436 }), g = n => sim.inspect().Game.update.constructor('return ' + n)();
+  const sim = createSimulation({ seed: 436 }), g = n => sim.inspect().fn('return ' + n)();
   sim.start('arena', 'labDart');
   const PLAYER_DEF = g('PLAYER_DEF'), ES = g('ES'), Enemy = g('Enemy'), ENEMY_BY_ID = g('ENEMY_BY_ID'), crowd = g('crowd'), Player = g('Player');
   const DT = 1 / 60, blow = { damage: 10, knock: 1 };

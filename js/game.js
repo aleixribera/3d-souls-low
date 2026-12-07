@@ -430,16 +430,8 @@ const Game = {
       b.pose(b.drawLag ? Math.max(0, b.stateTime + sub - b.drawLag) : b.stateTime + sub, { t, dt: frameDt, yaw: q.yaw, px: looking.x, pz: looking.z });   // drawLag: js/kill-moment.js
     }
     camera.position.lerpVectors(c.prevPos, c.pos, alpha);
-    if (this.shake > 0) {
-      // (pass 325, Aleix: "overall camera smoothness, no harsh movements") a smooth tremor (two sines a hair apart on each
-      // axis, CONFIG.camera.shake) fading out, never a jump to a fresh random place each frame; none for reduced motion.
-      const S = CONFIG.camera.shake, u = this.shake / this.shakeDur, a = reducedMotion() ? 0 : this.shakeAmp * S.scale * u * u, w = 2 * Math.PI * S.hz;
-      camera.position.x += a * (Math.sin(t * w) * 0.6 + Math.sin(t * w * 1.37 + 1.1) * 0.4);
-      camera.position.y += a * (Math.sin(t * w * 1.13 + 2.3) * 0.6 + Math.sin(t * w * 0.71 + 0.4) * 0.4);
-      camera.position.z += a * 0.5 * Math.sin(t * w * 0.89 + 4.2);
-      this.shake = Math.max(0, this.shake - frameDt);
-    }
     camera.lookAt((this.lookAt || (this.lookAt = new THREE.Vector3())).lerpVectors(c.prevLook, c.look, alpha));
+    { const fov = CONFIG.camera.fov + (c.fovAdd || 0); if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); } }   // the camera rig's widening in a crowd
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) multiplayer.applySpectatorView();
     else if (typeof replayView !== 'undefined' && replayView.active) replayView.render(this, alpha, placed);   // the recorded players' bodies and the replay's camera
     projectiles.render(frozen ? 1 : alpha);

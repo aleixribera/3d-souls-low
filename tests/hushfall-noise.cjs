@@ -11,7 +11,7 @@
 // node tests/hushfall-noise.cjs
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().Game.update.constructor('return ' + name)();
+const sim = createSimulation({ seed: 7 }), g = name => sim.inspect().fn('return ' + name)();
 sim.start('level', 'hushfall');
 const Game = sim.inspect().Game, noise = g('noise'), ES = g('ES'), PS = g('PS'), CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF');
 const L = Game.level, N = L.noise, dt = 1 / 60;

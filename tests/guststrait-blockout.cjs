@@ -46,7 +46,7 @@ assert.ok(L.wind && L.wind.push > 0 && L.wind.fling > 0 && L.wind.mills.length >
 const sea = L.harbour.sea.y;
 const sim = require('../server/headless.cjs').createSimulation({ seed: 1 });
 sim.start('level', 'guststrait');
-const world = sim.inspect().Game.update.constructor('return world')(), floorAt = (x, z, y) => world.floorY(x, z, y);
+const world = sim.inspect().fn('return world')(), floorAt = (x, z, y) => world.floorY(x, z, y);
 for (const [x, z] of L.wind.mills) assert.ok(!Number.isFinite(floorAt(x, z, 20)) || floorAt(x, z, 20) <= sea + 0.01, `the mill at ${x}, ${z} stands in the water, off the road`);
 // kerbs and rails
 const places = L.rooms.filter(r => r.railLets);

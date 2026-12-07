@@ -43,7 +43,7 @@ try { os.setPriority(0, os.constants.priority.PRIORITY_LOW); } catch (e) { /* no
 const argv = require('./level-way.cjs').args(process.argv.slice(2), ['level']), levelFlag = (argv.find(a => a.startsWith('--level=')) || '').slice(8);
 const trials = Number(argv.find(a => !a.startsWith('--')) || 8), LIMIT = Number(process.env.LIMIT || 400), base = !!process.env.BASE, climb = !!process.env.CLIMB, foes = !!process.env.FOES && !climb;
 const road = null;   // ROAD (the old road's climb, CONFIG.story.road) left with pass 373
-const global = (sim, name) => sim.inspect().Game.update.constructor('return ' + name)();
+const global = (sim, name) => sim.inspect().fn('return ' + name)();
 // SKILLED=1 (pass 174): the skilled player, as tools/rush-curve.cjs's (tools/skilled-bot.cjs: fitted to Aleix's replay, pass 189).
 // The masher (MASH=1): walks at the nearest live foe, locked on, and presses light whenever it is within reach.
 function masher(global) {

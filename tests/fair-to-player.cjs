@@ -9,7 +9,7 @@
 //    whichever claim the server hears first.
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
-const realm = sim => name => sim.inspect().Game.update.constructor('return ' + name)();
+const realm = sim => name => sim.inspect().fn('return ' + name)();
 
 // ---- 1. The parry lead at fight 40 ------------------------------------------------------------------------------
 {

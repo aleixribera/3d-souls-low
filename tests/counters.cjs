@@ -12,7 +12,7 @@ function setup() {
 }
 const claim = (e, id, attack = 'counter', swing = '1') => sim.hit(id, { enemy: e.netId, attack, charge: 0, riposte: true, swing });
 { // Rule 5: the light counter is the only counter, worth about the old heavy counter (36).
-  const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+  const g = name => sim.inspect().fn(`return ${name}`)();
   const PLAYER_DEF = g('PLAYER_DEF'), makeStrike = g('makeStrike');
   assert.deepEqual(Object.keys(PLAYER_DEF.moveset.counter), ['light'], 'one counter, on light');
   assert.ok(!PLAYER_DEF.moveset.attacks.counterHeavy, 'the rising cut is gone');

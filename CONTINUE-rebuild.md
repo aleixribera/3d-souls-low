@@ -1,0 +1,64 @@
+# CONTINUE: rebuild 3d-souls-low on Vite + TypeScript + Three r187 (3 modes: Story, Boss Rush, Open World)
+Updated 2026-12-07 (late) by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
+
+How to use this file (for any agent or person):
+1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
+2. After each finished unit of work, update "Done" and "Next" and the Updated line.
+3. If you stop unfinished, make sure this file is current, so the next one loses nothing.
+4. When the whole task is done: delete this file, delete its line in C:\Users\Aleix\Documents\CLAUDE\CONTINUE.md, and report.
+
+## Goal / done means
+Aleix's goal (2026-12-07): move the game onto a clean Vite + TS + Three r170+ architecture ready for 3 modes
+(Story: 15 islands linear; Boss Rush/Practice solo + online; Open World: scaffold of a seamless streamed sea).
+Keep VISION.md, the world, 15 islands, 14 bosses, all music, online Boss Rush. New from first principles: combat
+(exact Shadow of War binds/mechanics), camera (SoW orbit, no shake, no wall boom collapse), music (state machine:
+1 song per level, miniboss lift, boss song only during the boss fight, lamps SFX only, crossfades).
+Done: typecheck, vite build, docker build, node + browser + multiplayer tests green; the real game played (Story,
+Rush solo + online, menus) with a clean console; Fedora laptop (`remote-test`) loads < 3 s and holds 60 fps on Normal;
+AGENTS.md rewritten; main releasable.
+
+## Approach (strangler, main stays releasable at every step)
+- `src/` = the new TS core (modules). `js/` = the legacy game, QUARANTINED: no new features there, only seams.
+- Stage 1: Vite toolchain. `js/game-files.json` lists legacy files; `tools/vite/legacy.ts` concatenates them into
+  one classic bundle (`legacy/game.js`, `legacy/engine.js` for the Boss Rush-alone frame), `src/main.ts` loads Three
+  from npm (r187) and then the bundle. Server becomes ESM and runs the engine as a native factory module
+  (no VM); `server/headless.cjs` stays only for the old tests. Baked meshes become binary files fetched lazily.
+- Stage 2: music state machine in TS (`src/systems/music`) replacing js/music.js.
+- Stage 3: SoW camera in TS replacing the legacy camera.
+- Stage 4: SoW combat core in TS (shared by page and server).
+- Stage 5: Open World scaffold (floating origin, island streaming, instancing).
+- Stage 6: docs (AGENTS.md), perf on laptop, release.
+
+## Rules (never break)
+- VISION.md wins. Tests and the page URL `combat-arena-3d.html` keep working at each commit.
+- Headless browsers only on this PC; at most two at once; close them after.
+- Leave untracked `.scratch_edit151.py`, `.scratch_door.log`, `docs/story/islands-sheet.jpg` alone.
+- The Loop is paused (STATE.md); the old CONTINUE.md is the loop's, not this task's.
+
+## Done
+- Stage 1: Vite 8 + TS 7 + Three r187 from npm. `vite.config.mts`, `tools/vite/legacy.mts` (bundles js/ with a line
+  source map), `tools/vite/assets.mts`, `src/main.ts`. `js/game-files.json` is the legacy load order (tests and tools
+  read it). Server is ESM (`server/index.mjs`; `index.cjs` a shim); it runs the engine as a factory module built by
+  `server/engine.mjs` (one fresh copy per simulation), Vite middleware in dev, `dist/` in production. Dockerfile is
+  multi-stage (build, then runtime). Three r187 fix in `js/visuals.js` updateVisible. Tests reach sim globals with
+  `sim.inspect().fn(...)` (js/lobby-sim.js).
+- Stage 2: music in `src/systems/music` (director = pure state machine, player = Web Audio decks), bridged by
+  `src/legacy/music-bridge.ts` (window.music keeps the old API). js/music.js deleted.
+- Stage 3: camera in `src/systems/camera/rig.ts` (pure, springs; crowd widening, boss kept under the boss bar by
+  pull/look-up/lift solved on the real geometry, wall crane with a floor on the boom, follow/settle/way-on/sights),
+  bridged by `src/legacy/camera-bridge.ts`. No screen shake; js/camera-feel.js and the old camera code deleted.
+  Tests: `node tests/camera-rig.cjs`, in-page "amera|Keys|Gull|boss" all green.
+
+## Next
+- Commit + push stages 1-3 (CI green). Then:
+- Stage 4: combat core in TS (exact Shadow of War binds and mechanics, shared by page and server).
+- Lazy binary streaming of `js/baked/*` (now inside the 18 MB legacy bundle).
+- Stage 5: Open World scaffold. Stage 6: Docker check (CI container workflow or podman on the laptop), perf on the
+  Fedora laptop (`remote-test`), play checks, AGENTS.md rewrite, release (`node tools/release.cjs`).
+- Dead CONFIG keys of the old camera (camera.follow.settle/wall, camera.group.tight, lock.clear) can go once
+  js/validate.js no longer checks them.
+- Remove the comparison worktree: `git worktree remove .scratch/old`.
+
+## How to run and measure
+- `npm run dev` (Vite), `npm run build`, `npm run typecheck`, `npm run serve` (lobby + game).
+- Tests: `npm run test:node`, `node tests/solo-browser.cjs "<filter>"`, `node tests/run-all.cjs <name>`.
