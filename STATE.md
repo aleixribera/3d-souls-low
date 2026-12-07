@@ -3,18 +3,17 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Shipped v7.311-v7.327: P1, freeflow/SoW combat & camera (462/465/485/488/491), 1 song/level + crossfades (483/487), linear Story + no scorecard (481/484), enemy variety & foreshadowing (479/482), miniboss bar/auto-heal/signs/lantern kneel (475-480), HUD left-lane clear (494), Rush R5a dusk sea-wharf (495, v7.324.0), Frostgate spacing/zfight + off-balance body separation (497+499, v7.325.0), all 14 built Story island boss arenas in Rush & Practice + `sea-dress.js` mitred `copingRing` z-fight fix + `aurel-houses` CI fix (500-509/512, v7.326.0-v7.327.0).
-- On `main`: Pass 513 (`f349c342`, PLAN S6 met: Story's 3 permanent abilities — Captain's Eye, Antler Hunt, Giant's Stride — won from Pillager Captain, Antlered, Giant; save v4 with v2/v3 migration; Story-only; `tests/story-abilities.cjs`). **Cut `v7.328.0` once CI on `f349c342` is green!**
-- Next: cut `v7.328.0` on green CI, Rush R5 remaining items (Gemini's arena, S2b ship-deck lobby), resume `wip/pass-460` (Confetti Key/Aurel z-fight & Aurel step 2391 rim corner; updated by Pass 510 with `main` merged + `bake-houses.cjs` fix + step 2391 trace).
-- 460/492/496/510 (places 2): `wip/pass-460` (`docs/story/CONTINUE-pass-460.md`; Pass 510 merged `main`, fixed `bake-houses.cjs` IIFE, measured Aurel 16 / Confetti Key 21 z-fight, traced Aurel camera step 2391 to mint rim west end x 50..60 z 193.3..197.5).
+- Shipped v7.311-v7.328: P1, SoW combat/camera (462-491), 1 song/level (483/487), linear Story/no scorecard (481/484), variety/foreshadowing (479/482), miniboss/lanterns/HUD (475-480/494), Rush R5a dusk wharf (495, v7.324), Frostgate/separation (497/499, v7.325), all 14 Rush R5 island arenas + `sea-dress` z-fight (500-509/512, v7.326-v7.327), S6 Story abilities + v2 save fix (513/516), R5 deck lobby grounding & Gemini arena (514), Stormhold `0/0/0` (517) (v7.328.0, `bd30894e`).
+- On `main`: Pass 515 (`cd117527`, merges & closes `wip/pass-460`): 130 Confetti Key carnival houses (`confettikey-houses.js`, `house-rows.js`, `townLook.carnival`, `bake-houses.cjs`, 10/10 frames), Aurel camera step 2391 jump fixed (`1 -> 0` jumps; Confetti Key `0` jumps), Aurel z-fight `19 -> 12` & Confetti Key `21 -> 11` (all big visible overlaps gone). **Cut `v7.329.0` once CI on `cd117527` is green!**
+- Next: cut `v7.329.0` on green CI (`cd117527`); Rush **R6** playtest (3 skilled + 2 newcomer Rush runs) or Story polish (remaining Aurel 12 / Confetti Key 11 minor z-fight pairs, Hushfall BACKLOG, Corvel z-fight/polish).
 - 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
 - 452/461/511 (S4b figure kit): parked `wip/pass-511` (2 Haiku rounds improved `figure_kit.py` + `oswin.py` + `kings_blade.py`, all mesh/body tests pass, but blind judges still FAIL procedural primitives vs GGST reference — rethink method before another round).
 - 443 (Music): met (`music-islands`, `music-one-song`).
-- S5 islands: Bellbrawl (444+466), Brassdeep (446+467), Stormhold (441+469+472, open: places), Confetti Key (440, open: houses 460), Ember Isle (437+468+489+493, fights overlap 0/0 met), Wreck Throne (436+459), Aurel (433, open: zfight 460), Frostgate (431+459+486, open: sweep overlap), Gust Strait (432+445 met), Hushfall (415+423+427, reader FAIL, BACKLOG).
+- S5 islands: Bellbrawl (444+466), Brassdeep (446+467), Stormhold (441+469+472+517, sweep 0/0/0 met), Confetti Key (440+460+515, 130 carnival houses merged, residual 11 minor zfight), Ember Isle (437+468+489+493, fights overlap 0/0 met), Wreck Throne (436+459), Aurel (433+460+515, camera 0 jumps, residual 12 minor zfight), Frostgate (431+459+486+497), Gust Strait (432+445 met), Hushfall (415+423+427, reader FAIL, BACKLOG).
 - 422+430+491+494 (Freeflow tutorial/Corvel): TUTORIAL/VERBS/FUN/CLEAR PASS; Shadow of War parity PASS; HUD left-lane gap fixed (494).
-- Story: S1-S3, S7 met; S4 under way (notes 11-13, 15, judges, popup; UI style 323); S5 recipe/tools/foe moves met (365/366/374).
+- Story: S1-S3, S6, S7 met; S4 under way (notes 11-13, 15, judges, popup; UI style 323); S5 recipe/tools/foe moves met (365/366/374).
 - S4b: Antlered Hunger, Bertil, King's Blade, Ostrey (`wip/pass-435`), Hollis (FAIL), Oswin (448). 8 to go.
-- Rush: R5a met (495, 3/3 blind judge PASS, v7.324.0); next R5. Speed P1: met (v7.311.0).
+- Rush: R5a met (495, 3/3 blind judge PASS, v7.324.0); R5 met (500-509, 514, v7.326-v7.328); next R6 (playtest, once S4b bosses finish or early pass). Speed P1: met (v7.311.0).
 
 ## Works
 
