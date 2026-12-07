@@ -544,6 +544,8 @@ const storyRun = (() => {
     open(game, from = 'main') { menuBack = from; load(); game.showMenu('storyRun'); },
     // Practice's "Corvel, draft" (PLAN S4): level `id` in the Story's frame, played through without saving.
     draft(id) { const L = levelOf(id); Game.loadingFirst(L.name, L.description, () => begin(id, null, false, true)); },
+    // The run ends where it stands (the level stays loaded): no result, sail or way on after it (the camera walk's setup).
+    stop() { if (on) end(); },
     newGame() { erase(); const L = levelOf(S().first); Game.loadingFirst(L.name, L.description, () => begin(L.id)); },
     resume() { load(); if (status !== 'ok') { Game.showMenu('storyRun'); return; } begin(data.level, data); },
     // Pause's Quit to title: saved first, Continue brings the player back to the last cleared room.

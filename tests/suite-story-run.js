@@ -138,6 +138,18 @@
     expect.ok(storyRun.preload.state === 'used' && storyRun.active() && storyRun.data.level === next, 'the preloaded island is the one that loaded');
   }));
 
+  // (pass 491, tools/camera-walk.cjs) a run stopped once its foes are all down stays on its level: linear Story's way on (the
+  // sail, the fade) does not start under it, and no scorecard or chart opens.
+  test('Story frame: a stopped run stays on its level: no sail, no fade, no way on', () => aside(() => {
+    start();
+    for (const id of ['gb-pair', 'gb-group', 'gb-boss']) win(id);
+    storyRun.stop();
+    sim.step(420);   // 7 s: the scorecard's beat and the sail's start would both have fallen in this
+    expect.ok(!storyRun.active() && storyRun.sail === null, 'the run is off and no sail plays');
+    expect.ok(!$('fade').classList.contains('show'), 'no fade into the next island');
+    expect.ok(Game.level.id === R.first && !storyResult.open && !storyChart.open, 'the level stays loaded, no scorecard or chart');
+  }));
+
   test('Story frame: Continue rebuilds the last checkpoint', () => aside(() => {
     start();
     win('gb-pair'); light('gb-pair');
