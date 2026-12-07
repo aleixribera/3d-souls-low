@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.328.0', title: 'Story abilities & ship-deck lobby', text: 'Beat the Pillager Captain, Antlered Hunger, or Giant Skeleton in Story to earn permanent abilities (Captain\'s Eye, Antler Hunt, Giant\'s Stride); Boss Rush lobby grounded on the ship\'s deck planks; v2 Story saves migrate cleanly.' },
   { version: 'v7.327.0', title: 'All fourteen island arenas in Boss Rush', text: 'Every built Story island\'s boss arena is now live in Boss Rush and Practice (Aurel, Hook Rock, Mosshorn, Brassdeep, Wreck Throne, Bellbrawl, Frostgate, Starspire, and Stormhold join the first five), and stone coping along shaped island cliffs no longer flickers.' },
   { version: 'v7.326.0', title: 'Boss Rush arenas on their islands', text: 'Boss Rush and Practice now fight the Pillager Captain, Bell Warden, Old Ostrey, Kindling Tree and Oswin on their own islands\' arenas (Corvel, Hushfall, Gust Strait, Ember Isle, Confetti Key), plus a fix for near follow-up attack reach.' },
   { version: 'v7.325.0', title: 'Cleaner off-balance body spacing & Frostgate polish', text: 'Off-balance foes (parried, staggered, recovering, hurt) keep their body lean clear of the player in close quarters, clearing Hook Rock\'s overlap, and Frostgate\'s frigate and ravelin ranks are cleanly spaced.' },
