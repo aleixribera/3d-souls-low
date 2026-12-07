@@ -215,7 +215,8 @@ export function makeSky(haze: THREE.Color): THREE.Mesh {
 export function makeSea(): { mesh: THREE.Mesh; update(x: number, z: number, t: number): void } {
   const g = new THREE.PlaneGeometry(6000, 6000, 120, 120);
   g.rotateX(-Math.PI / 2);
-  const mat = new THREE.MeshLambertMaterial({ color: 0x2a6d8a, transparent: false });
+  // Phong for the sun's glint on the swell (Lambert's sea read as flat paint)
+  const mat = new THREE.MeshPhongMaterial({ color: 0x1f6286, specular: 0x3a5866, shininess: 160 });
   const uniforms = { uTime: { value: 0 }, uOff: { value: new THREE.Vector2() } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uniforms);
@@ -229,7 +230,7 @@ export function makeSea(): { mesh: THREE.Mesh; update(x: number, z: number, t: n
       float dz = cos(wn.y * 0.07 - uTime * 1.1) * 0.021 + cos((wn.x + wn.y) * 0.13 + uTime * 1.7) * 0.0156;
       vec3 objectNormal = normalize(vec3(-dx, 1.0, -dz));`);
     sh.fragmentShader = 'varying float vH;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
-      gl_FragColor.rgb += vec3(0.55, 0.65, 0.7) * smoothstep(0.35, 0.75, vH) * 0.35;
+      gl_FragColor.rgb += vec3(0.6, 0.7, 0.75) * smoothstep(0.4, 0.75, vH) * 0.45;
       #include <dithering_fragment>`);
   };
   const mesh = new THREE.Mesh(g, mat);
