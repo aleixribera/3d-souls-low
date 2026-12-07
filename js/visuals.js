@@ -1594,7 +1594,8 @@ const visuals = (() => {
         // Every program of the new stage is requested before the first draw waits on any, so the driver compiles them
         // side by side (KHR_parallel_shader_compile, js/scene.js) instead of one draw's wait at a time.
         if (warmedStage !== stage || warmedQuality !== quality) compileScene();
-        this.draw();
+        // A second draw: after one draw, the first bolt fired still uploaded one geometry at its first render (Low loading, kindlingTree).
+        this.draw(); this.draw();
         for (const h of hooks.warm) h();   // passes the warm pipeline leaves out (js/ultra-post.js)
         // The same stage's hidden static materials are already compiled. New actors / phases were all drawn above;
         // walking the full scene through compile again on every retry adds work without preparing anything new.

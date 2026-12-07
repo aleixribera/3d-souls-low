@@ -278,10 +278,14 @@ const GUSTSTRAIT_BACKDROP = (() => {
     { kind: 'barrels', x: 21.4, z: 9.5, yaw: 0 }, { kind: 'stall', x: -6.5, z: 16.5, yaw: Math.PI });
   return { boxes: B, props: P };
 })();
-const GUSTSTRAIT_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'guststrait-boss-arena', name: 'Gust Strait, the toll quay',
-  description: 'Old Ostrey\'s island: the sea wharf\'s deck and rails, with the canal lock, windmill and toll quays about it.',
-  help: 'The sea wharf\'s deck and rails, with Gust Strait\'s lock gates, windmill and toll quays about it, under a pale sky.',
-  atmosphere: GUSTSTRAIT.atmosphere, bonfires: [], dispersed: [], backdrop: GUSTSTRAIT_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(GUSTSTRAIT_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const GUSTSTRAIT_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'guststrait-boss-arena', name: 'Gust Strait, the toll quay',
+    description: 'Old Ostrey\'s island: the sea wharf\'s deck and rails, with the canal lock, windmill and toll quays about it.',
+    help: 'The sea wharf\'s deck and rails, with Gust Strait\'s lock gates, windmill and toll quays about it, under a pale sky.',
+    atmosphere: GUSTSTRAIT.atmosphere, bonfires: [], dispersed: [], backdrop: GUSTSTRAIT_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(GUSTSTRAIT_BOSS_ARENA);
+}

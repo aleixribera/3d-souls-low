@@ -265,10 +265,14 @@ const EMBERISLE_BACKDROP = (() => {
     { kind: 'boulders', x: 22.6, z: 14.4, yaw: 1.1 }, { kind: 'barrels', x: -21.4, z: 9.6, yaw: 0 });
   return { boxes: B, props: P };
 })();
-const EMBERISLE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'emberisle-boss-arena', name: 'Ember Isle, the caldera',
-  description: 'The Kindling Tree\'s island: the sea wharf\'s deck and rails, with the caldera rim, lava seams and charred spires about it.',
-  help: 'The sea wharf\'s deck and rails, with Ember Isle\'s basalt rim, lava fissures and charred spires about it, under an ember sky.',
-  atmosphere: EMBERISLE.atmosphere, bonfires: [], dispersed: [], backdrop: EMBERISLE_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(EMBERISLE_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const EMBERISLE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'emberisle-boss-arena', name: 'Ember Isle, the caldera',
+    description: 'The Kindling Tree\'s island: the sea wharf\'s deck and rails, with the caldera rim, lava seams and charred spires about it.',
+    help: 'The sea wharf\'s deck and rails, with Ember Isle\'s basalt rim, lava fissures and charred spires about it, under an ember sky.',
+    atmosphere: EMBERISLE.atmosphere, bonfires: [], dispersed: [], backdrop: EMBERISLE_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(EMBERISLE_BOSS_ARENA);
+}

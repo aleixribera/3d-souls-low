@@ -367,10 +367,14 @@ const HUSHFALL_BACKDROP = (() => {
     { kind: 'boulders', x: 19, z: -15.5, yaw: 0.4 }, { kind: 'barrels', x: -21.4, z: 15.4, yaw: 0 });
   return { boxes: B, props: P };
 })();
-const HUSHFALL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'hushfall-boss-arena', name: 'Hushfall, the bell court',
-  description: 'The Bell Warden\'s island: the sea wharf\'s deck and rails in the mist, with the bell tower and the pillars about it.',
-  help: 'The sea wharf\'s deck and rails, with Hushfall\'s bell tower, sea-pillars and seawall about it, under the mist.',
-  atmosphere: HUSHFALL.atmosphere, bonfires: [], dispersed: [], backdrop: HUSHFALL_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(HUSHFALL_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const HUSHFALL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'hushfall-boss-arena', name: 'Hushfall, the bell court',
+    description: 'The Bell Warden\'s island: the sea wharf\'s deck and rails in the mist, with the bell tower and the pillars about it.',
+    help: 'The sea wharf\'s deck and rails, with Hushfall\'s bell tower, sea-pillars and seawall about it, under the mist.',
+    atmosphere: HUSHFALL.atmosphere, bonfires: [], dispersed: [], backdrop: HUSHFALL_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(HUSHFALL_BOSS_ARENA);
+}

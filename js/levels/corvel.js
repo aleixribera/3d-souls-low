@@ -456,10 +456,14 @@ const HARBOUR_BACKDROP = (() => {
     { kind: 'crates', x: 22.4, z: 6, yaw: 0.8 }, { kind: 'barrels', x: -22.4, z: -5, yaw: 0 }, { kind: 'loot', x: 12, z: -15.6, yaw: 0 });
   return { boxes: B, props: P };
 })();
-const CORVEL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'corvel-boss-arena', name: 'Corvel, the harbour',
-  description: 'Captain Brann\'s harbour: the sea wharf at sunset, its quay, town and moored ship under Corvel\'s sky.',
-  help: 'The sea wharf\'s deck and rails, with Corvel\'s quay, town and ship about it, under the sunset.',
-  atmosphere: CORVEL.atmosphere, bonfires: [], dispersed: [], backdrop: HARBOUR_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(CORVEL_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const CORVEL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'corvel-boss-arena', name: 'Corvel, the harbour',
+    description: 'Captain Brann\'s harbour: the sea wharf at sunset, its quay, town and moored ship under Corvel\'s sky.',
+    help: 'The sea wharf\'s deck and rails, with Corvel\'s quay, town and ship about it, under the sunset.',
+    atmosphere: CORVEL.atmosphere, bonfires: [], dispersed: [], backdrop: HARBOUR_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(CORVEL_BOSS_ARENA);
+}

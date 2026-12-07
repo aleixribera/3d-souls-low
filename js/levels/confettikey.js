@@ -257,10 +257,14 @@ const CONFETTIKEY_BACKDROP = (() => {
     { kind: 'barrels', x: -21.4, z: -13.6, yaw: 0 }, { kind: 'crates', x: 21.8, z: 12.8, yaw: 0.6 });
   return { boxes: B, props: P };
 })();
-const CONFETTIKEY_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'confettikey-boss-arena', name: 'Confetti Key, the carnival',
-  description: 'Oswin\'s island: the sea wharf\'s deck and rails, with the painted town, stage arches and lanterns about it.',
-  help: 'The sea wharf\'s deck and rails, with Confetti Key\'s painted town, festooned arches and lanterns about it, under the carnival dusk.',
-  atmosphere: CONFETTIKEY.atmosphere, bonfires: [], dispersed: [], backdrop: CONFETTIKEY_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(CONFETTIKEY_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const CONFETTIKEY_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'confettikey-boss-arena', name: 'Confetti Key, the carnival',
+    description: 'Oswin\'s island: the sea wharf\'s deck and rails, with the painted town, stage arches and lanterns about it.',
+    help: 'The sea wharf\'s deck and rails, with Confetti Key\'s painted town, festooned arches and lanterns about it, under the carnival dusk.',
+    atmosphere: CONFETTIKEY.atmosphere, bonfires: [], dispersed: [], backdrop: CONFETTIKEY_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(CONFETTIKEY_BOSS_ARENA);
+}
