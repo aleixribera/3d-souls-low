@@ -186,12 +186,12 @@ void main() {
   function land(G, H, seaY) {
     const parts = [];
     for (const l of H.land || []) {
-      if (l.outline || l.turn) { shapedLand(G, H, l, seaY, parts); continue; }
+      if (l.outline || l.turn) { shapedLand(G, H, l, seaY); continue; }
       const [x0, x1, z0, z1] = l.rect, y0 = seaY - 3, y1 = l.top, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
       if (l.kind === 'wall') {
         parts.push({ geo: box(cx, (y0 + y1) / 2, cz, x1 - x0, y1 - y0, z1 - z0), tint: H.colors.wall });
         parts.push({ geo: box(cx, seaY + 0.25, cz, x1 - x0 + 0.08, 0.7, z1 - z0 + 0.08), tint: H.colors.weed });
-        parts.push({ geo: box(cx, y1 - 0.12, cz, x1 - x0 + 0.3, 0.24, z1 - z0 + 0.3), tint: H.colors.coping });
+        parts.push({ geo: box(cx, y1 - 0.14, cz, x1 - x0 + 0.3, 0.24, z1 - z0 + 0.3), tint: H.colors.coping });   // (pass 507) top 0.02 under the wall's, not coplanar with it
         continue;
       }
       const w = x1 - x0, d = z1 - z0, h = y1 - y0, sx = Math.max(2, Math.round(w / 2.2)), sz = Math.max(2, Math.round(d / 2.2)), sy = Math.max(3, Math.round(h / 1.6));
@@ -212,12 +212,12 @@ void main() {
       g.translate(cx, (y0 + y1) / 2, cz); g.computeVertexNormals();   // flat faces: cel bands read each facet of the rock
       mesh(G, g, painted());
     }
-    if (parts.length) mesh(G, merge(parts), painted());
+    if (parts.length) mesh(G, merge(parts), painted()).name = 'land walls and cliffs (rect)';
   }
 
   // A land piece of any outline (pass 241): its sides a band of quads every ~2.2 m along and ~1.6 m up, a rock's pushed
   // out by noise along the side's normal (more toward the water), a wall's straight with its weed line and coping.
-  function shapedLand(G, H, l, seaY, parts) {
+  function shapedLand(G, H, l, seaY) {
     const P = outlineOf(l), n = P.length, y0 = seaY - 3, y1 = l.top, rock = l.kind !== 'wall';
     let area = 0; for (let i = 0; i < n; i++) area += P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1];
     if (rock && H.columns) return basaltLand(G, H, P, area, y0, y1, l.stack ? H.columns.rise || 0 : 0);
@@ -244,15 +244,54 @@ void main() {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     g.computeVertexNormals();
     g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
-    mesh(G, g, painted());
-    if (!rock) {   // the weed line at the water and the coping along the top: a thin strip along each side
+    mesh(G, g, painted()).name = rock ? 'shapedLand rock (sides and cap)' : 'shapedLand wall (sides and cap)';
+    if (!rock) {
+      // the weed line at the water: a thin strip along each side (its corners only meet, never overlap)
+      const weed = [];
       for (let i = 0; i < n; i++) {
         const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], len = Math.hypot(bx - ax, bz - az), ry = -Math.atan2(bz - az, bx - ax);
         const [ox, oz] = area > 0 ? [(bz - az) / len, -(bx - ax) / len] : [-(bz - az) / len, (bx - ax) / len];
-        parts.push({ geo: box((ax + bx) / 2 + ox * 0.04, seaY + 0.25, (az + bz) / 2 + oz * 0.04, len, 0.7, 0.08, ry), tint: H.colors.weed });
-        parts.push({ geo: box((ax + bx) / 2 + ox * 0.08, y1 - 0.12, (az + bz) / 2 + oz * 0.08, len + 0.3, 0.24, 0.5, ry), tint: H.colors.coping });
+        // (pass 507) its back a hair off the wall's face (0.02 m), so the two never share a plane
+        weed.push({ geo: box((ax + bx) / 2 + ox * 0.06, seaY + 0.25, (az + bz) / 2 + oz * 0.06, len, 0.7, 0.08, ry), tint: H.colors.weed });
       }
+      mesh(G, merge(weed), painted()).name = 'shapedLand weed line';
+      mesh(G, copingRing(P, area, y1, col(H.colors.coping)), painted()).name = 'shapedLand coping';
     }
+  }
+
+  // (pass 507) The coping along a wall's top: a ring of blocks, one per side, mitred at each corner so neighbouring blocks
+  // meet on the bisector and never share a coplanar overlap (the old per-side boxes overlapped their neighbours' corners
+  // and their tops sat at the cap's own height, so both z-fought). The ring runs from 0.17 m inside the outline to 0.33 m
+  // out, its top 0.02 m under the cap's plane and 0.24 m deep, the same size and place as before.
+  function copingRing(P0, area, y1, C) {
+    const DIN = -0.17, DOUT = 0.33, YT = y1 - 0.02, YB = y1 - 0.26;
+    const Q = P0.filter((p, i) => Math.hypot(P0[(i + 1) % P0.length][0] - p[0], P0[(i + 1) % P0.length][1] - p[1]) > 1e-3), m = Q.length;
+    const nrm = Q.map((p, i) => { const q = Q[(i + 1) % m], dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz) || 1;
+      return area > 0 ? [dz / len, -dx / len] : [-dz / len, dx / len]; });   // outward, as the weed and the rock's push
+    const M = Q.map((_, i) => {   // the mitre at vertex i: the bisector scaled so both neighbouring edges' offsets meet there
+      const a = nrm[(i - 1 + m) % m], b = nrm[i], dt = 1 + a[0] * b[0] + a[1] * b[1];
+      return dt < 0.25 ? b : [(a[0] + b[0]) / dt, (a[1] + b[1]) / dt]; });
+    const at = (i, d, y) => { const k = (i % m + m) % m; return [Q[k][0] + d * M[k][0], y, Q[k][1] + d * M[k][1]]; };
+    const pos = [], colors = [];
+    const quad = (a, b, c, d, N) => {   // two triangles, wound so the face's normal points along N
+      const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      const flip = cr[0] * N[0] + cr[1] * N[1] + cr[2] * N[2] < 0, tri = flip ? [a, c, b, a, d, c] : [a, b, c, a, c, d];
+      for (const q of tri) { pos.push(...q); colors.push(C.r, C.g, C.b); }
+    };
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m, nx = nrm[i][0], nz = nrm[i][1];
+      quad(at(i, DIN, YT), at(j, DIN, YT), at(j, DOUT, YT), at(i, DOUT, YT), [0, 1, 0]);      // top
+      quad(at(i, DOUT, YB), at(j, DOUT, YB), at(j, DOUT, YT), at(i, DOUT, YT), [nx, 0, nz]);  // outer face
+      quad(at(i, DIN, YB), at(j, DIN, YB), at(j, DIN, YT), at(i, DIN, YT), [-nx, 0, -nz]);   // inner face
+      quad(at(i, DIN, YB), at(j, DIN, YB), at(j, DOUT, YB), at(i, DOUT, YB), [0, -1, 0]);     // underside
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
+    return g;
   }
 
   // (pass 427) Rock as basalt columns (`columns`): along each side of the outline a row of prisms, each its own depth out
@@ -781,7 +820,7 @@ void main() {
     // (pass 423) sea stacks: columns of rock out in the sea, [x, z, r, top], none walked on, drawn as a land cliff (no
     // shore foam: the sea's shader sees only the land and decks)
     for (const [x, z, r, top] of H.stacks || []) shapedLand(G, H, { outline: Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, k = 0.8 + 0.4 * hash(x + i, z - i);
-      return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k]; }), top, kind: 'rock', stack: true }, seaY, []);
+      return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k]; }), top, kind: 'rock', stack: true }, seaY);
     if (H.columns && H.columns.crowns) crowns(G, H, def);
     let foam = 0;   // (review, pass 436) the foam's slots go to the sailing ships first; a wreck has one only if any are left
     const order = (H.ships || []).map((S, i) => i).sort((a, b) => !!H.ships[a].wreck - !!H.ships[b].wreck);
