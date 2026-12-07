@@ -5,7 +5,7 @@
   "counter": { "hold": 0.18, "lead": 0.35, "grace": 0.12, "damage": 10, "time": 0.4, "window": 0.25, "stagger": 0.9 },
   "stun": { "time": 2.2, "brace": 2.5, "range": 3.0, "cooldown": 0.8 },
   "might": { "max": 100, "decayWait": 6, "decay": 6, "perHit": 3, "perCounter": 7, "perDodge": 5, "perTaken": 2, "comboBonusEvery": 10 },
-  "execute": { "range": 3.0, "time": 0.9, "combo": 8, "comboCaptainMul": 0.4 },
+  "execute": { "range": 3.0, "time": 0.9, "combo": 8, "captainShare": 0.2, "comboCaptainMul": 0.4 },
   "flurry": { "time": 0.15, "hitAt": 0.06, "damage": 5, "hits": 7 },
   "ground": { "time": 0.75, "reach": 2.4, "captainShare": 0.05 },
   "fear": { "radius": 11, "execute": 0.3, "blast": 0.2, "captain": 0.8, "time": [3, 6] },

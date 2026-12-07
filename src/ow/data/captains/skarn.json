@@ -5,7 +5,7 @@
   "region": "ironcoast",
   "seed": 9001,
   "level": 3,
-  "hpMul": 1.8,
+  "hpMul": 2.0,
   "strength": "iron-hide",
   "weakness": "stun-shy",
   "weapon": "weapon-axe",

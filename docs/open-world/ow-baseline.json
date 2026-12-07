@@ -1,9 +1,9 @@
 {
   "at": "2026-12-07",
-  "loadMs": 1.56,
+  "loadMs": 1.93,
   "generation": {
     "grimhold": {
-      "ms": 0.33,
+      "ms": 0.45,
       "radius": 270,
       "foes": 34,
       "pois": 10,
@@ -14,7 +14,7 @@
       "foesPerLandKm2": 148
     },
     "palmrest": {
-      "ms": 0.54,
+      "ms": 0.83,
       "radius": 379,
       "foes": 29,
       "pois": 17,
@@ -27,7 +27,7 @@
       "foesPerLandKm2": 64
     },
     "start": {
-      "ms": 0,
+      "ms": 0.01,
       "radius": 14,
       "foes": 0,
       "pois": 0,
@@ -36,7 +36,7 @@
       "foesPerLandKm2": 0
     },
     "thornkey": {
-      "ms": 0.4,
+      "ms": 0.51,
       "radius": 330,
       "foes": 24,
       "pois": 13,
@@ -57,8 +57,8 @@
     },
     "bigSea": {
       "islands": 60,
-      "ms": 14,
-      "worstIslandMs": 0.7,
+      "ms": 20,
+      "worstIslandMs": 0.75,
       "records": 1982
     }
   },
@@ -124,19 +124,19 @@
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 25,
-      "hpLeft": 103,
+      "time": 25.7,
+      "hpLeft": 106,
       "moves": {
-        "blast": 3,
-        "counter": 15.3,
+        "blast": 2.5,
+        "counter": 19.3,
         "enraged": 1,
-        "execute": 6.2,
-        "fear": 3.7,
-        "flurry": 2.5,
-        "ground": 6.7,
-        "perfect": 2.5,
-        "strike": 19.7,
-        "stun": 2.3
+        "execute": 6.5,
+        "fear": 4,
+        "flurry": 2,
+        "ground": 6.2,
+        "perfect": 2.3,
+        "strike": 17.8,
+        "stun": 1.8
       }
     },
     "crowdNovice": {
@@ -162,19 +162,19 @@
       "trials": 6,
       "wins": 5,
       "winRate": 0.83,
-      "time": 23.3,
-      "hpLeft": 96,
+      "time": 26.6,
+      "hpLeft": 67,
       "moves": {
-        "blast": 2.8,
-        "counter": 8.8,
+        "blast": 2.3,
+        "counter": 10.7,
         "enraged": 1,
-        "execute": 4.8,
-        "fear": 2.8,
+        "execute": 5.7,
+        "fear": 3.2,
         "flurry": 2,
-        "ground": 5.5,
-        "perfect": 2,
-        "strike": 30.2,
-        "stun": 1.7
+        "ground": 6,
+        "perfect": 2.2,
+        "strike": 33.7,
+        "stun": 1.8
       }
     }
   },
@@ -182,9 +182,9 @@
     "foes": 300,
     "active": 314,
     "alive": 314,
-    "meanMs": 0.412,
-    "p95Ms": 0.571,
-    "maxMs": 2.195,
+    "meanMs": 0.543,
+    "p95Ms": 0.786,
+    "maxMs": 1.646,
     "budgetMs": 4
   },
   "checks": {
@@ -197,5 +197,5 @@
     "parityMissing": [],
     "parity": true
   },
-  "seconds": 1
+  "seconds": 2
 }

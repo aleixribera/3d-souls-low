@@ -617,7 +617,7 @@ export class World {
     p.target = e; p.st = PS.EXECUTE; p.t = 0; p.dur = T.execute.time; p.iframes = T.execute.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
     this.endAttack(e);
     // a captain takes a share of his health (half of it from a combo's Execution); anyone else dies
-    const share = (e.rules?.executeShare ?? 0.3) * (byCombo ? T.execute.comboCaptainMul : 1);
+    const share = (e.rules?.executeShare ?? this.d.tuning.execute.captainShare) * (byCombo ? T.execute.comboCaptainMul : 1);
     this.hurtFoe(e, e.captain ? e.maxHp * share / (e.rules?.damageTaken ?? 1) : e.hp + 1, 'execute');
     if (e.alive()) { e.st = FS.DOWN; e.t = 0; e.stunFor = T.foe.knockdown; }
     else this.terrify(e.x, e.z, T.fear.execute, T.fear.radius);

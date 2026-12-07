@@ -110,7 +110,7 @@ export interface Tuning {
   counter: { hold: number; lead: number; grace: number; damage: number; time: number; window: number; stagger: number };
   stun: { time: number; brace: number; range: number; cooldown: number };
   might: { max: number; decayWait: number; decay: number; perHit: number; perCounter: number; perDodge: number; perTaken: number; comboBonusEvery: number };
-  execute: { range: number; time: number; combo: number; comboCaptainMul: number };
+  execute: { range: number; time: number; combo: number; captainShare: number; comboCaptainMul: number };
   flurry: { time: number; hitAt: number; damage: number; hits: number };
   ground: { time: number; reach: number; captainShare: number };
   fear: { radius: number; execute: number; blast: number; captain: number; time: [number, number] };
