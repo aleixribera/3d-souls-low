@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -245,5 +245,24 @@ const assert = require('node:assert/strict');
     assert.equal(signOf(foe(blue, 'windup', 0, { isBoss: () => true }), T), null, 'a boss: not until its lead');
     assert.equal(signOf(foe(blue, 'windup', 0.4, { isBoss: () => true }), T), 'blue');
   }
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs passed.');
+  // --- Defence: the guard's and the worn perks' cuts, the floor, the last chance.
+  {
+    const B = { damageMul: 0.2, knockMul: 0.5 }, P = { veil: { cut: 0.5 }, ironSkin: { cut: 0.25 } }, o = {};
+    const st = (x = {}) => ({ veil: 0, iron: 0, rooted: 0, rootV: null, ...x });
+    assert.deepEqual({ ...guardCut(100, 4, false, false, st(), P, B, o) }, { damage: 100, knock: 4, veiled: false, gritted: false, rooted: false });
+    assert.equal(guardCut(100, 4, true, false, st(), P, B, o).damage, 20, 'the guard takes most of it'); assert.equal(o.knock, 2);
+    const v = st({ veil: 1, iron: 1 }); guardCut(100, 4, false, false, v, P, B, o);
+    assert.equal(o.damage, 37.5); assert.ok(o.veiled && o.gritted); assert.equal(v.veil, 2, 'the veil is spent');
+    const vb = st({ veil: 1 }); guardCut(100, 4, true, false, vb, P, B, o); assert.equal(vb.veil, 1, 'a guarded chip keeps the veil');
+    guardCut(100, 4, false, false, st({ rooted: 1, rootV: { cut: 0.4 } }), P, B, o); assert.deepEqual([o.damage, o.knock, o.rooted], [60, 0, true]);
+    guardCut(100, 4, false, true, st({ rooted: 1, rootV: { cut: 0.4 } }), P, B, o); assert.equal(o.rooted, false, 'a grab takes a rooted body');
+    const f = {};
+    assert.deepEqual({ ...floorBlow(30, false, 100, 100, 0, false, { left: 0.1 }, f) }, { damage: 30, saved: false, last: false, hp: 70 });
+    floorBlow(120, false, 100, 100, 1, false, null, f); assert.deepEqual([f.saved, f.hp], [true, 1], 'Unbroken holds at its floor');
+    floorBlow(120, true, 50, 100, 1, false, null, f); assert.deepEqual([f.saved, f.damage, f.hp], [false, 49, 1], 'a guarded chip holds at it, unsaid');
+    floorBlow(120, false, 50, 100, 0, true, { left: 0.1 }, f); assert.deepEqual([f.last, f.damage, f.hp], [true, 40, 10], 'a boss leaves a sliver');
+    floorBlow(120, false, 50, 100, 0, false, { left: 0.1 }, f); assert.deepEqual([f.last, f.hp], [false, 0], 'once a boss');
+    floorBlow(120, true, 50, 100, 0, true, { left: 0.1 }, f); assert.equal(f.last, false, 'never through a guard');
+  }
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence passed.');
 })().catch(e => { console.error(e); process.exit(1); });

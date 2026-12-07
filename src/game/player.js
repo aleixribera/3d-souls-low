@@ -1324,23 +1324,24 @@ class Player {
       events.emit('abilityPerk', { body: this, perk: grab ? 'armour/broken' : 'armour/crack', left: st.plates, at: { x: from.x, y: from.y, z: from.z } });
       if (!grab) { this.brace = 1; return { blocked: false, plated: true }; }
     }
-    if (st.veil === 1 && damage > 0 && !blocked) {   // Ash Veil takes this blow's edge, once (a guard's chip doesn't spend it)
-      damage *= 1 - P['low/veil'].cut; st.veil = 2; events.emit('abilityPerk', { body: this, perk: 'veil/spent' });
-    }
-    if (st.iron > 0 && P['hurt/ironSkin'] && damage > 0 && !blocked) { damage *= 1 - P['hurt/ironSkin'].cut; events.emit('abilityPerk', { body: this, perk: 'ironSkin/glance' }); }   // Grit
-    if (blocked) { damage *= B.damageMul; knock *= B.knockMul; }
-    else this.closeCounter();   // the counter (a dodge's or a deflect's) is lost to any blow that lands
-    const rooted = st.rooted > 0 && st.rootV && !strike.seize && !strike.pull;   // Iron Root: less from it, and nothing moves the body
-    if (rooted) { damage *= 1 - st.rootV.cut; knock = 0; }
-    const floor = this.floorHp(), saved = floor > 0 && damage > 0 && !blocked && this.hp - damage < floor;   // Unbroken: no blow takes you below its floor
-    if (floor > 0 && !saved) damage = Math.min(damage, Math.max(0, this.hp - floor));   // a guarded chip holds at it too, unsaid
-    // (pass 458) Last chance (CONFIG.rally.lastChance; Shadow of War's): a boss's killing blow, once a boss, leaves a sliver
-    // and the blow's health grey, the body down on a knee and untouchable a moment: landing blows wins it back (rally).
-    const LC = CONFIG.rally.lastChance, last = !saved && !blocked && damage > 0 && this.hp - damage <= 0 && this.hp > 0 && !!LC
-      && foe && foe.isBoss && foe.isBoss() && this.lastChanceFrom !== foe && this.state !== PS.HELD;   // a grip's death stays its own
-    if (last) { this.lastChanceFrom = foe; damage = Math.max(0, this.hp - Math.max(1, this.maxHp * LC.left)); }
-    this.hp = saved ? Math.min(this.hp, floor) : Math.max(0, this.hp - damage);
-    if (last) { this.hitbox = null; this.execGrace = Math.max(this.execGrace, LC.grace); this.stunTime = C.staggerTime; this.setState(PS.STAGGER);
+    // Ash Veil takes this blow's edge, once (a guard's chip doesn't spend it); Grit; the guard; Iron Root: less from it, and
+    // nothing moves the body (src/sim/combat/defence.ts)
+    const cut = ArenaSim.guardCut(damage, knock, blocked, !!(strike.seize || strike.pull), st, { veil: P['low/veil'], ironSkin: P['hurt/ironSkin'] }, B, this.takenOut || (this.takenOut = {}));
+    if (cut.veiled) events.emit('abilityPerk', { body: this, perk: 'veil/spent' });
+    if (cut.gritted) events.emit('abilityPerk', { body: this, perk: 'ironSkin/glance' });
+    if (!blocked) this.closeCounter();   // the counter (a dodge's or a deflect's) is lost to any blow that lands
+    const rooted = cut.rooted;
+    damage = cut.damage; knock = cut.knock;
+    // Unbroken: no blow takes you below its floor. (pass 458) Last chance (CONFIG.rally.lastChance; Shadow of War's): a
+    // boss's killing blow, once a boss, leaves a sliver and the blow's health grey, the body down on a knee and untouchable
+    // a moment: landing blows wins it back (rally). A grip's death stays its own.
+    const lastFrom = !!(foe && foe.isBoss && foe.isBoss() && this.lastChanceFrom !== foe && this.state !== PS.HELD);
+    const fl = ArenaSim.floorBlow(damage, blocked, this.hp, this.maxHp, this.floorHp(), lastFrom, CONFIG.rally.lastChance, this.flooredOut || (this.flooredOut = {}));
+    const saved = fl.saved, last = fl.last;
+    damage = fl.damage;
+    if (last) this.lastChanceFrom = foe;
+    this.hp = fl.hp;
+    if (last) { this.hitbox = null; this.execGrace = Math.max(this.execGrace, CONFIG.rally.lastChance.grace); this.stunTime = C.staggerTime; this.setState(PS.STAGGER);
       events.emit('lastChance', { body: this, enemy: foe }); this.breakCombo('hit'); return { blocked: false, saved: true, lastChance: true }; }
     if (!blocked && damage > 0) { this.breakCombo('hit'); this.gainMight(CONFIG.might.hurt); }   // (pass 420) a blow taken breaks the combo; (pass 531) and fills Might
     if (saved) events.emit('abilityPerk', { body: this, perk: 'press/undying', saved: true });
