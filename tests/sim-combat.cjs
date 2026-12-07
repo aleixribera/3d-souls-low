@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -199,5 +199,31 @@ const assert = require('node:assert/strict');
   assert.equal(burstCatches(from, crew(1, { hp: 90, def: { hp: 100, stun: { after: 0.5 } } }), BU, 'executed'), false, 'not an elite above its share');
   const k = crew(1); stunReel(k, BU.time, ST); assert.equal(k.stunFor, 1); assert.equal(k.stunBrace, 3.5);
   }
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun passed.');
+  {
+    // --- The Finishing Blow: counters crack the guard, a full guard's next counter is the blow.
+    const FC = { cracks: 3, deflect: 0.5, steps: 3, past: 1, damage: { base: 100, mul: 1, bossMul: 0.5, bossCap: 0.25 } };
+    const g = { cracks: 0, state: 'chase', def: {} };
+    assert.equal(counterCrack(g, FC, 'executed'), 'cracked'); counterCrack(g, FC, 'executed'); counterCrack(g, FC, 'executed');
+    assert.equal(g.cracks, 3); assert.equal(counterCrack(g, FC, 'executed'), 'due', 'a full guard: the blow is due');
+    assert.equal(counterCrack({ cracks: 0, state: 'chase', training: true, def: {} }, FC, 'executed'), 'none', 'a plain dummy never cracks');
+    assert.equal(counterCrack({ cracks: 0, state: 'chase', training: true, def: { crackable: true } }, FC, 'executed'), 'cracked', 'a crackable one does');
+    assert.equal(counterCrack({ cracks: 0, state: 'executed', def: {} }, FC, 'executed'), 'none', 'not while held');
+    const d = { cracks: 0, state: 'chase', def: {} };
+    assert.equal(deflectShare(d, FC, 'executed', false), 'strain', 'half a crack');
+    assert.equal(deflectShare(d, FC, 'executed', false), 'crack', 'two halves crack it'); assert.equal(d.posture, 0, 'the crack spent');
+    assert.equal(deflectShare(d, FC, 'executed', true), 'crack', "the string's last blow fills a whole one");
+    assert.equal(finisherDamage({ def: { hp: 1000 } }, false, FC), 100);
+    assert.equal(finisherDamage({ def: { hp: 1000, critMul: 0.7 } }, false, FC, 0.5), 100 * 0.7 * 1.5, 'critMul and the kit');
+    assert.equal(finisherDamage({ def: { hp: 100 } }, true, FC), 25, "a boss's share capped by its bar");
+    assert.equal(blowDuration({ hits: [{ startup: 0.5, active: 0.1, follow: 0.2 }, { startup: 0.1, active: 0.1 }], recovery: 0.3 }), 1.3);
+    const pts = stepPoints({ x: 0, z: -5, radius: 0.5 }, { x: 0, z: 0, radius: 1 }, FC);
+    assert.equal(pts.length, 3);
+    for (const q of pts) assert.ok(Math.abs(Math.hypot(q.x, q.z) - 2.5) < 1e-9, 'each step ends past the far edge');
+    assert.ok(pts[0].z > 0, 'the first step goes through to the far side');
+    const v = { hp: 50 };
+    assert.equal(finisherCut(v, 80, true), true, 'lethal'); assert.equal(v.hp, 1, 'the bar holds at one until the blow ends');
+    assert.equal(finisherCut({ hp: 50, training: true }, 80, true), false, 'a dummy never falls');
+    const o = { hp: 50 }; finisherCut(o, 10, false); assert.equal(o.hp, 50, 'online the server owns the bar');
+  }
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow passed.');
 })().catch(e => { console.error(e); process.exit(1); });

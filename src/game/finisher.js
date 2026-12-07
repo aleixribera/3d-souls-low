@@ -8,6 +8,7 @@ import { events } from './events.js';
 import { EASE, applyKeyPose, emitAttackEvents, phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { attackTimeline } from './character.js';
 import { late } from './late.js';
+import { blowDuration, counterCrack, deflectShare, finisherCut, finisherDamage, stepPoints as stepRing } from '../sim/index.ts';
 // ============================================================================
 // The Finishing Blow (pass 100): the reward for countering, in place of the posture bar and executions
 // ============================================================================
@@ -34,27 +35,12 @@ const finisher = (() => {
   const SWALLOWED = ['roll', 'parry', 'jump', 'light', 'heavy', 'stun', 'rest'];
   const net = () => typeof late.multiplayer !== 'undefined' && late.multiplayer.active();
 
-  // `more`: the striker's Headsman ability (its kit's `finisher`).
-  function damageFor(e, more = 0) {
-    const D = CONFIG.finisher.damage, boss = isBossLike(e);
-    // `critMul` (v5.5, opt-in per def): a foe that shrugs off part of a critical blow (0.7: 30% off).
-    const dmg = D.base * (boss ? D.bossMul : D.mul) * (e.def.critMul ?? 1);
-    return (boss ? Math.min(dmg, e.def.hp * D.bossCap) : dmg) * (1 + more);   // e.def: a boss's current phase, so its current bar
-  }
-
+  // `more`: the striker's Headsman ability (its kit's `finisher`). src/sim/combat/finisher.ts
+  const damageFor = (e, more = 0) => finisherDamage(e, isBossLike(e), CONFIG.finisher, more);
   // The whole blow, s of sim time: the striker's control comes back the moment it ends (hitstop adds its own freeze).
-  const duration = a => a.hits.reduce((n, h) => n + h.startup + h.active + (h.follow || 0), 0) + a.recovery;
-
+  const duration = blowDuration;
   // Where the flash steps end: round the foe, each through it from the side the last ended on.
-  function stepPoints(p, e) {
-    const C = CONFIG.finisher, R = e.radius + p.radius + C.past, out = [];
-    let a = Math.atan2(p.x - e.x, p.z - e.z);
-    for (let i = 0; i < C.steps; i++) {
-      a += Math.PI + (i % 2 ? -0.5 : 0.5);   // a little off the centre line each time, so the cuts cross
-      out.push({ x: e.x + Math.sin(a) * R, z: e.z + Math.cos(a) * R });
-    }
-    return out;
-  }
+  const stepPoints = (p, e) => stepRing(p, e, CONFIG.finisher);
 
   // Start the Finishing Blow on `e` (solo: the counter's hit reported it; online: the server granted it). `takedown`
   // (pass 420, the stun key with the combo ready): the same blow, and a foe that is no boss goes down to it.
@@ -96,8 +82,7 @@ const finisher = (() => {
   function impact(p, X) {
     const e = X.enemy, C = CONFIG.finisher, dmg = X.takedown && !isBossLike(e) ? e.hp : damageFor(e, p.kit.mods.finisher);
     X.impact = true;
-    X.lethal = !e.training && e.hp - dmg <= 0;   // a dummy never falls
-    if (!net()) e.hp = Math.max(1, e.hp - dmg);   // the bar empties only when the attack lets it
+    X.lethal = finisherCut(e, dmg, !net());   // a dummy never falls; the bar empties only when the attack lets it
     e.tint = 1; e.crack = 1;
     late.Game.hitstop = Math.max(late.Game.hitstop, C.hitstop);
     if (p.alive()) p.hp = Math.min(p.hpCap(), p.hp + p.maxHp * C.heal);
@@ -189,19 +174,16 @@ const finisher = (() => {
 // A deflect's share of a crack (pass 319, CONFIG.finisher.deflect): `last`, the string's last blow, fills a whole one.
 // The share that runs over 1 cracks the guard and is spent. Solo from resolveCombat, online the server (Simulation.parry).
 function deflectPosture(e, from, last) {
-  if ((e.training && !e.def.crackable) || e.state === ES.EXECUTED) return false;
-  if (e.cracks >= CONFIG.finisher.cracks) return false;
-  e.posture = (e.posture || 0) + (last ? 1 : CONFIG.finisher.deflect);
-  if (e.posture < 1 - 1e-6) { events.emit('guardStrain', { enemy: e, posture: e.posture, by: from }); return false; }
-  e.posture = Math.max(0, e.posture - 1);
+  const r = deflectShare(e, CONFIG.finisher, ES.EXECUTED, last);
+  if (r === 'strain') events.emit('guardStrain', { enemy: e, posture: e.posture, by: from });
+  if (r !== 'crack') return false;
   crackGuard(e, from);
   return true;
 }
 function crackGuard(e, from) {
-  const C = CONFIG.finisher, who = from && from.id != null ? from.id : from;
-  if ((e.training && !e.def.crackable) || e.state === ES.EXECUTED) return false;   // a `crackable` dummy cracks (level 0)
-  if (e.cracks >= C.cracks) return true;
-  e.cracks++; e.crackTime = 0; e.crackBy = who; e.crack = 1;
+  const r = counterCrack(e, CONFIG.finisher, ES.EXECUTED);   // a `crackable` dummy cracks (level 0)
+  if (r !== 'cracked') return r === 'due';
+  e.crackTime = 0; e.crackBy = from && from.id != null ? from.id : from; e.crack = 1;
   events.emit('guardCrack', { enemy: e, cracks: e.cracks, by: from });
   return false;
 }
