@@ -145,9 +145,8 @@ const CONFETTIKEY = (() => {
   land.push({ outline: grow(QUAY, 1), top: 0.9, kind: 'wall' });
   land.push({ outline: [[24, -5], [36, -5], [36, 7], [24, 7]], top: 0.9, kind: 'wall' });   // the quay arch
   land.push({ outline: [[-24, 26.5], [24, 26.5], [46, 70], [70, 96], [136, 94], [136, 150], [118, 166], [56, 148], [16, 136], [-18, 112], [-24, 70]], top: 2.4, kind: 'wall' });   // the upper town, from under the floats' ramp head (its top over the ramp's boards)
-  land.push({ outline: [[142, 88], [220, 86], [290, 104], [290, 140], [214, 150], [144, 146]], top: 0.9, kind: 'wall' });   // the lower town
+  land.push({ outline: [[142, 88], [220, 86], [223.5, 86.2], [230.5, 99.5], [272.5, 99.5], [290, 104], [290, 140], [214, 150], [144, 146]], top: 0.9, kind: 'wall' });   // the lower town (notched at the stage land's foot, where the two outlines overlapped in plan)
   land.push({ outline: grow(STAGE, 1.5), top: 2.4, kind: 'wall' });   // the sea wall under the stage
-  land.push({ outline: [[242, 96], [258, 96], [258, 116], [242, 116]], top: 0.9, kind: 'wall' });   // under the stage steps
 
   // ---- Fight spots (CONFETTIKEY_FOES fills them) ----
   // at: the spot's centre; y its floor; r its clear radius; trigger the ground that wakes it; from: where the player comes in;

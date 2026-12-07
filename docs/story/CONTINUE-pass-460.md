@@ -69,6 +69,12 @@ How to use this file (for any agent or person):
   - Two 5a5650 (roof) pairs at y 8.22 near (-28,41.6) and (-30.8,56.7); plus one at (62.9,13.8,250).
 - Confetti Key zfight is now 22 pairs, not 2 (the 132 carnival houses added pairs). Largest: #ffffff/#ffffff 1596 m2 at
   290,-4.2,104 (harbour edge, lower-town land outline ends at x=290); 2e1a3a/e8c050 at 33.96,7,5 (28.7 m2).
+- Pass 492 progress: removed the duplicate land box under the stage steps and notched the lower-town outline at the
+  stage's foot. Sweep after both: still 22 pairs; the 290,-4.2,104 pair is 1182 m2 (was 1596). Its owners are not yet
+  identified: the lower-town and stage outlines do not account for it alone. Other open pairs: 8a8072/3a2a24 at
+  -19.5,1.4,11.8 (11.6 m2); 8a8072/4a2a3a at 27,1.4,-3 (10.6 m2); c8e0dc/4a2a3a at 150,4,112 (7.8 m2).
+- Aurel: still 16 pairs (see zfight-after-eaves.txt); no geometry change made in pass 492 yet.
+- Pass 492 blockout: `node tests/confettikey-blockout.cjs` ok; `node tests/aurel-blockout.cjs` ok (both after the edits).
 - Camera jump (step 2392) and the two blockout tests were not re-run after the rebake; blockout tests pass as of this note.
 - Verified: `node tests/aurel-blockout.cjs` ok; `node tests/confettikey-blockout.cjs` ok; `npm run test:node` 126/126
   (node group over its 60 s budget: 2m08s, see .scratch/test-logs/summary.txt).
