@@ -19,8 +19,9 @@ are rebuilt into the core.
   - `src/sim/`: simulation rules shared by every host: pure, no DOM, no Three, no module-level state (so one copy serves
     any number of simulations, and the sim can move into a Worker). Today, in `src/sim/combat/`:
     the Might meter, a blow's reach (`hitbox.ts`), what it carries (`strike.ts`), the counter window and the perfect
-    dodge (`counter.ts`), the blue and red signs (`signs.ts`), the stun (`stun.ts`), the Finishing Blow's cracks, damage and steps (`finisher.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`). A foe's attacks read from their data (`src/sim/enemy/attacks.ts`: chances, reach, the pick, area shapes) and Boss
-    Rush's climb (`src/sim/rush.ts`). And the crowd
+    dodge (`counter.ts`), the blue and red signs (`signs.ts`), the stun (`stun.ts`), the Finishing Blow's cracks, damage and steps (`finisher.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`). A foe's rules (`src/sim/enemy/`: its attacks and their choice, where it stands and moves while holding, its guard,
+    bars, clocks, stepping in, sight, what a landed blow does) and Boss Rush's climb (`src/sim/rush.ts`); each slice keeps
+    `node tools/sim-replay-hash.cjs` (seeded fights, hashed) the same as the commit before. And the crowd
     (`src/sim/crowd.ts`: places round the player, attack turns), one instance per simulation. The old game's player, enemy and combat call these.
   - `src/systems/input/binds.ts`: the bind table: every device (keyboard alone, keyboard and mouse, controller with
     its chords, touch) on the named actions; a player's saved keys resolve and swap here, pure.
