@@ -47,7 +47,8 @@ function layoutWorld(def, st) {
            gates: st.gates.map(g => ({ ...g, y: 0, open: false, lift: 0 })),
            alcoves: def.alcoves.map(a => ({ x0: a.x - def.alcoveWidth / 2, x1: a.x + def.alcoveWidth / 2, side: a.side, depth: def.alcoveDepth })) };
 }
-let world = null;
+/** @type {ReturnType<typeof makeWorld>} */
+let world = null;   // set by layoutWorld before any step reads it
 
 late.register({ get STEER_PROPS() { return STEER_PROPS; }, get STEER_ALL() { return STEER_ALL; }, get makeWorld() { return makeWorld; }, set makeWorld(v) { makeWorld = v; }, get levelLanterns() { return levelLanterns; }, set levelLanterns(v) { levelLanterns = v; }, get layoutWorld() { return layoutWorld; }, set layoutWorld(v) { layoutWorld = v; }, get world() { return world; }, set world(v) { world = v; } });
 export { STEER_PROPS, STEER_ALL, makeWorld, levelLanterns, layoutWorld, world };

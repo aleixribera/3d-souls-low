@@ -38,7 +38,10 @@ are rebuilt into the core.
     `late.X` reads the live value. Untangling a `late.X` into a plain import is part of rebuilding that part.
   - `index.js` is the whole page's game in load order; `engine.js` the simulation alone (no view), which the server
     and Boss Rush alone run; `dev.js` the dev tools.
-  - `enemy.js` is a foe's simulation (it calls the rules in `src/sim/enemy/`); `enemy-view.js` draws it (pose, idle
+  - `enemy.ts`, `player.ts`, `abilities.ts` and `bot.ts` are typed TypeScript (strict; their shapes in `*-types.ts`;
+    `allowJs` lets them import the old modules). Adding types must not change what runs: `node tools/emit-same.cjs
+    <commit> <files>` proves it.
+  - `enemy.ts` is a foe's simulation (it calls the rules in `src/sim/enemy/`); `enemy-view.js` draws it (pose, idle
     layer, tints) and reads it only.
   - No new features here: a change either rebuilds a part into the typed core or is a seam for that. Its rules hold
     while it lives (below).

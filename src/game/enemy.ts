@@ -20,7 +20,6 @@ import * as Hit from '../sim/enemy/hit.ts';
 import * as States from '../sim/enemy/states.ts';
 import * as Roam from '../sim/enemy/roam.ts';
 import * as Answer from '../sim/enemy/answer.ts';
-// @ts-expect-error -- world.js's `let world = null` is untyped (any) until world.js is typed
 import { world } from './world.js';
 import { applyPoise, approachVel, fallDamage, gateBetween, integrateBody, sightLost, steerAroundProps, tickPoise } from './character.js';
 import { FoeMoves } from './foe-moves.js';
@@ -595,7 +594,6 @@ class Enemy {
     if (this.state === ES.LURK && this.drop && player) {   // (pass 252) a zone's ambusher, woken with its zone, springs out:
       const E = CONFIG.enemy, to = this.drop || [player.x, player.z], dx = to[0] - this.x, dz = to[1] - this.z, d = Math.hypot(dx, dz) || 1;   // down onto its `drop`
       const g = CONFIG.gravity, vy = this.drop ? Math.sqrt(2 * g * E.ambushHop) : E.leapVelocity;   // up over the cover it crouched behind
-      // @ts-expect-error -- world.js's `let world = null` is untyped (any) until world.js is typed
       const h = Math.max(0, this.y - world.floorY(to[0], to[1], this.y)), T = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g;
       const v = this.drop ? d / T : E.leapSpeed;   // landing there, whatever the drop
       this.yaw = Math.atan2(player.x - this.x, player.z - this.z); this.vy = vy; this.vx = dx / d * v; this.vz = dz / d * v;
@@ -1238,7 +1236,6 @@ class Enemy {
       const s = Math.sin(this.yaw), c = Math.cos(this.yaw), fy = this.y + (hit.prism.height ?? P.flyHeight);
       for (const [fwd, side] of hit.prism.at) {
         let px = this.x + s * fwd + c * side, pz = this.z + c * fwd - s * side;
-        // @ts-expect-error -- world.js's `let world = null` is untyped (any) until world.js is typed
         if (typeof world !== 'undefined' && world && !world.solids && Number.isFinite(world.minX)) {
           const pad = 1.4;
           px = clamp(px, world.minX + pad, world.maxX - pad);

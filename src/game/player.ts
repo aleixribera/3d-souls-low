@@ -7,7 +7,6 @@ import { STORY_ABILITY_BY_ID } from './data/abilities.js';
 import { PROP_KINDS } from './data/props.js';
 import { ES, PHASE, PLAYER_GROUPS, PS } from './states.js';
 import { events } from './events.js';
-// @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
 import { world } from './world.js';
 import { EASE, attackEndPose, emitAttackEvents, phaseSpan } from './attack-anim.js';
 import { approachVel, attackTimeline, clampToWorld, closedGateBetween, fallDamage, findEnemies, gateBetween, integrateBody } from './character.js';
@@ -620,7 +619,6 @@ class Player {
     const F = CONFIG.abilities.flashBehind, H = CONFIG.height, r0 = Math.hypot(this.x - e.x, this.z - e.z);
     if (!e.alive() || r0 - (e.radius || 0) > F.range) return false;
     const back = (e.yaw || 0) + Math.PI, r1 = (e.bodyRadius ?? e.radius ?? 0.6) + F.gap + this.radius;   // (pass 268) his body's edge: past it, never inside (a pop out)
-    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     const tx = e.x + Math.sin(back) * r1, tz = e.z + Math.cos(back) * r1, floor = world.groundAt(tx, tz, this.y);
     if (!(floor >= this.y - H.stepDown && floor <= this.y + H.stepUp)) return false;
     const probe = FLASH_PROBE; probe.x = probe.px = tx; probe.z = probe.pz = tz; probe.y = floor; probe.radius = this.radius; probe.height = this.height; probe.grounded = true;
@@ -679,7 +677,6 @@ class Player {
       }
     } else {   // the landing where the last dive ended
       this.diveAt(D, D.n - 1, 1, o);
-      // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
       const f = Math.min(1, (D.t - end) / P.land), floor = world.groundAt(o.x, o.z, D.y0);
       y = lerp(top, Number.isFinite(floor) ? floor : D.y0, f * f);
       if (f >= 1) {
@@ -870,7 +867,6 @@ class Player {
   // The top of the highest solid standing at (x, z) across this body's height band, or -Infinity.
   solidTopAt(x: number, z: number, lo = this.y + CONFIG.height.stepUp, hi = this.y + this.height) {
     let top = -Infinity;
-    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     for (const s of world.solids) {
       const t = s.bodyTop ?? s.y1;
       if (t <= lo || s.y0 >= hi || x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
@@ -883,27 +879,22 @@ class Player {
   standsAt(x: number, f: number, z: number) {
     const P = FLASH_PROBE; P.x = P.px = x; P.z = P.pz = z; P.y = f; P.radius = this.radius; P.height = this.height; P.grounded = true;
     clampToWorld(P);
-    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     return Math.hypot(P.x - x, P.z - z) < 0.05 && !closedGateBetween(this, P) && world.ceilingAt(x, z, f) > f + this.height;
   }
   // What pushing along (ux, uz) runs into: { kind: 'vault' | 'climb', x, y, z, top } or null.
   climbProbe(ux: number, uz: number): ClimbSpot | null {
     const K = CONFIG.player.climb, H = CONFIG.height, r = this.radius, y = this.y;
     const ax = this.x + ux * (r + 0.15), az = this.z + uz * (r + 0.15);
-    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     const top = this.solidTopAt(ax, az), ground = world.groundAt(ax, az, y + K.climbMax + 0.05), ledge = Math.max(top, ground);
     if (!(ledge - y > H.stepUp && ledge - y <= K.climbMax)) return null;
     const o = r * 0.7;   // square on to it, both shoulders: not a corner clipped
     if (top >= ground && top - y <= K.vaultMax && this.solidTopAt(ax + uz * o, az - ux * o) === top && this.solidTopAt(ax - uz * o, az + ux * o) === top) {   // low cover: over it, to our own floor beyond
       for (let d = r + 0.25; d <= r + 0.15 + K.depth; d += 0.1) {
         const cx = this.x + ux * d, cz = this.z + uz * d;
-        // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
         if (this.solidTopAt(cx, cz, top + 0.05, top + this.height) > -Infinity || world.ceilingAt(cx, cz, y) <= top + this.height * 0.6) break;   // something over it (a stall's awning): no room to pass
         if (this.solidTopAt(cx, cz) > -Infinity) continue;   // still over it
-        // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
         const lx = this.x + ux * (d + r + 0.1), lz = this.z + uz * (d + r + 0.1), f = world.groundAt(lx, lz, y + H.stepUp);
         // (no higher floor there: the face of a raised floor is no cover to vault into)
-        // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
         if (Number.isFinite(f) && Math.abs(f - y) <= H.stepDown && world.groundAt(lx, lz, top + 0.05) <= f + 0.05 && this.solidTopAt(lx, lz) === -Infinity && this.standsAt(lx, f, lz)
           && this.standsAt(lx + ux * r * 2, f, lz + uz * r * 2))   // room to land running, not boxed in behind it
           return { kind: 'vault', x: lx, y: f, z: lz, top };
@@ -911,17 +902,14 @@ class Player {
       }
     }
     if (ground < top || !Number.isFinite(ground)) return null;   // a wall's top or a prop's: not built to stand on
-    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     const mx = this.x + ux * (r * 2 + 0.25), mz = this.z + uz * (r * 2 + 0.25), f = world.groundAt(mx, mz, ledge + 0.05);
     if (Math.abs(f - ledge) < 0.1 && this.standsAt(mx, f, mz) && this.solidTopAt(ax, az, f + 0.05, f + this.height) === -Infinity
-      // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
       && world.ceilingAt(this.x, this.z, y) > f + this.height && world.ceilingAt(ax, az, f) > f + this.height) return { kind: 'climb', x: mx, y: f, z: mz, top: f };   // (review) the head clears any ceiling all the way up
     return null;
   }
   // Run into it: a free body pushing into something for `dwell` s that a context move clears starts that move.
   climbCheck(dt: number, mv: Move) {
     const K = CONFIG.player.climb, want = Math.hypot(this.vx, this.vz) * dt;
-    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     const blocked = mv.has && this.grounded && this.state === PS.WALK && world.solids && want > 1e-4 && Math.hypot(this.x - this.px, this.z - this.pz) < want * 0.5;
     this.pressT = blocked ? (this.pressT || 0) + dt : 0;
     if (this.pressT < K.dwell) return;
@@ -1295,7 +1283,6 @@ class Player {
   // the `hazard` tick event. Returns true if it killed this body (`hazardDeath` then).
   standInHazards(dt: number, timers: Map<unknown, number>) {
     let died = false;
-    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     for (const h of world.hazards) {
       const on = this.alive() && this.grounded && !this.invulnerable() && inRect(h.rect, this.x, this.z) && Math.abs(this.y - h.y) < CONFIG.height.stepUp;
       let timer = on ? (timers.get(h) || 0) + dt : 0;

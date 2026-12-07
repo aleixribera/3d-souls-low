@@ -5,7 +5,6 @@ import { actionName } from './data/actions.js';
 import { PLAYER_DEF } from './data/player.js';
 import { BOT_DODGES, BOT_MOODS, BOT_TACTICS } from './data/bots.js';
 import { ENEMY_GROUPS, ES, PHASE, PS } from './states.js';
-// @ts-ignore -- world.js declares `let world = null` with no type, so every read of it is an implicit any; read as BotWorld below
 import { world } from './world.js';
 import { attackTimeline, gateBetween, trackingRange } from './character.js';
 import { REACTIONS } from './enemy.ts';
@@ -65,7 +64,7 @@ const bot = (() => {
   function quickestReaction(e: BotFoe, me: BotBody, intent: string) {
     const dist = Math.hypot(e.x - me.x, e.z - me.z), rel = angDiff(Math.atan2(me.x - e.x, me.z - e.z), e.yaw);
     return Math.min(Infinity, ...attacksOf(e).filter(a => a.when && dist >= (a.minRange || 0) && dist <= a.range &&
-      ((REACTIONS as Record<string, Reaction>)[a.when](e, me, rel, a) || (intent === 'heal' ? a.when === 'healing' : a.when === 'struck' || a.when === 'shielded'))).map(a => a.hits[0].startup));
+      ((REACTIONS as unknown as Record<string, Reaction>)[a.when](e, me, rel, a) || (intent === 'heal' ? a.when === 'healing' : a.when === 'struck' || a.when === 'shielded'))).map(a => a.hits[0].startup));
   }
   // How far (centre to body edge of `me`) a blow can land, from its box, ring, lunge, dash, step, leap or blink.
   function reach(e: BotFoe, a: FoeMove, hit: FoeHit, me: BotBody) {
@@ -302,10 +301,8 @@ const bot = (() => {
     }
     function clearPath(me: BotBody, end: Flat & { y: number; height: number }) {
       if (gateBetween(me, end)) return false;
-      // @ts-ignore -- world.js's untyped `world` (see its import)
       if (!(world as BotWorld).solids && (end.x < (world as BotWorld).minX + me.radius || end.x > (world as BotWorld).maxX - me.radius || Math.abs(end.z) > (world as BotWorld).halfZ - me.radius)) return false;
       for (const at of [end, { x: (me.x + end.x) / 2, z: (me.z + end.z) / 2 }]) {
-        // @ts-ignore -- world.js's untyped `world` (see its import)
         const floor = (world as BotWorld).floorY(at.x, at.z, me.y);
         if (!Number.isFinite(floor) || me.y - floor > CONFIG.height.stepDown || floor - me.y > CONFIG.height.stepUp) return false;
       }
@@ -845,7 +842,7 @@ const bot = (() => {
         let best = Infinity;
         for (const k of [flankSide, -flankSide]) {
           const at = back + k * d, cost = Math.abs(angDiff(at, mine)) + (k === flankSide ? 0 : S.slack);
-          if (cost < best && !whens.some(w => (REACTIONS as Record<string, Reaction>)[w](e, me, angDiff(at, e.yaw)))) { want = at; best = cost; }
+          if (cost < best && !whens.some(w => (REACTIONS as unknown as Record<string, Reaction>)[w](e, me, angDiff(at, e.yaw)))) { want = at; best = cost; }
         }
         if (best < Infinity) break;
       }

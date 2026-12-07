@@ -111,7 +111,8 @@ Plan, in order (each step leaves main green):
   link node_modules into it with mklink /J) must print the same hash.
 - Released v7.332.0 (2026-12-07); main pushed through a6711976.
 - Player slices done: defence (src/sim/combat/defence.ts), the run and pivot (src/sim/player/move.ts), the actions in
-  time (src/sim/player/actions.ts). Left: the Enemy and Player classes as typed instances, abilities.js.
+  time (src/sim/player/actions.ts). Enemy, Player, abilities and bots are typed TypeScript now (emit unchanged, proven by tools/emit-same.cjs).
+  Left, by Aleix's scope (2026-12-07): nothing in combat and foes; the page, menus and visual effects stay as they are.
   Then enemies/bosses as typed instances. Replace `late.X` uses with imports
   as parts are rebuilt. tools/body-check.cjs and tools/signal-map.cjs now read the bundled engine; the old tests that still
   run single files as plain scripts (tests/classic.cjs users: input.js, gamepad.js, config.js, combat.js...) need moving
