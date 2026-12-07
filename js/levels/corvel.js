@@ -424,3 +424,13 @@ const CORVEL_DOORS = [['story-giant', 'giant', 'Hook Rock'], ['story-bell', 'bel
       doors: [{ id: id + '-door', x: 57.4, z: 0, yaw: -Math.PI / 2, to: 'corvel', trigger: [55.6, 58, -1.4, 1.4] }] },
   }));
 STORY_LEVELS.push(CORVEL, ...CORVEL_DOORS);
+// (PLAN R5, pass 500) Captain Brann's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in
+// js/data/rush.js): the sea wharf's deck and rail on ARENA's own bounds, so the fight and the rush curve are unchanged,
+// under Corvel's sunset sky. No `story`: a fight's ground, not a level on any menu (`STORY_LEVELS` only holds it for the lookup).
+const CORVEL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+  ...arena, id: 'corvel-boss-arena', name: 'Corvel, the harbour',
+  description: 'Captain Brann\'s harbour: the sea wharf at sunset, under Corvel\'s sky.',
+  help: 'The sea wharf\'s deck and rails, under Corvel\'s sunset.',
+  atmosphere: CORVEL.atmosphere, bonfires: [], dispersed: [],
+}))(ARENA);
+STORY_LEVELS.push(CORVEL_BOSS_ARENA);

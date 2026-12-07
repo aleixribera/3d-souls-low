@@ -1253,6 +1253,10 @@ function validateData({ visual = true } = {}) {
   need(RUSH.health && Object.entries(RUSH.health).every(([id, k]) => Object.hasOwn(ENEMY_BY_ID, id) && isBossDef(ENEMY_BY_ID[id]) && num(k) && k > 0 && k <= 1),
     'RUSH.health: a share in (0, 1] for bosses.');
   need(Array.isArray(RUSH.modifiers) && new Set(RUSH.modifiers.map(m => m.id)).size === RUSH.modifiers.length, 'RUSH.modifiers: a list with different ids.');
+  // PLAN R5 (pass 500): a boss's own boss arena. Each names a level on ARENA's bounds, so the rush curve holds everywhere.
+  need(RUSH.arenas && typeof RUSH.arenas === 'object' && Object.entries(RUSH.arenas).every(([id, lid]) => Object.hasOwn(ENEMY_BY_ID, id) && isBossDef(ENEMY_BY_ID[id])
+    && typeof lid === 'string' && ALL_LEVELS.some(l => l.id === lid && l.layout === 'arena' && l.halfX === ARENA.halfX && l.halfZ === ARENA.halfZ)),
+    'RUSH.arenas: a boss id to an arena level (layout arena) on ARENA\'s halfX and halfZ.');
   for (const m of RUSH.modifiers) {
     const where = `RUSH modifier "${m.id}"`, keys = ['pace', 'rest', 'chain'];
     need(typeof m.id === 'string' && /^[a-z][a-z-]*$/.test(m.id) && typeof m.name === 'string' && m.name.length > 0 && whole(m.from, 1), `${where}: an id, a name and the fight it may come from.`);

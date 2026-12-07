@@ -278,8 +278,7 @@ globalThis.host = (() => {
     const own = id => ArenaNet.own(ENEMY_BY_ID, id);
     if (kind === 'level' && (!storyLevel(id) || partners.length)) throw rejected('Unknown level');
     if (kind === 'arena' && (!own(id) || partners.some(p => !own(p)))) throw rejected('Unknown opponent');
-    const d = kind === 'arena' && own(id), L = d && d.arena && ALL_LEVELS.find(l => l.id === d.arena);
-    const level = kind === 'level' ? storyLevel(id) : L ? { ...L, fullTracking: ARENA.fullTracking, playerStart: d.playerStart, enemyStart: d.enemyStart } : ARENA;
+    const d = kind === 'arena' && own(id), level = kind === 'level' ? storyLevel(id) : d ? duelArena(d) : ARENA;   // (PLAN R5, pass 500) js/data/rush.js duelArena
     const kept = kind === 'level' ? keptProgress(level, from) : null;
     const nextWorld = makeWorld(level, collisionStage(level));
     Game.kind = kind; Game.duelId = kind === 'arena' ? id : null; Game.duelPartners = [...partners];

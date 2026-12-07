@@ -638,9 +638,9 @@ Object.assign(Game, {
   // A duel. Most are fought in the arena; a test enemy can name a room level (`arena`) and starts for both sides there.
   // `won`: Practice's Speed, its bosses at Boss Rush's pace after that many fights won (0: their own pace).
   startFight(id, partners = [], won = 0) {
-    const d = ENEMY_BY_ID[id], L = d.arena && ALL_LEVELS.find(l => l.id === d.arena);
+    const d = ENEMY_BY_ID[id];   // (PLAN R5, pass 500) a boss's own boss arena, else the sea wharf (js/data/rush.js duelArena)
     this.kind = 'arena'; this.duelId = id; this.duelPartners = partners; this.practiceWon = won;
-    this.level = L ? { ...L, fullTracking: ARENA.fullTracking, playerStart: d.playerStart, enemyStart: d.enemyStart } : ARENA;
+    this.level = duelArena(d);
     hud.controlsTipsCounted = false;   // a new fight for the controls panel's count (js/hud.js)
     this.enterPlay(); this.reset(); this.showLoading(...this.duelCard(id, partners));
   },
