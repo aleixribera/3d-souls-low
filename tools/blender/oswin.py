@@ -230,7 +230,7 @@ MT, MH = 1.62, 0.04
 ma = small('mantle', (-0.95, 0.0, -1.05), (0.95, 1.8, 0.35), 0.0065)
 # (pass 461) fitted to his shoulders and falling behind him, not flared out to his sides: the wide mantle stood either side
 # of him as two boards (figure-method.md "Fit to the body, never a free shape")
-crow = [(z, rx * 1.12 + 0.05, ry * 1.4 + 0.07, cy + 0.03) for z, rx, ry, cy in B.torso_rows(0.03 * h)]
+crow = [(z, rx * 1.06 + 0.03, ry * 1.18 + 0.035, cy + 0.03) for z, rx, ry, cy in B.torso_rows(0.03 * h)]
 ma.add(ellipse_loft(smooth_rows([(-0.3, 0.56, 0.66, 0.3), (0.5, 0.44, 0.46, 0.14)] + crow), (P(-1, 0.0, 1), P(1, 1.8, -1))))
 for s_ in (-1, 1): ma.add(sphere(P(s_ * SX * 0.95, 1.5, -0.02), 0.16), 0.1)
 FK.drape(ma, 1.5, MH, n=11, depth=0.095, seed=1.7)

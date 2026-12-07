@@ -199,8 +199,8 @@ pan = F('panel'); FK.torso(B, pan, 0.008 * h, top=BELT + 0.02, bottom=B.hip - 0.
 R.put('spin', 'trousers', surface(pan, 240, 3, 1))
 
 # ---- the cape: torn red cloth from the shield shoulder across his back, longest on that side, hanging in deep folds -----
-ca = F('cape'); crow = [(z, rx * 1.28 + 0.05, ry * 1.4 + 0.06, cy + 0.01) for z, rx, ry, cy in B.torso_rows(0.03 * h)]
-ca.add(ellipse_loft(smooth_rows([(0.08, crow[0][1] * 1.75, crow[0][2] * 1.65, 0.03), (0.42, crow[0][1] * 1.35, crow[0][2] * 1.4, 0.02)] + crow), (P(-1, 0.05, 1), P(1, 1.75, -1))))
+ca = F('cape'); crow = [(z, rx * 1.1 + 0.03, ry * 1.18 + 0.03, cy + 0.01) for z, rx, ry, cy in B.torso_rows(0.03 * h)]   # (pass 511) fitted: the back panel stood off the body
+ca.add(ellipse_loft(smooth_rows([(0.08, crow[0][1] * 1.5, crow[0][2] * 1.45, 0.03), (0.42, crow[0][1] * 1.2, crow[0][2] * 1.25, 0.02)] + crow), (P(-1, 0.05, 1), P(1, 1.75, -1))))
 ca.add(sphere(P(SX * 0.95, 1.52, 0.0), 0.15), 0.08)
 FK.drape(ca, 1.55, 0.1, n=9, depth=0.065, seed=2.1)
 toon.shell(ca, 0.012)

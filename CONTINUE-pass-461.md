@@ -1,5 +1,26 @@
 # CONTINUE: figure kit bodies that pass the blind figure judge (pass 461, Track: Bosses, S4b; carries on pass 452)
-Updated 2026-12-06 11:55 by pass 461 (parked by Aleix's pause). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-07 by pass 511 (Haiku worker, branch haiku/pass-511-s4b-oswin-kings-blade): renders, tuning, export, pack and checks done; blind judges not yet run (Loop). Do not delete this file until they pass.
+
+## Pass 511 (renders, tuning, export; judges still to run)
+- Tuning: Oswin's mantle padding tightened (`oswin.py` crow rows, rx*1.06+.03, ry*1.18+.035): it hugged the shoulders
+  instead of standing off the back. King's Blade's cape tightened the same way (`kings_blade.py`, rx*1.1+.03, ry*1.18+.03).
+  The King's Blade's shield pauldron is kept as the design's big lame pauldron.
+- Exported and packed: js/baked/oswin.js (50 pieces, 13758 tris), js/baked/kings-blade.js (41 pieces, 13676 tris).
+- Renders (figure_render.py, 900 px; dressed at YAWS 25/90/180, bare doll at 25/90):
+  - Oswin doll: `docs/bosses/oswin-511/doll-25.png`, `doll-90.png`
+  - Oswin dressed: `docs/bosses/oswin-511/oswin-25.png`, `oswin-90.png`, `oswin-180.png`
+  - King's Blade doll: `docs/bosses/kings-blade-511/doll-25.png`, `doll-90.png`
+  - King's Blade dressed: `docs/bosses/kings-blade-511/kings-blade-25.png`, `kings-blade-90.png`, `kings-blade-180.png`
+- Game frames (anim-strip, STYLE=cel VIEW=figure 900x1200): `docs/bosses/oswin-511/game.jpg` (boss:grandMarch),
+  `docs/bosses/kings-blade-511/game.jpg` (boss:oathGuard).
+- Blind-judge sheets (figure-sheet.cjs vs `.scratch/p435/ref-ggst.png`; judges not run here):
+  - Oswin: `docs/bosses/oswin-511/oswin-25-blind.jpg` (key `oswin-25-blind.key.txt`, never shown to judges)
+  - King's Blade: `docs/bosses/kings-blade-511/kings-blade-25-blind.jpg` (key `kings-blade-25-blind.key.txt`)
+- Checks run: oswin-mesh, kings-blade-mesh, kings-blade-reskin, body-check, startup (required chain, exit 0);
+  fair-attacks, pose-via, attack-turns, strike-shapes (exit 0); weapon-probe oswin and kingsBlade (exit 0);
+  solo-browser "Oswin|Blade|model|fair" 7/7 passed.
+- Next: Loop runs the 1-turn blind judges on both sheets. The bare doll's back is still flat in the side view (not
+  reworked this pass). If a judge FAILs on a giveaway, fix it in the kit or the boss script, re-render, re-export.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
