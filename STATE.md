@@ -4,8 +4,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Shipped v7.311-v7.324: P1, freeflow/camera/dodge-cancel (462+465), soundtrack, no ghost hitboxes (463), Bellbrawl/Stormhold/Starspire polish (466-473), draw 200 m (474), miniboss bar (475), auto-heal (476+480), blue/red signs (477), lantern kneel (478), foreshadowing (479), linear Story + no scorecard (481+481b+484), enemy variety (482), 1 song/level + crossfades (483+487), SoW zip magnet + flank camera (485), Frostgate call wrap + SoW orbit + Ember Isle tree (486+488+489, v7.322.0), Corvel `CLEAR` + SoW parity PASS + Ember Isle 0 overlap + HUD left-lane clear (491+493+494, v7.323.0), Rush R5a dusk sea-wharf arena (495, 3/3 blind judge PASS, v7.324.0).
-- In flight: Pass 497 (Frostgate sweep overlap), Pass 498 (Hook Rock sweep overlap).
-- Next: Rush R5 (boss island arenas & ship-deck lobby), finish `wip/pass-460` (`3f03cffe`: Confetti Key zfight 21->0 + Aurel zfight 16->0 + step 2392; 3 Haiku attempts parked — rethink with `.scratch/glitch-sweep.json` mesh diagnostics), S4b bosses (`wip/pass-452`, `wip/pass-461`).
+- On `main` post-v7.324.0: Pass 497 (`50d54f04`, `1a8851ee`: Frostgate frigate/ravelin spacing + wall-stair z-fight cleared 2->1, CI green), Pass 499 (`5e6a23c9`: `aheadInto` full-direction body separation for off-balance foes in `js/combat.js` + `tests/foe-body-separation.cjs`; Hook Rock overlap 22->0/0, Frostgate 99->1). Cut `v7.325.0` once CI on `5e6a23c9` is green!
+- Next: Rush R5 (boss island arenas & ship-deck lobby), S4b bosses (`wip/pass-452`, `wip/pass-461`), finish `wip/pass-460` (`3f03cffe`: Confetti Key zfight 21->0 + Aurel zfight 16->0 + step 2392; needs per-piece mesh breakdown in `glitch-sweep`), Frostgate last 1 zfight + 1 overlap.
 - 460/492/496 (places 2): `wip/pass-460` (`3f03cffe`, `docs/story/CONTINUE-pass-460.md`; 492 fixed sea-dress weed strip 1596 m2 pair + town.js shopFront plinth y=0.4 pairs; 496 tested/reverted 4 depth tweaks).
 - 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
 - 452/461 (S4b figure kit): parked `wip/pass-452` (Oswin 0/3), `wip/pass-461` (unrendered).
@@ -67,7 +67,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Broken
 
 - Flaky once: reconnect-browser "menu recovery".
-- Hook Rock sweep: `overlap` 5 (Bolter parried reel), bar 0 (393).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568).
 
 ## Needs Aleix
