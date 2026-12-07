@@ -32,7 +32,7 @@ colours. Goal 1 is about mechanics.
 | 1 | Starts from the menu, sail to all three islands, fight on each, clean console | Done. `tests/built-browser.cjs` plays it from the built title. |
 | 2 | A new island is a new seed or recipe file; one change reaches every user | Done. `tests/ow-data.cjs`. |
 | 3 | ow-bench: 300 foes within the step budget, density on all three islands | Done. 0.41 ms a step against 4 ms. |
-| 4 | 60 fps on Normal on the Fedora laptop, 1% lows 57+, loads under 3 s | Needs the laptop: `node tools/perf-bench.cjs --only ow`. Loads are 0.2 to 0.3 s here. |
+| 4 | 60 fps on Normal on the Fedora laptop, 1% lows 57+, loads under 3 s | Sailing passes, loads pass, the fight is 1.7 fps short of the machine's floor (below). |
 | 5 | Typecheck, the Node group and smoke tests green | Done. Node group 155/155. |
 | 6 | This note | Done. |
 
@@ -44,6 +44,20 @@ colours. Goal 1 is about mechanics.
 - Bot fights, 6 seeds each: crowd 6/6 in 18 s, captain 6/6 in 32 s. A weaker bot: crowd 6/6, captain 3/6.
 - Sim with 300 active foes: 0.41 ms mean, 0.58 ms p95 a step.
 - Page (SwiftShader, not meaningful for fps): 0.5 ms of JS a frame, 35 draw calls, about 133k triangles.
+
+## On the Fedora laptop (`tools/perf-headed.sh --only ow`, Normal, 5374e04)
+
+| | mean fps | 1% low | slowest frame |
+|---|---|---|---|
+| Blank WebGL page (the machine's floor, same run) | 60 | 55.9 | 24.1 ms |
+| Sailing to the islands | 60.0 | 57.2 | 18.4 ms |
+| Fort fight, 44 foes, bot playing | 60.0 | 54.2 | 25.3 ms |
+
+Cold loads 121 to 185 ms; islands build in 0.2 to 0.3 s, in pieces of at most 4.8 ms. The first run had sailing at a
+1% low of 43 with 66 ms spikes: each island was built in one go (up to 151 ms). Islands now build in 3 ms pieces and
+their shaders compile at load. In the fight's slow frames the page's own JS and draw calls take under 4.5 ms, so the
+rest of the frame is spent outside the game's code (GPU or compositor), as on the blank page. The 1% low target is 57
+or the floor's if lower, as the tour's P1 gate uses (`docs/speed.md`).
 
 ## How it is built
 
