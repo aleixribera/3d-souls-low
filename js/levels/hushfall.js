@@ -51,8 +51,10 @@ const HUSHFALL = (() => {
   // ---- The palette (sheet "Look"): dawn fog, wet basalt that pales with distance, bridge timber, the court's sunlit stone ----
   // (pass 427) the tops are weathered pale rock of the island's own (`ground: 'basalt'`, CONFIG.VISUALS.surfaces), the
   // style board's sandy tops over dark columns: a fresh reader read the old grey-violet as Hook Rock's tiled floor
-  const basalt = { floor: 0x9a968c, wall: 0x1c1d20, ground: 'basalt' }, timber = { floor: 0x6e5a46, wall: 0x4e3c2a }, court = { floor: 0xa8a294, wall: 0x6a6258, ground: 'basalt' };
-  const ledge = { floor: 0x96928a, wall: 0x1c1d20, ground: 'basalt' };
+  // (pass 530) the tops darker and cooler: the pale warm floors read as the sand fields the board does not draw; a wet
+  // basalt grey now, so the warm rim and the teal sea below it stand out against the tops
+  const basalt = { floor: 0x6c7074, wall: 0x1c1d20, ground: 'basalt' }, timber = { floor: 0x6e5a46, wall: 0x4e3c2a }, court = { floor: 0x80858c, wall: 0x6a6258, ground: 'basalt' };
+  const ledge = { floor: 0x6a6e72, wall: 0x1c1d20, ground: 'basalt' };
   // (pass 415) railGuard (js/terrain.js, as Corvel's): bodies meet every rail 3 m higher than drawn, an unseen wall no
   // knock or throw clears (fresh-play: the Dogs' Pinning Bite threw the player over the sleeping hall's rail into the sea, twice)
   const R_ = 'rail', railHeight = 0.9, railGuard = 3, APRON = 3;
@@ -241,7 +243,8 @@ const HUSHFALL = (() => {
     enemies: [{ enemy: 'bellWarden', spawn: { x: WARDEN[0], y: WARDEN[1], z: WARDEN[2], yaw: r3(face(WARDEN[0], WARDEN[2], [60, 398])) } }] };
 
   // Dawn in a white sea fog (sheet "Look"): a low gold sun from the east over pale fog; the sun breaks it at the top.
-  const atmosphere = { background: 0xe6dccb, fog: 0xdcdcd4, fogDensity: 0.0032,   // (pass 427) 0.0042 washed the pillars past the next to pale blurs
+  // (pass 530) a cooler, thinner sea mist: the beige fade bled the far ring into the sand tones; the teal sea reads through it now
+  const atmosphere = { background: 0xc4d4d8, fog: 0xbccdd2, fogDensity: 0.0024,   // (pass 427) 0.0042 washed the pillars past the next to pale blurs
     moon: { color: 0xffe2b4, intensity: 3.2, position: [70, 34, 10] }, ambient: { color: 0xb4bccc, intensity: 1.4 },
     hemi: { sky: 0xe8e4d8, ground: 0x4a4a52, intensity: 0.75 }, exposure: 0.62, rim: 0xffe0b0,
     front: { color: 0xc8d4e8, intensity: 0.8 },
@@ -315,7 +318,7 @@ const HUSHFALL = (() => {
       pieces: huts, pieceColors: { plaster: 0xdcd2bc, stone: 0x48484c, timber: 0x3e2818, dark: 0x16100c, roof: 0x9e2416 },
       clouds: [[-80, 90, 300, 170, 0], [180, 96, 380, 180, 1], [-220, 80, 120, 150, 2], [300, 90, -60, 150, 3]],
       // (pass 427) wet basalt, not blue: the board's #2e3238 columns, a darker wet foot, the tops' weathered pale cap
-      colors: { wall: 0x4a4850, weed: 0x2e4a40, coping: 0x6a6870, rock: 0x1c1d20, rock2: 0x161719, rock3: 0x26272b, foot: 0x0c0e10, cap: 0x8e897c, grass: 0x8e897c,
+      colors: { wall: 0x4a4850, weed: 0x2e4a40, coping: 0x6a6870, rock: 0x1c1d20, rock2: 0x161719, rock3: 0x26272b, foot: 0x0c0e10, cap: 0x5c6168, grass: 0x5c6168,
         plank: 0x6a5440, plank2: 0x5e4a38, plank3: 0x76604a, dark: 0x2e2218, pile: 0x4a3424, beam: 0x5a3e26, bollard: 0x3a3430, post: 0x5a3e26, rope: 0xc8a870,
         port: 0x2a1c14, boat: 0x6a4a30, boatSeat: 0x9a7048, wheel: 0x7a5030, island: 0x3a3a44, islandTop: 0x4e5a4c,
         charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },
