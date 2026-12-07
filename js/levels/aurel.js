@@ -364,10 +364,14 @@ const AUREL_BACKDROP = (() => {
     { kind: 'awningStall', x: -21.5, z: 11, yaw: Math.PI / 2 }, { kind: 'crates', x: 21.5, z: -11, yaw: 0 });
   return { boxes: B, props: P };
 })();
-const AUREL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'aurel-boss-arena', name: 'Aurel, the gilded court',
-  description: 'Hollis\'s island: the sea wharf\'s deck and rails under a white noon, with the gold colonnade and domes about it.',
-  help: 'The sea wharf\'s deck and rails, with Aurel\'s marble colonnade, fountain court and gilded domes about it, under a hard sun.',
-  atmosphere: AUREL.atmosphere, bonfires: [], dispersed: [], backdrop: AUREL_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(AUREL_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const AUREL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'aurel-boss-arena', name: 'Aurel, the gilded court',
+    description: 'Hollis\'s island: the sea wharf\'s deck and rails under a white noon, with the gold colonnade and domes about it.',
+    help: 'The sea wharf\'s deck and rails, with Aurel\'s marble colonnade, fountain court and gilded domes about it, under a hard sun.',
+    atmosphere: AUREL.atmosphere, bonfires: [], dispersed: [], backdrop: AUREL_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(AUREL_BOSS_ARENA);
+}

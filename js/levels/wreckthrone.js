@@ -335,10 +335,14 @@ const WRECKTHRONE_BACKDROP = (() => {
     { kind: 'nets', x: -20.5, z: -11, yaw: 0 }, { kind: 'heap', x: 19.5, z: -16, yaw: 0.4 });
   return { boxes: B, props: P };
 })();
-const WRECKTHRONE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'wreckthrone-boss-arena', name: 'Wreck Throne, the graveyard',
-  description: 'Varn\'s island: the sea wharf\'s deck and rails among the wrecks, with the sea-fort\'s ramparts about it.',
-  help: 'The sea wharf\'s deck and rails, with Wreck Throne\'s wrecks, canted masts and sea-fort ramparts about it, under a stormy sky.',
-  atmosphere: WRECKTHRONE.atmosphere, bonfires: [], dispersed: [], backdrop: WRECKTHRONE_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(WRECKTHRONE_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const WRECKTHRONE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'wreckthrone-boss-arena', name: 'Wreck Throne, the graveyard',
+    description: 'Varn\'s island: the sea wharf\'s deck and rails among the wrecks, with the sea-fort\'s ramparts about it.',
+    help: 'The sea wharf\'s deck and rails, with Wreck Throne\'s wrecks, canted masts and sea-fort ramparts about it, under a stormy sky.',
+    atmosphere: WRECKTHRONE.atmosphere, bonfires: [], dispersed: [], backdrop: WRECKTHRONE_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(WRECKTHRONE_BOSS_ARENA);
+}

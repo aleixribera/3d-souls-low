@@ -267,10 +267,14 @@ const BRASSDEEP_BACKDROP = (() => {
     { kind: 'cannon', x: 20.5, z: -6, yaw: -Math.PI / 2 }, { kind: 'barrels', x: -20.5, z: -15, yaw: 0 });
   return { boxes: B, props: P };
 })();
-const BRASSDEEP_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'brassdeep-boss-arena', name: 'Brassdeep, the foundry quay',
-  description: 'Hale\'s island: the sea wharf\'s deck and rails by the foundry, with smokestacks and boiler tanks about it.',
-  help: 'The sea wharf\'s deck and rails, with Brassdeep\'s brass-clad quay, smokestacks and boiler tanks about it, the furnace glowing.',
-  atmosphere: BRASSDEEP.atmosphere, bonfires: [], dispersed: [], backdrop: BRASSDEEP_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(BRASSDEEP_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const BRASSDEEP_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'brassdeep-boss-arena', name: 'Brassdeep, the foundry quay',
+    description: 'Hale\'s island: the sea wharf\'s deck and rails by the foundry, with smokestacks and boiler tanks about it.',
+    help: 'The sea wharf\'s deck and rails, with Brassdeep\'s brass-clad quay, smokestacks and boiler tanks about it, the furnace glowing.',
+    atmosphere: BRASSDEEP.atmosphere, bonfires: [], dispersed: [], backdrop: BRASSDEEP_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(BRASSDEEP_BOSS_ARENA);
+}

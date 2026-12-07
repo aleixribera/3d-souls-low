@@ -359,11 +359,15 @@ const MOSSHORN_BACKDROP = (() => {
     { kind: 'boulders', x: 19.5, z: -16, yaw: 1.2 }, { kind: 'boulders', x: -19.5, z: 17, yaw: 0.7 });
   return { boxes: B, props: P };
 })();
-const MOSSHORN_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'mosshorn-boss-arena', name: 'Mosshorn, the grove',
-  description: 'The Antlered One\'s island: the sea wharf\'s deck and rails in the misty grove, with standing stones and trunks about it.',
-  help: 'The sea wharf\'s deck and rails, with Mosshorn\'s standing stones, gnarled trunks and misty canopy about it, at night.',
-  atmosphere: MOSSHORN.atmosphere, bonfires: [], dispersed: [], backdrop: MOSSHORN_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(MOSSHORN_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const MOSSHORN_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'mosshorn-boss-arena', name: 'Mosshorn, the grove',
+    description: 'The Antlered One\'s island: the sea wharf\'s deck and rails in the misty grove, with standing stones and trunks about it.',
+    help: 'The sea wharf\'s deck and rails, with Mosshorn\'s standing stones, gnarled trunks and misty canopy about it, at night.',
+    atmosphere: MOSSHORN.atmosphere, bonfires: [], dispersed: [], backdrop: MOSSHORN_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(MOSSHORN_BOSS_ARENA);
+}
 // (pass 400) Players reach Mosshorn through Corvel's chart (CORVEL.story.doors' 'cv-to-mosshorn'), #dev or not.

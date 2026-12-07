@@ -259,10 +259,14 @@ const HOOKROCK_BACKDROP = (() => {
     { kind: 'nets', x: 21, z: -12, yaw: 0 }, { kind: 'barrels', x: -21, z: 14, yaw: 0 });
   return { boxes: B, props: P };
 })();
-const HOOKROCK_BOSS_ARENA = (({ bonfires, ...arena }) => ({
-  ...arena, id: 'hookrock-boss-arena', name: 'Hook Rock, the wreck stack',
-  description: 'Big Bertil\'s island: the sea wharf\'s deck and rails in the storm, with the sea-stacks and a wrecked hull about it.',
-  help: 'The sea wharf\'s deck and rails, with Hook Rock\'s sea-stacks, a wrecked pirate hull and timber scaffolding about it, under the storm.',
-  atmosphere: HOOKROCK.atmosphere, bonfires: [], dispersed: [], backdrop: HOOKROCK_BACKDROP,
-}))(ARENA);
-STORY_LEVELS.push(HOOKROCK_BOSS_ARENA);
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const HOOKROCK_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'hookrock-boss-arena', name: 'Hook Rock, the wreck stack',
+    description: 'Big Bertil\'s island: the sea wharf\'s deck and rails in the storm, with the sea-stacks and a wrecked hull about it.',
+    help: 'The sea wharf\'s deck and rails, with Hook Rock\'s sea-stacks, a wrecked pirate hull and timber scaffolding about it, under the storm.',
+    atmosphere: HOOKROCK.atmosphere, bonfires: [], dispersed: [], backdrop: HOOKROCK_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(HOOKROCK_BOSS_ARENA);
+}
