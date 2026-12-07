@@ -131,6 +131,7 @@ import './player.js';
 import './player-pose.js';
 import './foe-moves.js';
 import './enemy.js';
+import './enemy-view.js';
 import './crowd.js';
 import './riot.js';
 import './parade.js';
