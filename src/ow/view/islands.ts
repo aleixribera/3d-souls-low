@@ -10,6 +10,8 @@ import type { OwData } from '../sim/data.ts';
 
 /** m between the land mesh's vertices. */
 const CELL = 4;
+/** ms of island building before it yields to the next frame. */
+const SLICE_MS = 3;
 
 export interface IslandScene { group: THREE.Group; island: Island }
 
@@ -21,20 +23,41 @@ export class Islands {
   private readonly d: OwData;
   private readonly land = new THREE.MeshLambertMaterial({ vertexColors: true });
   private readonly props = new THREE.MeshLambertMaterial({ vertexColors: true });
+  private readonly plank = new THREE.MeshLambertMaterial({ color: 0x6a4a2c });
   readonly built = new Map<string, Island>();
+  /** The longest piece of island building done in one go (ms): the build yields to frames between pieces. */
+  longestSlice = 0;
+  /** True while an island is being built. */
+  building = false;
 
   constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData) {
     this.scene = scene; this.geoms = geoms; this.d = d;
     const entries: IslandEntry[] = d.islands.map(i => ({ id: i.id, x: i.x, z: i.z, radius: i.placeholder ? 16 : d.recipes.get(i.recipe!)!.radius[1] * 1.3 }));
     this.streamer = new IslandStreamer<IslandScene>(entries, {
-      load: e => new Promise(res => setTimeout(() => res(this.build(e.id)), 0)),
+      load: e => this.build(e.id),
       unload: (_e, s) => { this.scene.remove(s.group); s.group.traverse(o => { if (o instanceof THREE.Mesh && o.userData.own) o.geometry.dispose(); }); },
     }, { loadAt: 900, lookAhead: 30, dropAt: 1600, parallel: 1 });
   }
 
-  /** The island's scene, built now. */
-  build(id: string): IslandScene {
+  /**
+   * The island's scene, built over several frames: the work yields once a piece passes SLICE_MS, so a ship sailing
+   * toward an island never drops a frame for it (laptop, 2026-12-07: a 150 ms build in one go made the sailing hitch).
+   */
+  async build(id: string): Promise<IslandScene> {
+    this.building = true;
+    try { return await this.buildSliced(id); } finally { this.building = false; }
+  }
+
+  private async buildSliced(id: string): Promise<IslandScene> {
     const t0 = performance.now();
+    let t = performance.now();
+    const step = async () => {
+      const now = performance.now();
+      if (now - t < SLICE_MS) return;
+      this.longestSlice = Math.max(this.longestSlice, now - t);
+      await new Promise(r => setTimeout(r, 0));
+      t = performance.now();
+    };
     const def = this.d.islands.find(i => i.id === id)!, I = generateIsland(this.d, def);
     this.built.set(id, I);
     const group = new THREE.Group();
@@ -43,7 +66,7 @@ export class Islands {
       raft.position.set(I.x, 0.05, I.z);
       group.add(raft);
     } else {
-      const g = this.landMesh(I), m = new THREE.Mesh(g, this.land);
+      const g = await this.landMesh(I, step), m = new THREE.Mesh(g, this.land);
       m.userData.own = true; group.add(m);
       // props: one instanced mesh per kind
       const kinds = new Map<string, typeof I.props>();
@@ -59,16 +82,18 @@ export class Islands {
         });
         im.computeBoundingSphere();
         group.add(im);
+        await step();
       }
       const dock = this.pier(I); group.add(dock);
     }
     this.scene.add(group);
+    this.longestSlice = Math.max(this.longestSlice, performance.now() - t);
     this.loadMs[id] = performance.now() - t0;
     return { group, island: I };
   }
 
   /** A grid over the island out past its coast, coloured by height, slope and the paths. */
-  private landMesh(I: Island): THREE.BufferGeometry {
+  private async landMesh(I: Island, step: () => Promise<void>): Promise<THREE.BufferGeometry> {
     let reach = 0;
     for (let a = 0; a < 64; a++) reach = Math.max(reach, coastAt(I, a / 64 * Math.PI * 2));
     reach = reach * 1.25 + 24;
@@ -104,30 +129,57 @@ export class Islands {
     };
     // a square grid, CELL m apart, over the island and out under the sea (cells wholly past it are left out)
     let k = 0;
-    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) put(k++, x0 + i * CELL, z0 + j * CELL);
+    for (let j = 0; j <= N; j++) { for (let i = 0; i <= N; i++) put(k++, x0 + i * CELL, z0 + j * CELL); await step(); }
     const idx: number[] = [];
     const under = (i: number, j: number) => {
       const x = x0 + i * CELL - I.x, z = z0 + j * CELL - I.z;
       return Math.hypot(x, z) > coastAt(I, Math.atan2(x, z)) * 1.25 + 20;
     };
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      if (under(i, j) && under(i + 1, j) && under(i, j + 1) && under(i + 1, j + 1)) continue;
-      const a = j * (N + 1) + i, b = a + 1, c2 = a + N + 1, d = c2 + 1;
-      idx.push(a, c2, b, b, c2, d);
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        if (under(i, j) && under(i + 1, j) && under(i, j + 1) && under(i + 1, j + 1)) continue;
+        const a = j * (N + 1) + i, b = a + 1, c2 = a + N + 1, d = c2 + 1;
+        idx.push(a, c2, b, b, c2, d);
+      }
+      await step();
+    }
+    // normals from the grid's own neighbours, a row at a time (computeVertexNormals took up to 19 ms in one go)
+    const nor = new Float32Array(n * 3), H = (i: number, j: number) => pos[(Math.min(N, Math.max(0, j)) * (N + 1) + Math.min(N, Math.max(0, i))) * 3 + 1];
+    for (let j = 0; j <= N; j++) {
+      for (let i = 0; i <= N; i++) {
+        const nx = H(i - 1, j) - H(i + 1, j), nz = H(i, j - 1) - H(i, j + 1), ny = 2 * CELL, l = Math.hypot(nx, ny, nz), o = (j * (N + 1) + i) * 3;
+        nor[o] = nx / l; nor[o + 1] = ny / l; nor[o + 2] = nz / l;
+      }
+      await step();
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
-    g.computeVertexNormals();
-    g.computeBoundingSphere();
+    g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(I.x, 0, I.z), reach * Math.SQRT2 + I.height);
     return g;
+  }
+
+  /** Every material an island uses, drawn once so its shader is compiled before the first island streams in. */
+  warm(renderer: THREE.WebGLRenderer, camera: THREE.Camera): void {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3));
+    const land = new THREE.Mesh(g, this.land), im = new THREE.InstancedMesh(g, this.props, 1);
+    const pier = new THREE.Mesh(g, this.plank);
+    const tmp = new THREE.Scene(); tmp.add(land, im, pier);
+    for (const l of this.scene.children) if (l instanceof THREE.Light) tmp.add(l.clone());
+    tmp.fog = this.scene.fog;
+    renderer.compile(tmp, camera);
+    g.dispose(); im.dispose();
   }
 
   /** A plank pier from the dock out to where the ship moors. */
   private pier(I: Island): THREE.Mesh {
     const dock = I.pois.find(p => p.kind === 'dock')!, len = Math.hypot(I.dock.x - dock.x, I.dock.z - dock.z) + 4;
-    const g = new THREE.BoxGeometry(3, 0.3, len), m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x6a4a2c }));
+    const g = new THREE.BoxGeometry(3, 0.3, len), m = new THREE.Mesh(g, this.plank);
     m.position.set((I.dock.x + dock.x) / 2, 0.7, (I.dock.z + dock.z) / 2);
     m.rotation.y = Math.atan2(I.dock.x - dock.x, I.dock.z - dock.z);
     m.userData.own = true;

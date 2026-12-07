@@ -52,6 +52,7 @@ async function main(): Promise<void> {
   const figures = new Figures(scene, geoms, d);
   const islands = new Islands(scene, geoms, d);
   const sea = makeSea(); scene.add(sea.mesh);
+  islands.warm(renderer, camera);
   const propMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const hull = new THREE.Mesh(geoms.get('ship-hull')!, propMat), sail = new THREE.Mesh(geoms.get('ship-sail')!, propMat);
   const ship = new THREE.Group(); ship.add(hull); sail.position.set(0, 7.4, 0.8); ship.add(sail); scene.add(ship);
@@ -124,6 +125,7 @@ async function main(): Promise<void> {
   let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0;
   const v3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), e3 = new THREE.Euler();
   const frames = ow.frames as number[];
+  const long: { ms: number; js: number; render: number; building: boolean; sailing: boolean }[] = [];
   const boomFit = (x: number, y: number, z: number, ox: number, oy: number, oz: number) => {
     for (let i = 1; i <= 6; i++) {
       const f = i / 6, px = x + ox * f, py = y + oy * f, pz = z + oz * f;
@@ -148,6 +150,8 @@ async function main(): Promise<void> {
     const start = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
     if (frames.length < 20000) frames.push(dt * 1000);
+    // a long frame, with what the page was doing before it (perf-bench reports these)
+    if (dt > 0.025 && long.length < 200) long.push({ ms: Math.round(dt * 1000), js: +((ow.jsMs as number) || 0).toFixed(1), render: +((ow.renderMs as number) || 0).toFixed(1), building: islands.building, sailing: !!ow.sailing });
     const input = controls.read(dt);
     worker.postMessage({ type: 'frame', dt: controls.paused ? 0 : dt, input, buf: spare }, spare ? [spare] : []);
     spare = null;
@@ -292,7 +296,9 @@ async function main(): Promise<void> {
   // test and dev hooks: what a driver (tools/perf-bench.cjs --only ow, tests) reads and does
   ow.teleport = (id: string, poi?: string) => worker.postMessage({ type: 'teleport', island: id, poi });
   ow.islandLoadMs = islands.loadMs;
-  ow.resetFrames = () => { frames.length = 0; };
+  ow.resetFrames = () => { frames.length = 0; long.length = 0; };
+  ow.long = long;
+  Object.defineProperty(ow, 'longestSlice', { get: () => islands.longestSlice });
   ow.bot = (on: boolean) => worker.postMessage({ type: 'bot', on });
   ow.crowd = (n: number) => worker.postMessage({ type: 'crowd', n });
   requestAnimationFrame(frame);

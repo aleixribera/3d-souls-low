@@ -1143,7 +1143,10 @@ async function openWorld(browser, url, result) {
       await page.evaluate(() => window.__ow.resetFrames());
       if (setup) await setup();
       await page.waitForTimeout(secs * 1000);
-      return owStats(await page.evaluate(() => window.__ow.frames.slice()));
+      const st = owStats(await page.evaluate(() => window.__ow.frames.slice()));
+      // the long frames, with what the page did around them (js and render ms of the frame before, an island building)
+      st.long = await page.evaluate(() => window.__ow.long.slice(0, 20));
+      return st;
     };
     // sailing: board at the start and hold forward (the camera faces the ship, the bow toward the islands)
     await page.waitForTimeout(1500);
@@ -1158,6 +1161,7 @@ async function openWorld(browser, url, result) {
     out.fight = await record(30, () => page.evaluate(() => { window.__ow.crowd(24); window.__ow.bot(true); }));
     out.fight.foes = await page.evaluate(() => window.__ow.foes);
     out.islandBuildMs = await page.evaluate(() => window.__ow.islandLoadMs);
+    out.longestSlice = +(await page.evaluate(() => window.__ow.longestSlice)).toFixed(1);
     result.errors.push(...P.errors);
     await P.context.close();
   }
@@ -1178,7 +1182,7 @@ function summary(r) {
     transitions: Object.fromEntries(Object.entries(r.transitions).map(([k, v]) => [k, v.after ? { build: v.buildMs, playable: v.playableMs, programs: v.programs, after: pick(v.after) } : v])),
     play: Object.fromEntries(Object.entries(r.play).map(([k, v]) => [k, pick(v)])),
     gauntlet: r.gauntlet && Object.fromEntries(Object.entries(r.gauntlet).map(([k, v]) => [k, v && v.frames ? { ...pick(v), frames: v.frames, p99: v.p99, over33: v.over33, over17: v.over17 } : v])),
-    ow: r.ow && { loads: r.ow.loads, islands: r.ow.islandBuildMs, sailing: r.ow.sailing, fight: r.ow.fight, pass: r.ow.pass },
+    ow: r.ow && { loads: r.ow.loads, islands: r.ow.islandBuildMs, longestSlice: r.ow.longestSlice, sailing: r.ow.sailing, fight: r.ow.fight, pass: r.ow.pass },
     display: r.display,
     visual: r.visual && { pass: r.visual.pass, shots: r.visual.shots.map(v => v.shot + ' ' + v.mean + '/' + v.worst + (v.pass ? '' : ' FAIL')) },
     errors: r.errors.length ? r.errors.slice(0, 5) : undefined,
