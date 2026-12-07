@@ -5,7 +5,7 @@
 // a level places it (Hushfall's harbour.pieceColors).
 // Rebuild: blender -b --factory-startup -P tools/blender/run_asset.py -- hf_hut --export; node tools/pack-baked.cjs hushfall-places
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
 const BAKED = require('./baked-data.cjs').bakedTable('hushfall-places');   // the packs the page fetches (assets/baked)
 const bytes = t => { const b = Buffer.from(t, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
@@ -31,9 +31,7 @@ assert.ok(lo[1] > -0.01, `it stands on its base (lowest y ${lo[1].toFixed(2)})`)
 const size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
 assert.ok(size[0] > 3 && size[0] < 7 && size[1] > 3 && size[1] < 6 && size[2] > 3 && size[2] < 6, `about a hut's size (${size.map(s => s.toFixed(1)).join(' x ')} m)`);
 // where it is placed, each slot has its colour (js/levels/hushfall.js harbour.pieceColors)
-const ctx = vm.createContext({ STORY_LEVELS: [], Math });
-for (const f of ['hushfall-foes.js', 'hushfall.js']) vm.runInContext(fs.readFileSync(path.join(root, 'src', 'game', 'levels', f), 'utf8').replace(/^const (\w+) =/m, 'var $1 ='), ctx);
-const H = vm.runInContext('STORY_LEVELS[0].harbour', ctx);
+const H = require('../src/game/levels/hushfall.js').HUSHFALL.harbour;
 assert.ok(H.pieces.some(p => p[0] === 'hf-hut'), 'Hushfall places huts');
 for (const n of names) assert.ok(Number.isInteger(H.pieceColors[n.split('__')[1]]), `Hushfall paints ${n}`);
 console.log(`hf-hut mesh: ${names.length} pieces, ${total} triangles, ${size.map(s => s.toFixed(1)).join(' x ')} m, faces outward; Hushfall places ${H.pieces.length}`);

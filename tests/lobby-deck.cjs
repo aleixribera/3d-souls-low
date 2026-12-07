@@ -5,13 +5,11 @@
 // (tests/suite-menus.js) builds the scene and counts its pieces.
 // node tests/lobby-deck.cjs
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-const ctx = {};
-vm.runInNewContext(read('src/game/data/menu-scenes.js') + '\n;globalThis.MENU_SCENES = MENU_SCENES;', ctx, { filename: 'menu-scenes.js' });
-const S = ctx.MENU_SCENES.deck;
+const S = require('../src/game/data/menu-scenes.js').MENU_SCENES.deck;   // the game's module itself
 assert.ok(S, 'the deck scene exists');
 
 // The ship's plank top, from its builder: planks are BoxGeometry(0.5, 0.05, …) translated up by 0.025 (js/props-world.js).
