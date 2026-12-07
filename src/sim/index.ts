@@ -6,3 +6,7 @@
 // the Boss Rush frame gets the page's (js/alone.js), the server passes it into each engine copy (server/engine.mjs),
 // and the old VM tests put it in their context (server/headless.cjs).
 export { MightMeter, type MightTuning, type MightGain } from './combat/might.ts';
+export { Hitbox, type Frame, type HitOwner, type HitBody, type BlowBox, type Anchor, type Seam, type SeamSpec } from './combat/hitbox.ts';
+export { makeStrike, type Strike, type StrikeAttack, type StrikeTuning } from './combat/strike.ts';
+export { counterOpen, bossCounterIn, strikeIn, dashOutlasts, type Blow, type CounterTuning } from './combat/counter.ts';
+export { flowPick, flowStarted, type ComboMove, type FlowState, type FlowTuning } from './combat/freeflow.ts';

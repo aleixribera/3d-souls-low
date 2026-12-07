@@ -1201,7 +1201,7 @@ class Enemy {
     if (hit.erupt) {   // every seam it opened erupts at once; none open, nothing happens
       const lines = this.erupting && this.erupting.length ? this.erupting : null;
       if (!lines) return null;
-      const hb = new late.Hitbox(this, box, { ...late.makeStrike(this.attack), ...(hit.damage ? { damage: hit.damage } : {}), rollOnly: true }, null, lines);   // fire: no guard holds it
+      const hb = new late.Hitbox(this, box, { ...late.makeStrike(this.attack), ...(hit.damage ? { damage: hit.damage } : {}), rollOnly: true }, null, lines, CONFIG.seams);   // fire: no guard holds it
       hb.payload.damage = this.blow(hb.payload.damage);
       hb.near.x = this.x; hb.near.y = this.y; hb.near.z = this.z;   // until it finds someone: at his feet (where its impact lands)
       return hb;

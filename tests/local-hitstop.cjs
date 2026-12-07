@@ -11,23 +11,11 @@ const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), PLAYER_DEF = g('PLAYER_DEF'), Enemy = g('Enemy'), ENEMY_BY_ID = g('ENEMY_BY_ID');
 const Hitbox = g('Hitbox'), makeStrike = g('makeStrike'), resolveCombat = g('resolveCombat');
 const dt = CONFIG.step;
-// The headless Vector3 is a bare stub (no copy); the camera's savePrev needs copy, as the browser's THREE.Vector3 has it.
 // The browser's input (keys, holds) is not loaded headless: a quiet source where no key is down and every press is idle.
-g('globalThis').input = new Proxy({}, { get: () => () => false });
-g('globalThis').gamepad = { move: { x: 0, y: 0 } };
+sim.inspect().late.input = new Proxy({}, { get: () => () => false });
+sim.inspect().late.gamepad = { move: { x: 0, y: 0 } };
 g('projectiles').update = () => {};   // the browser's flying shots: none in this test
-const V3 = g('THREE').Vector3.prototype;
-Object.assign(V3, {
-  copy(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; },
-  set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; },
-  clone() { return new (this.constructor)().copy(this); },
-  add(v) { this.x += v.x; this.y += v.y; this.z += v.z; return this; },
-  sub(v) { this.x -= v.x; this.y -= v.y; this.z -= v.z; return this; },
-  multiplyScalar(k) { this.x *= k; this.y *= k; this.z *= k; return this; },
-  lerp(v, k) { this.x += (v.x - this.x) * k; this.y += (v.y - this.y) * k; this.z += (v.z - this.z) * k; return this; },
-  length() { return Math.hypot(this.x, this.y, this.z); },
-  distanceTo(v) { return Math.hypot(this.x - v.x, this.y - v.y, this.z - v.z); },
-});
+globalThis.ArenaCamera ??= { updateCamera() {} };   // the view's camera (src/legacy): not part of this test
 const G = sim.inspect().Game;
 G.worldWaiting = false;   // the arena waits for the first move; this test steps the world itself
 // A solo player at the foe's side (the headless arena spawns none): the same Player a spawn makes.

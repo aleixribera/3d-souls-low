@@ -347,30 +347,9 @@ class Player {
   // The next strike of the combo (CONFIG.combo; each attack's `combo`): the moves its count has opened, the far ones when
   // the zip is long, never the one just thrown; every `finisherEvery` plain strikes a finisher comes in by itself, the
   // flashiest the count allows more often than not. Picked by the body's own seed, so the same play picks the same moves.
-  flowPick(dist) {
-    const C = CONFIG.combo, A = this.def.moveset.attacks, n = this.combo, far = dist > C.far;
-    const rnd = () => (this.flowSeed = (this.flowSeed * 16807) % 2147483647) / 2147483647;
-    if (this.flowSince >= C.finisherEvery) {
-      const fin = Object.values(A).filter(a => a.combo && a.combo.finisher && a.combo.from <= n && !this.flowLast.includes(a.id))
-        .sort((a, b) => b.combo.from - a.combo.from);
-      if (fin.length) return fin[fin.length > 1 && rnd() < 0.35 ? 1 : 0];
-    }
-    let pool = Object.values(A).filter(a => a.combo && !a.combo.finisher && a.combo.from <= n && (a.combo.reach === 'any' || a.combo.reach === (far ? 'far' : 'near')));
-    if (!pool.length) pool = Object.values(A).filter(a => a.combo && !a.combo.finisher && a.combo.from <= n);
-    const fresh = pool.filter(a => !this.flowLast.includes(a.id));
-    if (fresh.length) pool = fresh;
-    // the newest moves the count has opened come up a little more often, so a climbing combo shows them
-    let sum = 0; for (const a of pool) sum += 1 + a.combo.from / 4;
-    let r = rnd() * sum;
-    for (const a of pool) if ((r -= 1 + a.combo.from / 4) <= 0) return a;
-    return pool[pool.length - 1];
-  }
+  flowPick(dist) { return ArenaSim.flowPick(this, Object.values(this.def.moveset.attacks), CONFIG.combo, dist); }   // src/sim/combat/freeflow.ts
   // A strike the combo picked has started: it counts toward the next finisher (a finisher starts the count again).
-  flowStarted(a) {
-    if (!a.combo) return;
-    this.flowSince = a.combo.finisher ? 0 : this.flowSince + 1;
-    this.flowLast.unshift(a.id); if (this.flowLast.length > 2) this.flowLast.length = 2;
-  }
+  flowStarted(a) { ArenaSim.flowStarted(this, a); }
   // The foe the stun key's takedown goes to, with the combo ready (the zip's pick: the pushed direction, else the nearest),
   // or null. Never a foe already held, untouchable, or one no blow can hurt (a dummy).
   takedownTarget(mv, enemies) {

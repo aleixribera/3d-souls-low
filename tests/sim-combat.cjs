@@ -1,0 +1,99 @@
+'use strict';
+// The combat rules rebuilt into the typed core (src/sim/combat/): a blow's reach (hitbox.ts), what it carries
+// (strike.ts) and the counter's timing (counter.ts), checked headless. node tests/sim-combat.cjs
+const assert = require('node:assert/strict');
+
+(async () => {
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted } = await import('../src/sim/index.ts');
+
+  // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
+  const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
+  const body = (x, z, y = 0) => ({ x, y, z, radius: 0.5, height: 2, grounded: true });
+  const box = { fwd: 1.5, y: 1, w: 1, d: 2, h: 1.5 };
+  const hb = new Hitbox(owner, box, { damage: 10 });
+  assert.equal(hb.no, 4); assert.equal(hb.hitNo, 1);
+  assert.ok(hb.overlaps(body(0, 2)), 'a body in front is struck');
+  assert.ok(!hb.overlaps(body(0, -2)), 'a body behind is not');
+  assert.ok(!hb.overlaps(body(2, 1.5)), 'nor one off to the side past its radius');
+  assert.ok(!hb.overlaps(body(0, 2, 3)), 'nor one above the box');
+  owner.yaw = Math.PI / 2;
+  assert.ok(hb.overlaps(body(2, 0)), 'the box turns with its owner');
+  owner.yaw = 0;
+  const t = body(0, 2); hb.markHit(t);
+  assert.ok(!hb.overlaps(t), 'a blow lands once on each body');
+  assert.ok(!new Hitbox(owner, { ...box, ground: true }, null).overlaps({ ...body(0, 2), grounded: false }), 'a floor shockwave misses a body in the air');
+  const reel = { ...body(1.4, 2), reelOut: () => 0.5 };
+  assert.ok(!hb.overlaps(body(1.4, 2)) && hb.overlaps(reel), 'a reeling body is met further off');
+
+  // A ring grows from `from` to `to` over its time.
+  const ring = new Hitbox(owner, { fwd: 0, y: 1, w: 0, d: 0, h: 2, ring: { from: 1, to: 5, time: 1, width: 0.5 } }, null);
+  owner.stateTime = 0; assert.ok(ring.overlaps(body(0, 1.5)) && !ring.overlaps(body(0, 4.5)), 'the ring starts small');
+  owner.stateTime = 1; assert.ok(!ring.overlaps(body(0, 1.5)) && ring.overlaps(body(0, 4.5)), 'and ends wide');
+  owner.stateTime = 0;
+
+  // An anchored blow (an echo) stands where its owner was at the cut; with `home` it slides back to him.
+  const cut = { x: 10, y: 0, z: 0, yaw: 0 };
+  const echo = new Hitbox(owner, box, null, { cut, home: true, time: 1 });
+  assert.ok(echo.overlaps(body(10, 2)) && !echo.overlaps(body(0, 2)), 'an echo cuts where he stood');
+  owner.stateTime = 1; assert.ok(echo.overlaps(body(0, 2)), 'and comes home by the end of its time');
+  owner.stateTime = 0;
+
+  // Walls of fire along seams.
+  assert.throws(() => new Hitbox(owner, box, null, null, [{ x0: 0, z0: 0, x1: 1, z1: 0, y: 0 }]), /seams/, 'seams need their size');
+  const fire = new Hitbox(owner, box, null, null, [{ x0: -5, z0: 5, x1: 5, z1: 5, y: 0 }], { width: 1.4, height: 3 });
+  assert.ok(fire.overlaps(body(3, 5.6)) && !fire.overlaps(body(3, 7)), 'a seam burns along its line only');
+  assert.deepEqual(fire.center(), { x: 3, y: 1, z: 5 }, 'its contact is where the seam came nearest');
+
+  // --- Strikes.
+  const T = { hitstopBase: 0.05, hitstopScale: 0.002, hitstopMax: 0.16 };
+  const light = makeStrike({ id: 'light', damage: 20, poise: 10 }, T, 1.6);
+  assert.equal(light.light, true, 'a plain blow is light');
+  assert.ok(Math.abs(light.hitstop - 0.09) < 1e-9, 'hitstop from damage');
+  assert.equal(makeStrike({ id: 'big', damage: 500, poise: 1 }, T, 1.6).hitstop, 0.16, 'capped');
+  const counter = makeStrike({ id: 'counter', damage: 20, poise: 10, riposte: { damage: 2 } }, T, 1.6, true);
+  assert.equal(counter.damage, 40, 'a counter takes its riposte share');
+  assert.equal(counter.light, false, 'and holds the whole world');
+  assert.ok(Math.abs(counter.hitstop - 0.09 * 1.6) < 1e-9, 'for longer');
+  const heavy = makeStrike({ id: 'heavy', damage: 30, poise: 20, charge: { mul: 2, hitstopMul: 1.5 } }, T, 1.6, false, 0.5);
+  assert.equal(heavy.damage, 45, 'a half-charged heavy: half way to its multiplier');
+  assert.equal(heavy.light, false);
+
+  // --- The counter's window.
+  const P = { lead: 0.35, hold: 0.12, grace: 0.05 };
+  const foe = (state, stateTime, boss = false, rate = 1) => ({ state, stateTime, hitIndex: 0, attack: { hits: [{ startup: 1, active: 0.2 }] }, isBoss: () => boss, windupRate: () => rate });
+  assert.ok(counterOpen(foe('windup', 0), P), 'a foe: open from the wind-up\'s first frame');
+  assert.ok(counterOpen(foe('active', 0.1), P) && !counterOpen(foe('active', 0.13), P), 'until `hold` into the strike');
+  assert.ok(counterOpen(foe('active', 0.13), P, 1.2), 'Keen Eye stretches it');
+  assert.ok(!counterOpen(foe('recover', 0), P), 'never in recovery');
+  assert.ok(!counterOpen({ ...foe('windup', 0), attack: null }, P), 'nor with no attack');
+  assert.ok(!counterOpen(foe('windup', 0.5, true), P) && counterOpen(foe('windup', 0.7, true), P), 'a boss: only `lead` before the strike');
+  assert.ok(counterOpen(foe('windup', 0.5, true, 2), P), 'in real seconds: a fast wind-up opens it sooner on its own clock');
+  assert.ok(counterOpen(foe('active', 0.05, true), P) && !counterOpen(foe('active', 0.06, true), P), 'until `grace` in');
+  assert.equal(strikeIn(foe('windup', 0.25)), 0.75); assert.equal(strikeIn(foe('active', 0.1)), -0.1); assert.equal(strikeIn(foe('chase', 0)), null);
+  assert.equal(bossCounterIn(foe('windup', 0.5, true), P), null, 'a boss too early');
+  assert.ok(Math.abs(bossCounterIn(foe('windup', 0.5, true), P, 1, 0.2) - 0.5) < 1e-9, 'unless looking ahead');
+  assert.equal(bossCounterIn(foe('active', 0.1, true), P), null, 'and too late');
+
+  // --- A perfect dodge: the blow must be over within the i-frames, in whole steps.
+  const S = 1 / 60, striking = foe('active', 0);
+  assert.equal(dashOutlasts(striking, true, 0.25, S), true, 'i-frames longer than the blow');
+  assert.equal(dashOutlasts(striking, true, 0.1, S), false, 'shorter: no dodge');
+  assert.equal(dashOutlasts(striking, false, 0, S), true, 'a blow left behind (a bolt): dodged');
+
+  // --- Freeflow's picker: the same seed picks the same moves; never the last two; far moves when far; a finisher on time.
+  const MOVES = [
+    { id: 'a', combo: { from: 0, reach: 'near' } }, { id: 'b', combo: { from: 0, reach: 'near' } }, { id: 'c', combo: { from: 0, reach: 'any' } },
+    { id: 'lunge', combo: { from: 0, reach: 'far' } }, { id: 'late', combo: { from: 10, reach: 'any' } },
+    { id: 'fin1', combo: { from: 0, finisher: true } }, { id: 'fin2', combo: { from: 5, finisher: true } }, { id: 'plain' },
+  ];
+  const FT = { far: 3, finisherEvery: 4 };
+  const flow = () => ({ combo: 6, flowSeed: 420, flowSince: 0, flowLast: [] });
+  const run = (s, dist, n) => { const out = []; for (let i = 0; i < n; i++) { const m = flowPick(s, MOVES, FT, dist); flowStarted(s, m); out.push(m.id); } return out; };
+  const seq = run(flow(), 1, 20);
+  assert.deepEqual(run(flow(), 1, 20), seq, 'the same seed picks the same moves');
+  for (let i = 1; i < seq.length; i++) assert.notEqual(seq[i], seq[i - 1], 'never the move just thrown');
+  assert.ok(!seq.includes('late') && !seq.includes('plain') && !seq.includes('lunge'), 'only the moves the count has opened, near ones near');
+  for (let i = 0; i < seq.length; i++) assert.equal(seq[i].startsWith('fin'), i % 5 === 4, `a finisher every ${FT.finisherEvery} plain strikes (${seq.join(' ')})`);
+  assert.ok(run(flow(), 5, 3).includes('lunge'), 'a long zip opens the far moves');
+  console.log('sim-combat: hitbox reach, strikes, the counter window and the freeflow picker passed.');
+})().catch(e => { console.error(e); process.exit(1); });

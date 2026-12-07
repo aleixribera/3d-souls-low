@@ -1,11 +1,12 @@
 // Moved from js/combat.js by tools/migrate/to-modules.mjs.
-import { canParryHit, clamp, isInFront, lerp } from './helpers.js';
+import { canParryHit, clamp, isInFront } from './helpers.js';
 import { CONFIG } from './config.js';
 import { PLAYER_DEF } from './data/player.js';
 import { ES, PS } from './states.js';
 import { events } from './events.js';
 import { clampToWorld, gateBetween } from './character.js';
 import { late } from './late.js';
+import { Hitbox as SimHitbox, makeStrike as simStrike, counterOpen as simCounterOpen, bossCounterIn, strikeIn, dashOutlasts as simDashOutlasts } from '../sim/index.ts';
 // ============================================================================
 // 7. Hitbox helper
 // ============================================================================
@@ -14,17 +15,8 @@ import { late } from './late.js';
 // A riposte (after a deflect that opened the foe, or a perfect dodge's counter) is a counter: it cracks the foe's guard
 // (js/finisher.js).
 // An ability's bonus is added when it lands, by whoever owns the enemy (abilityStrike, js/abilities.js).
-function makeStrike(attack, riposte = false, charge = 0) {
-  const E = CONFIG.enemy, R = (riposte && attack.riposte) || {}, Ch = attack.charge;
-  const hitstop = attack.hitstop ?? clamp(E.hitstopBase + attack.damage * E.hitstopScale, 0, E.hitstopMax);
-  const mul = Ch ? lerp(1, Ch.mul, charge) : 1, hsMul = Ch ? lerp(1, Ch.hitstopMul, charge) : 1;
-  return {
-    attackId: attack.id, air: !!attack.air, riposte, rollOnly: !!attack.rollOnly, shove: !!attack.shove, charge,
-    damage: attack.damage * (R.damage || 1) * mul, poise: attack.poise * (R.poise || 1) * mul,
-    knock: attack.knock, destined: !!attack.destined, heavy: !!attack.heavy, stun: !!attack.stun,
-    hitstop: hitstop * (riposte ? CONFIG.parry.riposteHitstop : 1) * hsMul,
-    light: !riposte && !attack.heavy && !Ch && attack.feel !== 'heavy' && !(attack.combo && attack.combo.finisher),   // (pass 523) a light blow: its landing pauses only its pair (hitPause)
-  };
+function makeStrike(attack, riposte = false, charge = 0) {   // src/sim/combat/strike.ts
+  return simStrike(attack, CONFIG.enemy, CONFIG.parry.riposteHitstop, riposte, charge);
 }
 // (pass 523) A hit-pause. A light blow that lands in solo play pauses only its attacker and the body it struck, for at most
 // CONFIG.enemy.lightHitstop s; everything else (a heavy, a parry, a counter, a finisher, a blocked blow, a boss's team, online)
@@ -44,67 +36,7 @@ function localPause(b, dt) {
   b.localHit = Math.max(0, b.localHit - dt);
   return true;
 }
-// An oriented box in the owner's frame, tested against a target's upright body cylinder.
-// `anchor` (a hit's `echo`, Enemy.makeHitbox): { cut, home, time } places the box where the owner stood and faced at `cut`
-// instead of where it is now; with `home` it slides from there back to the owner over `time` s of the strike.
-// A `bolt` anchor (pass 48) is the same, a spot the storm strikes (Enemy.noteBolt).
-// `lines` (a hit's `erupt`, Enemy.makeHitbox): the floor's open seams [{ x0, z0, x1, z1, y }], each a wall of fire
-// CONFIG.seams.width wide and `height` tall along it, instead of the box.
-class Hitbox {
-  constructor(owner, box, payload, anchor = null, lines = null, lineSpec = null) {
-    this.owner = owner; this.box = box; this.payload = payload; this.hit = new Set(); this.anchor = anchor; this.lines = lines; this.lineSpec = lineSpec;
-    this.weighed = null; this.dodged = false;   // the dash it was last weighed against (Player.dashNo), and whether it was dodged (resolveCombat)
-    this.no = owner.attackNo; this.hitNo = owner.hitIndex;   // the blow it was made for (online, attackNo is the server's serial: js/net-view.js)
-    this.x = 0; this.y = 0; this.z = 0; this.yaw = 0; this.near = { x: 0, y: 0, z: 0 };
-  }
-  // The frame the box sits in this step (no allocation: it is read on every step).
-  place() {
-    const o = this.owner, A = this.anchor;
-    if (!A) { this.x = o.x; this.y = o.y; this.z = o.z; this.yaw = o.yaw; return this; }
-    const k = A.home ? clamp(o.stateTime / Math.max(0.01, A.time), 0, 1) : 0;
-    this.x = lerp(A.cut.x, o.x, k); this.y = lerp(A.cut.y, o.y, k); this.z = lerp(A.cut.z, o.z, k); this.yaw = A.cut.yaw;
-    return this;
-  }
-  center() {
-    if (this.lines) return this.near;   // where the last seam it was tested against came nearest
-    const f = this.place(), b = this.box;
-    return { x: f.x + Math.sin(f.yaw) * b.fwd, y: f.y + b.y, z: f.z + Math.cos(f.yaw) * b.fwd };
-  }
-  // `extra` (m): how much further off the target's body is kept than its radius says (a riot's foe on a foe, js/riot.js reach).
-  overlaps(target, extra = 0) {
-    if (this.hit.has(target)) return false;
-    if (this.box.ground && !target.grounded) return false;   // a shockwave along the floor (`ground`): anyone in the air is clear of it
-    if (this.lines) return this.overlapsSeams(target, extra);
-    const o = this.place(), b = this.box, s = Math.sin(o.yaw), c = Math.cos(o.yaw);
-    const dx = target.x - o.x, dz = target.z - o.z;
-    const lz = dx * s + dz * c - b.fwd, lx = dz * s - dx * c;
-    if (b.ring) {   // an expanding ring round the box's centre: from `from` to `to` m over `time` s of the strike, `width` m thick
-      const R = b.ring, r = lerp(R.from, R.to, clamp(this.owner.stateTime / R.time, 0, 1));
-      if (Math.abs(Math.hypot(lx, lz) - r) > R.width / 2 + target.radius + extra) return false;
-    } else if (b.round) {   // a round burst (pass 93): a disc `w` m across round the box's centre
-      if (Math.hypot(lx, lz) > b.w / 2 + target.radius + extra) return false;
-    } else {
-      // (pass 397) a parried foe's reel (`reel`, Enemy.reelOut) keeps bodies that much further off: its figure is hit there
-      const ex = lx - clamp(lx, -b.w / 2, b.w / 2), ez = lz - clamp(lz, -b.d / 2, b.d / 2), tr = target.radius + (target.reelOut ? target.reelOut() : 0) + extra;
-      if (ex * ex + ez * ez > tr * tr) return false;
-    }
-    const y0 = o.y + b.y - b.h / 2, y1 = o.y + b.y + b.h / 2;
-    return y1 > target.y && y0 < target.y + target.height;
-  }
-  // Any open seam or prism beam whose volume holds the target's body: within half its width of the line, above its floor.
-  overlapsSeams(target, extra = 0) {
-    const S = this.lineSpec || CONFIG.seams, reach = S.width / 2 + target.radius + extra;
-    for (const L of this.lines) {
-      const ax = L.x1 - L.x0, az = L.z1 - L.z0, len2 = ax * ax + az * az || 1;
-      const t = clamp(((target.x - L.x0) * ax + (target.z - L.z0) * az) / len2, 0, 1), px = L.x0 + ax * t, pz = L.z0 + az * t;
-      if (Math.hypot(target.x - px, target.z - pz) > reach || target.y > L.y + S.height || target.y + target.height < L.y - 0.3) continue;
-      this.near.x = px; this.near.y = L.y + 1; this.near.z = pz;
-      return true;
-    }
-    return false;
-  }
-  markHit(target) { this.hit.add(target); }
-}
+// The Hitbox is src/sim/combat/hitbox.ts (SimHitbox): an oriented box, a ring, a burst, or walls of fire along seams.
 
 // ============================================================================
 // 8. resolveCombat
@@ -115,11 +47,7 @@ class Hitbox {
 // foe that is no boss from the wind-up's first frame until `hold` s into its strike; a boss from `lead` s before
 // the strike (real seconds: a fast boss's wind-up clock runs quicker) until `grace` s into it. `wide`: Keen Eye.
 function counterOpen(e, wide = 1) {
-  if (!e.attack || !canParryHit(e.attack, e.hitIndex)) return false;
-  const P = CONFIG.parry;
-  if (!e.isBoss()) return e.state === ES.WINDUP || e.state === ES.ACTIVE && e.stateTime < P.hold * wide;
-  if (e.state === ES.WINDUP) return (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate() <= P.lead * wide;
-  return e.state === ES.ACTIVE && e.stateTime <= P.grace * wide;
+  return !!e.attack && canParryHit(e.attack, e.hitIndex) && simCounterOpen(e, CONFIG.parry, wide);   // src/sim/combat/counter.ts
 }
 const counterWide = p => 1 + (p && p.kit && p.kit.mods && p.kit.mods.parryWindow || 0);   // Keen Eye widens both edges
 
@@ -127,7 +55,6 @@ const counterWide = p => 1 + (p && p.kit && p.kit.mods && p.kit.mods.parryWindow
 // it now, allowing `extra` s of look-ahead; null if the strike is not parryable from here.
 function parryTiming(p, e, extra) {
   const P = CONFIG.parry, wide = counterWide(p);
-  let rem;
   if (!canParryHit(e.attack, e.hitIndex)) return null;   // roll-only, bolts, `noParry` (blockable), a gilt echo or a wall of fire: cannot be parried
   // (pass 408, freeflow) a foe that is no boss: a tapped counter turns his blue sign any time it shows, from any side,
   // in reach. (pass 453) A boss the same while his blue glow shows, in front and in his blow's reach. Iron Stance's and
@@ -135,14 +62,12 @@ function parryTiming(p, e, extra) {
   if (!e.isBoss()) {
     if (gateBetween(p, e) || Math.hypot(e.x - p.x, e.z - p.z) - e.radius > P.counterRange) return null;
     if (!counterOpen(e, wide)) return null;
-    return e.state === ES.WINDUP ? (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate() : -e.stateTime;
+    return strikeIn(e);
   }
   // In real seconds: a fast boss's wind-up clock runs quicker (Enemy.windupRate), and the lead must not shrink with it
   // (pass 203, PLAN R2: it fell to 0.078 s at fight 40).
-  if (e.state === ES.WINDUP) rem = (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate();
-  else if (e.state === ES.ACTIVE) rem = -e.stateTime;
-  else return null;
-  if (rem > P.lead * wide + extra || rem < -P.grace * wide) return null;
+  const rem = bossCounterIn(e, P, wide, extra);
+  if (rem === null) return null;
   if (!(p.perk && p.perk.oath > 0) && !isInFront(p, e.x, e.z) || gateBetween(p, e)) return null;   // same front rule as blocking (Oath Guard turns blows from any side)
   // Its reach either way (pass 133: a kick behind, `fwd` below 0, is parried from behind).
   const b = e.attack.box;
@@ -170,12 +95,7 @@ const canDeflectNow = p => p.alive() && (p.deflect > 0 && (p.state === PS.BLOCK 
 // i-frames (sim time on both sides; hitstop and slow motion pause both). Else nothing is cued: the blow lands when the
 // i-frames run out, or misses plainly if the dash carries out of its reach first.
 function dashOutlasts(p, hb) {
-  const e = hb.owner, h = e.hitbox === hb && e.state === ES.ACTIVE && e.attack ? e.attack.hits[e.hitIndex] : null;
-  if (!h) return true;   // a blow of no known length: as before, dodged
-  // Counted in whole steps, as both live: the blow is out on the next `more` steps (while stateTime < active), and the
-  // dash must still be untouchable on the last of them.
-  const S = CONFIG.step, more = Math.max(0, Math.ceil((h.active - e.stateTime) / S - 1e-6) - 1);
-  return p.iFramesLeft() - more * S > 1e-6;
+  return simDashOutlasts(hb.owner, hb.owner.hitbox === hb, p.iFramesLeft(), CONFIG.step);   // src/sim/combat/counter.ts
 }
 // The dodge counts: the blow is marked as having missed this player, so it can never land on them afterwards (what the
 // cue promised holds, even past the i-frames), and the next blow within CONFIG.player.counterTime s is a counter (a
@@ -404,5 +324,5 @@ function separateBodies(p, enemies) {
   }
 }
 
-late.register({ get makeStrike() { return makeStrike; }, set makeStrike(v) { makeStrike = v; }, get hitPause() { return hitPause; }, set hitPause(v) { hitPause = v; }, get localPause() { return localPause; }, set localPause(v) { localPause = v; }, get Hitbox() { return Hitbox; }, get counterOpen() { return counterOpen; }, set counterOpen(v) { counterOpen = v; }, get counterWide() { return counterWide; }, get parryTiming() { return parryTiming; }, set parryTiming(v) { parryTiming = v; }, get counterTarget() { return counterTarget; }, set counterTarget(v) { counterTarget = v; }, get blowKey() { return blowKey; }, get STANCE_STATES() { return STANCE_STATES; }, get canDeflectNow() { return canDeflectNow; }, get dashOutlasts() { return dashOutlasts; }, set dashOutlasts(v) { dashOutlasts = v; }, get perfectDodge() { return perfectDodge; }, set perfectDodge(v) { perfectDodge = v; }, get blowLanded() { return blowLanded; }, set blowLanded(v) { blowLanded = v; }, get deflectBlow() { return deflectBlow; }, set deflectBlow(v) { deflectBlow = v; }, get resolveCombat() { return resolveCombat; }, set resolveCombat(v) { resolveCombat = v; }, get isAreaHitbox() { return isAreaHitbox; }, set isAreaHitbox(v) { isAreaHitbox = v; }, get applyEnemyStrike() { return applyEnemyStrike; }, set applyEnemyStrike(v) { applyEnemyStrike = v; }, get resolveTeamCombat() { return resolveTeamCombat; }, set resolveTeamCombat(v) { resolveTeamCombat = v; }, get OFF_BALANCE() { return OFF_BALANCE; }, get aheadInto() { return aheadInto; }, set aheadInto(v) { aheadInto = v; }, get blowLean() { return blowLean; }, set blowLean(v) { blowLean = v; }, get separatePair() { return separatePair; }, set separatePair(v) { separatePair = v; }, get separateBodies() { return separateBodies; }, set separateBodies(v) { separateBodies = v; } });
-export { makeStrike, hitPause, localPause, Hitbox, counterOpen, counterWide, parryTiming, counterTarget, blowKey, STANCE_STATES, canDeflectNow, dashOutlasts, perfectDodge, blowLanded, deflectBlow, resolveCombat, isAreaHitbox, applyEnemyStrike, resolveTeamCombat, OFF_BALANCE, aheadInto, blowLean, separatePair, separateBodies };
+late.register({ get makeStrike() { return makeStrike; }, set makeStrike(v) { makeStrike = v; }, get hitPause() { return hitPause; }, set hitPause(v) { hitPause = v; }, get localPause() { return localPause; }, set localPause(v) { localPause = v; }, get Hitbox() { return SimHitbox; }, get counterOpen() { return counterOpen; }, set counterOpen(v) { counterOpen = v; }, get counterWide() { return counterWide; }, get parryTiming() { return parryTiming; }, set parryTiming(v) { parryTiming = v; }, get counterTarget() { return counterTarget; }, set counterTarget(v) { counterTarget = v; }, get blowKey() { return blowKey; }, get STANCE_STATES() { return STANCE_STATES; }, get canDeflectNow() { return canDeflectNow; }, get dashOutlasts() { return dashOutlasts; }, set dashOutlasts(v) { dashOutlasts = v; }, get perfectDodge() { return perfectDodge; }, set perfectDodge(v) { perfectDodge = v; }, get blowLanded() { return blowLanded; }, set blowLanded(v) { blowLanded = v; }, get deflectBlow() { return deflectBlow; }, set deflectBlow(v) { deflectBlow = v; }, get resolveCombat() { return resolveCombat; }, set resolveCombat(v) { resolveCombat = v; }, get isAreaHitbox() { return isAreaHitbox; }, set isAreaHitbox(v) { isAreaHitbox = v; }, get applyEnemyStrike() { return applyEnemyStrike; }, set applyEnemyStrike(v) { applyEnemyStrike = v; }, get resolveTeamCombat() { return resolveTeamCombat; }, set resolveTeamCombat(v) { resolveTeamCombat = v; }, get OFF_BALANCE() { return OFF_BALANCE; }, get aheadInto() { return aheadInto; }, set aheadInto(v) { aheadInto = v; }, get blowLean() { return blowLean; }, set blowLean(v) { blowLean = v; }, get separatePair() { return separatePair; }, set separatePair(v) { separatePair = v; }, get separateBodies() { return separateBodies; }, set separateBodies(v) { separateBodies = v; } });
+export { makeStrike, hitPause, localPause, SimHitbox as Hitbox, counterOpen, counterWide, parryTiming, counterTarget, blowKey, STANCE_STATES, canDeflectNow, dashOutlasts, perfectDodge, blowLanded, deflectBlow, resolveCombat, isAreaHitbox, applyEnemyStrike, resolveTeamCombat, OFF_BALANCE, aheadInto, blowLean, separatePair, separateBodies };
