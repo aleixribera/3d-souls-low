@@ -23,6 +23,8 @@ export interface CameraFrame {
   fighting: readonly CamBody[];
   /** The foe to keep whole and in view (a boss, a lock); usually one of `fighting`. */
   focus: CamBody | null;
+  /** The focus is a lock: the view also turns to look past the player at it. */
+  lockOn?: boolean;
   /** Share (0..1) of the segment from (x,y,z) along (ox,oy,oz) that is clear of the level. */
   boomFit(x: number, y: number, z: number, ox: number, oy: number, oz: number): number;
   /** Screen width over height. */
@@ -52,6 +54,9 @@ export const CAMERA_TUNING = {
   crowdCentre: 0.2,    // share of the way the aim moves toward the crowd's middle
   edge: 0.82,          // share of the half frame a foe may stand out to before the view turns for it
   frameTurn: 0.9,      // rad/s the view turns at most to bring a foe back in
+  lockAfter: 0.3,      // s after a look by hand before a lock turns the view again
+  lockRate: 3,         // 1/s: how fast a lock closes the angle
+  lockMax: 3,          // rad/s at most
   followStart: 0.6,    // s a run eases its follow in over (a tap barely turns the view)
   holdRate: 3,         // 1/s: how fast it closes on a held point (the way on, a sight)
   holdMax: 2.6,        // rad/s at most
@@ -69,6 +74,8 @@ export const CAMERA_TUNING = {
   minBoom: 0.55,       // share of the boom it never folds under
   crane: 0.9,          // rad the camera may crane up over an obstacle
   maxDown: 0.72,       // rad the view may look down at most (craned, in a crowd): past it the boom shortens instead
+  probeAhead: 0.35,    // s of the turn under way the boom looks ahead along, for walls it is about to meet
+  probeSide: 0.12,     // rad either side it also looks
   nearest: 0.4,        // m the camera keeps from the aim even pressed into a corner (inside the player's head is never wanted)
   // springs (rad/s natural frequency: higher is stiffer)
   aimOmega: 7,
@@ -105,7 +112,7 @@ export class CameraRig {
   private readonly turnS = new Spring();
   private readonly lookUpS = new Spring();
   private readonly v = { x: 0, y: 0, z: 0 };
-  private still = 0; private runT = 0; private followDir = 0;
+  private still = 0; private lastYaw = 0; private runT = 0; private followDir = 0;
   private ground = NaN;
   private readonly shot: CameraShot = { x: 0, y: 0, z: 0, lx: 0, ly: 0, lz: 0, fov: 60, yaw: 0 };
 
@@ -183,7 +190,11 @@ export class CameraRig {
     this.still = snap || speed > 0.5 || !p.grounded || f.sinceHand < T.followAfter ? 0 : this.still + dt;
     this.runT = speed > 0.5 && !snap ? this.runT + dt : 0;
     let turn = 0, omega = T.turnOmega;
-    if (!snap && (f.sinceHand > T.followAfter || (f.hold && f.sinceHand > 0))) {
+    if (snap && f.lockOn && f.focus && p.alive) yaw = Math.atan2(f.focus.x - p.x, f.focus.z - p.z);   // a cut onto a lock: behind him, facing it
+    else if (!snap && f.lockOn && f.focus && p.alive && f.sinceHand > T.lockAfter) {
+      // a lock: the view comes round behind the player, looking past them at the foe
+      turn = clamp(angDiff(Math.atan2(f.focus.x - p.x, f.focus.z - p.z), yaw) * T.lockRate, -T.lockMax, T.lockMax); omega = T.settleOmega;
+    } else if (!snap && (f.sinceHand > T.followAfter || (f.hold && f.sinceHand > 0))) {
       const extra = f.focus && !f.fighting.includes(f.focus) ? f.focus : null;
       if ((f.fighting.length || extra) && p.alive) {
         let lo = Infinity, hi = -Infinity;
@@ -223,7 +234,8 @@ export class CameraRig {
     const pitch = Math.min(downCap, basePitch + raise) - lookUp;
 
     // Against the level: the boom shortens down to minBoom of its length; past that, the camera cranes up over it.
-    const v = this.v, dir = (pt: number) => { v.x = -Math.sin(yaw) * Math.cos(pt); v.y = Math.sin(pt); v.z = -Math.cos(yaw) * Math.cos(pt); return v; };   // one scratch: no allocation a frame
+    const v = this.v, dirAt = (yw: number, pt: number) => { v.x = -Math.sin(yw) * Math.cos(pt); v.y = Math.sin(pt); v.z = -Math.cos(yw) * Math.cos(pt); return v; };   // one scratch: no allocation a frame
+    const dir = (pt: number) => dirAt(yaw, pt);
     let crane = 0, fit = 1;
     {
       const d0 = dir(pitch);
@@ -244,9 +256,21 @@ export class CameraRig {
     const craneNow = this.craneS.to(crane, T.boomInOmega * 0.5, dt, snap);
     // The level is a hard limit: the boom eases out, but never stands past what the level allows (inside a wall);
     // a wall closing in cuts it at once, and it eases back out from there.
-    const room = Math.max(T.nearest, len * clamp(fit, 0, 1));
+    // Looking ahead: where the boom will swing to (the turn under way, and a little to either side), so a wall the
+    // swing is about to meet pulls the boom in smoothly beforehand instead of cutting it when it arrives.
+    let ahead = fit;
+    {
+      const turning = this.turnS.x + (f.sinceHand === 0 ? (yaw - this.lastYaw) / Math.max(dt, 1e-3) : 0), pc = pitch + craneNow;
+      const probe = (off: number) => { const d1 = dirAt(yaw + off, pc); ahead = Math.min(ahead, f.boomFit(lx, ly, lz, d1.x * len, d1.y * len, d1.z * len)); };
+      probe(T.probeSide); probe(-T.probeSide);
+      // along the sweep the turn will make, at a few points (a wall's edge between two of them is still caught)
+      if (Math.abs(turning) > 1e-3) for (let i = 1; i <= 4; i++) probe(turning * T.probeAhead * i / 4);
+    }
+    this.lastYaw = yaw;
+    const room = Math.max(T.nearest, len * clamp(fit, 0, 1)), soon = Math.max(T.nearest, len * clamp(ahead, 0, 1));
     const prev = this.boom.ready ? this.boom.x : room;
-    let boomLen = this.boom.to(room, room < prev ? T.boomInOmega : T.boomOutOmega, dt, snap);
+    const goal = Math.min(room, soon);
+    let boomLen = this.boom.to(goal, goal < prev ? T.boomInOmega : T.boomOutOmega, dt, snap);
     if (boomLen > room) { boomLen = this.boom.x = room; this.boom.vel = Math.min(0, this.boom.vel); }
     const d = dir(pitch + craneNow);
     const fov = this.fovS.to(T.fov + 4 * clamp(pull / T.maxPull, 0, 1), T.fovOmega, dt, snap);

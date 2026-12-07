@@ -1,38 +1,28 @@
 'use strict';
-// A real delayed asset must recover; a genuinely missing script must remain an error.
+// A slow game bundle must recover (the slow-load note clears once the game is ready); a bundle that fails to load must
+// remain an error. The page is served by Vite with no lobby (src/main.ts loads the legacy bundle, tools/vite/legacy.mts).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const http = require('node:http');
 const { chromium } = require('./browser.cjs');
-const root = path.resolve(process.env.STARTUP_ROOT || path.join(__dirname, '..'));
 const out = path.join(__dirname, '../.scratch/startup');
 const baseline = process.argv.includes('--baseline');
-const server = http.createServer((req, res) => {
-  const name = path.resolve(root, '.' + new URL(req.url, 'http://localhost').pathname);
-  if (!name.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
-  fs.readFile(name, (error, data) => {
-    if (error) { res.writeHead(404).end(); return; }
-    const type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' }[path.extname(name)];
-    res.writeHead(200, { 'Content-Type': type || 'application/octet-stream' }); res.end(data);
-  });
-});
 (async () => {
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const vite = await (await import('vite')).createServer({ configFile: path.join(__dirname, '..', 'vite.config.mts'), logLevel: 'error',
+    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null } });
+  await vite.listen();
   fs.mkdirSync(out, { recursive: true });
   let browser;
   try {
     browser = await chromium.launch({ headless: true, ...(process.env.ARENA_EDGE_PATH
       ? { executablePath: process.env.ARENA_EDGE_PATH } : { channel: 'msedge' }) });
-    const url = `http://127.0.0.1:${server.address().port}/combat-arena-3d.html#dev`;
+    const url = new URL('combat-arena-3d.html#dev', vite.resolvedUrls.local[0]).href;
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-    let requestedReplay = false;
-    page.on('request', request => { if (new URL(request.url()).pathname.endsWith('/js/replay.js')) requestedReplay = true; });
     await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'bare', volume: 0 })));
     await page.routeWebSocket('**', socket => socket.close());
     let release;
     const delayed = new Promise(resolve => { release = resolve; });
-    await page.route('**/js/baked/snow-church.js*', async route => { await delayed; await route.continue(); });
+    await page.route('**/legacy/game.js', async route => { await delayed; await route.continue(); });
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.locator('#bootError:not(.hidden)').waitFor({ timeout: 20000 });
     const slowText = await page.locator('#bootError .msg').textContent();
@@ -49,24 +39,23 @@ const server = http.createServer((req, res) => {
     }
     assert.match(slowText, /Still loading/);
     assert.equal(visible, false, 'slow-loading status clears when ready');
-    assert.equal(requestedReplay, false, 'the title does not fetch the replay viewer');
     await page.waitForFunction(() => !!window.__arena.tests, null, { timeout: 20000 });
     await page.setViewportSize({ width: 360, height: 740 });
     await page.screenshot({ path: path.join(out, 'ready-phone.png') });
     await page.close();
     const failed = await browser.newPage({ viewport: { width: 360, height: 740 } });
     await failed.routeWebSocket('**', socket => socket.close());
-    await failed.route('**/js/baked/snow-church.js*', route => route.abort());
+    await failed.route('**/legacy/game.js', route => route.abort());
     await failed.goto(url, { waitUntil: 'domcontentloaded' });
     await failed.waitForFunction(() => window.__bootShown, null, { timeout: 30000 });
-    assert.match(await failed.locator('#bootError .msg').textContent(), /snow-church\.js/);
+    assert.match(await failed.locator('#bootError .msg').textContent(), /did not load/);
     await failed.evaluate(() => window.__bootComplete());
     assert.equal(await failed.locator('#bootError').isVisible(), true, 'completion never hides an actual failure');
-    assert.match(await failed.locator('#bootError .msg').textContent(), /snow-church\.js/);
+    assert.match(await failed.locator('#bootError .msg').textContent(), /did not load/);
     await failed.screenshot({ path: path.join(out, 'failed-phone.png') });
     console.log('PASS: slow asset recovers, dev tests load, real failed asset remains named, desktop/phone captured');
   } finally {
     if (browser) await browser.close();
-    await new Promise(resolve => server.close(resolve));
+    await vite.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

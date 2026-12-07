@@ -79,7 +79,7 @@ export function updateCamera(g: LegacyView, dt: number, snap: boolean): void {
     player: { x: p.x, y: p.y, z: p.z, vx: p.vx, vz: p.vz, grounded: p.grounded, alive: p.alive(), radius: p.radius, height: p.height, facing: p.yaw },
     hold,
     yaw: c.yaw, pitch: Math.atan(Z.heightRatio + c.pitch), sinceHand, fighting,
-    focus,
+    focus, lockOn: !!(g.lock && g.lock.alive()),
     boomFit: (x, y, z, ox, oy, oz) => boomFit(g, x, y, z, ox, oy, oz),
   };
   const s = rig.update(frame);

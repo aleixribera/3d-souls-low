@@ -2745,6 +2745,12 @@
     for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); turned = Math.max(turned, Math.abs(c.yaw - y0)); }
     expect.below(turned, 1e-6, `it does not swing off him (${turned.toFixed(3)} rad at most)`);
   });
+  // The states a training dummy goes through, step by step, for `seconds` with the player standing still.
+  const cadence = (kind, seconds) => {
+    trainingAt(kind); const e = Game.enemies[0], out = [];
+    for (let i = 0; i < seconds / STEP; i++) { sim.step(); out.push(e.state); }
+    return out.join();
+  };
   test('training: the dodge dummy swings exactly like the sparring dummy, but roll-only; a block or a parry does not answer it', () => {
     expect.ok(cadence('dodge', 12) === cadence('sparring', 12), 'the same rest, wind-up, strike and recovery, step for step');
     let p = trainingAt('dodge');
