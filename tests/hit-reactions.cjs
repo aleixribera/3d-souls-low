@@ -1,5 +1,5 @@
 'use strict';
-// Hit reactions by the blow's weight (pass 312b, CONFIG.enemy.react; docs/combat-rework.md): a light blow flinches a
+// Hit reactions by the blow's weight (pass 312b, CONFIG.enemy.react; docs/combat-freeflow.md "Kept from the Souls rework"): a light blow flinches a
 // foe for its flinchTime where it stands; a heavy-tier blow that leaves its poise whole reels it heavyFlinch x as long
 // and drives it further back. Runs the shared simulation, so online play gets the same.
 require('./low-priority.cjs');

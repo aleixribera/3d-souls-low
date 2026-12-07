@@ -57,10 +57,10 @@ const BIND_SLOTS = [
   { id: 'up', name: 'Move forward', actions: ['up'] }, { id: 'down', name: 'Move back', actions: ['down'] },
   { id: 'left', name: 'Move left', actions: ['left'] }, { id: 'right', name: 'Move right', actions: ['right'] },
   { id: 'light', name: 'Attack', actions: ['attack'] },
-  { id: 'block', name: 'Counter', actions: ['counter'], desc: 'Tap as a blue blow lands.' },
+  { id: 'block', name: 'Counter', actions: ['counter'], desc: 'Tap while a blue sign shows.' },
   { id: 'roll', name: 'Dodge', actions: ['dodge'], desc: 'Toward a foe, vault over him.' }, { id: 'jump', name: 'Jump', actions: ['jump'] },
-  { id: 'stun', name: 'Stun', actions: ['stun'], desc: 'With a high combo, the takedown.' },
-  { id: 'interact', name: 'Interact', actions: ['interact'], desc: 'Light a lantern, talk, read.' },
+  { id: 'stun', name: 'Stun', actions: ['stun'], desc: 'Dazes a foe; with a high combo, the takedown.' },
+  { id: 'interact', name: 'Interact', actions: ['interact'], desc: 'Talk, read.' },
   { id: 'ability1', name: 'Ability 1', actions: ['ability1'] }, { id: 'ability2', name: 'Ability 2', actions: ['ability2'] },
   { id: 'ability3', name: 'Ability 3', actions: ['ability3'] }, { id: 'ability4', name: 'Ability 4', actions: ['ability4'] },
   { id: 'recenter', name: 'Camera behind', actions: ['recenter'], alt: ['KeyH', 'Digit8'] },   // (`alt`: the key it takes when a player's saved keys already hold its own)
@@ -135,13 +135,16 @@ function keyLabel(code) {
 // click in play (keys where the mouse has none), keys otherwise.
 const usingPad = () => input.device === 'pad';
 const usingMouse = () => input.device === 'mouse';
-const mouseCode = action => ACTIONS[action].find(c => c.startsWith('Mouse'));
+// (pass 453, Batman parity; Aleix: "Don't teach middle mouse, teach E") The middle button works, untaught: a prompt or the
+// help panel shows the left and right buttons only, and the key where an action has neither.
+const TAUGHT_MOUSE = new Set(['Mouse0', 'Mouse2']);
+const mouseCode = action => ACTIONS[action].find(c => TAUGHT_MOUSE.has(c));
 // extraMouse: a mouse input bound outside ACTIONS (the wheel), shown after the key.
 function bindLabel(action, extraMouse) {
   const codes = ACTIONS[action];
   const pad = codes.filter(isPadCode);
   if (usingPad() && pad.length) return `[ ${pad.map(keyLabel).join(' / ')} ]`;
-  const key = codes.find(isKeyCode), mouse = codes.find(c => c.startsWith('Mouse'));
+  const key = codes.find(isKeyCode), mouse = codes.find(c => TAUGHT_MOUSE.has(c));
   const parts = key ? [keyLabel(key)] : [];
   if (mouse) parts.push(keyLabel(mouse)); else if (extraMouse) parts.push(extraMouse);
   return `[ ${parts.join(' / ')} ]`;
@@ -175,10 +178,10 @@ function controlRows(online) {
   return [
     ['Move', moveLabel(), ''], ['Camera', cameraLabel(), pad || usingMouse() ? 'rest it and the camera turns itself' : KEYBOARD_CAMERA],
     ['Camera behind', keyBind('recenter'), ''],
-    ['Attack', keyBind('attack'), 'zips into the foe you push toward'], ['Counter', keyBind('counter'), 'tap as a blue blow lands'],
+    ['Attack', keyBind('attack'), 'zips into the foe you push toward'], ['Counter', keyBind('counter'), 'tap while a blue sign shows'],
     ['Dodge', keyBind('dodge'), 'red blows; toward a foe, vault over him'], ['Jump', keyBind('jump'), ''],
-    ['Stun', keyBind('stun'), 'with a high combo, the takedown'],
-    ['Abilities', abilityLabel(), ''], ['Interact', keyBind('interact'), 'light a lantern, talk, read'],
+    ['Stun', keyBind('stun'), 'dazes a foe; with a high combo, the takedown'],
+    ['Abilities', abilityLabel(), ''], ['Interact', keyBind('interact'), 'talk, read'],
     online ? ['Lobby', systemLabel('restart'), ''] : ['Restart', systemLabel('restart'), 'twice'],
     [online ? 'Game menu' : 'Pause', systemLabel('pause'), ''],
     ...(pad ? [] : [['Help', `[ ${keyLabel(SYSTEM_KEYS.help)} ]`, '']]),   // F1 has no pad button
@@ -233,7 +236,11 @@ const input = {
   },
   // During a hit-pause the buffer clock stops: pending presses age by the frozen time, so none expire.
   hold(dt) { for (const [c, t] of this.pressed) this.pressed.set(c, t + dt); },
-  clear() { this.held.clear(); this.pressed.clear(); },
+  // Drops every press waiting in the buffer, so nothing made before a scene, a menu or a pause acts after it. A key still
+  // held stays held (Aleix, 2026-12-05: "Maintaining a movement key, showing the cutscene, then resuming, the key should
+  // still move the character"): its keyup arrives whatever is on screen. `all` lets go of the held keys too, for when
+  // their keyups can be lost (the page lost focus).
+  clear(all = false) { if (all) this.held.clear(); this.pressed.clear(); },
 };
 
 // Persistent options (pause menu). Stored per browser; failures fall back to defaults.

@@ -1200,7 +1200,7 @@ const multiplayer = (() => {
     if (!s || !['x', 'y', 'z', 'yaw', 'hp'].every(key => ArenaNet.finite(s[key]))) return;
     const p = Game.player;
     for (const key of ['x', 'y', 'z', 'yaw']) p[key] = s[key];
-    p.dive = null; p.diveGrace = 0; p.rewind = null;   // no flight or glide carried over the reconnect
+    p.dive = null; p.diveGrace = 0; p.rewind = null; p.climb = null;   // no flight or glide carried over the reconnect
     p.hp = clamp(s.hp, 0, p.maxHp);
     for (const key of ['doomTime', 'doomDrain']) if (ArenaNet.finite(s[key]) && s[key] >= 0) p[key] = s[key];
     p.grounded = !!s.grounded; p.peak = p.y; p.lastHp = p.rallyHp = p.hp; p.rally = 0;   // no health lost by coming back
@@ -1381,7 +1381,8 @@ const multiplayer = (() => {
     // The shield's own answer (pass 316: the striker's blade bounces on it, Player.rebound, so it must be the server's).
     // (pass 447) a reflection out of every light (js/lamp-light.js): the blow rings off it, as the server will judge it
     const dark = e.def.glass && typeof lampLight !== 'undefined' && !lampLight.lit(e, Game, Game.player);
-    const blocked = dark || !e.mending && !(strike.stun && !e.isBoss()) && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
+    const stun = strike.stun && !e.isBoss(), braced = stun && !e.mending && e.stunBrace > 0;   // (pass 458) a braced foe: the stun glances off (Enemy.stunned)
+    const blocked = dark || braced || !e.mending && !stun && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
     e.recoil = 1;
     if (blocked) e.clang(); else e.tint = 1;
     if (!blocked && !e.mending && strike.riposte && strike.attackId === PLAYER_DEF.moveset.counter.light) {   // (pass 436) a fallen, mending foe: the server finishes it
@@ -1392,7 +1393,7 @@ const multiplayer = (() => {
       e.netCounterUntil = performance.now() / 1000 + CONFIG.parry.counterReel + C.interpolation;
       e.learned.length = known;
     }
-    return { blocked, opened: counter === 'break', died: false };
+    return { blocked, opened: counter === 'break', died: false, glance: dark && !!blocked };
   }
   // A deflect (pass 85): the blow's index goes too, so the server knows a string's last blow (which opens the foe) from
   // an earlier one (turned aside, the string goes on until a counter lands). Every deflect opens a counter; returns

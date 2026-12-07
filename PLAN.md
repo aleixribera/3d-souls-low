@@ -5,63 +5,59 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 ## How the work runs (Aleix, 2026-12-03)
 
 - **Three tracks side by side:** Boss Rush (R), Story (S) and Speed (P), each taking its own items in order. Passes
-  run at once as many as make sense on separate files (Aleix, 2026-12-04: "Run more passes at the same time if you
-  want, as long as it makes sense and they won't trip over each other"), sharing the browser slots; the Fedora laptop
+  run at once as many as make sense on separate files, sharing the browser slots; the Fedora laptop
   is open for testing. A track waits on another only where an item says so.
-- **No usage limit.**
-- **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
-  readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Passes whose files don't overlap run at once, browsers over the PC's two slots and the laptop; a
-  pass ships on its own checks and never waits on CI (a red CI goes first). Check: minutes per item met.
-- **Tests stay short** (Aleix: "the game just gets stuck on long tests"): CI under 8 min,
-  the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock count. A
-  check over its budget is cut down in the pass that sees it; each coach run names the slowest, the next free slot
-  shortens one. Browser checks fast: one warm browser per pass, frames batched, the laptop holding all it can.
+- **Usage stop** (Aleix, 2026-12-06: "This loop pauses at 95% usage, and then it only runs the passes I say, for
+  example small fixes"): at 95% of the plan's usage the loop starts no pass of its own; only ones Aleix asks for.
+- **Fast passes & short tests:** 1 test + 1 frame while working; judges/readers/1x plays once per item at the end;
+  scripted plays at `ARENA_FAST`; CI < 8 min, node group < 60 s, any check < 2 min. Never wait on CI (red CI goes first).
 - **Nothing waits on Aleix:** "if I find something I will tell you". Taste picks are the judges', each with a
   `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
   READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
-- **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
-  any outline at any angle; the way across an island winds; props break up square places; each boss's arena sized to it ("don't be afraid to have larger arenas for
-  the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
+- **A more organic world:** any outline/angle; winding routes; props break up square places; boss arenas sized to each
+  boss, camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
 - **Weapons behave** (Aleix): a weapon check on every new or changed figure at the game
   camera: grip, swing angle, the hit where the weapon is.
 - **The story is a starting point** ("allow it to deviate"), its island list a draft (VISION).
 - **No stop point:** a track out of items tells Main, which runs the review at once; the next pass takes the plan it writes.
-- **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
-  - Feel and look in play are Aleix's, on a few screenshots that show exactly what changed, one moment before and
-    after, same framing (2026-12-04: "The clips are pretty useless honestly, I prefer a small number of screenshots
-    showing what changed 100%"), except the camera: "visual proof, videos". He vetoes as he plays. Stills judges judge only what stills can:
-    text size and contrast, a boss or foe reading against its arena, a figure beside a reference.
-  - A judge fails only what a player would notice at the game's camera (Aleix: "maybe they are too strict for the
-    wrong things which don't end up mattering anyways"): side strips, close-ups and the model lab never fail a step.
-  - A check or pick a judge decides gets three fresh judges in one message, 2 of 3; a fail names the gap and its fix,
-    the same pass fixes them, one fresh judge re-checks only those, twice at most, then it ships and the rest goes to
-    `BACKLOG.md` ("the whole redo of the pass is what the judges are adding"). A block-out or one attack first.
-  - Once per finished item, one fresh reader names the worst thing in the whole level or run (five additions that
-    each passed their own check made Swarm worse).
-  - A full panel each review (Main): 19 fixed frames (`docs/scorecard/panel/2026-12-04.md`) beside **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**
-    (never One Piece's own games), asked "which would you rather play?".
+- **Judges:** Feel and look in play are Aleix's, on a few before/after screenshots (except camera: videos). Stills
+  judges check only what stills can (text, readability, figure vs reference) and fail only what a player notices at game
+  camera. Each judge check gets 3 fresh judges (2 of 3), max 2 re-checks on named gaps, then ship & backlog the rest.
+  Once per finished item, one fresh reader names the worst thing. Full review panel (Main): 19 fixed frames beside
+  **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**.
 
 ## Now
 
-Done: P, S1-S3, S4a, S4c, S7, R1-R4.
-**While Aleix is out (2026-12-05 evening), in order; each its own pass where files don't overlap:**
-1. Mosshorn's door opens to players (its track is in), with its push.
-2. Freeflow's core (S4): inputs; zip and strike travel; blue/red signals; combo, stun, takedown; rally healing,
-   lanterns, flasks out; the crowd camera. Then the tutorial redone, Corvel's foes reworked (door Brute first), out.
-3. **Every island fully built by tomorrow** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow,
-   manage to accomplish it bro!"): alongside the core, on other files, all of S5 at once as far as files, browser
-   slots, Blender and the laptop allow: places, foes, boss model (S4b), music, scenes, door. Fights tuned once the
-   core lands. Normal the only preset (P1).
-- **Nothing freeflow replaces gets work:** block, guard, lock-on, flasks, heavy, fight tuning and boss tries on any
-  island wait for the core. An item a newer VISION rule or doc replaces goes to BACKLOG.
+Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lanterns, Music tracks (v7.316), Ghost hitboxes + Starspire linger (v7.317), Draw distance + Miniboss top bar + Slow-drip regen + Boss blue/red signs + Lantern kneel + Horizon foreshadowing (v7.320).
+**BUG (first): ONLY 1 song per level + 1 boss song across ALL levels** (Aleix, 2026-12-06: "Inside a level the music
+changed 4 times, this can't be. ONLY 1 SONG PER LEVEL. The boss has ITS OWN SONG. Maybe for the miniboss you can try
+with a more exciting/suspenseful rhythm, but keep it similar to the level's song, check all levels."): audit `js/music.js`,
+`js/data/music.js`, `js/game.js`, `js/story-run.js`, and every Story level so a level plays ONLY its 1 level track
+throughout (no mid-level/combat/zone track swaps), switching only to the boss's own song for the boss fight (optional
+subtle miniboss rhythm/energy variation keeping the same song), ensure lamps/lanterns never affect or reset music (SFX
+only; Aleix, 2026-12-07: "Lamps shouldn't affect music, nothing, music keeps playing normally, lamps can have a sound
+effect."), and make every music transition a smooth crossfade with no abrupt cuts (Aleix, 2026-12-07: "Also make all
+music transitions way smoother."). Check: fail-before/pass-after test walking every Story level verifying 1 level track
++ 1 boss track, zero extra switches, lamps untouched on music, and smooth crossfades.
+**Linear Story transitions, foreshadowing & enemy variety** (Aleix, 2026-12-06: "there should always be a straight up
+cinematic and to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story,
+and we need more future island foreshadowing inside the other levels, and more enemy variety between islands."): drop
+the helm/island-choice chart AND remove the end-of-level S/B rank scorecard (Aleix, 2026-12-07: "Remove the end level
+\"S\" or \"B\" score card, straight to the cinematic and next island"); on boss kill, lazily preload the next level
+immediately and play a straight cinematic into the next island; add future-island foreshadowing across earlier levels
+and raise cross-island enemy variety. Check: in-page boss-kill -> lazy preload -> straight cinematic -> linear next
+level (no rank card, no island choice) + foreshadowing/variety audit across built levels.
+**First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
+getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
+established systems might be wrong, and reworking them is fine."): rework any combat/camera system fighting Shadow of
+War feel. Check: blind parity judge + `camera-walk.cjs` + `story-curve`/`rush-curve` clean across built levels and Rush.
+**Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
+at once as far as files and machines allow: places, foes, boss model (S4b), music, scenes, door.
 
 ### Story track
 
-**S4. The Captain's island, built to the bar.** Released as "Corvel, finished" (v7.307.0); now rebuilt on
-freeflow (`docs/combat-freeflow.md`, its order), which replaces the old combat notes (2026-12-04 notes 11-13, 15:
-their goals carry over: combat feel, crowds, a camera that keeps player and foes in view in tight streets). Aleix's
-third play's open notes too (`docs/story/aleix-play-2026-12-05.md`). Rush gets the same, its balance held
-(`tools/rush-curve.cjs`). Check:
+**S4. The Captain's island, built to the bar.** Rebuilt on freeflow (`docs/combat-freeflow.md`) + Aleix's third play
+notes (`docs/story/aleix-play-2026-12-05.md`); Rush gets the same, balance held (`tools/rush-curve.cjs`). Check:
 - the tutorial and Corvel played start to finish on keyboard alone, mouse, pad and touch, console clean, frames; the
   weapon check on him and every foe; no white blowout, flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
 - a fresh new-player reader finishes the tutorial unhelped and then zips, counters blue, dodges red and lands a
@@ -71,24 +67,20 @@ third play's open notes too (`docs/story/aleix-play-2026-12-05.md`). Rush gets t
 - then the popup on Aleix's PC that stays until he closes it ("Corvel is ready: freeflow"), raised outside the app's
   sandbox by a one-off scheduled task (as `../rl-maps/tools/install_shortcut.ps1`), and a push to his phone.
 
-**S4p. Polish, never idle** (Aleix, 2026-12-05: "a lot to optimize and polish, a lot of menus, transitions, game
-encounters, and the island itself ... Don't let it stop working."): after S4's popup, free slots polish the island,
-its encounters, transitions, then menus (speed on P1), worst first by a fresh reader, each fix with its check.
+**S4p. Polish, never idle** (Aleix, 2026-12-05): after S4's popup, free slots polish Corvel, encounters, transitions,
+and menus, worst first by a fresh reader, each fix with its check.
 
 **S4b. The other 13 bosses' new models** (9 to go; each before its island), past the old simple sheet (Aleix, 2026-12-05: "the bosses underwent a rework"), in Blender, through every
 attack, the weapon check, big; its attacks show its island, a moveset of its own (no re-skin rule, 2026-12-05); bot numbers refit; Rush takes each.
 
-**S5. The other 13 islands** (now). Recipe: `docs/story/island-recipe.md`: the
-steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
-("bigger, smaller, different shapes ... not just a reskin"). Its first passes also clean the slate (VISION, 2026-12-05): every
-old level, campaign, foe, model, test, reference and draft that is not the new world goes, so none can steer an
-island (Rush keeps a boss till its new one); and make the tools island-wide: camera-walk, glitch-sweep, story-curve and fresh-play read any level from
-its data; foe behaviour becomes data (how a foe moves, closes in, flanks, leaps, hides, swarms), so a new foe is a
-new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then islands fast, as many at once as don't overlap, tier 2 first, each built around its boss's reworked model. Each island's plan, before building,
-names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
+**S5. The other 13 islands** (now). Recipe: `docs/story/island-recipe.md`: how to build, never what ("bigger, smaller,
+different shapes ... not just a reskin"); slate cleaned, tools island-wide, and foe behaviour data-driven (done: 365,
+366, 374). Build islands fast, as many at once as don't overlap, tier 2 first, each built around its boss's reworked
+model. Each island's plan, before building, names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
 Mosshorn a chase, the stag hunting you and learning; Hook Rock a riot to turn on both sides;
 Hushfall a silence where noise draws foes. No two islands share it. A fresh reader given every earlier island's frames fails it if it reads as a reskin or the idea doesn't change play. Its foes each fight their own
-way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone (he never gates). Boss tries rise island by island.
+way; personalized 1-per-level + 1-per-boss music lands with it (VISION, enforced by `tests/music-islands.cjs`); through
+S4's check; then a push to Aleix's phone (he never gates). Boss tries rise island by island.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 
@@ -110,11 +102,9 @@ player and 2 as a newcomer; a second round fixes what they show.
 
 ### Speed track
 
-**P1. Fast, smooth, locked** (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc,
-and locked 60 fps on the laptop."), measured on the Fedora laptop (`remote-test`), the whole game.
-Check, logged per screen in `docs/speed.md` and kept by a test: every load under 3 s, a first visit's title too; no
-frame over 25 ms in a scripted run through every menu, a Story level and a Rush fight; 60 fps held, 1% lows 57 or
-better, on Normal (now the only preset) at 100% scale. Then it holds: each release runs it.
+**P1. Fast, smooth, locked** (done, v7.311.0; kept on every release). Measured on the Fedora laptop (`remote-test`),
+logged in `docs/speed.md`: every load under 3 s, no frame over 25 ms across menus/Story/Rush, 60 fps held (1% lows
+57+) on Normal at 100% scale.
 
 ## Balance targets (Aleix, 2026-11-21)
 

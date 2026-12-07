@@ -10,12 +10,14 @@ const diveEase = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 *
 const makeInventory = list => Object.fromEntries(list.map(it => [it.item, { count: it.count, max: it.max }]));
 // Vanishing Step ends on these: an attack begun or a drink.
 const VANISH_ENDS = new Set([PS.ATTACK, PS.JUMP_ATTACK, PS.USE_ITEM]);
-const RUN_KEEPS = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL]);   // states the run survives (setState, pass 326)
+const RUN_KEEPS = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL, PS.CLIMB]);   // (pass 454) a vault keeps the run   // states the run survives (setState, pass 326)
 
 // How far a body's combo has climbed toward its flashiest, 0 to 1 (pass 420's marks and blade, pass 428's moves): full at a
 // couple of takedowns' worth of blows. Drawing reads it; the fight never does.
 function comboFlow(p) { return Math.min(1, ((p && p.combo) || 0) / (2.5 * CONFIG.combo.takedown)); }
 
+// The states the counter key cuts short at once (Player.counterPress): free, mid-blow, mid-dash, landing, a bot's guard.
+const COUNTER_FROM = new Set([PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK]);
 class Player {
   constructor(def, x, z, yaw, y = 0) {
     this.def = def;
@@ -56,6 +58,9 @@ class Player {
     // Rally (pass 409, CONFIG.rally): health a blow took that landing blows can still win back, the s it holds before it
     // drains, and the health seen last step (so any loss is noticed, whatever took it).
     this.rally = 0; this.rallyHold = 0; this.rallyHp = this.hp;
+    // Natural regeneration (pass 464, CONFIG.player.regen): the calm seconds so far, and the health seen last step (a loss resets the calm).
+    this.regenCalm = 0; this.regenHp = this.hp;
+    this.lastChanceFrom = null;   // (pass 458) the boss this body's last chance was spent on (takeHit; a lantern gives it back)
     // The combo (pass 420, CONFIG.combo): blows landed in a run (`combo`), s since the last (`comboIdle`), the count the
     // last takedown spent (`comboSpent`), plain strikes since the last finisher (`flowSince`), the moves picked lately
     // (`flowLast`, so the next one differs) and the picks' own seed (the same presses pick the same moves).
@@ -90,6 +95,7 @@ class Player {
   // CONFIG.abilities.rewind.glide s, untouchable; there its health is the greater of now and then. Returns where it goes
   // ({ x, y, z }), or null with nothing to go back to (the press is spent all the same).
   startRewind(time) {
+    this.climb = null;   // (pass 454) a power's move takes the body from a vault or a climb
     const T = this.trail, R = CONFIG.abilities.rewind;
     if (!T || !this.alive() || this.state === PS.HELD || this.state === PS.EXECUTE) return null;
     let k = Math.min(T.n, Math.round(time / R.every));
@@ -196,7 +202,7 @@ class Player {
   isCommitted() {
     if (this.state === PS.ATTACK) {
       const tl = attackTimeline(this.attack, this.attackT), a = this.attack;
-      return tl.phase === PHASE.ACTIVE || (tl.phase === PHASE.STARTUP && (a.feel === 'heavy' || !!a.charge) && (this.charge === 1 || tl.p >= CONFIG.player.commit.feint));
+      return tl.phase === PHASE.ACTIVE || (tl.phase === PHASE.STARTUP && (a.feel === 'heavy' || !!a.charge) && (this.charge === 1 || tl.p >= CONFIG.player.commit.armour));
     }
     return this.state === PS.JUMP_ATTACK && !!this.hitbox;
   }
@@ -213,6 +219,19 @@ class Player {
     this.rally = Math.max(0, Math.min(this.rally, this.hpCap() - this.hp));
     this.rallyHp = this.hp;
   }
+  // Natural regeneration (pass 464, CONFIG.player.regen; pass 476: slower, and foes no longer hold it off): after `delay` s
+  // with no attack and no damage, health comes back at `rate` of the max a second, up to the ceiling. Attacking is a swing,
+  // a jump attack, a parry or a takedown (the Finishing Blow); taking damage is any health lost. A foe that is targeting or
+  // chasing the player does not pause it. Dead bodies never regenerate.
+  regenStep(dt) {
+    const R = CONFIG.player.regen;
+    const hurt = this.hp < this.regenHp - 1e-9;
+    const attacking = this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK || this.state === PS.PARRY || this.state === PS.EXECUTE;
+    if (!this.alive() || hurt || attacking) this.regenCalm = 0;
+    else this.regenCalm += dt;
+    if (this.alive() && this.regenCalm >= R.delay && this.hp < this.hpCap()) this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.rate * dt);
+    this.regenHp = this.hp;
+  }
   // A blow this body landed on foe `e` (not blocked): it wins back some of the grey part (a counter and a heavy more), and
   // the first one on a boss reeling from a stun (`stunned`: it was in ES.STAGGER as the blow met it) heals a chunk.
   rallyLanded(strike, e, stunned) {
@@ -221,6 +240,9 @@ class Player {
     const share = (strike.riposte ? R.counter : strike.heavy || strike.charge > 0 ? R.heavy : R.light) * (1 + (this.kit ? this.kit.mods.rally || 0 : 0));   // Second Wind
     const back = Math.min(this.rally, this.maxHp * share);
     if (back > 0) { this.hp = Math.min(this.hpCap(), this.hp + back); this.rally -= back; }
+    if (this.rally > 0) this.rallyHold = R.hold;   // (pass 458) the grey holds while blows keep landing
+    // (pass 458) a counter on a boss drains him (Shadow of War's drain): health back past the grey, the reward for reading him
+    if (strike.riposte && e && e.isBoss && e.isBoss() && R.bossCounter > 0) this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.bossCounter);
     if (stunned && e && e.stunHealed !== e.stuns) {
       e.stunHealed = e.stuns;
       this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.opening);
@@ -231,7 +253,7 @@ class Player {
     return this.hp - was;
   }
   // A full refill (a lantern): health to the top, nothing left grey.
-  refill() { this.hp = this.lastHp = this.rallyHp = this.hpCap(); this.rally = 0; this.rallyHold = 0; }
+  refill() { this.hp = this.lastHp = this.rallyHp = this.hpCap(); this.rally = 0; this.rallyHold = 0; this.lastChanceFrom = null; }
   refillItems() { for (const [id, it] of Object.entries(this.inventory)) if (ITEMS[id].refillOnRest) it.count = it.max; }
   // ---- The combo (pass 420, docs/combat-freeflow.md "Combo"; CONFIG.combo) ----------------------------------------------
   // A blow of this body's landed on a foe (resolveCombat; not turned by a guard): the count climbs, on any foe.
@@ -344,7 +366,9 @@ class Player {
   cancellable() {
     if (this.state !== PS.ATTACK || this.charge === 1) return false;
     const K = CONFIG.player.commit, tl = attackTimeline(this.attack, this.attackT);
-    if (tl.phase === PHASE.STARTUP) return tl.hitIndex === 0 && tl.p < K.feint;
+    if (tl.phase === PHASE.STARTUP) return K.feint >= 1 || tl.hitIndex === 0 && tl.p < K.feint;
+    if (tl.phase === PHASE.FOLLOW) return !!K.follow;   // (pass 453) Arkham's evade: the follow-through gives way too
+    if (tl.phase === PHASE.ACTIVE) return !!K.active;   // (pass 465) the strike's own frames: a dodge or a deflect answers at once too
     return tl.phase === PHASE.RECOVERY && tl.p >= K.cancelFrom;
   }
   // A deflect press (block, or the old parry action a bot's hands still press): armed for CONFIG.parry.arm s, unless a
@@ -358,6 +382,31 @@ class Player {
   armDeflect() {
     if (this.deflectLock <= 0) { this.deflect = CONFIG.parry.arm; events.emit('deflectPress', { player: this }); }
     this.deflectLock = CONFIG.parry.spamLock;
+  }
+  // The counter is instant (pass 453, Batman parity; Aleix: "pressing the counter automatically counters, no delay, no
+  // matter if the player is doing the attack animation"). The counter key pressed while a blow's blue sign shows
+  // (counterTarget: the sign is the window, js/combat.js counterOpen) turns it at once, whatever the body is doing (a
+  // strike, a combo move, its recovery, a dash, a landing): no queue, no cancel point. A foe that is no boss reels and
+  // the counter strike goes to him in this same step; a boss's blow is parried, and the last of his string opens him to
+  // the same counter strike.
+  // A person's press with no sign showing does nothing (the sign is the whole window); a bot's hands still arm a
+  // deflect (pressDeflect). True when the counter took this step.
+  counterPress(mv, enemies) {
+    if (!this.ctl || !this.ctl.peek || !(this.ctl.peek('block') || this.ctl.peek('parry')) || !this.alive() || !COUNTER_FROM.has(this.state) || this.blink || this.rewind || this.dive) return false;
+    const person = typeof input !== 'undefined' && this.ctl === input;
+    if (!person && !this.isFree() && this.state !== PS.BLOCK) return false;   // a bot's hands keep their old reach (the balance tools' players)
+    const target = typeof Game !== 'undefined' && enemies ? counterTarget(this, enemies) : null;
+    if (!target) { if (person) { this.ctl.consume('block'); this.ctl.consume('parry'); events.emit('deflectPress', { player: this, miss: true }); } return false; }
+    this.ctl.consume('block'); this.ctl.consume('parry');
+    if (this.state === PS.ATTACK && this.attackPhase() !== PHASE.RECOVERY) this.comboFrom = null;   // a blow cut short chains nothing
+    this.hitbox = null; this.zip = null; this.buffer = null; this.chainPose = null; this.charge = 2;
+    if (this.state !== PS.IDLE && this.state !== PS.WALK) this.setState(PS.IDLE);
+    const opened = deflectBlow(Game, this, target, true), M = this.def.moveset; this.autoCounter = null;
+    // the counter strike, a boss's too once his string is open (Arkham: the counter press is the blow): no second press.
+    // A boss's blow turned mid-string leaves the string going: the counter waits, open, so the next blow is turned too.
+    if (opened && target.alive() && this.riposte > 0 && M.counter && M.counter.light && (!target.isBoss() || target.state === ES.PARRIED))
+      this.startAttack(M.attacks[M.counter.light], mv, null, enemies);
+    return true;
   }
   // A blow bailed out of into a dash or a deflect (pass 308, CONFIG.player.commit.bailCost): the string is lost, an open
   // counter with it, and a dash spends `bailCost` of a charge on top. Desperate defence always works, at that cost.
@@ -474,6 +523,7 @@ class Player {
   // from the last, dipping to its chest halfway, a `gap` between; then down where the last ended in `land`. Untouchable
   // all the way and `grace` s after.
   diveStart(e, v) {
+    this.climb = null;   // (pass 454) a power's move takes the body from a vault or a climb
     const P = CONFIG.abilities.phoenix;
     this.dive = { foe: e, cx: e.x, cz: e.z, a0: Math.atan2(e.x - this.x, e.z - this.z), r: (e.radius || 1) + P.past, n: Math.max(1, v.strikes | 0),
       x0: this.x, z0: this.z, y0: this.y, t: 0, lx: this.x, lz: this.z };
@@ -557,15 +607,27 @@ class Player {
   zipTarget(mv, enemies, ok = null) {   // `ok`: only foes it passes (the takedown's)
     const Z = CONFIG.player.zip, want = mv.has ? Math.atan2(mv.x, mv.z) : this.yaw;
     let best = null, bestScore = Infinity;
-    for (const c of findEnemies(this, enemies || [], { range: Z.range, cone: mv.has ? Z.cone : Infinity, yaw: want, surface: true })) {
+    // (pass 453, Aleix: "Even if I'm not looking at an enemy, if any enemy is inside my attack range, target it") every
+    // foe in reach is a target, whichever way the body or camera faces; a held direction only picks which (angleWeight)
+    for (const c of findEnemies(this, enemies || [], { range: Z.range, cone: Infinity, yaw: want, surface: true })) {
       if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap || (ok && !ok(c.e))) continue;
       const score = c.d + (mv.has ? c.ang * Z.angleWeight : 0);
       if (score < bestScore) { bestScore = score; best = c.e; }
     }
+    // (pass 485, Shadow of War's magnet) nothing in reach, a direction held: the foe up to `heldReach` m further out, inside
+    // `heldCone` of that direction, so the body carries across a gap toward the foe the player is pushing at
+    if (!best && mv.has && Z.heldReach > 0) {
+      for (const c of findEnemies(this, enemies || [], { range: Z.range + Z.heldReach, cone: Z.heldCone, yaw: want, surface: true })) {
+        if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap || (ok && !ok(c.e))) continue;
+        const score = c.d + c.ang * Z.angleWeight;
+        if (score < bestScore) { bestScore = score; best = c.e; }
+      }
+    }
     return best;
   }
   // Where the zip stops: `gap` m off the foe's body, or where the blade's box centres if that is further.
-  zipStand(a, e) { return Math.max((e.bodyRadius ?? e.radius) + (this.bodyRadius ?? this.radius) + CONFIG.player.zip.gap, Math.min(a.box.fwd, a.box.fwd + a.box.d / 2 + e.radius - 0.3)); }
+  zipStand(a, e) { return Math.max((e.bodyRadius ?? e.radius) + (e.reelOut ? e.reelOut() : 0) + (this.bodyRadius ?? this.radius) + CONFIG.player.zip.gap,   // (pass 453) a reeling foe's figure thrown back: stop short of it
+    Math.min(a.box.fwd, a.box.fwd + a.box.d / 2 + e.radius - 0.3)); }
   // Shared by ground and jump attacks: aim and the riposte bonus. Attacks cost nothing.
   beginAttack(a, mv, face, enemies) {
     // A counter goes to the foe whose blow opened it (a deflect, a perfect dodge), not to the lock's target or the facing
@@ -598,7 +660,8 @@ class Player {
     if (F) {
       let best = null;
       for (const c of findEnemies(this, enemies, { range: F.range, cone: F.cone, yaw: this.yaw, surface: true })) if (!best || c.d < best.d) best = c;
-      const R = best ? best.e.radius : 0, D = best ? best.d + R : 0, lat = R + this.radius + (F.side || 0);
+      const R = best ? best.e.radius + (best.e.reelOut ? best.e.reelOut() : 0) : 0,   // (pass 453) clear of a reeling figure too
+            D = best ? best.d + R : 0, lat = R + this.radius + (F.side || 0);
       if (best && F.side !== undefined && D > lat) {
         const off = Math.asin(lat / D), side = angDiff(this.yaw, best.dir) < 0 ? -1 : 1;
         this.yaw = best.dir + side * off;
@@ -632,7 +695,7 @@ class Player {
     const a = this.attack;
     if (tl.phase === PHASE.ACTIVE) {
       const sp = this.flashDist / a.hits[0].active;
-      this.vx = fx * sp; this.vz = fz * sp; this.phasing = true;
+      this.vx = fx * sp; this.vz = fz * sp; this.phasing = sp > 0;   // (pass 453) a step of none passes through no one
     } else if (tl.phase === PHASE.FOLLOW || tl.phase === PHASE.RECOVERY) {
       const v = Math.hypot(this.vx, this.vz);
       if (v > F.exit) { this.vx *= F.exit / v; this.vz *= F.exit / v; }
@@ -644,7 +707,12 @@ class Player {
     this.beginAttack(a, mv, face, enemies); this.setState(PS.ATTACK);
     // The zip (pass 408): a ground blow carries the body into the foe it picks; a counter into the foe it answers (its
     // flash step then runs from there); any other flash step keeps its own path.
-    const ze = a.air ? null : cf || (a.flashStep ? null : this.zipTarget(mv, enemies));
+    // (pass 453) a counter on a boss strikes where he stands: a parried boss's figure reaches ~2 m past his body, and the
+    // zip stops at the body (zipStand), so the lunge put the player inside the figure (glitch sweep, ei-tree).
+    const ze = a.air ? null : cf ? (cf.isBoss() ? null : cf) : (a.flashStep ? null : this.zipTarget(mv, enemies));
+    // (pass 453, Batman parity: a countered foe is thrown clear, bodies never interpenetrate) a counter on a foe that is
+    // no boss strikes where the zip brings it, no flash step past his flank through his reeling figure
+    if (cf && !cf.isBoss() && a.flashStep) this.flashDist = 0;
     this.zip = ze ? { e: ze, t: 0, arrived: false, from: Math.hypot(ze.x - this.x, ze.z - this.z) } : null;
     if (ze) { this.yaw = Math.atan2(ze.x - this.x, ze.z - this.z); events.emit('zip', { player: this, enemy: ze, dist: this.zip.from }); }
     this.buffer = null; this.comboFrom = null; this.chainPose = null;
@@ -693,6 +761,93 @@ class Player {
   }
 
   // lock: the locked-on enemy or null.
+  // ---- Context moves (pass 454, CONFIG.player.climb; docs/combat-freeflow.md "Batman parity"): as in Arkham, running
+  // into low cover vaults it and running into a ledge climbs it, with no key of their own. Only what the level built to
+  // walk on is climbed onto (its terrain's floors, never a wall's or a prop's top), and nothing a level holds the player
+  // with (`lets`, `noClimb`) is crossed.
+  // The top of the highest solid standing at (x, z) across this body's height band, or -Infinity.
+  solidTopAt(x, z, lo = this.y + CONFIG.height.stepUp, hi = this.y + this.height) {
+    let top = -Infinity;
+    for (const s of world.solids) {
+      const t = s.bodyTop ?? s.y1;
+      if (t <= lo || s.y0 >= hi || x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
+      if (s.ob) { const o = s.ob, ex = x - o.cx, ez = z - o.cz; if (Math.abs(ex * o.c + ez * o.s) > o.hx || Math.abs(-ex * o.s + ez * o.c) > o.hz) continue; }
+      top = Math.max(top, s.lets || s.noClimb || (s.prop && PROP_KINDS[s.prop.kind] && PROP_KINDS[s.prop.kind].noClimb) ? Infinity : t);
+    }
+    return top;
+  }
+  // A body stands at (x, f, z) untouched by any wall or gate, and no closed gate or wall lies between here and there.
+  standsAt(x, f, z) {
+    const P = FLASH_PROBE; P.x = P.px = x; P.z = P.pz = z; P.y = f; P.radius = this.radius; P.height = this.height; P.grounded = true;
+    clampToWorld(P);
+    return Math.hypot(P.x - x, P.z - z) < 0.05 && !closedGateBetween(this, P) && world.ceilingAt(x, z, f) > f + this.height;
+  }
+  // What pushing along (ux, uz) runs into: { kind: 'vault' | 'climb', x, y, z, top } or null.
+  climbProbe(ux, uz) {
+    const K = CONFIG.player.climb, H = CONFIG.height, r = this.radius, y = this.y;
+    const ax = this.x + ux * (r + 0.15), az = this.z + uz * (r + 0.15);
+    const top = this.solidTopAt(ax, az), ground = world.groundAt(ax, az, y + K.climbMax + 0.05), ledge = Math.max(top, ground);
+    if (!(ledge - y > H.stepUp && ledge - y <= K.climbMax)) return null;
+    const o = r * 0.7;   // square on to it, both shoulders: not a corner clipped
+    if (top >= ground && top - y <= K.vaultMax && this.solidTopAt(ax + uz * o, az - ux * o) === top && this.solidTopAt(ax - uz * o, az + ux * o) === top) {   // low cover: over it, to our own floor beyond
+      for (let d = r + 0.25; d <= r + 0.15 + K.depth; d += 0.1) {
+        const cx = this.x + ux * d, cz = this.z + uz * d;
+        if (this.solidTopAt(cx, cz, top + 0.05, top + this.height) > -Infinity || world.ceilingAt(cx, cz, y) <= top + this.height * 0.6) break;   // something over it (a stall's awning): no room to pass
+        if (this.solidTopAt(cx, cz) > -Infinity) continue;   // still over it
+        const lx = this.x + ux * (d + r + 0.1), lz = this.z + uz * (d + r + 0.1), f = world.groundAt(lx, lz, y + H.stepUp);
+        // (no higher floor there: the face of a raised floor is no cover to vault into)
+        if (Number.isFinite(f) && Math.abs(f - y) <= H.stepDown && world.groundAt(lx, lz, top + 0.05) <= f + 0.05 && this.solidTopAt(lx, lz) === -Infinity && this.standsAt(lx, f, lz)
+          && this.standsAt(lx + ux * r * 2, f, lz + uz * r * 2))   // room to land running, not boxed in behind it
+          return { kind: 'vault', x: lx, y: f, z: lz, top };
+        break;
+      }
+    }
+    if (ground < top || !Number.isFinite(ground)) return null;   // a wall's top or a prop's: not built to stand on
+    const mx = this.x + ux * (r * 2 + 0.25), mz = this.z + uz * (r * 2 + 0.25), f = world.groundAt(mx, mz, ledge + 0.05);
+    if (Math.abs(f - ledge) < 0.1 && this.standsAt(mx, f, mz) && this.solidTopAt(ax, az, f + 0.05, f + this.height) === -Infinity
+      && world.ceilingAt(this.x, this.z, y) > f + this.height && world.ceilingAt(ax, az, f) > f + this.height) return { kind: 'climb', x: mx, y: f, z: mz, top: f };   // (review) the head clears any ceiling all the way up
+    return null;
+  }
+  // Run into it: a free body pushing into something for `dwell` s that a context move clears starts that move.
+  climbCheck(dt, mv) {
+    const K = CONFIG.player.climb, want = Math.hypot(this.vx, this.vz) * dt;
+    const blocked = mv.has && this.grounded && this.state === PS.WALK && world.solids && want > 1e-4 && Math.hypot(this.x - this.px, this.z - this.pz) < want * 0.5;
+    this.pressT = blocked ? (this.pressT || 0) + dt : 0;
+    if (this.pressT < K.dwell) return;
+    const l = Math.hypot(mv.x, mv.z) || 1, C = this.climbProbe(mv.x / l, mv.z / l);
+    if (!C) { this.pressT = -Infinity; return; }   // nothing to clear here: asked once a push, not every step (review)
+    const ws = Math.max(CONFIG.player.walkSpeed, this.runSpeed()), d = Math.hypot(C.x - this.x, C.z - this.z);
+    this.climb = { ...C, x0: this.x, y0: this.y, z0: this.z, t: 0, sp: ws, lx: this.x, lz: this.z,
+      time: C.kind === 'vault' ? Math.max(K.vaultTime, d / ws) : K.climbTime + K.climbPerM * (C.y - this.y) };
+    this.pressT = 0; this.yaw = Math.atan2(mv.x, mv.z); this.hitbox = null;
+    this.setState(PS.CLIMB);
+    events.emit('climb', { player: this, kind: C.kind, x: C.x, y: C.y, z: C.z });
+  }
+  // One step of a vault or a climb: the body follows its path (set outright: walls and bodies never turn it), then runs or walks on.
+  climbStep(dt) {
+    const Cl = this.climb, K = CONFIG.player.climb;
+    if (this.state === PS.CLIMB && Math.hypot(this.x - Cl.lx, this.z - Cl.lz) > 0.5) this.setState(PS.IDLE);   // (review) placed elsewhere mid-move (a scene's `then.at`), not a brush with a body: the move ends where it was put
+    if (this.state !== PS.CLIMB) { this.climb = null; this.grounded = false; this.peak = this.y; this.fallHeight = 0; clampToWorld(this); return; }   // knocked out of it: falls from here (review: not from an old peak)
+    Cl.t = Math.min(Cl.time, Cl.t + dt);
+    const u = Cl.t / Cl.time;
+    let f, y;
+    if (Cl.kind === 'vault') {   // straight over at the run's pace, the hips arcing over the top
+      f = u; y = lerp(Cl.y0, Cl.y, u) + Math.max(0, Cl.top + K.clear - Math.max(Cl.y0, Cl.y)) * Math.sin(Math.PI * u) * 0.9;
+    } else {   // the pull up to the lip, then the step on over it
+      const a = clamp(u / K.pull, 0, 1), b = clamp((u - K.pull) / (1 - K.pull), 0, 1);
+      y = lerp(Cl.y0, Cl.y, EASE.outCubic(a)); f = 0.15 * a + 0.85 * EASE.inOutSine(b);
+    }
+    this.x = lerp(Cl.x0, Cl.x, f); this.z = lerp(Cl.z0, Cl.z, f); this.y = y;
+    this.vx = (this.x - Cl.lx) / dt; this.vz = (this.z - Cl.lz) / dt; Cl.lx = this.x; Cl.lz = this.z;
+    this.kx = this.kz = this.vy = 0; this.grounded = false;   // (no `phasing`: it draws a flash step's copies; the path is set each step anyway)
+    if (u >= 1) {
+      const sp = Cl.kind === 'vault' ? Cl.sp : CONFIG.player.walkSpeed * K.keep, fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
+      this.y = Cl.y; this.grounded = true; this.peak = Cl.y; this.climb = null;
+      this.vx = fx * sp; this.vz = fz * sp; this.setState(PS.WALK);
+      if (Cl.kind === 'climb') this.runK = 0;   // a climb ends at a walk; a vault runs on
+    }
+    { const sp = Math.hypot(this.vx, this.vz); this.walkPhase += sp * dt * Player.gaitRate(sp); }
+  }
   update(dt, mv, enemies, lock) {
     const C = CONFIG.player, M = this.def.moveset;
     this.stateTime += dt; this.phasing = false;
@@ -706,9 +861,11 @@ class Player {
     this.execGrace = Math.max(0, this.execGrace - dt);
     if (this.doomTime > 0) this.updateDoom(dt);
     if ((this.comboTimer -= dt) <= 0) this.comboFrom = null;
+    this.counterPress(mv, enemies);   // (pass 453) before the buffer: a counter press is never queued
     this.bufferInputs();
     this.refillDashes(dt);
     this.poolStep(dt);
+    this.regenStep(dt);
     this.rallyStep(dt);
     this.comboStep(dt);
     if (this.rewind && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.rewindStep(dt); return; }   // Hourglass's glide: nothing else moves the body
@@ -716,6 +873,7 @@ class Player {
     if (this.blink && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.blinkStep(dt); return; }   // Counterstep's step: nothing else moves the body
     this.diveGrace = Math.max(0, this.diveGrace - dt);
     if (this.dive && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.diveStep(dt); return; }   // Phoenix Dive: the bird's flight moves the body
+    if (this.climb && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.climbStep(dt); return; }   // (pass 454) a vault or a climb moves the body
     if (this.kit !== NO_KIT) { this.abilityStep(dt); this.pressAbilities(enemies, lock); }
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
     // A person's body never turns to a lock (pass 408, freeflow: the direction picks the foe; a boss's `lock` only frames
@@ -757,7 +915,17 @@ class Player {
           this.runK = want ? Math.min(1, k + dt / (this.runLeft > 0 ? C.run.quick : C.run.build)) : Math.max(0, k - dt / C.run.ease);
         } else if ((this.stillFor = (this.stillFor || 0) + dt) > C.run.gap) this.runK = 0;
         const ws = this.runSpeed();
-        if (mv.has && face === null && !mv.side) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);   // (pass 412) a sidestep keeps his facing (Game.moveInput)
+        // (pass 454, Arkham's plant-and-pivot, CONFIG.player.pivot) a push turned sharply back against a run plants him: he
+        // brakes facing the way he ran, then swings round fast at the low point and pushes off, never sliding backwards
+        // facing the new way. Gentler turns arc as before.
+        if (mv.has && face === null && !mv.side) {
+          const want = Math.atan2(mv.x, mv.z), P = C.pivot, v = Math.hypot(this.vx, this.vz);
+          if (v > P.speed && Math.abs(angDiff(want, Math.atan2(this.vx, this.vz))) > P.angle) this.pivot = 1;   // planted: facing held
+          else {
+            if (this.pivot && Math.abs(angDiff(want, this.yaw)) < P.done) this.pivot = 0;
+            this.yaw = turnToward(this.yaw, want, C.turnRate * (this.pivot ? P.spin : 1) * dt);   // (pass 412) a sidestep keeps his facing (Game.moveInput)
+          }
+        } else this.pivot = 0;
         // Out of a fight a step off from standing eases in; in one it stays sharp, and so does the step out of a blow's
         // recovery (comboTimer: a blow just ended), which flows straight into the walk (pass 333: it crept out at 2.2 m/s).
         const push = calm && !(this.comboTimer > 0) ? C.run.start + (1 - C.run.start) * Math.min(1, Math.hypot(this.vx, this.vz) / C.walkSpeed) : 1;
@@ -865,7 +1033,7 @@ class Player {
         // Cancels: once the blow has landed (or missed), a dash or a deflect cuts the rest short. Recovery is where a buffered attack
         // chains the string (or a heavy ends it with that point's finisher).
         if (this.cancellable() && this.wantsRoll()) {
-          const bailed = tl.phase === PHASE.RECOVERY, had = this.dashes;
+          const bailed = tl.phase !== PHASE.STARTUP || tl.hitIndex > 0, had = this.dashes;   // (pass 453) a blow cut after it came out
           this.startRoll(mv); if (bailed) this.bail(this.dashes < had);   // a free dash (a perk's) costs no more
           break;
         }
@@ -924,6 +1092,7 @@ class Player {
     integrateBody(this, dt, C.knockFriction, this.state === PS.EXECUTE || (this.state === PS.ATTACK && (!!this.attack.flashStep || !!this.zip)));   // a Finishing Blow, a flash step or a zip never slides off a ledge
     if (!this.grounded && this.in('falls')) this.setState(PS.FALL);   // walked (or was knocked) off an edge
     if (this.grounded && this.in('airborne') && this.stateTime > 0) this.setState(PS.IDLE);
+    this.climbCheck(dt, mv);
     if (this.grounded && this.state === PS.JUMP_ATTACK && this.stateTime > 0) {
       // Touchdown: a swing still in wind-up strikes on impact; the hitbox lingers for impactTime.
       const a = this.attack;
@@ -1047,7 +1216,7 @@ class Player {
   die() {
     if (this.exec) finisher.abandon(this); if (this.held) this.releaseHold(false); this.blink = null; this.rewind = null; this.dive = null;
     if (this.trail) { this.trail.n = 0; this.trail.acc = 0; }   // Hourglass never reaches back past a death
-    this.hp = 0; this.hitbox = null; this.breakCombo('death'); this.setState(PS.DEAD);
+    this.hp = 0; this.hitbox = null; this.climb = null; this.breakCombo('death'); this.setState(PS.DEAD);
   }
   // After moving: death in a pit, or damage from a hard landing (a brief stumble if it doesn't kill).
   checkFall() {
@@ -1167,7 +1336,14 @@ class Player {
     if (rooted) { damage *= 1 - st.rootV.cut; knock = 0; }
     const floor = this.floorHp(), saved = floor > 0 && damage > 0 && !blocked && this.hp - damage < floor;   // Unbroken: no blow takes you below its floor
     if (floor > 0 && !saved) damage = Math.min(damage, Math.max(0, this.hp - floor));   // a guarded chip holds at it too, unsaid
+    // (pass 458) Last chance (CONFIG.rally.lastChance; Shadow of War's): a boss's killing blow, once a boss, leaves a sliver
+    // and the blow's health grey, the body down on a knee and untouchable a moment: landing blows wins it back (rally).
+    const LC = CONFIG.rally.lastChance, last = !saved && !blocked && damage > 0 && this.hp - damage <= 0 && this.hp > 0 && !!LC
+      && foe && foe.isBoss && foe.isBoss() && this.lastChanceFrom !== foe && this.state !== PS.HELD;   // a grip's death stays its own
+    if (last) { this.lastChanceFrom = foe; damage = Math.max(0, this.hp - Math.max(1, this.maxHp * LC.left)); }
     this.hp = saved ? Math.min(this.hp, floor) : Math.max(0, this.hp - damage);
+    if (last) { this.hitbox = null; this.execGrace = Math.max(this.execGrace, LC.grace); this.stunTime = C.staggerTime; this.setState(PS.STAGGER);
+      events.emit('lastChance', { body: this, enemy: foe }); this.breakCombo('hit'); return { blocked: false, saved: true, lastChance: true }; }
     if (!blocked && damage > 0) this.breakCombo('hit');   // (pass 420) a blow taken breaks the combo
     if (saved) events.emit('abilityPerk', { body: this, perk: 'press/undying', saved: true });
     if (damage > 0) this.root = 0;   // a blow taken ends a held strike (js/abilities.js ends its thrusts too)

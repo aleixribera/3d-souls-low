@@ -10,8 +10,8 @@
 //             fight, the player held at fight range and locked on, sampled every 100 ms (medians; fails past 1 in 10 hidden)
 //   online    the same through the page's server, as the online lobby runs it
 // A row: boss, range, `top` (px the body's top sits under the bar's bottom; negative: hidden behind the bar), `pTop`/`pBot`
-// (the player's figure, px from the frame's top and bottom: negative is cut off). Exit 1 when a boss's top is under the
-// bar by less than 0 px at fight range, or the player's figure leaves the frame. JSON to OUT (default
+// (the player's figure, px from the frame's top and bottom: negative is cut off). Exit 1 when a boss's top or its weapon (pass 450) is under
+// the bar by less than 0 px at any range, or the player's figure leaves the frame. JSON to OUT (default
 // .scratch/boss-framing.json), frames of FRAMES (comma list of boss ids, default bellWarden) to SHOTS (default
 // docs/scorecard/now).
 // BASE=1: without CONFIG.lock.top (pass 381's framing), the before of the same build.
@@ -27,11 +27,15 @@ const args = process.argv.slice(2).filter(a => !/^[A-Z]+=/.test(a)), modes = arg
 const OUT = process.env.OUT || '.scratch/boss-framing.json', SHOTS = process.env.SHOTS || 'docs/scorecard/now';
 const FRAMES = (process.env.FRAMES || 'bellWarden').split(','), OPENING = process.env.OPENING || 'bellWarden';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const SIZES = [[1280, 720, 'desktop'], [844, 390, 'phone']];
+// SIZES=1280x720:desktop,660x950:tall (pass 450: Aleix played in a tall window, 661x951, and Brann's head stood behind the bar)
+const SIZES = process.env.SIZES ? process.env.SIZES.split(',').map(s => { const [wh, tag] = s.split(':'), [w, h] = wh.split('x').map(Number); return [w, h, tag || wh]; })
+  : [[1280, 720, 'desktop'], [844, 390, 'phone'], [660, 950, 'tall']];
+// HAND=1 (pass 450): framed, then let go as a hand's look lets it go (Game.handLook: the mouse or the stick), the boss still
+// fighting him: the camera he plays with after his first turn of the mouse
 
 // In the page: where the locked boss's body and the player's figure sit on screen, against the bar.
 function probe() {
-  const e = Game.lock, p = Game.player, v = new THREE.Vector3();
+  const e = Game.lock || window.__boss, p = Game.player, v = new THREE.Vector3();
   if (!e || !p) return null;
   camera.updateMatrixWorld();
   const span = (rig, skipWeapon) => {
@@ -53,10 +57,10 @@ function probe() {
     });
     return [top, bot, wy];
   };
-  const [bTop, , bW] = span(e.rig, true), [pT, pB] = span(p.rig, true);
+  const [bTop, , bW] = span(e.rig, true), [wT] = span(e.rig, false), [pT, pB] = span(p.rig, true);
   const bar = document.getElementById('eBars'), r = bar.getBoundingClientRect(), shown = !bar.classList.contains('hidden') && r.height > 0;
   return { boss: e.def.id, sep: +Math.hypot(e.x - p.x, e.z - p.z).toFixed(2), barBottom: Math.round(r.bottom), shown,
-    top: Math.round(bTop - r.bottom), tall: +((bW - e.y) / e.height).toFixed(2), pTop: Math.round(pT), pBot: Math.round(innerHeight - pB), h: innerHeight };
+    top: Math.round(bTop - r.bottom), wTop: Math.round(wT - r.bottom), locked: !!Game.lock, tall: +((bW - e.y) / e.height).toFixed(2), pTop: Math.round(pT), pBot: Math.round(innerHeight - pB), h: innerHeight };
 }
 
 async function newPage(browser, w, h) {
@@ -81,18 +85,19 @@ async function ready(page, url) {
 }
 
 // Frozen bodies, the player `d` m before the boss on its facing, locked on; the camera stepped 3 s of game time.
-const place = (page, d) => page.evaluate(d => {
+const place = (page, d) => page.evaluate(([d, hand]) => {
   const e = Game.lock && Game.lock.alive() ? Game.lock : Game.enemies.filter(o => o.alive() && o.isBoss()).sort((a, b) => b.height - a.height)[0], p = Game.player;
   const dist = d === 'close' ? e.radius + 1.2 : d === 'fight' ? 2.5 * Math.max(1, (e.def.scale || 1) / 2) : 8;
   const yaw = e.yaw ?? 0;
   p.x = p.px = e.x + Math.sin(yaw) * dist; p.z = p.pz = e.z + Math.cos(yaw) * dist; p.vx = p.vz = 0;
   if (typeof world.floorY === 'function') p.y = p.py = world.floorY(p.x, p.z, e.y + 2) ?? p.y;
   p.yaw = p.pyaw = Math.atan2(e.x - p.x, e.z - p.z); Game.cam.yaw = p.yaw; Game.setLock(e); hud.healingTipState = 'done';
-  Game.updateCamera(0, true);
+  Game.updateCamera(0, true); window.__boss = e;
+  if (hand) { e.bossLocked = true; Game.setLock(null); e.fightingPlayer = () => true; }   // let go by hand, never taken again this fight
   for (let i = 0; i < 180; i++) { Game.updateCamera(CONFIG.step, false); }
   Game.render(1, CONFIG.step);
   return null;
-}, d);
+}, [d, !!process.env.HAND]);
 
 async function practice(browser, url, rows) {
   for (const [w, h, tag] of SIZES) {
@@ -215,9 +220,9 @@ async function rush(browser, _url, rows, how) {
   } finally { await browser.close(); app.server.close(); }
   let bad = 0;
   for (const r of rows) {
-    const fail = (r.range === 'fight' && r.top < 0) || r.pTop < 0 || r.pBot < 0 || r.hidden > r.n * 0.1;   // a real fight: hidden at most 1 sample in 10
+    const fail = r.top < 0 || r.wTop < 0 || r.pTop < 0 || r.pBot < 0 || r.hidden > r.n * 0.1;   // a real fight: hidden at most 1 sample in 10
     if (fail) bad++;
-    console.log(`${fail ? 'FAIL' : 'ok  '} ${r.mode.padEnd(8)} ${r.size.padEnd(7)} ${(r.boss || '').padEnd(16)} ${r.range.padEnd(5)} top ${String(r.top).padStart(4)}${r.topMin !== undefined ? ` (min ${r.topMin}, hidden ${r.hidden}/${r.n})` : ''} player ${r.pTop}/${r.pBot}${r.pBotMin !== undefined ? ` (feet min ${r.pBotMin})` : ''}${r.tall !== undefined ? ` tall ${r.tall}` : ''}${r.sep !== undefined ? ` sep ${r.sep}` : ''}`);
+    console.log(`${fail ? 'FAIL' : 'ok  '} ${r.mode.padEnd(8)} ${r.size.padEnd(7)} ${(r.boss || '').padEnd(16)} ${r.range.padEnd(5)} top ${String(r.top).padStart(4)}${r.wTop !== undefined ? ` weapon ${r.wTop}` : ''}${r.locked === false ? ' (by hand)' : ''}${r.topMin !== undefined ? ` (min ${r.topMin}, hidden ${r.hidden}/${r.n})` : ''} player ${r.pTop}/${r.pBot}${r.pBotMin !== undefined ? ` (feet min ${r.pBotMin})` : ''}${r.tall !== undefined ? ` tall ${r.tall}` : ''}${r.sep !== undefined ? ` sep ${r.sep}` : ''}`);
   }
   fs.writeFileSync(OUT, JSON.stringify(rows, null, 1));
   if (bad) { console.log(`FAIL: ${bad} rows`); process.exitCode = 1; }

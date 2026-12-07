@@ -305,6 +305,7 @@ const HUSHFALL = (() => {
       // style board's sea pillars; at -1.6 the pillar tops read as terraces a step over the water)
       sea: { y: -16, shallow: 0x6aa8b4, mid: 0x3a7a9c, deep: 0x24507a, foam: 0xf4f4ee, mark: 0xe0eef0, marks: 0.3, centre: [60, 200], size: 1400, fade: [220, 640] },
       far: 900,
+      islands: [[-360, 240, 60, 20, 30, 0.5]], fires: [[400, -260, 16, 8]],
       land, bridges: BRIDGES,
       stacks: STACKS,
       // (pass 427) every rock a cluster of basalt columns, their tops weathered pale (js/sea-dress.js basaltLand)
@@ -331,10 +332,9 @@ const HUSHFALL = (() => {
       // Out of the bell court, on to the next island in the road (pass 431: Frostgate, for every player).
       doors: [{ id: 'hf-to-corvel', x: 66, z: 420.6, yaw: r3(PI), to: 'frostgate', trigger: [64.4, 67.6, 419, 421] }],
       cutscenes: [
-        // The opening: from your shoulder out along the pillars into the fog, then up to the bell court on the tall one.
+        // The opening: from your shoulder out along the pillars into the fog. (pass 455: one shot, STORY.md "How it is told")
         { id: 'hf-opening', at: 'start', then: { goal: [SPANS['shore-gate'].from[0], 3.2, SPANS['shore-gate'].from[1]] }, shots: [
           { time: 2.8, from: [-6, 5, -14], to: [-5, 5.4, -11], look: [10, 6, 90], lookTo: [40, 8, 180], line: 'Hushfall. Every sound is answered.' },
-          { time: 2.6, from: [-5, 5.4, -11], to: [-4, 6.4, -9], look: [72, 30, 330], lookTo: [64, 44, 410] },
         ] },
         // His entrance: as you top the last stair, him in the court among the bell posts, then closer.
         { id: 'hf-warden', trigger: [56, 64, 392, 398], then: { goal: [WARDEN[0], 45, WARDEN[2]] }, shots: [
@@ -346,3 +346,35 @@ const HUSHFALL = (() => {
   };
 })();
 STORY_LEVELS.push(HUSHFALL);
+// (pass 502, R5) The Bell Warden's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in
+// js/data/rush.js): the sea wharf's deck and rails on ARENA's own bounds, under Hushfall's misty sky. No `story`.
+// Every box and prop sits outside the ring (|x| > 18 or |z| > 13, and clear of the walls), so the combat floor stays clear.
+// `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const HUSHFALL_BACKDROP = (() => {
+  const C = HUSHFALL.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(-13.5, 15.6, 21, 2.8, C.coping); block(13.5, 15.6, 21, 2.8, C.coping);        // the weathered seawall either side of the jetty
+  block(0, -15.6, 48, 2.8, C.coping); block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  block(0, -22, 52, 10, C.wall);                                                      // the monastery's ground behind the wall
+  [[-25, -4, 14, 3], [-28, 9, 9, 3], [25, -8, 12, 3], [27, 7, 16, 3], [-6, -20, 10, 3], [10, -22, 13, 3], [0, 21, 8, 3]]
+    .forEach(([x, z, h, w], i) => B.push([x, SEA_Y, z, w, h - SEA_Y, w, [C.rock, C.rock2, C.rock3][i % 3]]));   // sea-pillars in the mist
+  block(0, -23, 6, 4, C.rock2, 14, TOP);                                              // the bell tower's shaft
+  B.push([0, 8.4, -20.9, 2.4, 3, 0.5, C.dark]);                                       // the tower's arch opening
+  B.push([0, 11.8, -23, 3.6, 0.3, 0.3, C.beam]);                                      // the bell beam
+  B.push([0, 10.6, -23, 1.4, 1.3, 1.4, C.coping]);                                    // the hanging bell
+  B.push([-2.6, 1.2, -22.6, 0.4, 0.4, 0.4, C.fireGlow, true]);                         // lit windows at the tower's foot
+  P.push({ kind: 'rack', x: -20.4, z: -6, yaw: Math.PI / 2 }, { kind: 'well', x: 20.4, z: 9, yaw: 0 },
+    { kind: 'boulders', x: 19, z: -15.5, yaw: 0.4 }, { kind: 'barrels', x: -21.4, z: 15.4, yaw: 0 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const HUSHFALL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'hushfall-boss-arena', name: 'Hushfall, the bell court',
+    description: 'The Bell Warden\'s island: the sea wharf\'s deck and rails in the mist, with the bell tower and the pillars about it.',
+    help: 'The sea wharf\'s deck and rails, with Hushfall\'s bell tower, sea-pillars and seawall about it, under the mist.',
+    atmosphere: HUSHFALL.atmosphere, bonfires: [], dispersed: [], backdrop: HUSHFALL_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(HUSHFALL_BOSS_ARENA);
+}

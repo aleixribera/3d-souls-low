@@ -25,6 +25,8 @@ const FROSTGATE = (() => {
   const grow = (P, g) => { const c = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]);
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
   const box = (x, z, r) => [r3(x - r), r3(x + r), r3(z - r), r3(z + r)];
+  const inPoly = (P, x, z) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; };
 
   // ---- The palette: a low winter sun on snow and blue ice; the fort's grey stone, the navy's blue and red ----
   const ice = { floor: 0xbcd6e4, wall: 0x9cb8c8 }, stone = { floor: 0x8e9098, wall: 0x6c6e78 }, flag = { floor: 0x9c9a94, wall: 0x6c6e78 };
@@ -50,13 +52,14 @@ const FROSTGATE = (() => {
   room('deck', DECK, 3.5, deckWood, { unseen: true });
   room('quay', QUAY, 1.5, stone, { railHeight: KERB });
   room('ravelin', RAVELIN, 7, stone);
-  room('moat', MOAT, 1, ice, { railHeight: KERB });
+  // (pass 459) the moat a ditch between walls: its sides walls the fort's scarp draws (they keep the camera in it, as the yard's)
+  room('moat', MOAT, 1, ice, { edges: MOAT.map(() => W_), wallsUnseen: true });
   room('rampart', RAMPART, 10, stone);
   room('bastion', BASTION, 10, stone);
-  room('yard', YARD, 5, flag, { edges: YARD.map(() => W_), height: 7 });
+  room('yard', YARD, 5, flag, { edges: YARD.map(() => W_), height: 7, wallsUnseen: true });   // (pass 459) the barracks draw its walls
   // the parade gate: a passage from the yard, walled each side
-  rooms.push({ id: 'gate', rect: [36, 48, 280, 292], y: 5, open: true, ...flag, edges: { e: W_, w: W_, n: O_, s: O_ }, height: 7 });
-  room('parade', PARADE, 5, snow, { edges: PARADE.map(() => W_), height: 7 });
+  rooms.push({ id: 'gate', rect: [36, 48, 280, 292], y: 5, open: true, ...flag, edges: { e: W_, w: W_, n: O_, s: O_ }, height: 7, wallsUnseen: true });   // the gatehouse's pylons
+  room('parade', PARADE, 5, snow, { edges: PARADE.map(() => W_), height: 7, wallsUnseen: true });
 
   // ---- The ways between: gangplanks, the glacis, stairs ----
   // A ramp touches the floors it joins edge to edge (floors of other heights never overlap); a flat piece at each end, at
@@ -96,8 +99,93 @@ const FROSTGATE = (() => {
   land.push({ outline: [[44, 134], [66, 134], [66, 156], [44, 156]], top: 1.4, kind: 'rock' });   // the glacis' foot
   land.push({ outline: grow(RAVELIN, 1), top: 6.9, kind: 'wall' });
   land.push({ outline: [[-64, 214], [-44, 214], [-44, 232], [-64, 232]], top: 0.9, kind: 'wall' });   // under the wall stair
-  land.push({ outline: [[-66, 228], [-40, 228], [-30, 246], [-6, 244], [12, 256], [9, 262], [9, 269], [0, 290], [-24, 286], [-54, 268], [-66, 252]], top: 9.9, kind: 'wall' });   // the rampart and bastion (its stairs stand clear of it)
+  land.push({ outline: [[-66, 227.5], [-40, 227.5], [-30, 246], [-6, 244], [12, 256], [9, 262], [9, 269], [0, 290], [-24, 286], [-54, 268], [-66, 252]], top: 9.9, kind: 'wall' });   // the rampart and bastion (its stairs stand clear of it)
   land.push({ outline: [[20, 244], [60, 240], [72, 262], [72, 300], [70, 322], [54, 332], [28, 332], [12, 316], [12, 292], [16, 268]], top: 4.9, kind: 'wall' });   // the fort's heart
+
+  // ---- (pass 459) The places' own build: the fort in stone and snow (tools/blender/fg_places.py, js/baked/frostgate-places.js) ----
+  // The readers saw the yard and the parade ground as plain walled boxes, the moat and the wall walks as bare slabs. Each
+  // place now wears its own: the barracks block round the yard and the parade ground (its bays laid along their walls,
+  // a door bay on each), the parade gate's pylons and crest, the parapet with its embrasures along every wall walk, the
+  // fort's scarp round the outworks and both sides of the moat, sentry turrets on the points, guns in the embrasures,
+  // flags, stores under snow, and pressure ridges of pack ice round the harbour's floe. [model, x, y, z, yaw, scale?].
+  // Nothing in a fight's floor but what collides (a gun, a heap of stores: their pillars below); tests/frostgate-places.cjs
+  // holds the rest off the floors.
+  const pieces = [], floorsAt = [...rooms, ...ramps].map(R => ({ R, lo: R.y ?? Math.min(R.from, R.to), hi: R.y ?? Math.max(R.from, R.to),
+    bb: R.rect || [Math.min(...R.outline.map(p => p[0])), Math.max(...R.outline.map(p => p[0])), Math.min(...R.outline.map(p => p[1])), Math.max(...R.outline.map(p => p[1]))] }));
+  const onAny = (x, z) => floorsAt.some(({ R, bb }) => x > bb[0] && x < bb[1] && z > bb[2] && z < bb[3] && (!R.outline || inPoly(R.outline, x, z)));
+  const DEPTH = { 'fg-barracks': 7.7, 'fg-barracksdoor': 7.7, 'fg-parapet': 1.2, 'fg-scarp': 3.1 };   // how far each bay reaches behind its face (its ends within 0.4 m of the next floor may meet a pylon or a stair's wall)
+  const onFloor = (x, z, y, not) => floorsAt.some(({ R, lo, hi, bb }) => R !== not && lo - 1 < y && y < hi + 1 && x > bb[0] && x < bb[1] && z > bb[2] && z < bb[3] && (!R.outline || inPoly(R.outline, x, z)));
+  // bays of `model` along each side of a floor's outline, face on the side (`out` m past it, + outward), facing in (or out),
+  // stretched to fill each run of side between its openings (where the next floor joins), skipping runs under `min` m
+  const bays = (id, model, span, o = {}) => {
+    const R = rooms.find(r => r.id === id), P = R.outline, n = P.length, y = o.y ?? R.y, min = o.min ?? span * 0.4, laid = [];
+    let area = 0; for (let i = 0; i < n; i++) { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n]; area += ax * bz - bx * az; }
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+      const [nx, nz] = area > 0 ? [-uz, ux] : [uz, -ux];   // into the floor
+      const shut = t => !onFloor(ax + ux * t - nx * 0.6, az + uz * t - nz * 0.6, R.y, R);   // a wall here, not a join
+      const runs = []; let a = null;
+      for (let t = 0; t <= L + 1e-6; t += 0.5) { const ok = shut(Math.min(t, L)); if (ok && a === null) a = t; if ((!ok || t + 0.5 > L + 1e-6) && a !== null) { runs.push([a, ok ? L : t - 0.5]); a = null; } }
+      for (const [t0, t1] of runs) {
+        const len = t1 - t0; if (len < min) continue;
+        const k = Math.max(1, Math.round(len / span)), sx = len / (k * span), face = o.outward ? Math.atan2(-nx, -nz) : Math.atan2(nx, nz), off = o.out ?? 0.03;
+        for (let j = 0; j < k; j++) {
+          const t = t0 + len * (j + 0.5) / k, x = ax + ux * t - nx * off, z = az + uz * t - nz * off;
+          const m = o.door && i === o.door[0] && j === Math.min(k - 1, Math.floor(k / 2)) ? o.door[1] : model;
+          // as deep as the ground behind it is free of every floor (two wings meeting behind a gate: each shallower), or left out
+          const D = DEPTH[model], bx = S0(face), bz = C0(face), cx = bz, cz = -bx, hw = span * sx / 2 - 0.4;
+          const free = d => [-hw, 0, hw].every(w => !onAny(x - bx * d + cx * w, z - bz * d + cz * w));
+          let d = D; while (d > 0 && !free(d)) d -= 0.5;
+          if (d < D * 0.35 || ![0.3, d / 2].every(free)) continue;
+          laid.push([m, r3(x), r3(o.foot ?? y), r3(z), r3(face), [r3(sx), r3(o.sy ?? 1), r3(Math.min(1, d / D))]]);
+        }
+      }
+    }
+    pieces.push(...laid); return laid;
+  };
+  // the barracks round the yard and the parade ground (a door bay on the yard's long east side and on the parade's far side,
+  // where the story's door to the next island stands)
+  bays('yard', 'fg-barracks', 10, { door: [1, 'fg-barracksdoor'] });
+  bays('parade', 'fg-barracks', 10, { door: [5, 'fg-barracksdoor'] });
+  pieces.push(['fg-gatehouse', 42, 5, 286.4, 0]);
+  // the wall walks' parapets, outside their rails; the fort's scarp under them, from the sea (or the moat's ice) up to the walk
+  const SCARP_H = 9;
+  for (const [id, foot] of [['ravelin', -1.5], ['rampart', -1.5], ['bastion', -1.5]]) {
+    const R = rooms.find(r => r.id === id);
+    bays(id, 'fg-parapet', 6, { foot: R.y - 0.05 });   // (5 cm sunk: its plate is not coplanar with the walk's floor)
+    bays(id, 'fg-scarp', 10, { outward: true, out: 3.4, foot, sy: r3((R.y - foot) / SCARP_H), min: 3 });
+  }
+  bays('moat', 'fg-scarp', 10, { foot: 0.4, sy: 0.75, out: 0.03, min: 3 });                 // both sides of the ditch, walls to the camera too
+  // sentry turrets on the points (the ravelin's south point, the bastion's point, the rampart's outer corner), past the rail
+  for (const [x, z, y] of [[62, 193.6, 7], [-1.2, 288.4, 10], [-64, 228.6, 10], [84.2, 165.4, 7]]) pieces.push(['fg-sentry', x, y - 0.05, z, 0]);
+  // guns run out through the embrasures of the outworks; flags; stores under snow in the yard and on the quay
+  const solidPieces = { ravelin: [], bastion: [], yard: [], quay: [], parade: [] };
+  const gunAt = (id, x0, z0) => {   // the parapet bay nearest (x0, z0) on that walk: a gun run out through its embrasure
+    const R = rooms.find(r => r.id === id), B = pieces.filter(p => p[0] === 'fg-parapet' && Math.abs(p[2] - R.y) < 0.1).reduce((a, p) => Math.hypot(p[1] - x0, p[3] - z0) < Math.hypot(a[1] - x0, a[3] - z0) ? p : a);
+    const [, x, y, z, yaw] = B, fx = S0(yaw), fz = C0(yaw);   // the parapet faces in: the gun stands in from it, facing out
+    const gx = r3(x + fx * 1.25), gz = r3(z + fz * 1.25); pieces.push(['fg-cannon', gx, y, gz, r3(yaw + PI)]); solidPieces[id].push([gx, gz, 1.5, 1.2]); };
+  gunAt('ravelin', 80, 162); gunAt('ravelin', 74, 178); gunAt('bastion', 1, 280); gunAt('bastion', -16, 284);
+  for (const [id, x, z, yaw] of [['yard', 64, 266, -1.9], ['yard', 27, 254, 0.6], ['quay', 76, 118, 2.4], ['quay', 33, 115, -0.4], ['parade', 61, 300, -1.2]]) {
+    pieces.push(['fg-stores', x, rooms.find(r => r.id === id).y, z, yaw]); solidPieces[id].push([x, z, 2.6, 1.8]);
+  }
+  for (const [id, x, z] of [['parade', 21, 301], ['parade', 63.5, 314], ['yard', 58, 250], ['bastion', -24, 280.5], ['ravelin', 38, 186]]) {
+    pieces.push(['fg-flag', x, rooms.find(r => r.id === id).y, z, 0]); solidPieces[id].push([x, z, 1.9, 1.6]);
+  }
+  for (const [id, list] of Object.entries(solidPieces)) { const R = rooms.find(r => r.id === id); R.pillars = list.map(p => p.map(r3)); R.unseenPillars = true; }
+  // pack ice heaved up round the floe's edge, out in the water, clear of the ships locked in it and your boat
+  {
+    const P = ICE, n = P.length;
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+      for (let t = 6; t < L - 3; t += 13) {
+        const x = r3(ax + ux * t + uz * 4.2), z = r3(az + uz * t - ux * 4.2);   // ICE runs clockwise: its outside is to the left
+        if (onFloor(x, z, 0) || ships.some(S => Math.hypot(x - S.at[0], z - S.at[1]) < S.len / 2 + 4) || Math.hypot(x + 6, z + 26) < 9) continue;
+        pieces.push(['fg-ice', x, -0.4, z, r3((i * 1.7 + t) % (2 * PI)), r3(0.8 + ((i * 7 + t) % 5) / 10)]);
+      }
+    }
+  }
+  const pieceColors = { stone: 0xc8ccd4, base: 0x6a6e7c, trim: 0xf4f4f0, glass: 0x1a2440, lit: 0xffd890, navy: 0x1a2a78, slate: 0x4a5468,
+    snow: 0xf4f8fc, gold: 0xd8a83a, red: 0x9a1818, iron: 0x1a1a20, wood: 0x6a4a32, ice: 0xc8e4f4, ice2: 0x86b8d8, tarp: 0x8a8060 };
 
   // ---- Fight spots (FROSTGATE_FOES fills them) ----
   // at: the spot's centre; y its floor; r its clear radius; trigger the ground that wakes it; from: where the player comes
@@ -149,6 +237,26 @@ const FROSTGATE = (() => {
     sky: { zenith: 0x6a9ad0, sun: 0xfff0c8, sunDir: [-0.6, 0.25, -0.5] }, embers: 0, dust: 0.03,
     surface: { moss: 0, grime: 0.2 }, banners: [0x1a2a78, 0x8a1818] };
 
+  const WALK = [[0, -16, 0], [2, 10, 0], [6, 34, 0], [10, 52, 0], [10, 76, 0], [29, 80, 0], [29, 88, 1.8], [38, 96, 3.5], [46, 99, 3.5], [46, 110, 1.5],
+      [56, 124, 1.5], [56, 137, 1.5], [56, 156, 7], [56, 170, 7], [36, 172, 7], [16, 172, 1], [-18, 180, 1], [-40, 200, 1], [-53, 209, 1], [-53, 230, 10],
+      [-52, 244, 10], [-40, 256, 10], [-12, 266, 10], [6, 265.5, 10], [24, 265.5, 5], [44, 264, 5], [42, 284, 5], [42, 300, 5]];
+  // ridges heaved up on the ice itself, near its edges and along the moat's walls, away from the fights and the way:
+  // something near the player on the open ice (each collides: an unseen pillar)
+  const walkD = (x, z) => Math.min(...WALK.slice(1).map((q, i) => { const p = WALK[i], dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t); }));
+  for (const [id, P, inset, every] of [['ice', ICE, 4, 15], ['moat', MOAT, 3.2, 12]]) {
+    const R = rooms.find(r => r.id === id), list = R.pillars || [];
+    let area = 0; for (let i = 0; i < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length]; area += ax * bz - bx * az; }
+    for (let i = 0; i < P.length; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, [nx, nz] = area > 0 ? [-uz, ux] : [uz, -ux];
+      for (let t = every / 2; t < L - 4; t += every) {
+        const x = r3(ax + ux * t + nx * inset), z = r3(az + uz * t + nz * inset);
+        if (!inPoly(P, x, z) || SPOTS.some(S => Math.hypot(x - S.at[0], z - S.at[1]) < S.r + 3) || walkD(x, z) < 7 || Math.hypot(x, z + 16) < 8) continue;
+        if (list.some(q => Math.hypot(q[0] - x, q[1] - z) < 6)) continue;
+        pieces.push(['fg-ice', x, R.y - 0.2, z, r3((x * 0.37 + z * 0.11) % (2 * PI)), 0.7]); list.push([x, z, 3, 1.6]);
+      }
+    }
+    R.pillars = list; R.unseenPillars = true;
+  }
   const start = { x: 0, z: -16 };
   const spotList = SPOTS.map(S => {   // the scene stand points, for tools
     const k = Math.hypot(S.from[0] - S.at[0], S.from[1] - S.at[1]) || 1, ux = (S.from[0] - S.at[0]) / k, uz = (S.from[1] - S.at[1]) / k;
@@ -164,13 +272,12 @@ const FROSTGATE = (() => {
     atmosphere, rooms, ramps, blocks: [], houses: [], props: [],
     // The way across, as a player walks it (tools/level-way.cjs): round the brig, up the gangplank, off the bow, up the
     // glacis, down the moat stair, up the wall stair, along the rampart, down the yard stair, through the gate.
-    walk: [[0, -16, 0], [2, 10, 0], [6, 34, 0], [10, 52, 0], [10, 76, 0], [29, 80, 0], [29, 88, 1.8], [38, 96, 3.5], [46, 99, 3.5], [46, 110, 1.5],
-      [56, 124, 1.5], [56, 137, 1.5], [56, 156, 7], [56, 170, 7], [36, 172, 7], [16, 172, 1], [-18, 180, 1], [-40, 200, 1], [-53, 209, 1], [-53, 230, 10],
-      [-52, 244, 10], [-40, 256, 10], [-12, 266, 10], [6, 265.5, 10], [24, 265.5, 5], [44, 264, 5], [42, 284, 5], [42, 300, 5]],
+    walk: WALK,
     harbour: {
       sea: { y: -1.2, shallow: 0x8ab4c8, mid: 0x5a8aa8, deep: 0x2e5a80, foam: 0xf2f6fa, mark: 0xe8f0f6, marks: 0.5, centre: [10, 160], size: 1200, fade: [200, 600] },
-      far: 900, land, ships,
+      far: 900, land, ships, pieces, pieceColors,
       boats: [[-6, -26, 0.2]],   // your boat, drawn up at the ice's edge
+      fires: [[-420, -60, 18, 8]],
       islands: [[-260, 120, 60, 40, 30, 0.6], [240, 60, 50, 46, 26, 0.6], [200, 420, 70, 60, 34, 0.6], [-200, 420, 50, 40, 30, 0.6]],
       clouds: [[-120, 90, 200, 160, 0], [180, 96, 260, 170, 1], [-40, 84, 460, 150, 2], [260, 90, -40, 140, 3]],
       colors: { wall: 0x8a8c96, weed: 0x6a7a88, coping: 0xb4b8c2, rock: 0xd4e4ee, rock2: 0xbcd0de, rock3: 0xe6f0f6, grass: 0xdce6ee,
@@ -189,10 +296,9 @@ const FROSTGATE = (() => {
       tries: [4, 7],   // tier 3: a step past tier 2's 3-6 (PLAN S5: boss tries rise island by island)
       doors: [{ id: 'fg-door', x: 42, z: 326.6, yaw: r3(PI), to: 'guststrait', trigger: [40.4, 43.6, 325, 327] }],   // (pass 432) on to Gust Strait, its tier 3 neighbour, which sails on to the Wreck Throne (pass 436's note)
       cutscenes: [
-        // The opening: from your shoulder over the ice to the ships locked in it, then up to the fort's walls.
+        // The opening: from your shoulder over the ice to the ships locked in it. (pass 455: one shot, STORY.md "How it is told")
         { id: 'fg-opening', at: 'start', then: { goal: [4, 1.2, 34] }, shots: [
           { time: 2.8, from: [-4, 3.5, -22], to: [-3, 4, -19], look: [10, 3, 50], lookTo: [30, 5, 100], line: 'Frostgate. The navy drills even in the ice.' },
-          { time: 2.6, from: [-3, 4, -19], to: [-2, 5, -17], look: [10, 10, 200], lookTo: [40, 12, 300] },
         ] },
         // His entrance: through the parade gate, him alone on the square, sword lowered, waiting.
         { id: 'fg-blade', trigger: [36, 48, 286, 292], then: { goal: [BLADE[0], 7, BLADE[2]] }, shots: [
@@ -204,3 +310,35 @@ const FROSTGATE = (() => {
   };
 })();
 STORY_LEVELS.push(FROSTGATE);
+// (pass 509, R5) Kings Blade's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under Frostgate's pale ice sky, with the icy bastion's walls, its
+// battlemented quay, ice towers and icicles about it. No `story`. Every box and prop sits outside the ring (|x| > 18 or
+// |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const FROSTGATE_BACKDROP = (() => {
+  const C = FROSTGATE.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  const icicle = (x, z, top, c) => B.push([x, SEA_Y, z, 0.6, top - SEA_Y, 0.6, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the ice quay either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  for (let x = -20; x <= 20; x += 4) { B.push([x, TOP, -15.6, 1.6, 1.6, 1.6, C.coping]); B.push([x, TOP, 15.6, 1.6, 1.6, 1.6, C.coping]); }   // battlements along both walls
+  block(-27, -8, 6, 8, C.rock, 9); block(-27, -8, 4.4, 6, C.islandTop, 3, 7.4);           // the bastion's ice tower and its keep, on the tower's top
+  block(-27, 8, 5, 5, C.rock2, 5); B.push([-27, 3.4, 8, 3.2, 1.0, 3.2, C.islandTop]);     // a smaller tower, its cap of snow on its top
+  block(27, 0, 6, 9, C.rock3, 1.6);                                                        // the frozen court's raised floor (its top at y 0)
+  B.push([27, 0, 0, 3.0, 1.2, 3.0, C.islandTop]);                                         // a snowdrift heaped on it
+  for (const [x, z, top] of [[-22.5, -3, 8], [-31, -12, 11], [-22, 14, 7], [30, -11, 6], [31, 11, 9]]) icicle(x, z, top, C.rock3);   // icicles on the ice
+  B.push([-19.4, TOP + 1.6, -15.6, 0.5, 0.5, 0.5, C.fireGlow, true]); B.push([19.4, TOP + 1.6, 15.6, 0.5, 0.5, 0.5, C.fireGlow, true]);   // brazier lamps on the battlements
+  P.push({ kind: 'barrels', x: 20.5, z: -11, yaw: 0 }, { kind: 'nets', x: -20.5, z: 11, yaw: Math.PI / 2 },
+    { kind: 'boulders', x: 20.5, z: 10, yaw: 0.4 }, { kind: 'cart', x: -20.5, z: -10, yaw: -Math.PI / 2 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const FROSTGATE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'frostgate-boss-arena', name: 'Frostgate, the ice bastion',
+    description: 'Kings Blade\'s island: the sea wharf\'s deck and rails under the ice, with the bastion\'s walls and towers about it.',
+    help: 'The sea wharf\'s deck and rails, with Frostgate\'s battlemented ice quay, ice towers and icicles about it, under a pale sky.',
+    atmosphere: FROSTGATE.atmosphere, bonfires: [], dispersed: [], backdrop: FROSTGATE_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(FROSTGATE_BOSS_ARENA);
+}

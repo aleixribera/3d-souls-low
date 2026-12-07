@@ -79,6 +79,11 @@ function validateData({ visual = true } = {}) {
           && (s.revealMul === undefined || (Number.isFinite(s.revealMul) && s.revealMul > 0)),
           `Model "${id}": spin needs bone (string), axis ('x'|'y'|'z'), non-zero speed (rad/s), and optional positive revealMul.`);
     }
+    { const CK = A.climb, r3c = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);   // (pass 454) context moves' keys
+      need(CK && ['vault', 'climb'].every(k => Array.isArray(CK[k]) && CK[k].length >= 2 && CK[k][0].at === 0 && CK[k][CK[k].length - 1].at === 1
+        && CK[k].every((q, i, all) => (i === 0 || q.at > all[i - 1].at) && ['legL', 'legR', 'armL', 'armR', 'weapon'].every(b => r3c(q[b]))
+          && ['kneeL', 'kneeR', 'elbowL', 'elbowR', 'lean', 'tip', 'head', 'roll', 'crouch'].every(b => Number.isFinite(q[b])))),
+        'ANIM_SETTINGS.climb: vault and climb keys (at least two, `at` rising from 0 to 1), each with [x, y, z] for legL, legR, armL, armR and weapon, and kneeL, kneeR, elbowL, elbowR, lean, tip, head, roll and crouch.'); }
     const Da = A.dash, L = A.land, r3 = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
     const Dk = Da && Da.keys;
     need(Da && num(Da.rise) && Da.lift >= 0 && Da.lift <= 0.3 && Array.isArray(Dk) && Dk.length >= 2 && Dk[0].at === 0 && Dk[Dk.length - 1].at === 1
@@ -159,7 +164,8 @@ function validateData({ visual = true } = {}) {
     need(typeof s.on === 'function' || typeof s.check === 'function', `Lesson ${id}: missing completion rule.`);
     need(!('fight' in s) || typeof s.fight === 'boolean', `Lesson ${id}: fight must be true or false.`);
     need(!('ready' in s) || typeof s.ready === 'function', `Lesson ${id}: ready must be a function of the game.`);   // pass 279
-    need(Array.isArray(s.keys) && s.keys.length > 0 && s.keys.every(k => k === 'move' || k === 'camera' || typeof ACTIONS === 'undefined' || (typeof k === 'string' ? k in ACTIONS
+    need(!('noKeys' in s) || s.noKeys === true, `Lesson ${id}: noKeys must be true when set.`);   // pass 458: a card with nothing to press (the lantern lights by itself)
+    need(Array.isArray(s.keys) && (s.keys.length > 0 || s.noKeys === true) && s.keys.every(k => k === 'move' || k === 'camera' || typeof ACTIONS === 'undefined' || (typeof k === 'string' ? k in ACTIONS
       : !!k && k.action in ACTIONS && typeof k.key === 'string' && ACTIONS[k.action].includes(k.key))), `Lesson ${id}: keys must name actions (or { action, key } with a key bound to it).`);   // the server has no ACTIONS
   }
   // The sparring scene's drills (js/data/sparring.js): each names its keys, shows a timed demo and has a completion rule.
@@ -188,11 +194,11 @@ function validateData({ visual = true } = {}) {
   { const Cs = CONFIG.camera.see; need(Cs && num(Cs.amount) && Cs.amount > 0 && Cs.amount < 1 && num(Cs.margin) && Cs.margin >= 0 && num(Cs.rate) && Cs.rate > 0 && num(Cs.cell) && Cs.cell >= 2 && num(Cs.edge) && Cs.edge > 0 && Cs.edge < 1 && Array.isArray(Cs.ink) && Cs.ink.length === 3 && Cs.ink.every(v => num(v) && v >= 0 && v <= 1) && num(Cs.tone) && Cs.tone >= 0 && Cs.tone <= 1, 'CONFIG.camera.see: amount above 0 and under 1, margin 0 or more, rate positive, cell 2 px or more, edge between 0 and 1, ink three numbers 0 to 1, tone 0 to 1.'); }
   need(num(CONFIG.camera.railTop) && CONFIG.camera.railTop >= 0, 'CONFIG.camera.railTop (m) 0 or more.');
   need(num(CONFIG.camera.propMargin) && CONFIG.camera.propMargin >= 0 && CONFIG.camera.propMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.propMargin (m) from 0 to wallMargin.');
-  { const Cg = CONFIG.camera.group; need(Cg && [Cg.range, Cg.pull, Cg.pullRate, Cg.turnRate, Cg.maxYaw, Cg.backRate].every(v => num(v) && v > 0) && num(Cg.near) && Cg.near >= 0 && num(Cg.maxPull) && Cg.maxPull >= 0 && Cg.edge > 0 && Cg.edge <= 1, 'CONFIG.camera.group: range, pull, pullRate, turnRate, maxYaw, backRate positive; near and maxPull 0 or more; edge above 0 to 1.');
+  { const Cg = CONFIG.camera.group; need(Cg && num(Cg.flankFov) && Cg.flankFov >= 0 && Cg.flankFov <= 10 && num(Cg.flankN) && Cg.flankN >= 1 && [Cg.range, Cg.pull, Cg.pullRate, Cg.turnRate, Cg.maxYaw, Cg.backRate].every(v => num(v) && v > 0) && num(Cg.near) && Cg.near >= 0 && num(Cg.maxPull) && Cg.maxPull >= 0 && Cg.edge > 0 && Cg.edge <= 1, 'CONFIG.camera.group: range, pull, pullRate, turnRate, maxYaw, backRate positive; near and maxPull 0 or more; edge above 0 to 1.');
     need(Cg && Cg.tight && num(Cg.tight.down) && Cg.tight.down > 0 && Cg.tight.down < Math.PI / 2 && num(Cg.tight.reach) && Cg.tight.reach >= 0 && num(Cg.tight.fov) && Cg.tight.fov >= 0 && Cg.tight.fov <= 40 && num(Cg.tight.near) && Cg.tight.near > 0 && num(Cg.tight.fovRate) && Cg.tight.fovRate > 0
-      && Cg.tight.search && ['below', 'step', 'strike', 'boom', 'rate', 'ease'].every(k => num(Cg.tight.search[k]) && Cg.tight.search[k] > 0) && Cg.tight.search.below <= 1 && Number.isInteger(Cg.tight.search.n) && Cg.tight.search.n >= 1 && num(Cg.tight.search.turn) && Cg.tight.search.turn >= 0,
-      'CONFIG.camera.group.tight: down (rad) above 0 and under pi/2, reach (m) 0 or more, fov (deg) 0 to 40, near (m) and fovRate positive; search: below (0 to 1), step, strike, boom, rate, ease positive, n a whole number 1 or more, turn 0 or more.'); }
-  { const Cb = CONFIG.camera.boom; need(Cb && [Cb.inRate, Cb.outRate, Cb.slew, Cb.heightRate, Cb.hardMargin, Cb.hardFloor, Cb.lift, Cb.liftGain, Cb.pivotRate].every(v => num(v) && v > 0) && num(Cb.ahead) && Cb.ahead >= 0 && num(Cb.aheadSlack) && Cb.aheadSlack >= 0 && Cb.hardMargin <= CONFIG.camera.wallMargin && num(Cb.uphill) && Cb.uphill >= 0 && Cb.uphill <= 1.5, 'CONFIG.camera.boom: uphill 0 to 1.5; inRate, outRate, heightRate (1/s), slew (1/s), hardMargin, hardFloor and lift (m) and liftGain positive, hardMargin no more than wallMargin; ahead (s) and aheadSlack 0 or more.'); }
+      && Cg.tight.search && ['below', 'step', 'strike', 'boom', 'rate', 'ease', 'soft'].every(k => num(Cg.tight.search[k]) && Cg.tight.search[k] > 0) && Cg.tight.search.below <= 1 && Number.isInteger(Cg.tight.search.n) && Cg.tight.search.n >= 1 && num(Cg.tight.search.turn) && Cg.tight.search.turn >= 0,
+      'CONFIG.camera.group.tight: down (rad) above 0 and under pi/2, reach (m) 0 or more, fov (deg) 0 to 40, near (m) and fovRate positive; search: below (0 to 1), step, strike, boom, rate, ease, soft positive, n a whole number 1 or more, turn 0 or more.'); }
+  { const Cb = CONFIG.camera.boom; need(Cb && [Cb.inRate, Cb.outRate, Cb.slew, Cb.heightRate, Cb.hardMargin, Cb.hardFloor, Cb.lift, Cb.liftGain, Cb.pivotRate].every(v => num(v) && v > 0) && num(Cb.ahead) && Cb.ahead >= 0 && num(Cb.aheadSlack) && Cb.aheadSlack >= 0 && Cb.hardMargin <= CONFIG.camera.wallMargin && num(Cb.uphill) && Cb.uphill >= 0 && Cb.uphill <= 1.5 && num(Cb.thin) && Cb.thin >= 0, 'CONFIG.camera.boom: uphill 0 to 1.5; thin (m) 0 or more; inRate, outRate, heightRate (1/s), slew (1/s), hardMargin, hardFloor and lift (m) and liftGain positive, hardMargin no more than wallMargin; ahead (s) and aheadSlack 0 or more.'); }
   need(CONFIG.camera.shake && num(CONFIG.camera.shake.scale) && CONFIG.camera.shake.scale >= 0 && CONFIG.camera.shake.scale <= 1 && num(CONFIG.camera.shake.hz) && CONFIG.camera.shake.hz > 0 && CONFIG.camera.shake.hz <= 12, 'CONFIG.camera.shake: scale 0 to 1, hz above 0 to 12.');
   { const Fo = CONFIG.camera.follow, Wy = Fo && Fo.way;   // (pass 361) the free camera's follow and its turn to the way on
     need(Fo && ['heading', 'rate', 'full', 'respond', 'accel', 'back', 'minSpeed', 'start'].every(k => num(Fo[k]) && Fo[k] > 0) && num(Fo.dead) && Fo.dead >= 0 && Fo.dead < Fo.full && Fo.back < Math.PI
@@ -210,7 +216,7 @@ function validateData({ visual = true } = {}) {
   { const Ck = CONFIG.camera.keys; need(Ck && ['recenter', 'hold'].every(k => num(Ck[k]) && Ck[k] > 0), 'CONFIG.camera.keys: recenter, hold positive.'); }
   { const Ss = CONFIG.camera.sidestep; need(Ss && num(Ss.hold) && Ss.hold > 0 && num(Ss.lateral) && Ss.lateral > 0 && Ss.lateral <= 1, 'CONFIG.camera.sidestep: hold > 0, lateral in (0, 1].'); }
   { const Gp = CONFIG.camera.group; need(Gp && ['range', 'maxPull', 'lockPull', 'pullRate', 'edge', 'gain', 'turnRate', 'turnEase', 'duelDead', 'crowd', 'pair', 'wideRate', 'centre', 'wide', 'lockTurn', 'maxYaw', 'backRate'].every(k => num(Gp[k]) && Gp[k] > 0) && num(Gp.raise) && num(Gp.margin), 'CONFIG.camera.group: its rates, limits and weights positive.'); }
-  { const Cc = CONFIG.camera.clear; need(Cc && [Cc.minHeight, Cc.margin, Cc.probe, Cc.rate, Cc.hold, Cc.ease, Cc.accel].every(v => num(v) && v > 0) && Cc.wall > 0 && Cc.wall <= 1 && Cc.flip >= 0 && Cc.flip < 1, 'CONFIG.camera.clear: minHeight, margin (m), probe (rad), rate (rad/s), hold (s), ease and accel (rad/s2) positive; wall above 0 to 1; flip 0 to under 1.'); }
+  { const Cc = CONFIG.camera.clear; need(Cc && [Cc.minHeight, Cc.margin, Cc.probe, Cc.rate, Cc.fightRate, Cc.hold, Cc.ease, Cc.accel].every(v => num(v) && v > 0) && Cc.wall > 0 && Cc.wall <= 1 && Cc.flip >= 0 && Cc.flip < 1, 'CONFIG.camera.clear: minHeight, margin (m), probe (rad), rate and fightRate (rad/s), hold (s), ease and accel (rad/s2) positive; wall above 0 to 1; flip 0 to under 1.'); }
   need(Number.isInteger(CONFIG.practice.maxGroup) && CONFIG.practice.maxGroup >= 2, 'Practice: maxGroup must be a whole number, 2 or more.');
   const PF = CONFIG.practice.fights;
   need(Array.isArray(PF) && PF[0] === 1 && PF.every((f, i) => Number.isInteger(f) && (i === 0 || f > PF[i - 1] && f > CONFIG.pace.warm)),
@@ -634,16 +640,26 @@ function validateData({ visual = true } = {}) {
   need(num(LK.range) && num(LK.breakRange) && LK.breakRange >= LK.range && LK.edge && num(LK.edge.inset) && LK.edge.inset >= 0 && num(LK.edge.size) && LK.edge.size > 0,
     'CONFIG.lock: range and breakRange (m, breakRange the further) and edge { inset, size } (px).');
   const ZP = CONFIG.player.zip;   // (pass 408) the zip
-  need(ZP && ['range', 'cone', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && ZP.cone <= Math.PI && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
-    'CONFIG.player.zip needs range, cone (rad, to pi), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
+  need(num(CONFIG.enemy.reel) && CONFIG.enemy.reel >= 0 && CONFIG.enemy.reel <= 1, 'CONFIG.enemy.reel: m a countered foe reels clear (pass 453), 0 to 1.');
+  need(['lead', 'hold', 'grace'].every(k => num(CONFIG.parry[k]) && CONFIG.parry[k] >= 0), 'CONFIG.parry: lead, hold and grace (s, 0 or more): the counter window and its sign (pass 453).');
+  need(ZP && num(ZP.heldReach) && ZP.heldReach >= 0 && num(ZP.heldCone) && ZP.heldCone > 0 && ZP.heldCone <= Math.PI, 'CONFIG.player.zip: heldReach (m) 0 or more, heldCone (rad) above 0 to pi (the held-direction magnet, pass 485).');
+  need(ZP && ['range', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && !('cone' in ZP) && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
+    'CONFIG.player.zip needs range (no cone since pass 453: any foe in reach is a target), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
+  { const K = CONFIG.player.climb;   // (pass 454) context moves
+    need(K && ['dwell', 'vaultMax', 'depth', 'clear', 'vaultTime', 'climbMax', 'climbTime', 'climbPerM', 'keep'].every(k => num(K[k]) && K[k] >= 0) && K.vaultTime > 0 && K.climbTime > 0
+      && K.pull > 0 && K.pull < 1 && K.vaultMax > CONFIG.height.stepUp && K.climbMax >= K.vaultMax,
+      'CONFIG.player.climb: times (s) and heights (m) 0 or more (vaultTime and climbTime above 0), pull between 0 and 1, vaultMax above height.stepUp and climbMax at least vaultMax.'); }
+  { const P = CONFIG.player.pivot;   // (pass 454) the plant-and-pivot (Player.update)
+    need(P && ['speed', 'angle', 'spin', 'done'].every(k => num(P[k]) && P[k] > 0) && P.angle < Math.PI && P.spin >= 1,
+      'CONFIG.player.pivot: speed (m/s), angle and done (rad) above 0, angle under pi, spin (x turnRate) 1 or more.'); }
   const VT = CONFIG.player.vault;
   need(VT && ['range', 'cone', 'lift'].every(k => num(VT[k]) && VT[k] > 0), 'CONFIG.player.vault needs range (m), cone (rad) and lift (m), all above 0.');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
     'CONFIG.lock needs side (rad, 0 to under pi/2: the lock-on camera off the player-target line) and sideFlip (rad, 0 or more).');
   need(['shoulder', 'raise', 'lookUp', 'lookUpMax', 'leapFrame', 'leapDist'].every(k => num(LK[k]) && LK[k] >= 0) && ['yawOmega', 'rateSmooth', 'maxTurn', 'maxAccel', 'releaseDamp', 'frameOmega'].every(k => num(LK[k]) && LK[k] > 0),
     'CONFIG.lock: shoulder (m), raise, lookUp, lookUpMax, leapFrame, leapDist 0 or more; yawOmega, rateSmooth, maxTurn, maxAccel, releaseDamp, frameOmega positive (pass 325).');
-  need(LK.top && ['room', 'feet'].every(k => num(LK.top[k]) && LK.top[k] > 0 && LK.top[k] < 1) && num(LK.top.pull) && LK.top.pull >= 0,
-    'CONFIG.lock.top: room and feet between 0 and 1 (shares of half the screen), pull 0 or more m (pass 381).');
+  need(LK.top && ['room', 'feet'].every(k => num(LK.top[k]) && LK.top[k] > 0 && LK.top[k] < 1) && num(LK.top.pull) && LK.top.pull >= 0 && num(LK.top.weapon) && LK.top.weapon >= 0,
+    'CONFIG.lock.top: room and feet between 0 and 1 (shares of half the screen), pull and weapon 0 or more m (pass 381, 450).');
   need(LK.clear && ['head', 'body', 'chest', 'foeBody', 'margin', 'side', 'up'].every(k => num(LK.clear[k]) && LK.clear[k] >= 0) && LK.clear.margin > 0 && LK.clear.chest <= 1,
     'CONFIG.lock.clear needs head, body (m), chest (0..1 of the foe), foeBody, margin (rad, above 0), side and up (m), none negative (pass 335).');
   need(ST && num(ST.lock) && ST.lock > 0 && ST.lock < 1 && num(ST.minTell) && ST.minTell > 0, 'CONFIG.storm needs lock (0 to 1) and minTell (s).');
@@ -971,8 +987,8 @@ function validateData({ visual = true } = {}) {
       if (M && M.watch !== undefined) need(M.watch && Object.keys(M.watch).every(k => ['below', 'still', 'moving'].includes(k)) && num(M.watch.below) && M.watch.below > 0 && M.watch.below <= 4
         && num(M.watch.still) && M.watch.still > 0 && M.watch.still <= 4 && num(M.watch.moving) && M.watch.moving >= 0 && M.watch.moving <= 4,
         `${tag}.watch needs below (m/s, above 0 to 4), still (above 0 to 4) and moving (0 to 4).`);
-      if (M && M.riot !== undefined) need(M.riot && Object.keys(M.riot).every(k => k === 'prey') && ['nearest', 'weakest', 'strongest'].includes(M.riot.prey),
-        `${tag}.riot is { prey: nearest, weakest or strongest } (whom it goes for in a riot, js/riot.js).`);
+      if (M && M.riot !== undefined) need(M.riot && Object.keys(M.riot).every(k => k === 'prey' || k === 'dmg') && ['nearest', 'weakest', 'strongest'].includes(M.riot.prey ?? 'nearest') && (M.riot.dmg === undefined || (num(M.riot.dmg) && M.riot.dmg > 0 && M.riot.dmg <= 3)),
+        `${tag}.riot is { prey: nearest, weakest or strongest, dmg: 0 to 3 (its blows on rivals in a riot, js/riot.js) }.`);
       if (A !== undefined) {
         const keys = { walk: [], stalk: ['speed', 'burst'], dart: ['speed', 'time', 'rest', 'side'], sidestep: ['speed'], circle: ['speed', 'flip'], still: [] }[A && A.style];
         need(!!keys && Object.keys(A).every(k => k === 'style' || keys.includes(k)), `${tag}.approach.style is walk, stalk, dart, sidestep, circle or still, with only its own fields.`);
@@ -1203,8 +1219,8 @@ function validateData({ visual = true } = {}) {
   }
   { const K = CONFIG.combo, A = Object.values(M.attacks).filter(a => a.combo);
     need(K && ['keep', 'far'].every(k => num(K[k]) && K[k] > 0) && [K.finisherEvery, K.takedown].every(v => Number.isInteger(v) && v >= 1)
-      && Number.isInteger(K.serverSlack) && K.serverSlack >= 0 && K.serverSlack < K.takedown && K.stun && num(K.stun.time) && K.stun.time > 0,
-      'CONFIG.combo: keep and far above 0, finisherEvery and takedown whole numbers 1 or more, serverSlack a whole number under takedown, stun.time above 0.');
+      && Number.isInteger(K.serverSlack) && K.serverSlack >= 0 && K.serverSlack < K.takedown && K.stun && num(K.stun.time) && K.stun.time > 0 && num(K.stun.brace) && K.stun.brace >= 0,
+      'CONFIG.combo: keep and far above 0, finisherEvery and takedown whole numbers 1 or more, serverSlack a whole number under takedown, stun.time above 0, stun.brace 0 or more.');
     need(M.attacks[M.ground.light].combo && A.some(a => !a.combo.finisher && a.combo.from === 0 && a.combo.reach !== 'far') && A.some(a => a.combo.finisher && a.combo.from === 0)
       && A.some(a => !a.combo.finisher && a.combo.reach !== 'near' && a.combo.from === 0),
       'Player moveset: the combo needs the opener among its picks, a near and a far-reaching strike and a finisher open from a count of 0.');
@@ -1237,6 +1253,10 @@ function validateData({ visual = true } = {}) {
   need(RUSH.health && Object.entries(RUSH.health).every(([id, k]) => Object.hasOwn(ENEMY_BY_ID, id) && isBossDef(ENEMY_BY_ID[id]) && num(k) && k > 0 && k <= 1),
     'RUSH.health: a share in (0, 1] for bosses.');
   need(Array.isArray(RUSH.modifiers) && new Set(RUSH.modifiers.map(m => m.id)).size === RUSH.modifiers.length, 'RUSH.modifiers: a list with different ids.');
+  // PLAN R5 (pass 500): a boss's own boss arena. Each names a level on ARENA's bounds, so the rush curve holds everywhere.
+  need(RUSH.arenas && typeof RUSH.arenas === 'object' && Object.entries(RUSH.arenas).every(([id, lid]) => Object.hasOwn(ENEMY_BY_ID, id) && isBossDef(ENEMY_BY_ID[id])
+    && typeof lid === 'string' && ALL_LEVELS.some(l => l.id === lid && l.layout === 'arena' && l.halfX === ARENA.halfX && l.halfZ === ARENA.halfZ)),
+    'RUSH.arenas: a boss id to an arena level (layout arena) on ARENA\'s halfX and halfZ.');
   for (const m of RUSH.modifiers) {
     const where = `RUSH modifier "${m.id}"`, keys = ['pace', 'rest', 'chain'];
     need(typeof m.id === 'string' && /^[a-z][a-z-]*$/.test(m.id) && typeof m.name === 'string' && m.name.length > 0 && whole(m.from, 1), `${where}: an id, a name and the fight it may come from.`);
@@ -1257,13 +1277,18 @@ function validateData({ visual = true } = {}) {
       && num(F.heal) && F.heal >= 0 && F.heal < 1 && num(F.camera.rate) && F.camera.rate > 0,
       'CONFIG.finisher: cracks and steps whole numbers 1 or more, the other numbers 0 or more, damage above 0 with bossCap at most 0.5, heal under 1.');
     need(num(F.deflect) && F.deflect > 0 && F.deflect < 1, 'CONFIG.finisher.deflect: the share a deflect fills of a crack, above 0 and under 1.');
+    // (pass 464) natural regeneration: the calm delay in s above 0, the rate a share of the max a second above 0 and under 1
+    const RG = CONFIG.player.regen;
+    need(RG && num(RG.delay) && RG.delay > 0 && num(RG.rate) && RG.rate > 0 && RG.rate < 1, 'CONFIG.player.regen: delay (s) above 0, and rate (a share of the max health a second) above 0 and under 1.');
     // (pass 409) rally and the lanterns (no flasks: docs/combat-freeflow.md "Healing, no magic")
     const RA = CONFIG.rally, LA = CONFIG.lantern, hex = v => Number.isInteger(v) && v >= 0 && v <= 0xffffff;
-    need(RA && ['hold', 'drain'].every(k => num(RA[k]) && RA[k] > 0) && ['light', 'heavy', 'counter', 'opening'].every(k => num(RA[k]) && RA[k] >= 0 && RA[k] < 1),
-      'CONFIG.rally: hold (s) and drain (a share of the bar a second) above 0; light, heavy, counter and opening shares of the bar, 0 or more and under 1.');
-    need(LA && ['ahead', 'range', 'dim', 'glow'].every(k => num(LA[k]) && LA[k] > 0) && num(LA.flicker) && LA.flicker >= 0 && LA.flicker < 1 && LA.ahead < LA.range
-      && LA.looks && Object.values(LA.looks).length && Object.values(LA.looks).every(l => l && hex(l.glass) && Object.values(l).every(hex)),
-      'CONFIG.lantern: ahead (under range), range, dim and glow above 0, flicker 0 to under 1; each look a set of hex colours with its glass.');
+    need(RA && ['hold', 'drain'].every(k => num(RA[k]) && RA[k] > 0) && ['light', 'heavy', 'counter', 'opening', 'bossCounter'].every(k => num(RA[k]) && RA[k] >= 0 && RA[k] < 1)
+      && (!RA.lastChance || (num(RA.lastChance.left) && RA.lastChance.left > 0 && RA.lastChance.left < 1 && num(RA.lastChance.grace) && RA.lastChance.grace >= 0)),
+      'CONFIG.rally: hold (s) and drain (a share of the bar a second) above 0; light, heavy, counter, opening and bossCounter shares of the bar, 0 or more and under 1; lastChance (or null) { left: a share of the bar above 0 and under 1, grace: s }.');
+    need(LA && ['ahead', 'range', 'dim', 'glow', 'far', 'pass'].every(k => num(LA[k]) && LA[k] > 0) && num(LA.flicker) && LA.flicker >= 0 && LA.flicker < 1 && LA.ahead < LA.range
+      && LA.looks && Object.values(LA.looks).length && Object.values(LA.looks).every(l => l && hex(l.glass) && Object.values(l).every(hex))
+      && LA.scene && ['time', 'side', 'up', 'near', 'lamp'].every(k => num(LA.scene[k]) && LA.scene[k] > 0),
+      'CONFIG.lantern: ahead (under range), range, dim, glow, far and pass above 0, flicker 0 to under 1; each look a set of hex colours with its glass; scene time, side, up, near and lamp above 0.');
     const GS = CONFIG.fx && CONFIG.fx.guardCrackShake, burst = b => b && num(b.color) && Number.isInteger(b.count) && b.count >= 0 && num(b.speed) && b.speed >= 0;
     need(F.shake && num(F.shake.time) && F.shake.time >= 0 && num(F.shake.amp) && F.shake.amp >= 0
       && num(F.camera.push) && F.camera.push >= 0 && F.camera.push < 1 && num(F.camera.lower) && F.bursts && ['enter', 'exit', 'step'].every(k => burst(F.bursts[k]))
@@ -1313,11 +1338,14 @@ function validateData({ visual = true } = {}) {
         && (!('variant' in m) || typeof m.variant === 'string' && (!visual || !!(MODEL_DEFS[ENEMY_BY_ID[m.enemy].model] || {}).looks && m.variant in MODEL_DEFS[ENEMY_BY_ID[m.enemy].model].looks)),
         `${where}: each foe a known enemy that is no boss, at [dx, dz] m, yaw (rad), hidden (true/false), behavior (text) and variant (one of its model's looks) if given.`);
       need(!f || !('might' in f) || f.might && Object.entries(f.might).every(([k, v]) => ['pace', 'health', 'damage', 'rest'].includes(k) && num(v) && v > 0), `${where}: might is { pace, health, damage, rest }, each a positive number.`);
-      need(!f || !('intro' in f) || f.intro && typeof f.intro.line === 'string', `${where}: intro is { line }.`);
+      need(!f || !('intro' in f), `${where}: no intro: a fight gets no scene of its own (pass 455, STORY.md "How it is told").`);
     }
   }
   const levelIds = new Set();
   // (pass 162) `ruins: true`: the arena's walls and columns drawn from the Blender stones (js/baked/arena-ruins.js)
+  // (PLAN R5a, pass 495) `sea: true`: the interim arena at sea (scene.js buildArenaSea) on an arena layout, on the arena's own bounds
+  for (const L of [ARENA, ...ALL_LEVELS]) if ('sea' in L) need(L.layout === 'arena' && L.sea === true && Number.isInteger(L.halfX) && Number.isInteger(L.halfZ) && L.halfX >= 4 && L.halfZ >= 4 && L.wallHeight > 0 && L.wallThickness > 0,
+    `Level "${L.id}": sea must be true, on an arena layout with whole-metre halfX/halfZ (at least 4) and a wall height and thickness for its rail.`);
   for (const L of [ARENA, ...ALL_LEVELS]) if ('ruins' in L) need(L.layout === 'arena' && L.ruins === true && L.wallHeight === 1.3 && L.wallThickness === 0.9 && Number.isInteger(L.halfX) && Number.isInteger(L.halfZ) && (!visual || ['column', 'broken', 'stump', 'drum', 'wall', 'pier'].every(k => `arena:${k}__stone` in BAKED)),
     `Level "${L.id}": ruins must be true, on an arena layout with whole-metre halfX/halfZ, the stones' 1.3 m wall height and 0.9 m thickness, and js/baked/arena-ruins.js loaded.`);
   for (const L of ALL_LEVELS) {
@@ -1337,7 +1365,7 @@ function validateData({ visual = true } = {}) {
       const A = L.airline, S = A && A.suit;
       need(!!A && typeof A === 'object' && Object.keys(A).every(k => ['hold', 'pump', 'suit'].includes(k)) && num(A.hold) && A.hold > 0 && A.hold <= 10 && num(A.pump) && A.pump > 0 && A.pump <= 5
         && !!S && Object.keys(S).length === 3 && ['pace', 'damage', 'poise'].every(k => num(S[k]) && S[k] >= 1 && S[k] <= 4),
-        `${where}: airline is { hold (s a wound waits for a partner's blow, above 0 to 10), pump (share of a bar a second it pumps back, above 0 to 5), suit: { pace, damage, poise } (1 to 4 each) }.`);
+        `${where}: airline is { hold (s a wound waits for a partner's blow, above 0 to 10), pump (share of the loose wound a second it pumps back, above 0 to 5), suit: { pace, damage, poise } (1 to 4 each) }.`);
     }
     if ('storm' in L) {   // (pass 441) a level's storm (js/storm-mark.js): its mark's clock, and what its bolt takes
       const S = L.storm, share = v => num(v) && v >= 0 && v <= 1, B = S && S.bolt, P = S && S.splash;
@@ -1366,7 +1394,7 @@ function validateData({ visual = true } = {}) {
         `${where}: wind takes calm and gust ([min, max] s, 0 to 60), push (m/s: the player's share of it under his walk, so he can always walk into it), fling (m/s², 0 to 60), first (s), dirs ([rad]), seed (whole), mills ([[x, z, tall, yaw?]], js/wind-view.js) and flags ([[x, z, y]]).`);
       need(W.gust && W.gust[0] > CONFIG.wind.rise + CONFIG.wind.fall - 1e-9 || !Array.isArray(W.gust), `${where}: a gust blows longer than it takes to rise and fall (CONFIG.wind).`);
     }
-    if ('noise' in L) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise)
+    if ('noise' in L && L.noise !== false) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise); false: deaf (pass 457)
       const N = L.noise, keys = ['run', 'roll', 'blow', 'shout', 'hunt', 'creep', 'toll'];
       need(N && typeof N === 'object' && Object.keys(N).every(k => keys.includes(k)) && Object.values(N).every(v => typeof v === 'number' && v >= 0 && v <= 120),
         `${where}: noise takes only ${keys.join(', ')}, each a number from 0 to 120 (m; hunt in s).`);
@@ -1486,8 +1514,8 @@ function validateData({ visual = true } = {}) {
   if (visual) need(LEVEL_LAYOUTS.every(k => k in BUILDERS), 'Every layout in LEVEL_LAYOUTS (js/terrain.js) needs a stage builder in BUILDERS (js/scene.js).');
   need(LEVEL_LAYOUTS.includes(ARENA.layout) && ARENA.enemyStart && ARENA.playerStart, 'Arena: needs a layout, playerStart and enemyStart.');
   { const Ri = CONFIG.riot, sh = v => typeof v === 'number' && v >= 0 && v <= 1;   // (pass 387) js/riot.js
-    need(Ri.near >= 2 && Ri.start >= Ri.near && Ri.start <= 60 && Ri.notice >= 0 && Ri.notice <= 5 && sh(Ri.brawl) && sh(Ri.floor) && sh(Ri.harm) && Ri.padSlack >= 0 && Ri.padSlack <= 1 && Ri.pace >= 1 && Ri.pace <= 4,
-      'CONFIG.riot: near 2 m+, start from near to 60 m, notice up to 5 s, brawl, floor and harm 0 to 1, padSlack 0 to 1 m, pace 1 to 4.'); }
+    need(Ri.near >= 2 && Ri.start >= Ri.near && Ri.start <= 60 && Ri.notice >= 0 && Ri.notice <= 5 && sh(Ri.brawl / 3) && sh(Ri.floor) && sh(Ri.harm / 3) && Ri.padSlack >= 0 && Ri.padSlack <= 1 && Ri.pace >= 1 && Ri.pace <= 4,
+      'CONFIG.riot: near 2 m+, start from near to 60 m, notice up to 5 s, floor 0 to 1, brawl and harm 0 to 3 (pass 456: harder on each other than on the player), padSlack 0 to 1 m, pace 1 to 4.'); }
   const Cu = CONFIG.cull;
   need(Number.isInteger(Cu.maxLights) && Cu.maxLights >= 1 && Cu.lightRange > 0 && Cu.fadeBand > 0 && Cu.enemyRange > Math.max(...Object.values(CONFIG.notice)),
     'CONFIG.cull: maxLights must be a whole number of at least 1, ranges above 0, and enemyRange beyond every notice range.');
@@ -1498,8 +1526,9 @@ function validateData({ visual = true } = {}) {
     'CONFIG.VISUALS.baked: cell, ranges and encode above 0, maxCells a whole number from 3 to 120, maxVolume a whole number of at least 1000, cacheCells a whole number, pad, offset and fill not negative; every preset says whether it is `baked`.');
   const AI = CONFIG.ai, nonNeg = v => num(v) && v >= 0;
   need(['basic', 'dash', 'rollOnly', 'shove', 'projectile'].every(k => nonNeg(AI.chance[k])) && nonNeg(AI.approach) && AI.busyMul >= 0 && AI.busyMul <= 1 && nonNeg(AI.gap)
+    && AI.orbit && nonNeg(AI.orbit.speed) && AI.orbit.speed <= 1 && AI.orbit.flip && AI.orbit.flip[1] >= AI.orbit.flip[0] && AI.orbit.flip[0] > 0
     && nonNeg(AI.holdInset) && AI.holdMax > 0 && nonNeg(AI.holdBand) && AI.holdSpeedMul > 0 && nonNeg(AI.stepOut) && nonNeg(AI.commitReach) && nonNeg(AI.busyCooldown),
-    'CONFIG.ai: chance (basic, dash, rollOnly, shove, projectile), approach, gap, holdInset, holdBand, stepOut, commitReach and busyCooldown must be 0 or more, busyMul between 0 and 1, holdMax and holdSpeedMul above 0.');
+    'CONFIG.ai: chance (basic, dash, rollOnly, shove, projectile), approach, gap, holdInset, holdBand, stepOut, commitReach and busyCooldown must be 0 or more, busyMul between 0 and 1, holdMax and holdSpeedMul above 0; orbit {speed (0 to 1), flip [min, max] s}.');
   need(!AI.holdGround || (nonNeg(AI.holdGround.margin) && AI.holdGround.margin <= 4), 'CONFIG.ai.holdGround: { margin } m past a foe close reach, 0 to 4 (pass 364), or left out.');
   const Tn = CONFIG.turns;   // (pass 273) attack turns, js/crowd.js
   need(validTurns(Tn, num, true), 'CONFIG.turns: at and fighters whole numbers of 1 or more; gap, hold, archerGap, wait, reserve and breakerTell 0 or more; feint { chance, depth, time } 0 or more.');
@@ -1507,7 +1536,10 @@ function validateData({ visual = true } = {}) {
   need(AI.kite >= 0 && AI.kite <= 1 && AI.leashResume > 0 && AI.leashResume <= 1 && Se.speedMul > 0 && nonNeg(Se.arrive) && nonNeg(Se.look) && Se.max > 0,
     'CONFIG.ai: kite must be 0..1, leashResume above 0 and at most 1, search.speedMul and search.max above 0, search.arrive and search.look 0 or more.');
   need(CONFIG.enemy.returnGiveUp > 0, 'CONFIG.enemy.returnGiveUp (s a foe walking home may get no nearer) must be above 0.');   // (pass 407)
-  need(Vi.cone > 0 && Vi.cone <= Math.PI && nonNeg(Vi.near), 'CONFIG.vision: cone must be above 0 and at most pi (rad), near 0 or more.');
+  need(Vi.cone > 0 && Vi.cone <= Math.PI && nonNeg(Vi.near) && nonNeg(Vi.close) && nonNeg(Vi.closeHunt), 'CONFIG.vision: cone must be above 0 and at most pi (rad), near, close and closeHunt 0 or more.');
+  { const NS = CONFIG.noise.story;   // (pass 457) a Story level's hearing by default (js/game-level.js noise)
+    need(NS && ['run', 'roll', 'blow', 'shout', 'hunt'].every(k => nonNeg(NS[k]) && NS[k] <= 120) && NS.hear > 0 && NS.hear <= 4,
+      'CONFIG.noise.story: run, roll, blow, shout and hunt from 0 to 120 (m; hunt in s), hear above 0 and at most 4.'); }
   const Pl = CONFIG.player, Mo = Pl.momentum;
   need(Mo && num(Mo.carryTime) && Mo.carryTime > 0 && num(Mo.flowSteer) && Mo.flowSteer > 0 && num(Mo.flowOut) && Mo.flowOut >= 0 && Mo.flowOut <= 1,
     'CONFIG.player.momentum: carryTime (s) and flowSteer (rad/s) above 0, flowOut from 0 to 1 (of the recovery).');
@@ -1531,11 +1563,17 @@ function validateData({ visual = true } = {}) {
     const Ar = CONFIG.enemy.armour, Rb = CONFIG.player.rebound;   // pass 316: hyper-armour and the clang
     need(Ar && num(Ar.from) && Ar.from >= 0 && Ar.from <= 1 && num(Ar.recoil) && Ar.recoil >= 0 && Rb && [Rb.push, Rb.hitstop, Rb.time].every(v => num(v) && v >= 0) && Rb.time > 0 && num(Fx.clangRecoil) && Fx.clangRecoil >= 0,
       'CONFIG.enemy.armour: from 0 to 1, recoil 0 or more; CONFIG.player.rebound: push, hitstop 0 or more, time above 0; CONFIG.fx.clangRecoil 0 or more.');
+    const Cm = CONFIG.player.commit;   // pass 453: a heavy's wind-up keeps its armour from this share of it
+    need(num(Cm.armour) && Cm.armour >= 0 && Cm.armour <= 1, 'CONFIG.player.commit.armour: from 0 to 1.');
+    need(typeof Cm.active === 'boolean' && typeof Cm.follow === 'boolean', 'CONFIG.player.commit.active and follow: true or false (pass 465: whether a dodge cuts the strike\'s own frames, the follow-through).');
     const Bp = CONFIG.enemy.press;   // pass 90: every boss presses harder
     need(Bp && num(Bp.rest) && num(Bp.chain) && Bp.rest >= 1 && Bp.rest <= 2 && Bp.chain >= 1 && Bp.chain <= 2, 'CONFIG.enemy.press: rest and chain from 1 to 2.'); }
   { const D = CONFIG.hud.damageNumbers;   // the Ability Grounds' damage numbers
     need(Number.isInteger(D.pool) && D.pool > 0 && [D.life, D.rise, D.spread, D.big].every(v => num(v) && v > 0) && Array.isArray(D.lanes) && D.lanes.length && D.lanes.every(num),
       'CONFIG.hud.damageNumbers: pool (whole number), life, rise, spread and big above 0, and lanes (numbers).'); }
+  { const S = CONFIG.loading.settle;   // pass 451: the loading screen held for the new level's first frames
+    need(S && num(S.frame) && S.frame > 0 && Number.isInteger(S.frames) && S.frames >= 1 && num(S.max) && S.max >= 0,
+      'CONFIG.loading.settle: frame (s) above 0, frames a whole number from 1, max (s) 0 or more.'); }
   need(Array.isArray(CONFIG.hud.text.deathTips) && CONFIG.hud.text.deathTips.length > 0 && CONFIG.hud.text.deathTips.every(t => typeof t === 'string' && t),
     'CONFIG.hud.text.deathTips must be a list of tips (text).');
   const D = CONFIG.death;
@@ -1780,7 +1818,8 @@ function validateRooms(L, where, need, num, visual = true) {
     const harbourDraws = !!L.harbour && [...(L.harbour.decks || []).map(d => d.room), ...(L.harbour.ships || []).map(s => s.room), ...(L.harbour.bridges || []).flatMap(b => b.rooms || [])].includes(R.id);   // js/sea-dress.js
     if ('ground' in R && visual) check(R.ground in CONFIG.VISUALS.surfaces.kinds, `${tag}: ground names a surface kind (CONFIG.VISUALS.surfaces.kinds): ${Object.keys(CONFIG.VISUALS.surfaces.kinds).join(', ')}.`);   // (pass 329) a floor's own look, e.g. sand
     if ('unseen' in R) check(typeof R.unseen === 'boolean' && (!!L.scenery || harbourDraws), `${tag}: unseen must be true or false, and needs a level scenery (or its harbour's decks or ships) to draw the room.`);
-    if ('unseenPillars' in R) check(R.unseenPillars === true && Array.isArray(L.bells) && 'pillars' in R, `${tag}: unseenPillars (pass 423: its pillars collide but its bells' frames draw them, js/bell-view.js) is true, with pillars and a level's bells.`);
+    if ('unseenPillars' in R) check(R.unseenPillars === true && (Array.isArray(L.bells) || !!(L.harbour && L.harbour.pieces)) && 'pillars' in R, `${tag}: unseenPillars (pass 423: its pillars collide but its bells' frames draw them, js/bell-view.js; pass 459: or its level's pieces) is true, with pillars and a level's bells or pieces.`);
+    if ('wallsUnseen' in R) check(R.wallsUnseen === true && !!(L.harbour && L.harbour.pieces) && !R.unseen, `${tag}: wallsUnseen (pass 459: its walls collide but its level's pieces draw them, a barracks round a yard) is true, on a drawn room, with harbour pieces.`);
     if ('pillarSize' in R) check(num(R.pillarSize) && R.pillarSize > 0, `${tag}: pillarSize must be a positive number.`);
     if ('pillarHeight' in R) check(num(R.pillarHeight) && R.pillarHeight > H.stepUp && R.pillarHeight <= (R.height ?? L.wallHeight ?? Infinity) && 'pillars' in R,
       `${tag}: pillarHeight must be above CONFIG.height.stepUp (${H.stepUp} m), at most the room's height, with pillars to raise.`);   // v7.62.0
@@ -1869,6 +1908,7 @@ function validateRooms(L, where, need, num, visual = true) {
   for (const P of Array.isArray(L.props) ? L.props : []) {
     const tag = `${where} prop "${P && P.kind}" at (${P && P.x}, ${P && P.z})`;
     check(P && P.kind in PROP_KINDS && (!visual || P.kind in PROP_LOOKS), `${tag}: unknown prop kind "${P && P.kind}" (known: ${Object.keys(PROP_KINDS).join(', ')}).`);
+    check(!P || !(P.kind in PROP_KINDS) || [undefined, true].includes(PROP_KINDS[P.kind].noClimb), `${tag}: prop kind "${P && P.kind}": noClimb is true or left out.`);
     if (!P) continue;
     check(num(P.x) && num(P.z) && (!('y' in P) || num(P.y)), `${tag}: x and z (and y, if given) must be numbers.`);
     check(!('yaw' in P) || num(P.yaw), `${tag}: yaw must be an angle in radians.`);
@@ -2024,8 +2064,8 @@ function validateRooms(L, where, need, num, visual = true) {
       const R = g.riot, share = v => num(v) && v >= 0 && v <= 1, sides = new Set((g.enemies || []).map(m => m.side).filter(Boolean));
       need(R === true || (R && typeof R === 'object' && Object.keys(R).every(k => k in CONFIG.riot && k !== 'padSlack' && k !== 'pace') && (!('near' in R) || (num(R.near) && R.near >= 2 && R.near <= 20))
         && (!('start' in R) || (num(R.start) && R.start >= (R.near ?? CONFIG.riot.near) && R.start <= 60))
-        && (!('notice' in R) || (num(R.notice) && R.notice >= 0 && R.notice <= 5)) && ['brawl', 'floor', 'harm'].every(k => !(k in R) || share(R[k]))),
-        `${tag}: riot is true or { start (m, near to 60), near (m, 2 to 20), notice (s, up to 5), brawl, floor, harm (each 0 to 1) }.`);
+        && (!('notice' in R) || (num(R.notice) && R.notice >= 0 && R.notice <= 5)) && ['brawl', 'floor', 'harm'].every(k => !(k in R) || share(k === 'floor' ? R[k] : R[k] / 3))),
+        `${tag}: riot is true or { start (m, near to 60), near (m, 2 to 20), notice (s, up to 5), floor (0 to 1), brawl, harm (each 0 to 3) }.`);
       need(sides.size >= 2 && (g.enemies || []).every(m => m.side), `${tag}: a riot needs every enemy on a side, and two sides or more.`);
     }
     for (const m of g.enemies || []) {
@@ -2219,9 +2259,9 @@ function validateHarbour(L, where, need, num, visual) {
       && (!('rise' in H.columns) || (num(H.columns.rise) && H.columns.rise >= 0))
       && (!('crowns' in H.columns) || (Array.isArray(H.columns.crowns) && H.columns.crowns.every(id => rooms.has(id) && Array.isArray(rooms.get(id).outline))))),
     `${tag}: columns (pass 427) are { width (over 0.3 m), out, drop, rise? } in m, none negative, and crowns? a list of the ids of rooms with an outline.`);
-  need(!('pieces' in H) || (Array.isArray(H.pieces) && H.pieces.every(p => Array.isArray(p) && (p.length === 5 || p.length === 6) && typeof p[0] === 'string' && p.slice(1).every(num) && (p[5] === undefined || p[5] > 0))
+  need(!('pieces' in H) || (Array.isArray(H.pieces) && H.pieces.every(p => Array.isArray(p) && (p.length === 5 || p.length === 6) && typeof p[0] === 'string' && p.slice(1, 5).every(num) && (p[5] === undefined || (num(p[5]) && p[5] > 0) || (Array.isArray(p[5]) && p[5].length === 3 && p[5].every(k => num(k) && k > 0))))
       && !!H.pieceColors && Object.values(H.pieceColors).every(hex)),
-    `${tag}: pieces (pass 427) are a list of [model, x, y, z, yaw, scale? (over 0)] with pieceColors { slot: colour }.`);
+    `${tag}: pieces (pass 427) are a list of [model, x, y, z, yaw, scale? (over 0, or [x, y, z] each over 0: pass 459, a bay stretched to its wall)] with pieceColors { slot: colour }.`);
   if (visual && Array.isArray(H.pieces) && typeof BAKED !== 'undefined') for (const [model] of H.pieces) {
     const slots = Object.keys(BAKED).filter(k => k.startsWith(model + ':')).map(k => k.split('__')[1].split('.')[0]);
     need(slots.length > 0 && slots.every(k => H.pieceColors && hex(H.pieceColors[k])), `${tag}: piece "${model}" is baked (js/baked) and pieceColors paints each of its slots (${slots.join(', ')}).`);
@@ -2231,6 +2271,7 @@ function validateHarbour(L, where, need, num, visual) {
     need(S && typeof S.id === 'string' && !ids.has(S.id) && Array.isArray(S.at) && S.at.length === 2 && S.at.every(num) && num(S.yaw)
       && ['len', 'beam', 'deck'].every(k => num(S[k]) && S[k] > 0) && S.deck > H.sea.y && (!('room' in S) || (rooms.has(S.room) && rooms.get(S.room).unseen === true)),
       `${tag} ship "${S && S.id}": an id of its own, at [x, z], yaw, len, beam and a deck above the sea; room names an unseen room.`);
+    if (S && 'deckTint' in S) need(hex(S.deckTint), `${tag} ship "${S.id}": deckTint (pass 459) is a colour her planks are painted.`);
     if (S && typeof S.id === 'string') ids.add(S.id);
   }
   if (!visual) return;
@@ -2389,9 +2430,10 @@ function validateStoryLevel(L, where, need, num) {
     const C = St.chase || {}, E = ENEMY_BY_ID[C.enemy], HABITS = ['run', 'hide', 'roll', 'jump'], K = CONFIG.chase;
     const areaOk = a => rectOk(a) || (isPoly(a) && a.every(p => p.every(num)));
     const onFloor3 = v => pt(v) && Math.abs(T.floorY(v[0], v[2], v[1] + 1) - v[1]) < 0.6;
-    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear', 'glance', 'told'].every(k => num(K[k]) && K[k] > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1
+    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear', 'glance', 'told', 'arrive', 'burstFrom', 'burstTime', 'call', 'bound', 'hop', 'boundLen', 'goneAt', 'shakeNear'].every(k => num(K[k]) && K[k] > 0)
+      && K.shake && num(K.shake.quake) && K.shake.quake > 0 && Array.isArray(K.shake.land) && K.shake.land.length === 2 && K.shake.land.every(v => num(v) && v > 0) && [K.quakeBurst, K.landBurst].every(b => b && num(b.color) && Number.isInteger(b.count) && b.count > 0 && num(b.speed) && b.speed > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1
       && Number.isInteger(K.prints) && K.prints > 0 && K.glanceBurst && num(K.glanceBurst.color) && Number.isInteger(K.glanceBurst.count) && num(K.glanceBurst.speed),
-      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade, clear, glance and told above 0; damage (a share of the bar) in (0, 1]; prints a whole number above 0; glanceBurst { color, count, speed }.');
+      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade, clear, glance, told, arrive, burstFrom, burstTime, call, bound, hop, boundLen, goneAt and shakeNear above 0; shake { quake, land: [s, amp] } above 0, quakeBurst and landBurst { color, count, speed } (count and speed above 0); damage (a share of the bar) in (0, 1]; prints a whole number above 0; glanceBurst { color, count, speed }.');
     need(!!E && (E.attacks || []).some(a => a.id === C.charge && Array.isArray(a.hits) && a.hits.length > 0), `${tag} chase: enemy names an enemy and charge one of its attacks with hits (the charge is drawn with it).`);
     const B = L.gated.find(g => g.id === C.boss), BD = B && B.enemies[0] && ENEMY_BY_ID[B.enemies[0].enemy];
     need(!!BD, `${tag} chase: boss names one of the level's zones (its fighters wait unseen until the chase is over).`);

@@ -47,7 +47,7 @@ for (const [id, prefix] of Object.entries(FIG)) {
   assert.ok(tris <= budget, `${id}: ${tris} triangles, inside its budget of ${budget} (${m.budget})`);
   assert.ok(lo[1] > -0.06 && lo[1] < 0.06, `${id}: stands on the floor at rest (lowest ${lo[1].toFixed(3)})`);
   size[id] = { tris, w: (hi[0] - lo[0]) * d.scale, h: (hi[1] - lo[1]) * d.scale };
-  // every blow warned: no wind-up under 0.45 s (docs/combat-rework.md), and each blow either blue (a parry glint) or red
+  // every blow warned: no wind-up under 0.45 s (docs/combat-freeflow.md "Kept from the Souls rework"), and each blow either blue (a parry glint) or red
   for (const a of d.attacks) {
     assert.ok(a.hits[0].startup >= 0.45, `${id} ${a.id}: a wind-up of ${a.hits[0].startup} s`);
     const blue = (a.markers || []).some(k => k.parry), red = !!a.noParry;

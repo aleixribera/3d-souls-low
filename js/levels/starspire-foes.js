@@ -17,18 +17,18 @@ const STARSPIRE_FOES = (() => {
     // ---- the foot, under the cloud ----
     jetty: { why: 'reflections waiting on the jetty under the harbour lamp', might: { damage: 0.9, health: 1.0 }, foes: line(G, 4, 8) },
     shrine: { why: 'glass at the shrine steps, two quick ones among them', might: { damage: 0.95, health: 1.1 }, foes: [...line(G, 4, 7), at(F, -7, 11), at(F, 7, 12)] },
-    cloudstair: { why: 'Flickers darting on the landing in the mist', foes: [at(F, -5, 5), at(F, 5, 7), at(F, 0, 9), ...line(G, 3, 8)] },
-    ledge: { why: 'two statues on the ledge, glass between them', might: { damage: 1.0, health: 1.2 }, foes: [at(S, -3, 9), at(S, 3, 15), ...line(G, 3, 6, 0, 2.6)] },
+    cloudstair: { why: 'Flickers darting on the landing in the mist', foes: [at(F, -5, 5), at(F, 5, 7), at(G, 0, 11), ...line(G, 3, 8)] },
+    ledge: { why: 'a statue on the ledge, glass before it', might: { damage: 1.0, health: 1.2 }, foes: [at(S, 2, 14), ...line(G, 4, 6, 0, 2.6)] },   // (pass 447) one statue: two on the narrow ledge killed every fresh run
     // ---- above the cloud ----
-    breach: { why: 'the reflections out over the cloud, the lamp turning three beams', might: { damage: 1.0, health: 1.25 }, foes: [...line(G, 5, 7), at(F, -9, 10), at(F, 9, 10), at(S, 0, 15)] },
+    breach: { why: 'the reflections out over the cloud, the lamp turning three beams', might: { damage: 1.0, health: 1.1 }, foes: [...line(G, 4, 7), at(F, -9, 10), at(F, 9, 10)] },   // (pass 447) lighter: the end of the first stretch, no rest before it
     orrery: { why: 'the Lamplighter in the observatory court, his glass in the dark round him', might: { damage: 1.0, health: 1.3 },
       foes: [{ kind: 'lamp', at: [0, 12] }, at(G, -7, 8), at(G, 7, 8), at(G, -9, 14), at(G, 9, 14)] },
-    bridge: { why: 'Flickers on the star bridge, the lamp swinging along it', might: { damage: 1.05, health: 1.3 }, foes: [at(F, -2, 5), at(F, 2, 10), at(F, -2, 15), at(G, 0, 12), at(G, -2, 16)] },
-    garden: { why: 'the prism garden\'s statues, and the glass that tends them', might: { damage: 1.05, health: 1.35 }, foes: [at(S, -6, 10), at(S, 6, 12), ...line(G, 4, 7), at(F, 0, 14)] },
-    ring: { why: 'the lamp ring: two lamps crossing, a crowd between them', might: { damage: 1.1, health: 1.4 }, foes: [...line(G, 5, 6), ...line(F, 2, 11, 0, 8), at(S, -5, 15), at(S, 5, 16)] },
+    bridge: { why: 'Flickers on the star bridge, the lamp swinging along it', might: { damage: 1.05, health: 1.15 }, foes: [at(F, -2, 5), at(F, 2, 10), at(F, -2, 15), at(G, 0, 12), at(G, -2, 16)] },
+    garden: { why: 'the prism garden\'s statues, and the glass that tends them', might: { damage: 1.0, health: 0.85 }, foes: [at(S, -6, 10), ...line(G, 4, 7), at(F, 0, 14)] },
+    ring: { why: 'the lamp ring: two lamps crossing, a crowd between them', might: { damage: 1.1, health: 0.85 }, foes: [...line(G, 5, 6), ...line(F, 2, 11, 0, 8), at(S, -5, 15), at(S, 5, 16)] },
     flank: { why: 'quick ones on the spire\'s flank under a quick narrow lamp', might: { damage: 1.1, health: 1.4 }, foes: [at(F, -4, 5), at(F, 4, 7), at(F, 0, 10), ...line(G, 3, 9), at(S, -7, 6)] },
     // ---- the crown, before her ----
-    crown: { why: 'the crown before the gallery: every reflection left between two lamps', might: { damage: 1.15, health: 1.45 },
-      foes: [...line(G, 6, 6), ...line(G, 3, 11, 0, 4), at(F, -10, 9), at(F, 10, 9), at(S, -5, 15), at(S, 5, 15)] },
+    crown: { why: 'the crown before the gallery: every reflection left between two lamps', might: { damage: 1.15, health: 1.05 },
+      foes: [...line(G, 6, 6), ...line(G, 5, 11, 0, 3.4), at(F, -10, 9), at(F, 10, 9), at(S, -5, 15), at(S, 5, 15), at(G, -4, 18), at(G, 4, 18)] },
   };
 })();

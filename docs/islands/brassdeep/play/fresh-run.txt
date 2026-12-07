@@ -1,119 +1,70 @@
-[remote-test] uni-laptop: syncing 290 changed file(s) (20 MB), 2 removed
+=== fresh-play
+[remote-test] uni-laptop: syncing 61 changed file(s) (4 MB), 62 removed
 [remote-test] queued: all 6 test slots on the server are busy
-[remote-test] running on aleix-fedora (load 9.95): node tools/fresh-play.cjs --level=brassdeep 
+[remote-test] running on aleix-fedora (load 3.63): node tools/fresh-play.cjs --level=brassdeep 
 Fresh player, brassdeep (desktop, keyboard)
   ok: Brassdeep loads (a draft)
-    frame fresh-01-brassdeep-landing-view.jpg
-    frame fresh-02-brassdeep-landing-view-2.jpg
-    frame fresh-03-brassdeep-landed.jpg
   t 0 s: fight bd-landing wakes, 2 awake; walked 0 s since the last fight's end
-    frame fresh-04-fight-landing.jpg
-  t 7 s: fight bd-landing over in 7 s (peak 2 at once)
-  t 11 s: fight bd-pumps wakes, 4 awake; walked 5 s since the last fight's end
-    frame fresh-05-fight-pumps.jpg
-    t 41 s: fight toward bd-pumps at 16.6,1,32.9
-  t 45 s: fight bd-pumps over in 33 s (peak 4 at once)
-  t 51 s: fight bd-roofs wakes, 4 awake; walked 7 s since the last fight's end
-    frame fresh-06-fight-roofs.jpg
-    t 81 s: fight toward bd-roofs at 6.1,3.5,86.7
-  t 108 s: fight bd-roofs over in 57 s (peak 4 at once)
-  t 113 s: fight bd-belfry wakes, 6 awake; walked 5 s since the last fight's end
-    frame fresh-07-fight-belfry.jpg
-    t 143 s: fight toward bd-belfry at -27.2,7,118.2
-    t 173 s: fight toward bd-belfry at -20.9,6.2,103
-  t 195 s: fight bd-belfry over in 82 s (peak 6 at once)
-  t 202 s: fight bd-market wakes, 6 awake; walked 7 s since the last fight's end
-    frame fresh-08-fight-market.jpg
-    t 232 s: fight toward bd-market at -20,1,173.7
-    t 262 s: fight toward bd-market at -16.7,1,175
-    t 292 s: fight toward bd-market at -19.5,1,169
-    t 322 s: fight toward bd-market at -18.4,1,155.3
-  t 324 s: fight bd-market over in 122 s (peak 6 at once)
-  t 331 s: fight bd-cranes wakes, 5 awake; walked 7 s since the last fight's end
-    frame fresh-09-fight-cranes.jpg
-    t 361 s: fight toward bd-cranes at 17.9,1.6,193.8
-  t 389 s: fight bd-cranes over in 58 s (peak 5 at once)
-  t 393 s: lantern bd-cranes lit: health full true
-    frame fresh-10-checkpoint-cranes.jpg
-  t 399 s: fight bd-dome wakes, 6 awake; walked 10 s since the last fight's end
-    frame fresh-11-fight-dome.jpg
+  t 5 s: fight bd-landing over in 5 s (peak 2 at once)
+  t 10 s: fight bd-pumps wakes, 4 awake; walked 5 s since the last fight's end
+  t 23 s: fight bd-pumps over in 13 s (peak 4 at once)
+  t 28 s: fight bd-roofs wakes, 4 awake; walked 5 s since the last fight's end
+  t 63 s: fight bd-roofs over in 35 s (peak 4 at once)
+  t 70 s: fight bd-belfry wakes, 6 awake; walked 7 s since the last fight's end
+  t 128 s: fight bd-belfry over in 58 s (peak 6 at once)
+  t 135 s: fight bd-market wakes, 6 awake; walked 7 s since the last fight's end
+  t 187 s: fight bd-market over in 52 s (peak 6 at once)
+  t 193 s: fight bd-cranes wakes, 5 awake; walked 6 s since the last fight's end
+  t 228 s: fight bd-cranes over in 35 s (peak 5 at once)
+  t 230 s: lantern bd-cranes lit: health full true
+  t 235 s: fight bd-dome wakes, 6 awake; walked 7 s since the last fight's end
   ok: a death in bd-dome (past checkpoint bd-cranes): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 30,204 (true)
-  t 399 s: forced a death in bd-dome (past checkpoint bd-cranes): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 30,204 (true)
-    frame fresh-12-respawn-at-checkpoint.jpg
-  t 403 s: fight bd-dome wakes, 6 awake; walked 4 s since the last fight's end
-    frame fresh-13-fight-dome.jpg
-    t 433 s: fight toward bd-dome at 54.3,5,238.6
-    t 463 s: fight toward bd-dome at 72,5,227.1
-    t 493 s: fight toward bd-dome at 52.4,5,235.7
-    t 523 s: fight toward bd-dome at 54.6,5,239.2
-    t 553 s: fight toward bd-dome at 73.4,5,234.5
-  t 553 s: fight bd-dome SETTLED by script past 150 s
-  t 556 s: fight bd-dome over in 153 s (peak 6 at once)
-  t 562 s: fight bd-hulls wakes, 6 awake; walked 6 s since the last fight's end
-    frame fresh-14-fight-hulls.jpg
-    t 592 s: fight toward bd-hulls at 55.1,1,288.5
-    t 622 s: fight toward bd-hulls at 35.5,1,283
-  t 645 s: fight bd-hulls over in 83 s (peak 6 at once)
-  t 647 s: fight bd-ropewalk wakes, 6 awake; walked 2 s since the last fight's end
-    frame fresh-15-fight-ropewalk.jpg
-    t 677 s: fight toward bd-ropewalk at 18.9,1,299.6
-    t 707 s: fight toward bd-ropewalk at 18.2,1,302.2
-  t 721 s: fight bd-ropewalk over in 74 s (peak 6 at once)
-  t 727 s: fight bd-bells wakes, 6 awake; walked 6 s since the last fight's end
-    frame fresh-16-fight-bells.jpg
-    t 757 s: fight toward bd-bells at -28.3,1,329.7
-    t 787 s: fight toward bd-bells at -35.2,1,337
-    t 817 s: fight toward bd-bells at -42.7,1,323.4
-    t 847 s: fight toward bd-bells at -39.5,1,320.7
-    t 877 s: fight toward bd-bells at -37,1,327.9
-  t 877 s: fight bd-bells SETTLED by script past 150 s
-  t 880 s: fight bd-bells over in 153 s (peak 6 at once)
-  t 886 s: fight bd-gantry wakes, 8 awake; walked 7 s since the last fight's end
-    frame fresh-17-fight-gantry.jpg
-    t 916 s: fight toward bd-gantry at -53.3,8,387.3
-    t 946 s: fight toward bd-gantry at -49.4,8,373.6
-    t 976 s: fight toward bd-gantry at -55.9,8,406.4
-  t 976 s: fight bd-gantry over in 90 s (peak 8 at once)
-  t 983 s: fight bd-causeway wakes, 14 awake; walked 6 s since the last fight's end
-    frame fresh-18-fight-causeway.jpg
-    t 1013 s: fight toward bd-causeway at -33.8,1,450.8
-    t 1043 s: fight toward bd-causeway at -31,1,444.7
-    t 1073 s: fight toward bd-causeway at -19.7,1,449
-    t 1103 s: fight toward bd-causeway at -17.8,1,448.6
-    t 1133 s: fight toward bd-causeway at -17.2,1,458.8
-  t 1133 s: fight bd-causeway SETTLED by script past 150 s
-  t 1136 s: fight bd-causeway over in 153 s (peak 14 at once)
-  t 1138 s: lantern bd-causeway lit: health full true
-    frame fresh-19-checkpoint-causeway.jpg
-  t 1141 s: scene bd-sisters starts, camera at -11.73,2.91,474.36 looking at -8.31,2.53,478.69, yaw -18.22, player -8.60,1.12,478.40
-    frame fresh-20-scene-bd-sisters-start.jpg
-    frame fresh-21-scene-bd-sisters.jpg
-    scene bd-sisters over at 1143 s
-  t 1144 s: fight bd-greatbell wakes, 2 awake; walked 8 s since the last fight's end
-    frame fresh-22-fight-greatbell.jpg
-    t 1174 s: fight toward bd-greatbell at -5,2.4,501.2
-    t 1204 s: fight toward bd-greatbell at 1.7,2.4,501.8
-  t 1220 s: death at 6.1,2.4,503.3
-  t 1223 s: fight bd-greatbell wakes, 2 awake; walked 87 s since the last fight's end
-    frame fresh-23-fight-greatbell.jpg
-    t 1253 s: fight toward bd-greatbell at 0.9,2.4,510.2
-  t 1280 s: death at -0.6,2.4,506
-  t 1282 s: fight bd-greatbell wakes, 2 awake; walked 146 s since the last fight's end
-    frame fresh-24-fight-greatbell.jpg
-    t 1312 s: fight toward bd-greatbell at -7.1,2.4,505.9
-    t 1342 s: fight toward bd-greatbell at -0.4,2.4,506.2
-    t 1372 s: fight toward bd-greatbell at 12.1,2.4,509.7
-    t 1402 s: fight toward bd-greatbell at -2.4,2.4,510.1
-    t 1432 s: fight toward bd-greatbell at 0.7,2.4,509.5
-  t 1432 s: fight bd-greatbell SETTLED by script past 150 s
-  t 1433 s: scene bd-end starts, camera at -5.02,6.74,502.02 looking at 2.11,4.02,510.51, yaw -11.85, player 0.86,2.40,509.20
-    frame fresh-25-scene-bd-end-start.jpg
-    frame fresh-26-scene-bd-end.jpg
-    scene bd-end over at 1435 s
-    frame fresh-27-win-result.jpg
-  freeflow verbs pressed by the bot: 239 zips, 9 takedowns
-  ok: Hale, the Brass Diver falls, the result: rank C, 1501 s; 2 deaths; 1436 s on Brassdeep; checkpoints bd-cranes, bd-causeway
+  t 235 s: forced a death in bd-dome (past checkpoint bd-cranes): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 30,204 (true)
+  t 240 s: fight bd-dome wakes, 6 awake; walked 4 s since the last fight's end
+  t 291 s: fight bd-dome over in 52 s (peak 6 at once)
+  t 295 s: fight bd-hulls wakes, 6 awake; walked 4 s since the last fight's end
+  t 340 s: fight bd-hulls over in 45 s (peak 6 at once)
+  t 342 s: fight bd-ropewalk wakes, 6 awake; walked 2 s since the last fight's end
+  t 414 s: fight bd-ropewalk over in 72 s (peak 6 at once)
+  t 421 s: fight bd-bells wakes, 6 awake; walked 8 s since the last fight's end
+  t 529 s: fight bd-bells over in 108 s (peak 6 at once)
+  t 535 s: fight bd-gantry wakes, 8 awake; walked 5 s since the last fight's end
+  t 579 s: fight bd-gantry over in 44 s (peak 8 at once)
+  t 585 s: fight bd-causeway wakes, 14 awake; walked 6 s since the last fight's end
+  t 668 s: scene bd-sisters starts, camera at -6.90,7.71,486.23 looking at -7.97,2.50,475.95, yaw 15.82, player -7.24,1.00,476.95
+    scene bd-sisters over at 669 s
+  t 735 s: fight bd-causeway SETTLED by script past 150 s
+  t 738 s: every foe of bd-causeway+bd-greatbell went back to its post, the fight not won (it wakes again on the next approach)
+  t 740 s: lantern bd-causeway lit: health full true
+  t 744 s: fight bd-greatbell wakes, 2 awake; walked 165 s since the last fight's end
+  t 888 s: death at 13.2,2.4,484.7
+  t 890 s: fight bd-greatbell wakes, 2 awake; walked 311 s since the last fight's end
+  t 962 s: death at -10.3,2.4,517.1
+  t 964 s: fight bd-greatbell wakes, 2 awake; walked 385 s since the last fight's end
+  t 999 s: death at -11.2,2.4,499.3
+  t 1002 s: fight bd-greatbell wakes, 2 awake; walked 423 s since the last fight's end
+  t 1043 s: death at 23.4,2.4,479.5
+  t 1046 s: fight bd-greatbell wakes, 2 awake; walked 467 s since the last fight's end
+  t 1079 s: death at -3.1,2.4,504.8
+  t 1082 s: fight bd-greatbell wakes, 2 awake; walked 503 s since the last fight's end
+  t 1166 s: death at 22.5,2.4,486.2
+  t 1169 s: fight bd-greatbell wakes, 2 awake; walked 590 s since the last fight's end
+  t 1227 s: death at -8.4,2.4,490
+  t 1230 s: fight bd-greatbell wakes, 2 awake; walked 651 s since the last fight's end
+  t 1351 s: death at 4.5,2.4,525.9
+  t 1353 s: fight bd-greatbell wakes, 2 awake; walked 774 s since the last fight's end
+  t 1421 s: death at 8.8,2.4,496.7
+  t 1424 s: fight bd-greatbell wakes, 2 awake; walked 845 s since the last fight's end
+  t 1555 s: every foe of bd-greatbell went back to its post, the fight not won (it wakes again on the next approach)
+  t 1557 s: fight bd-greatbell wakes, 2 awake; walked 978 s since the last fight's end
+  t 1561 s: death at -2.4,2.4,481.1
+  t 1564 s: fight bd-greatbell wakes, 2 awake; walked 985 s since the last fight's end
+  t 1672 s: scene bd-end starts, camera at -5.78,5.67,487.15 looking at -10.34,4.34,493.49, yaw -0.54, player -10.10,2.40,493.02
+    scene bd-end over at 1674 s
+  freeflow verbs pressed by the bot: 411 zips, 13 takedowns
+  ok: Hale, the Brass Diver falls, the result: rank C, 1810 s; 10 deaths; 1675 s on Brassdeep; checkpoints bd-cranes, bd-causeway
   ok: console clean
 fresh-play: all ok
-[remote-test] exit 0 after 565s
+[remote-test] exit 0 after 248s
 [remote-test] pulled docs/scorecard/now
+=== glitch-sweep

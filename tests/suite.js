@@ -24,13 +24,13 @@
       gamepad.move = { x: 0, y: 0 };
       Game.moveInput = () => mv ? { x: mv.x, z: mv.z, has: true } : { x: 0, z: 0, has: false };
       Math.random = seededRandom(12345);
-      input.clear(); mv = null;
+      input.clear(true); mv = null;
       Game.worldWaiting = false;
       Game.cam.pitch = 0; Game.zoomTarget = Game.cam.zoom = CONFIG.zoom.default; Game.mouseHold = 0;   // no camera state leaks between tests
     },
     end() {
       input.now = real.now; gamepad.poll = real.poll; Game.moveInput = real.moveInput; Math.random = real.random;
-      input.clear(); mv = null;
+      input.clear(true); mv = null;
       Game.manualClock = false;
     },
     // Advance n fixed steps (render every `renderEvery` steps so drawing code runs too).
@@ -65,6 +65,8 @@
       return ok;
     },
     press(action) { const code = ACTIONS[action][0]; input.down(code); input.up(code); },
+    // One real read of the controller (sim.begin stops the page's own polling), as the frame loop does.
+    padPoll(dt = STEP) { real.poll.call(gamepad, dt); },
     hold(action) { input.down(ACTIONS[action][0]); },
     release(action) { input.up(ACTIONS[action][0]); },
     // Put the player somewhere (on the floor there: the top-most one, or the highest at or below y), at rest.
@@ -233,6 +235,22 @@
     trainingAt('dummy'); const d = Game.enemies[0];   // a plain training dummy, in a level without numbers
     d.takeHit(blow(d.def.hp), Game.player); Game.render(1, STEP);
     expect.ok(shown().length === 0 && d.hp >= 1, 'no numbers anywhere else, and a plain dummy still never empties');
+  });
+  test('miniboss top bar: a miniboss keeps the bar at the top with regular foes nearer, shows its name and HP, and drops it once it falls', () => {
+    Game.startFight('shBrother', ['roofRat', 'roofRat']); sim.begin(); Game.render(1, STEP);
+    const [mini, c1, c2] = Game.enemies, hud = A.hud, p = Game.player, blow = damage => ({ damage, knock: 0, attackId: 'light' });
+    const place = (e, d, side = 0) => {   // in front of the player, `d` m off, `side` m across
+      e.x = e.px = p.x + Math.sin(p.yaw) * d + Math.cos(p.yaw) * side; e.z = e.pz = p.z + Math.cos(p.yaw) * d - Math.sin(p.yaw) * side; e.y = p.y;
+    };
+    place(c1, 2); place(c2, 3, 1.5); place(mini, 6);   // the regular foes are the nearest, the miniboss behind them
+    Game.lock = null; Game.render(1, STEP);
+    expect.ok(Game.target() === c1, 'the nearest regular foe is the target');
+    expect.ok(!hud.eBars.classList.contains('hidden') && hud.eName.textContent === mini.def.name, 'its top bar still shows, with its name, in a crowd');
+    expect.near(parseFloat(hud.eHp.style.width), 100, 0.1, 'and its health full');
+    mini.takeHit(blow(mini.def.hp * 0.4), p); Game.render(1, STEP);
+    expect.near(parseFloat(hud.eHp.style.width), 60, 0.1, 'its bar drops with its health');
+    mini.takeHit(blow(mini.hp), p); sim.seconds(CONFIG.fx.deadTargetTime + 0.5); Game.render(1, STEP);
+    expect.ok(!mini.alive() && hud.eBars.classList.contains('hidden'), 'the bar goes once the miniboss has fallen');
   });
   test('summons: the Stone Guardian and the Lancer of Ash strike with moves of their own, in turn, wound up before the blow lands', () => {
     Game.startLevel('test-abilities'); sim.begin(); sim.step(2);   // the level's first step resets every power
@@ -944,7 +962,7 @@
     expect.ok(far.length >= 6 && far.every(e => e.asleep), `${far.length} far enemies, all asleep`);
     const patrol = Game.enemies.find(e => e.behavior === 'patrol' && e.z > 40), x0 = patrol.x;
     sim.seconds(2); Game.render(1, STEP);
-    expect.ok(patrol.x === x0, 'a sleeping patrol stays put'); expect.ok(!patrol.rig.root.visible, 'and is not drawn');
+    expect.ok(patrol.x === x0, 'a sleeping patrol stays put'); expect.ok(patrol.rig.root.visible, 'and is still drawn, standing');
     sim.place(42, 32); sim.seconds(2);
     expect.ok(!patrol.asleep && patrol.x !== x0, 'woke and moved once the player came near');
     const e = Game.zones[0].actors[0];
@@ -952,6 +970,23 @@
     sim.place(4, 0); sim.seconds(1);
     expect.above(Math.hypot(e.x - Game.player.x, e.z - Game.player.z), CONFIG.cull.enemyRange - 10, 'the chaser was far');
     expect.ok(!e.asleep && e.state !== ES.IDLE, 'a fighting enemy keeps running');
+  });
+  test('culling: a living foe far off stays drawn while asleep, and its aggro stays out of reach', () => {
+    Game.startLevel('test-courtyard'); sim.begin();
+    sim.step(2);
+    const p = Game.player, e = Game.enemies.find(f => f.alive() && !f.boss && !f.npc && f.in('unaware') && !(f.def.moves && f.def.moves.hide));   // a buried hider (under the floor until the player comes near) is hidden by design
+    expect.ok(e, 'the courtyard has an unaware foe');
+    for (const d of [120, 160, 195]) {
+      e.x = e.px = p.x + d; e.z = e.pz = p.z;   // far off (the draw range is CONFIG.cull.drawRange)
+      const state = e.state;
+      sim.step(2, 1);
+      expect.ok(e.asleep, `${d} m off: asleep, no AI`);
+      expect.ok(e.state === state && e.in('unaware'), `${d} m off: not aggroed`);
+      expect.ok(e.rig.root.visible, `${d} m off: still drawn`);
+      expect.above(CONFIG.cull.drawRange, d, 'within the draw range');
+    }
+    e.x = e.px = p.x + 260; e.z = e.pz = p.z; sim.step(2, 1);   // past the draw range: hidden to save draw calls
+    expect.ok(e.asleep && !e.rig.root.visible, 'beyond the draw range: not drawn');
   });
   test('culling: frame time on Test: Courtyard, culled and not', () => {
     const measure = def => {
@@ -1135,43 +1170,36 @@
     sim.press('roll'); sim.step(2);
     expect.ok(p.state === PS.ROLL, 'a charge came back');
   });
-  // Pass 308 (the combat rework, Aleix: "slower, committed attacks"): this test said pass 85's rule, a dash or a deflect
-  // out of the follow-through on. Now a blow is taken back only in its wind-up's first `feint`, and once thrown the body
-  // is free only from `cancelFrom` of its recovery; a blow that meets no one over-swings (`whiffMul`).
-  test('pass 308 commitment: a blow is taken back only early in its wind-up; a dash or deflect pressed in it is kept for its recovery, at a cost; a whiff runs long', () => {
+  // Pass 308 made a blow committed (taken back only early in its wind-up); pass 453 (Batman parity: "same forgiveness")
+  // gives the dodge Arkham's evade: it cuts a blow short in its wind-up, follow-through or recovery at once; only the
+  // strike's own frames hold, and a dodge pressed in them comes out as they end. A blow that meets no one over-swings.
+  test('pass 453 commitment: a dodge cuts a blow short at once but in its strike; a whiff runs long', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
-    const p = Game.player, H = A.PLAYER_DEF.moveset.attacks.heavy, K = CONFIG.player.commit;
+    const p = Game.player, K = CONFIG.player.commit;
     const at = () => attackTimeline(p.attack, p.attackT), free = () => p.state === PS.IDLE || p.state === PS.WALK;
     p.flowPick = () => A.PLAYER_DEF.moveset.attacks.light;   // (pass 420) commitment, not the combo's pick: the attack key throws the plain light
-    sim.press('heavy'); sim.step(3); sim.press('roll'); sim.step(1);
-    expect.ok(p.state === PS.ROLL, `a dash early in the wind-up takes the blow back (${p.state})`);
-    sim.until(free, 2); sim.step(20);
-    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > 0.6, 2);
     sim.press('roll'); sim.step(1);
-    expect.ok(p.state === PS.ATTACK, `past the feint the wind-up is thrown (${p.state})`);
-    sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.FOLLOW, 2); sim.press('roll'); sim.step(1);
-    expect.ok(p.state === PS.ATTACK, `no dash out of the follow-through (${p.state})`);
-    const charges = p.dashes; sim.until(() => p.state !== PS.ATTACK, 2);
-    expect.ok(p.state === PS.ROLL && p.attackT >= phaseSpan(H, 'recovery')[0] + H.recovery * K.cancelFrom - 0.02, `the kept dash comes out at the cancel point (${p.state}, ${p.attackT.toFixed(2)} s)`);
-    expect.ok(p.dashes < charges - 1 - K.bailCost * 0.8, `bailing out of a blow costs more of a charge (${charges.toFixed(2)} -> ${p.dashes.toFixed(2)})`);
+    expect.ok(p.state === PS.ROLL, `a dash late in the wind-up takes the blow back (${p.state})`);
     sim.until(free, 2); sim.step(20);
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.FOLLOW, 2);
+    const charges = p.dashes; sim.press('roll'); sim.step(1);
+    expect.ok(p.state === PS.ROLL && p.dashes > charges - 1 - 0.01, `a dash out of the follow-through at once, at one charge (${p.state}, ${charges.toFixed(2)} -> ${p.dashes.toFixed(2)})`);
+    sim.until(free, 2); sim.step(20);
+    // (pass 453, Batman parity) the counter is the sign: a press with no sign showing does nothing, and is never kept
     sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.ACTIVE, 2);
     sim.press('block'); sim.step(1);
-    expect.ok(p.state === PS.ATTACK && p.buffer && p.buffer.action === 'block', `a deflect pressed in the strike is kept (${p.state})`);
-    sim.until(() => p.state !== PS.ATTACK, 2);
-    expect.ok(free() && p.deflect > 0 && at().phase === PHASE.RECOVERY, `and fires as the recovery opens, armed, with no held guard (pass 408) (${p.state}, ${p.deflect})`);
+    expect.ok(p.state === PS.ATTACK && !p.buffer && !(p.deflect > 0), `a counter pressed in the strike with no sign showing: the strike goes on, nothing kept or armed (${p.state}, ${p.buffer && p.buffer.action}, ${p.deflect})`);
     sim.until(free, 2); sim.step(20);
     // A light at the air: its follow-through and recovery run whiffMul as long.
     const L = A.PLAYER_DEF.moveset.attacks.light, h = L.hits[0];
     sim.press('light'); sim.step(1); const n = 1 + sim.until(() => p.state !== PS.ATTACK || at().done, 3);
     const want = h.startup + h.active + (h.follow + L.recovery) * K.whiffMul;
     expect.ok(p.whiffed && Math.abs(n * STEP - want) < 0.05, `a whiffed light takes ${(n * STEP).toFixed(2)} s (want ${want.toFixed(2)})`);
-    // A dash pressed late in a light's wind-up waits for the blow: its hitbox is live for at least one step first.
     sim.until(free, 2); sim.step(20);
-    sim.press('light'); sim.step(14); sim.press('roll');   // past the feint, within the buffer of the recovery
-    let out = false;
-    for (let i = 0; i < 60 && p.state === PS.ATTACK; i++) { sim.step(1); out = out || !!p.hitbox; }
-    expect.ok(out && p.state === PS.ROLL, `the blow came out before the buffered dash (${p.state})`);
+    // (pass 465, commit.active on) a dash pressed in the strike's own active frames cuts it at once: no live hitbox, straight into the roll.
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.ACTIVE, 2); sim.press('roll'); sim.step(1);
+    expect.ok(K.active === true && p.state === PS.ROLL && !p.hitbox, `a dash in the active frames cuts the blow at once (${p.state}, hitbox ${!!p.hitbox})`);
   });
   test('pass 316 clang: a blow on a shield bounces off into its recovery, the string lost and pushed back; a dash still comes out at once', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
@@ -1203,13 +1231,13 @@
     const e = sim.spawn('hollow', p.x, p.z + 3); quiet(e);
     const light = makeStrike(e.def.attacks.find(a => !a.heavy)), heavy = { ...light, heavy: true };
     sturdy(p);
-    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.armour + 0.05, 2);
     p.takeHit(light, e);
     expect.ok(p.state === PS.ATTACK, `the heavy goes on through a light hit (${p.state})`);
     p.takeHit(heavy, e);
     expect.ok(p.state === PS.STAGGER, `a heavy blow staggers it (${p.state})`);
     sim.until(free, 3); sim.step(20);
-    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.armour + 0.05, 2);
     p.takeHit(light, e);
     expect.ok(p.state === PS.HURT, `a light's wind-up is broken (${p.state})`);
   });
@@ -1237,20 +1265,72 @@
     expect.ok(log.includes('parry') && p.riposte > 0 && e.state !== ES.PARRIED && e.attack === combo, 'the first deflect opens a counter while the string continues');
     sim.until(() => e.hitIndex === 1, 1);
     expect.ok(p.hp === hp0, 'the turned cut never landed');
-    // The rest of the string, deflected: the last cut leaves it open, and a riposte follows.
-    log.length = 0; const n = deflectString(e, combo);
-    expect.ok(n >= 2 && e.state === ES.PARRIED && p.riposte > 0, `the last cut deflected opens it (${e.state}), a riposte is ready`);
-    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK, 0.5);
-    expect.ok(p.state === PS.ATTACK && p.attack.id === 'heavy' && !p.payload.riposte, `heavy stays a normal heavy (${p.attack && p.attack.id})`);
+    // The rest of the string, deflected: the last cut leaves it open, and (pass 453) the counter strike comes out at once.
+    log.length = 0; const n = deflectString(e, combo), M = A.PLAYER_DEF.moveset;
+    expect.ok(n >= 2 && e.state === ES.PARRIED && p.state === PS.ATTACK && p.attack === M.attacks[M.counter.light],
+      `the last cut deflected opens it (${e.state}), the counter strike out with no second press (${p.attack && p.attack.id})`);
+    sim.until(() => p.isFree(), 2); sim.press('heavy'); sim.until(() => p.state === PS.ATTACK, 0.5);
+    expect.ok(p.state === PS.ATTACK && p.attack !== M.attacks[M.counter.light] && !p.payload.riposte, `heavy stays a plain blow, no counter (${p.attack && p.attack.id})`);
   });
-  test('pass 85 deflect: mashing the button deflects nothing (the spam lock)', () => {
+  // (pass 453, Batman parity: "the counter window is literally as long as the indicator is visible") A boss's blow is
+  // countered exactly while his blue glow shows: a press before it does nothing, a press while it shows turns the blow.
+  test('pass 453 counter window: the blue glow of a boss is the window, no earlier, no later', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
-    const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3);
+    const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3 && canParryHit(a, 0));
     faceOff(e, p, 2); e.beginAttack(combo);
-    sim.until(() => e.state === ES.WINDUP && e.stateTime >= combo.hits[0].startup - 0.45, 2);
-    for (let i = 0; i < 10; i++) { sim.press('block'); sim.step(6); }
-    expect.ok(!log.includes('parry'), 'a press every 0.1 s through the blow deflects nothing');
+    const due = () => (combo.hits[0].startup - e.stateTime) / e.windupRate();
+    sim.until(() => e.state === ES.WINDUP && due() <= CONFIG.parry.lead + 0.15, 2);
+    expect.ok(!counterOpen(e), 'before the window: no glow');
+    sim.press('block'); sim.step(1);
+    expect.ok(!log.includes('parry'), 'a press before the glow deflects nothing');
+    sim.until(() => counterOpen(e), 1);
+    expect.ok(due() <= CONFIG.parry.lead + 1e-6 && due() > CONFIG.parry.lead - 0.05, `the window opens \`lead\` s before the strike (${due().toFixed(3)} s)`);
+    sim.step(2); sim.press('block'); sim.step(1);
+    expect.ok(log.includes('parry'), 'a press while it shows turns the blow at once');
   });
+  // (pass 453, Batman parity: "pressing the counter automatically counters, no delay, no matter if the player is doing
+  // the attack animation") L on a foe's live blue sign cuts any blow short and counters in that same step.
+  test('pass 453 counter: instant out of a strike, the sign the whole window', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(12, 0);
+    const p = Game.player; sturdy(p); p.yaw = Math.PI / 2;
+    const dummy = sim.spawn('hollow', 14, 0, undefined, -Math.PI / 2), foe = sim.spawn('hollow', 12, 2.5, undefined, Math.PI);
+    const swing = foe.def.attacks.find(a => canParryHit(a, 0));
+    sim.move(1, 0); sim.press('light'); sim.until(() => p.state === PS.ATTACK && p.attackPhase() === PHASE.STARTUP, 1); sim.move(null);
+    foe.beginAttack(swing); sim.step(1);
+    expect.ok(signalSigns.signOf(foe) === 'blue' && counterOpen(foe), 'the sign shows from the first frames of the wind-up');
+    log.length = 0; sim.press('block'); sim.step(1);
+    expect.ok(log.includes('parry') && p.state === PS.ATTACK && p.attack.id === A.PLAYER_DEF.moveset.counter.light && p.zip && p.zip.e === foe,
+      `the blow cut short, the counter out at once, to the foe that swung (${log.join()}, ${p.attack && p.attack.id})`);
+    // the sign and the window end together: the last frame the sign shows still counters, the next it is gone
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(12, 0);
+    const q = Game.player; sturdy(q);
+    const f2 = sim.spawn('hollow', 12, 2.5, undefined, Math.PI); f2.beginAttack(swing);
+    let mismatch = 0;
+    for (let i = 0; i < 200 && f2.attack === swing; i++) { if ((signalSigns.signOf(f2) === 'blue') !== (counterTarget(q, [f2]) === f2)) mismatch++; sim.step(1); }
+    expect.ok(mismatch === 0, `the blue sign shows exactly while the counter turns the blow (${mismatch} steps differ)`);
+  });
+  // (pass 477) every blue and red attack shows its overhead sign, a boss's too: a boss and a regular foe each show blue on a
+  // counterable wind-up (exactly while the counter turns it) and red on an unblockable one, and each sign sits over its head.
+  test('pass 477 signal signs: a boss and a regular foe show the overhead blue sign on a counter and red on an unblockable blow', () => {
+    Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
+    const p = Game.player, boss = Game.duel, blue = boss.def.attacks.find(a => canParryHit(a, 0)), red = boss.def.attacks.find(a => !canParryHit(a, 0));
+    faceOff(boss, p, 2); boss.beginAttack(blue);
+    sim.until(() => boss.state === ES.WINDUP && counterOpen(boss), 2);
+    expect.ok(signalSigns.signOf(boss) === 'blue' && signalSigns.live().some(x => x.e === boss && x.sign === 'blue'), 'the boss shows its blue overhead sign while the counter turns its blow');
+    expect.ok(overheadY(boss) > 0 && boss.isBoss(), `the boss sign sits over its drawn top (overheadY ${overheadY(boss).toFixed(2)} m)`);
+    Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player);
+    const b2 = Game.duel; faceOff(b2, Game.player, 2); b2.beginAttack(red);
+    sim.until(() => b2.state === ES.WINDUP, 2);
+    expect.ok(signalSigns.signOf(b2) === 'red', 'the boss shows its red overhead sign on an unblockable wind-up');
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(12, 0);
+    const q = Game.player; sturdy(q);
+    const foe = sim.spawn('hollow', 12, 2.5, undefined, Math.PI), swing = foe.def.attacks.find(a => canParryHit(a, 0));
+    foe.beginAttack(swing); sim.step(1);
+    expect.ok(signalSigns.signOf(foe) === 'blue', 'a regular foe shows its blue overhead sign on a counterable wind-up');
+    const foeRed = foe.def.attacks.find(a => !canParryHit(a, 0));
+    if (foeRed) { foe.beginAttack(foeRed); sim.step(1); expect.ok(signalSigns.signOf(foe) === 'red', 'a regular foe shows its red overhead sign on an unblockable wind-up'); }
+  });
+
   test('pass 85 perfect dodge: a blow inside the dash opens a counter (a riposte)', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
     const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3);
@@ -1864,21 +1944,20 @@
     p.grantAbilities([]); sim.step(1, 1);
     expect.ok(row.classList.contains('off'), 'no key held: hidden');
   });
-  test('input buffer: early mashing is dropped; a late press is kept and fires at the cancel point', () => {
+  test('input buffer: a late press is kept and fires at the cancel point; a dash from the follow-through waits for it', () => {
     Game.startLevel('test-training'); sim.begin();
     const p = Game.player, H = A.PLAYER_DEF.moveset.attacks.heavy, cancel = phaseSpan(H, 'recovery')[0];
-    // Pass 308: the start of a wind-up is the feint (a dash there takes the blow back), so the early press comes just past it.
-    sim.press('heavy'); sim.until(() => p.attackT > H.hits[0].startup * (CONFIG.player.commit.feint + 0.05), 60); sim.press('roll'); sim.step(2);
-    expect.ok(!p.buffer && p.state === PS.ATTACK, 'a dash pressed early in a heavy, past its feint, is dropped');
+    // (pass 453) a dash cancels any wind-up now (feint 1), so the early mashing is not dropped: it is taken at once, and the
+    // buffer below covers what waits for the cancel point.
+    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK, 2);
     sim.until(() => p.state === PS.ATTACK && cancel - p.attackT < CONFIG.player.bufferWindow * 0.8, 120);
     sim.press('light'); sim.step();
     expect.ok(p.buffer && p.buffer.action === 'light', 'an attack pressed near the end is remembered');
     for (let i = 0; i < 90 && p.attack.id === 'heavy' && p.state === PS.ATTACK; i++) sim.step();
     expect.ok(p.state === PS.ATTACK && p.attack.id === 'light' && p.attackT < 0.05, 'the attack came out at the start of recovery');
+    // (pass 453, Arkham's evade) the follow-through gives way to a dash at once (CONFIG.player.commit.follow)
     sim.until(() => attackTimeline(p.attack, p.attackT).phase === PHASE.FOLLOW, 60); sim.press('roll'); sim.step();
-    expect.ok(p.state === PS.ATTACK && p.buffer && p.buffer.action === 'roll', 'a dash from the follow-through is kept for the cancel point (pass 308; was at once, pass 85)');
-    sim.until(() => p.state !== PS.ATTACK, 60);
-    expect.ok(p.state === PS.ROLL, 'and comes out there');
+    expect.ok(p.state === PS.ROLL, 'a dash from the follow-through cuts it at once');
     // A dash is shorter than the buffer window (pass 85): a press anywhere in it is kept, and chains into the next.
     sim.until(() => CONFIG.player.rollTime - p.stateTime < 0.2, 60); sim.press('roll');
     sim.until(() => p.state !== PS.ROLL, 60); sim.step();
@@ -2427,7 +2506,7 @@
     for (const code of ['KeyL', 'Mouse2', 'PadY']) {
       sim.step(30); log.length = 0;
       input.down(code); sim.step(2);
-      expect.ok(p.state !== PS.BLOCK && (p.deflect > 0 || log.includes('parry')), `${code} arms the counter (or counters the partner's blue swing at once, pass 408), no block (state ${p.state}, armed ${p.deflect}, ${log.join()})`);
+      expect.ok(p.state !== PS.BLOCK && (log.includes('deflectPress') || log.includes('parry')), `${code} is the counter (it counters the partner's blue swing at once, pass 408, or presses on nothing, pass 453), no block (state ${p.state}, ${log.join()})`);
       sim.step(20); expect.ok(p.state !== PS.BLOCK, `${code} held: still no block`);
       input.up(code); sim.step(2);
     }
@@ -2464,7 +2543,8 @@
       for (const id of Object.keys(A.LESSONS || LESSONS).filter(id => doable((A.LESSONS || LESSONS)[id].keys))) {   // (pass 410) a retired move's card never shows
         A.lessons.show(id); Game.render(1, STEP);
         const keys = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' '), words = $('lessonText').textContent + ' ' + $('lessonKeys').textContent;
-        expect.ok(keys.length > 0 && !mouse.test(words), `${id}: "${keys}" / "${words}"`);
+        const L = (A.LESSONS || LESSONS)[id];   // (pass 458) a `noKeys` card has nothing to press: its keys row stays empty
+        expect.ok((L.noKeys ? keys.length === 0 : keys.length > 0) && !mouse.test(words), `${id}: "${keys}" / "${words}"`);
       }
       A.lessons.show('move'); Game.render(1, STEP);
       expect.ok([...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join('') === 'WASD', 'the move card: WASD alone');
@@ -2617,6 +2697,27 @@
     expect.near(small.d, small0.d, 0.01, 'a hollow 2.4 m off: no pull back');
     expect.near(small.y, small0.y, 0.01, 'and no tilt');
   });
+  test('boss camera: let go by a look of the mouse, the boss close in front stays whole, his top and weapon under the boss bar (pass 450)', () => {
+    // (Aleix on v7.309.0, "Boss not visible when playing": Brann close in front, only his legs on screen, his weapon's glow
+    // behind the bar; a look by hand had let the boss's frame go, and the free camera framed only the player)
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    sim.place(22, 0); const p = Game.player; p.yaw = Math.PI / 2;
+    const T = CONFIG.lock.top, e = sim.spawn('pillagerCaptain', 24.2, 0, undefined, -Math.PI / 2);
+    e.discovered = true; e.step = function (dt) { this.stateTime += dt; }; e.fightingPlayer = () => true;
+    Game.cam.yaw = Math.PI / 2; Game.setLock(e); Game.updateCamera(0, true);
+    for (let i = 0; i < 60; i++) Game.updateCamera(STEP, false);
+    Game.mode = 'play'; Game.handLook(1e9, 1); e.bossLocked = true;   // the mouse moved: the frame let go for this fight
+    expect.ok(!Game.lock, 'set up: a look by hand lets the boss go');
+    for (let i = 0; i < 240; i++) { Game.updateLock(STEP); Game.updateCamera(STEP, false); }
+    expect.ok(!Game.lock, 'and it stays let go');
+    const cam = Game.viewCam(); e.rig?.root.updateMatrixWorld(true);
+    const top = new THREE.Vector3(e.x, e.y + e.frameTop, e.z).project(cam).y;
+    expect.ok(top <= T.room + 0.03, `his top sits under the bar's line (${top.toFixed(2)}, at most ${T.room})`);
+    const weapon = Game.weaponTop(e);
+    expect.ok(weapon > -Infinity, 'his weapon is drawn and measured');
+    { const w = new THREE.Vector3(e.x, weapon, e.z).project(cam).y; expect.ok(w <= T.room + 0.03, `and his weapon's top (${w.toFixed(2)})`); }
+    expect.ok(new THREE.Vector3(p.x, p.y, p.z).project(cam).y >= -T.feet - 0.03, 'and the player\'s feet stay in the frame');
+  });
   test('lock-on camera: it rests near the player-target line on a shoulder, keeps its side, and changes side only when carried past (pass 325)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(10, 0); Game.player.yaw = Math.PI / 2;
@@ -2712,11 +2813,56 @@
     sim.place(10, 0); p.yaw = Math.PI / 2; Game.mouseHold = 0;
     // (a Dock Thug in a crowd: the push off it flipped sides and the swing's speed jumped, tools/crowd-camera.cjs)
     Game.setLock(null); c.yaw = Math.PI / 2; Game.updateCamera(0, true);
-    const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;
+    const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.isBoss = () => true; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;   // (pass 450) only a boss's body swings it
     let jolt = 0, lastV = 0, last = c.yaw, turned = 0;
     for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); const w = angDiff(c.yaw, last); jolt = Math.max(jolt, Math.abs(w - lastV)); lastV = w; last = c.yaw; turned = Math.max(turned, Math.abs(c.clearV || 0)); }
     expect.above(turned, 0.3, `set up: the camera swings off him (${turned.toFixed(2)} rad/s at most)`);
     expect.below(jolt, CONFIG.camera.clear.accel * STEP * STEP + 1e-3, `its turn speed changes at most ${(jolt * 180 / Math.PI).toFixed(3)} deg a step`);
+  });
+  test('camera: it eases on through a hit-pause, never stopped dead by a landed blow (pass 450)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    sim.place(10, 0); Game.setLock(null); Game.mouseHold = 0; Game.worldWaiting = false; Game.hitstop = 0; Game.updateCamera(0, true);
+    p.x += 1.5; p.px = p.x;   // he has moved on: the camera follows him, eased
+    Game.update(STEP); const a = c.pos.clone(); Game.update(STEP); const v0 = c.pos.distanceTo(a);
+    expect.above(v0, 1e-3, `set up: the camera is moving (${v0.toFixed(4)} m a step)`);
+    Game.hitstop = 5 * STEP; const last = c.pos.clone(); let least = Infinity;
+    for (let i = 0; i < 4; i++) { Game.update(STEP); least = Math.min(least, c.pos.distanceTo(last)); last.copy(c.pos); }
+    expect.above(least, v0 * 0.3, `through the pause it still eases (${least.toFixed(4)} m a step at least, ${v0.toFixed(4)} before)`);
+  });
+  test('camera: in a fight a post coming between it and him is let be; out of one it is not left behind it (pass 450)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    // (tools/crowd-camera.cjs calm: knocked back past the quay's crane, the camera cut 2.5 m in one step)
+    sim.place(10, 0); p.yaw = Math.PI / 2; c.yaw = Math.PI / 2; Game.setLock(null); Game.mouseHold = 0; Game.updateCamera(0, true);
+    const foe = sim.spawn('hollow', 13, 0, undefined, -Math.PI / 2); foe.step = function (dt) { this.stateTime += dt; }; foe.fightingPlayer = () => true;
+    for (let i = 0; i < 90; i++) Game.updateCamera(STEP, false);
+    const d0 = Math.hypot(c.pos.x - p.x, c.pos.z - p.z), mx = (c.pos.x + p.x) / 2, mz = (c.pos.z + p.z) / 2;
+    expect.ok(c.fightN > 0 && d0 > 3, `set up: a fight, the camera ${d0.toFixed(2)} m back`);
+    const post = { x0: mx - 0.2, x1: mx + 0.2, z0: mz - 0.3, z1: mz + 0.3, y0: -1, y1: 12, kind: 'prop' };
+    world.solids.push(post);
+    try {
+      let most = 0; const last = c.pos.clone();
+      for (let i = 0; i < 60; i++) { Game.updateCamera(STEP, false); most = Math.max(most, c.pos.distanceTo(last)); last.copy(c.pos); }
+      expect.below(most, 0.1, `in the fight it stays where it was (${most.toFixed(3)} m a step at most)`);
+      foe.fightingPlayer = () => false;
+      for (let i = 0; i < 120; i++) Game.updateCamera(STEP, false);
+      // (the camera orbits a little sideways as it leaves the fight, so the post may no longer be on its line: then it is clear of it)
+      const dOut = Math.hypot(c.pos.x - p.x, c.pos.z - p.z), clear = Game.boomFit(p.x, 1.5, p.z, c.pos.x - p.x, c.pos.y - 1.5, c.pos.z - p.z, undefined, 0) >= 1;
+      expect.ok(dOut < d0 / 2 + 0.3 || clear, `out of it, the camera is not left behind the post (${dOut.toFixed(2)} m, ${d0.toFixed(2)} m before)`);
+    } finally { world.solids.splice(world.solids.indexOf(post), 1); }
+  });
+  test('camera: an ordinary tall foe crossing its boom leaves it where it is (pass 450)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    sim.place(10, 0); p.yaw = Math.PI / 2; Game.mouseHold = 0;
+    // (docs/combat-freeflow.md "Calm in combat": a Hauler stepping across the boom swung the camera with every step)
+    Game.setLock(null); c.yaw = Math.PI / 2; Game.updateCamera(0, true);
+    const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;
+    expect.ok(!big.isBoss(), 'set up: not a boss');
+    let turned = 0;
+    for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); turned = Math.max(turned, Math.abs(c.clearV || 0)); }
+    expect.below(turned, 1e-6, `it does not swing off him (${turned.toFixed(3)} rad/s at most)`);
   });
   test('camera keeps the player in view: it swings off a boss standing on its boom, and off a wall at its back', () => {
     Game.startFight('varn'); sim.begin();
@@ -2842,6 +2988,26 @@
     const d0 = Math.hypot(e.x - 30, e.z + 11); sim.seconds(1);
     expect.ok(e.state === ES.CHASE || Math.hypot(e.x - 30, e.z + 11) < d0 - 0.5, 'walking to where it last saw the player, or back on it');
   });
+  // (pass 456, Aleix's play of v7.309.0: "weird spin instead of normal animations", Mosshorn's mushroom and crab, Hook Rock's
+  // foes) A model whose posture left out its chest or elbows kept every frame's poses added on the last: the body wound up.
+  test('figures: every pose bone starts each frame from rest: no foe winds up into a spin', () => {
+    const seen = new Set(), wound = [];
+    for (const d of A.ENEMY_DEFS) {
+      if (!d.model || seen.has(d.model) || !MODEL_DEFS[d.model]) continue;
+      seen.add(d.model);
+      const r = new Rig({ scale: 1, bulk: 1, model: d.model }), P = KIT.resolve(d.model).posture || {};   // as built, `extends` resolved
+      for (const b of ['chest', 'elbowL', 'elbowR', 'kneeL', 'kneeR']) if (r.bones && r.bones[b]) r.bones[b].rotation.set(1.3, 2.1, -0.7);
+      r.reset();
+      for (const b of ['chest', 'elbowL', 'elbowR', 'kneeL', 'kneeR']) {
+        const bone = r.bones && r.bones[b]; if (!bone) continue;
+        const want = P[b] || [0, 0, 0], got = [bone.rotation.x, bone.rotation.y, bone.rotation.z];
+        if (got.some((v, k) => Math.abs(v - want[k]) > 1e-6)) wound.push(`${d.model}.${b}`);
+      }
+      r.dispose();
+    }
+    expect.ok(seen.size > 30, `figures checked: ${seen.size}`);
+    expect.ok(!wound.length, `bones a reset left wound: ${wound.join(', ')}`);
+  });
   test('v4.2.4 bosses: the wind-up glow lights the weapon only; boss strikes are short enough to roll through', () => {
     for (const id of ['giant', 'pillagerCaptain', 'bellWarden']) {
       const e = new A.Enemy(A.ENEMY_BY_ID[id], { x: 0, z: 0, yaw: 0, behavior: 'gated' }), r = e.rig;
@@ -2879,8 +3045,11 @@
   test('props: carts, stalls and the fountain stop the player and enemies; an enemy walks round the fountain to the player', () => {
     const p = town(); sturdy(p);
     expect.ok(propAt(28, 9) && propAt(28, -9) && propAt(20, 0) && propAt(8, 8) && propAt(14, -10), 'the cart, stall, fountain, well and crates are solid');
+    // (pass 454) the cart stands 1.3 m: low cover, so a run into it vaults it (Player.climbProbe) instead of stopping there;
+    // the stall's awning is noClimb and still stops him. Walking through it would be the bug.
+    const vaults = []; const seeVault = d => vaults.push(d.kind); A.events.on('climb', seeVault);
     sim.place(28, 5); sim.move(0, 1); sim.seconds(2); sim.move(null);
-    expect.below(p.z, propAt(28, 9).z0, `walked into the cart: stopped at z ${p.z.toFixed(2)}`);
+    expect.ok(vaults[0] === 'vault' && p.z > propAt(28, 9).z1, `walked into the cart: vaulted over it (${vaults[0]}, now at z ${p.z.toFixed(2)})`);
     sim.place(28, -5); sim.move(0, -1); sim.seconds(2); sim.move(null);
     expect.above(p.z, propAt(28, -9).z1, `walked into the stall: stopped at z ${p.z.toFixed(2)}`);
     sim.place(20, 7); p.yaw = Math.PI;
@@ -3164,8 +3333,12 @@
     while (p.state !== PS.EXECUTE && tries++ < 8) {
       sim.until(() => e.state !== ES.PARRIED && e.state !== ES.WINDUP && e.state !== ES.ACTIVE && p.state === PS.IDLE, 4);
       faceOff(e, p, 2); e.beginAttack(combo); log.length = 0;
-      if (!deflectString(e, combo) || !(p.riposte > 0)) continue;
-      const before = e.cracks; sim.press('light');
+      if (!deflectString(e, combo)) continue;
+      // (pass 453) the last deflect of a boss's string opens him, and the counter strikes at once (Player.counterPress):
+      // no second press then; a counter still to come is pressed as before.
+      const auto = p.state === PS.ATTACK && !!(p.payload && p.payload.riposte);
+      if (!auto && !(p.riposte > 0)) continue;
+      const before = e.cracks; if (!auto) sim.press('light');
       sim.until(() => p.state === PS.EXECUTE || e.cracks > before, 1);
       counters++; hpAt = e.hp;
       // Pass 312: the string deflected to its last blow cracks it, and the counter again.
@@ -3226,6 +3399,31 @@
 
 
   // ---- v4.1 the HUD ------------------------------------------------------------------------------------------------
+  // (pass 476) the slow drip: 1.25% a second after 6 s with no attack and no damage, even with a foe on the player; a swing
+  // or a hit pauses it at once, and it resumes 6 s after the last one.
+  test('regen: a slow drip with a foe on the player, paused by an attack or damage, resumed 6 s later', () => {
+    Game.startLevel('test-town'); sim.begin(); sim.clearEnemies(); sim.step(0.2); Game.render(1, STEP);
+    const R = CONFIG.player.regen, p = Game.player;
+    const e = sim.spawn('hollow', p.x + 9, p.z);   // nine metres off, pinned there: engaged (chasing, noticed) but never in reach
+    e.setState(ES.CHASE); e.notice = 1;
+    const pin = () => { e.x = e.px = p.x + 9; e.z = e.pz = p.z; };
+    const run = secs => { for (let i = 0; i < Math.round(secs / STEP); i++) { pin(); sim.step(1); } };
+    p.hp = p.maxHp * 0.5; p.regenHp = p.hp;
+    expect.ok(e.fightingPlayer(), 'a foe is engaged with the player');
+    run(R.delay + 0.5);
+    const h0 = p.hp; run(1);
+    expect.near((p.hp - h0) / p.maxHp, R.rate, R.rate * 0.05, 'with a foe on him, health drips up at the slow rate once 6 s have passed');
+    p.startAttack(A.PLAYER_DEF.moveset.attacks.light, { x: 0, z: 0, has: false }, null, []); const a0 = p.hp; run(1);
+    expect.ok(p.regenCalm < 1, 'an attack resets the calm');
+    expect.near(p.hp, a0, 1e-9, 'regen pauses while attacking');
+    run(4); expect.near(p.hp, a0, 1e-9, 'and stays paused in the 4 s after the swing');
+    run(3); expect.above(p.hp, a0, 'resumes once 6 s have passed since the swing');
+    const b0 = p.hp; p.hp -= p.maxHp * 0.1; const hit = p.hp; run(4);
+    expect.near(p.hp, hit, 1e-9, 'damage pauses regen (no gain in the 4 s after a hit)');
+    expect.ok(hit < b0, 'the hit took health');
+    run(3); expect.above(p.hp, hit, 'and it resumes 6 s after the damage');
+    sim.clearEnemies();
+  });
   // (pass 409) the trail is rally (CONFIG.rally): the grey health landing blows can still win back, held, then drained.
   test('HUD: a lost health bar keeps its trail, then drains it; the vitals dim when calm and light at a threat', () => {
     Game.startLevel('test-town'); sim.begin(); sim.clearEnemies(); sim.step(0.2); Game.render(1, STEP);
@@ -3236,7 +3434,9 @@
     sim.seconds(R.hold - 0.3); Game.render(1, STEP);
     expect.above(parseFloat(hud.pHpTrail.style.width), 95, 'the trail waits through its hold');
     sim.seconds(0.5 / R.drain + 1); Game.render(1, STEP);
-    expect.near(parseFloat(hud.pHpTrail.style.width), 50, 1, 'then it drains down to the bar');
+    // The bar may have regenerated out of combat by now (pass 464: 6 s calm delay, this wait runs ~10 s), so the trail
+    // is checked against the bar's current width, not a fixed 50%.
+    expect.near(parseFloat(hud.pHpTrail.style.width), parseFloat(hud.pHpFill.style.width), 1, 'then it drains down to the bar');
     p.hp = p.maxHp; sim.clearEnemies(); hud.idle = H.calmDelay + 1;
     for (let i = 0; i < 60 * (H.calmFadeOut + 1); i++) { hud.idle = H.calmDelay + 1; Game.render(1, STEP); }
     expect.above(hud.calm, 0.99, 'dimmed after a quiet spell');
@@ -4022,7 +4222,8 @@
     const hang = r.anim ? Math.max(...r.anim.cloth.map(swing)) : 0;
     expect.ok(hang < 0.5, `and hangs again soon after (${hang.toFixed(2)} rad from plumb)`);
     sim.hold('block'); sim.step(3, 1);
-    expect.ok(r.spin.position.y < standHip - 0.05, `a deflect press braces the hips (${r.spin.position.y.toFixed(2)} of ${standHip.toFixed(2)} m)`);
+    // (pass 453) a counter press with no sign showing does nothing, not even a brace: only a live sign is countered
+    expect.ok(!(p.deflect > 0) && r.spin.position.y > standHip - 0.05, `a counter press on nothing does not brace (${r.spin.position.y.toFixed(2)} of ${standHip.toFixed(2)} m)`);
     p.deflectedBlow = { enemy: null, key: 'look' }; sim.step(4, 1);
     // (pass 363, no shield: was the pot-lid knocked up, pass 253) the free hand knocked off the blade's spine
     const O = ANIM_SETTINGS.offHand, gap = r.elbowL.localToWorld(new THREE.Vector3(...O.fist)).distanceTo(r.weapon.localToWorld(new THREE.Vector3(...O.guard)));
@@ -4701,6 +4902,36 @@
   // Hook Rock's Flood Hall (a Chain Gang against a Turnkey). `from`: the player on the road, `away` m from the two.
   const riotLog = [];
   A.events.on('strike', ev => riotLog.push(ev));
+  // (pass 456, Aleix's play of v7.309.0: "Miniboss is easily skippable and easy to pass by") Mosshorn's Yearling stands
+  // across the road; the wreck's timbers bar the way on, anywhere across the road, until he falls.
+  test('Mosshorn: the Yearling bars the road; the way on opens only when he falls', () => {
+    Game.startLevel('mosshorn'); sim.begin(); Game.worldWaiting = false;
+    const p = Game.player, z = Game.zones.find(q => q.id === 'mh-wreck'), g = z.gate, D = Math.PI / 180, Y = z.enemies[0].spawn.y + 1;
+    const deg = () => Math.atan2(p.x, p.z) / D, at = (th, r) => [r * Math.sin(th * D), r * Math.cos(th * D)];
+    const gateDeg = Math.atan2(g.x, g.z) / D, gateR = Math.hypot(g.x, g.z);
+    // the barricade's width is on the level's gate data (the scene's gate record has none)
+    const gw = Game.level.gated.find(q => q.id === 'mh-wreck').gate.width;
+    expect.ok(gw > 0, `the barricade has a width (${gw})`);
+    expect.ok(g.style === 'barricade' && !g.open, 'a barricade, shut');
+    // walk on toward the stair from 10 degrees short of it, across the whole width of the road; each try must end alive,
+    // on the road's floor and up against the barricade, so only the barricade can be what held him
+    const walkOn = r => {
+      sim.place(...at(gateDeg - 10, r), Y); p.maxHp = p.hp = 1e9; let most = -1e9;
+      sim.until(() => { const th = deg() * D; sim.move(Math.cos(th), -Math.sin(th)); p.hp = p.maxHp; most = Math.max(most, deg()); return deg() > gateDeg + 2; }, 8); sim.move(null);
+      // the road rises toward the stair, so his height is checked against the floor under him, not against where he began
+      return { r, th: deg(), most, alive: p.alive(), dy: Math.abs(p.y - world.floorY(p.x, p.z, z.floor)) };
+    };
+    const tries = [-0.9, -0.5, 0, 0.5, 0.9].map(k => walkOn(gateR + k * gw / 2));
+    const said = tries.map(t => `${t.r.toFixed(0)} m: ${t.th.toFixed(1)}° (most ${t.most.toFixed(1)}°, ${t.alive ? 'alive' : 'DEAD'}, dy ${t.dy.toFixed(1)})`).join(', ');
+    expect.ok(tries.every(t => t.th < gateDeg), `the way on holds while he stands (the barricade at ${gateDeg.toFixed(1)}°; ${said})`);
+    expect.ok(tries.every(t => t.alive && t.dy < 1.5 && t.most > gateDeg - 3), `each try reached the barricade alive on the road (${said})`);
+    expect.ok(z.actors.some(e => e.alive()), 'he still stands');
+    for (const e of z.actors) if (e.alive()) e.takeHit({ ...makeStrike(A.PLAYER_DEF.moveset.attacks.light), damage: 1e7 }, p);
+    sim.seconds(3);
+    expect.ok(g.open, 'the barricade falls with him');
+    const after = walkOn(gateR);
+    expect.above(after.th, gateDeg, 'and the way on is open');
+  });
   const riotFight = (away = 14) => {
     Game.startLevel('hookrock'); sim.begin(); Game.worldWaiting = false;
     const z = Game.zones.find(q => q.id === 'hr-flood'), [a, b] = z.actors, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
@@ -4708,15 +4939,17 @@
     sim.place(at[0], at[1], z.floor); riotLog.length = 0;
     return { z, gang: z.actors.find(e => e.side === 'prisoners'), key: z.actors.find(e => e.side === 'warders') };
   };
-  test('Riot: its two sides fight each other while the player keeps off, and never finish each other', () => {
+  test('Riot: its two sides fight each other while the player keeps off, and one kills the other', () => {
     const { z, gang, key } = riotFight(), p = Game.player, hp0 = p.hp;
     sim.seconds(12);
     const between = riotLog.filter(ev => ev.riot && ev.attacker !== p && ev.target !== p);
     expect.ok(gang.riotPrey === key && key.riotPrey === gang, `each on the other (${gang.riotPrey && gang.riotPrey.def.id}, ${key.riotPrey && key.riotPrey.def.id})`);
     expect.ok(between.some(ev => ev.attacker === gang) && between.some(ev => ev.attacker === key), `both land blows on each other (${between.length} blows)`);
     expect.ok(gang.hp < gang.def.hp && key.hp < key.def.hp, `both hurt (${gang.hp.toFixed(0)}/${gang.def.hp}, ${key.hp.toFixed(0)}/${key.def.hp})`);
-    expect.ok(gang.hp >= gang.def.hp * CONFIG.riot.floor - 1e-6 && key.hp >= key.def.hp * CONFIG.riot.floor - 1e-6, 'neither below the floor while the riot holds');
     expect.ok(!z.riotState.broken && p.hp === hp0, `the player untouched, the riot whole (${z.riotState.broken}, hp ${p.hp})`);
+    // (pass 456, Aleix: "they don't deal enough damage to each other") left alone, the riot thins: a body drops
+    for (let t = 0; t < 40 && gang.alive() && key.alive(); t++) sim.seconds(1);
+    expect.ok(!gang.alive() || !key.alive(), `one of them falls to the other (${gang.hp.toFixed(0)}/${gang.def.hp}, ${key.hp.toFixed(0)}/${key.def.hp})`);
   });
   // (pass 403) a foe's blow reaches a rival as far as it reaches the player: past the rival's wider body and what it
   // leans out toward the striker, the space js/combat.js separatePair keeps them apart by (pass 398's Torchboy fire).
@@ -4733,6 +4966,9 @@
     };
     for (const [e, t] of [[key, gang], [gang, key]]) {
       e.leanK = t.leanK = 1; e.setState(ES.CHASE); t.setState(ES.CHASE); e.yaw = 0; t.yaw = p.yaw = Math.PI;
+      // (pass 463) setState does not tick: a foe placed far away was culled asleep (game.js sleeps), and a sleeping body
+      // is not drawn so it blocks nobody (Enemy.solidBody). Both are awake and fighting here, as a frame would leave them.
+      e.asleep = t.asleep = false;
       for (const at of e.def.attacks.filter(a => !a.projectile && (a.hits[0].box || a.box) && !(a.hits[0].box || a.box).ring)) {
         const box = at.hits[0].box || at.box, P = spare(e, p, box, () => 0);
         if (P.spare < 0) continue;   // a blow that needs its lunge to reach the player: the same for a rival
@@ -4815,11 +5051,11 @@
       const hob = { x: 5, z: 0, alive, isBoss: () => false, awake: () => true, baseDef: { id: 'hob' } };
       expect.ok(music.pick(g('play', { id: 'gull-rock', story: { boss: 'hob' } }, [hob]), 30) === M.cues.boss, 'the story boss of the level counts too');
       expect.ok(music.pick(g('play', { id: 'gull-rock' }, [hob]), 30 + M.bossHold + 0.1) === M.levels['gull-rock'], 'but a plain foe of that kind elsewhere does not');
-      // (pass 399) a miniboss named in MUSIC.foes: its own track once it fights you; a boss in range wins over it
-      const [foeId, foeTrack] = Object.entries(M.foes)[0];
+      // (pass 483) a miniboss named in MUSIC.minibosses never changes the track: it lifts the level's song instead (miniNear); a boss in range wins
+      const foeId = M.minibosses[0];
       const mini = (fighting, x = 5) => ({ x, z: 0, alive, isBoss: () => false, awake: () => true, fightingPlayer: () => fighting, baseDef: { id: foeId } });
       expect.ok(music.pick(g('play', { id: 'hushfall' }, [mini(false)]), 50) === M.levels.hushfall, 'a miniboss not yet fighting: still the island');
-      expect.ok(music.pick(g('play', { id: 'hushfall' }, [mini(true)]), 60) === foeTrack, 'a miniboss fighting you: its own track');
+      expect.ok(music.pick(g('play', { id: 'hushfall' }, [mini(true)]), 60) === M.levels.hushfall, 'a miniboss fighting you: still the island (it lifts the level, not the track)');
       expect.ok(music.pick(g('play', { id: 'hushfall' }, [mini(true), boss(8)]), 61) === M.bossLevels.hushfall, 'the boss in range wins over it');
       expect.ok(music.pick(g('play', { id: 'hushfall' }), 70 + M.bossHold + 0.1) === M.levels.hushfall, 'then the island again');
       expect.ok(music.pick({ mode: 'loading' }, 20) === music.state().cue, 'loading keeps whatever plays');

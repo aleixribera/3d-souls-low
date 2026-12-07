@@ -21,7 +21,7 @@
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
   const WALKER = { id: 'eiWalker', model: 'eiWalker', name: 'Fire-walker', noRepeat: 1, crowdFoe: true, fireproof: true,
     description: 'A villager who walks on coals. Counter the rake; jump or dodge the kick, it leaves the floor burning.',
-    scale: 1.35, bulk: 1, radius: 0.5, bodyRadius: 0.72, front: 0.3, lean: 0.35, reel: 1, color: 0xe8e0d0, weapon: 'club', idle: 'twitch',
+    scale: 1.35, bulk: 1, radius: 0.5, bodyRadius: 0.72, front: 0.3, lean: 0.35, reel: 1, color: 0xe8e0d0, weapon: 'club', idle: 'sway',
     hp: 110, poise: 16, speed: 3.8, turnRate: 5, trackRate: 3, approach: 0.4, kite: 0, cooldown: [1.4, 2.6],
     flinchTime: 0.3, staggerTime: 1.2, parriedTime: 1.5,
     moves: { approach: { style: 'walk' }, pack: { weight: 0.5 } },

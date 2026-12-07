@@ -43,6 +43,9 @@ const lampLight = (() => {
     return false;
   }
   const carryOf = e => e.def.glass && e.def.glass.carry;
+  // (pass 447, owner) a beam leaves a foe real for LINGER s: a blow still lands that long after the light has gone
+  const LINGER = 1.2;
+  const lingering = e => e.lampLitAt != null && time >= e.lampLitAt && time - e.lampLitAt <= LINGER;
   const zoneOf = (game, e) => (game && game.zones && e.zone ? game.zones.find(q => q.id === e.zone) : null);
 
   return {
@@ -52,6 +55,7 @@ const lampLight = (() => {
     set slack(s) { slack = Math.max(0, s || 0); },
     get slack() { return slack; },
     get time() { return time; },
+    get linger() { return LINGER; },
     // Whether level `game` has lamps anywhere (Game.update steps the clock then).
     on(game) {
       if (!game || game.kind !== 'level' || !game.zones) return false;
@@ -61,7 +65,13 @@ const lampLight = (() => {
     // Steps the lamps' clock; the host that owns the fight tells the clock on every CONFIG.lamps.sync s.
     update(game, dt, tell = false) {
       time += dt;
+      this.refresh(game);
       if (tell && (since += dt) >= CONFIG.lamps.sync) { since = 0; events.emit('lamps', { time }); }
+    },
+    // (pass 447, owner) each step, a foe a lamp falls on keeps the moment: it stays real for LINGER s after the beam leaves
+    refresh(game) {
+      if (!game || !game.enemies) return;
+      for (const e of game.enemies) if (e.def && e.def.glass && !e.isBoss() && this.litNow(e, game, null)) e.lampLitAt = time;
     },
     // A browser playing with friends takes the server's clock (its own steps between).
     present(d) { if (d && Number.isFinite(d.time)) time = d.time; },
@@ -70,6 +80,11 @@ const lampLight = (() => {
     // Anything not glass always can, and so can glass with no light left to wait for (its zone has no lamps and its
     // carrier has fallen, or it stands in no zone): the fight can always be won.
     lit(e, game, from) {
+      if (!e.def.glass || e.isBoss()) return true;
+      return this.litNow(e, game, from) || lingering(e);
+    },
+    // Whether a lamp (or a carrier) falls on `e` this instant, without the linger.
+    litNow(e, game, from) {
       if (!e.def.glass || e.isBoss()) return true;
       const r = e.bodyRadius || e.radius || 0.5, z = zoneOf(game, e);
       let light = !!(z && z.lamps && z.lamps.length);

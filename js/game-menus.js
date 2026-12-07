@@ -624,8 +624,8 @@ Object.assign(Game, {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     events.emit('resume');
   },
-  clearControls() {
-    input.clear();
+  clearControls(all = false) {
+    input.clear(all);
     if (typeof touch !== 'undefined') touch.releaseAll();   // fingers held on the touch controls count again only once lifted
     if (this.player) this.player.buffer = null;
   },
@@ -638,9 +638,9 @@ Object.assign(Game, {
   // A duel. Most are fought in the arena; a test enemy can name a room level (`arena`) and starts for both sides there.
   // `won`: Practice's Speed, its bosses at Boss Rush's pace after that many fights won (0: their own pace).
   startFight(id, partners = [], won = 0) {
-    const d = ENEMY_BY_ID[id], L = d.arena && ALL_LEVELS.find(l => l.id === d.arena);
+    const d = ENEMY_BY_ID[id];   // (PLAN R5, pass 500) a boss's own boss arena, else the sea wharf (js/data/rush.js duelArena)
     this.kind = 'arena'; this.duelId = id; this.duelPartners = partners; this.practiceWon = won;
-    this.level = L ? { ...L, fullTracking: ARENA.fullTracking, playerStart: d.playerStart, enemyStart: d.enemyStart } : ARENA;
+    this.level = duelArena(d);
     hud.controlsTipsCounted = false;   // a new fight for the controls panel's count (js/hud.js)
     this.enterPlay(); this.reset(); this.showLoading(...this.duelCard(id, partners));
   },
@@ -666,6 +666,7 @@ Object.assign(Game, {
     $('loading').classList.add('show');
     const elapsed = this.loadStarted == null ? 0 : (performance.now() - this.loadStarted) / 1000;
     this.loading = Math.max(CONFIG.loading.readyTime, CONFIG.loading.time - elapsed);
+    this.loadCalm = this.loadHeld = 0;   // tickLoading's settle
   },
   // The title card first, the work after: shows the loading screen (a level's name and line) and waits until it is on
   // screen before `fn` builds the level, so a long build never looks like a freeze. Under a hand-stepped clock (tests)
@@ -690,8 +691,12 @@ Object.assign(Game, {
   },
   tickLoading(dt) {
     if (this.loading <= 0) return;
+    const S = CONFIG.loading.settle;
+    this.loadCalm = dt <= S.frame ? (this.loadCalm || 0) + 1 : 0;   // frames in a row on time
     this.loading = Math.max(0, this.loading - dt);
     if (this.loading <= 0 && typeof TEXLIB !== 'undefined' && TEXLIB.waiting()) this.loading = 1e-3;   // textures still baking: hold
+    // (pass 451) the new level's first full-size frames still long (the GPU's first sight of it): hold, CONFIG.loading.settle
+    else if (this.loading <= 0 && this.loadCalm < S.frames && (this.loadHeld = (this.loadHeld || 0) + dt) < S.max) this.loading = 1e-3;
     if (this.loading <= 0) $('loading').classList.remove('show');
   },
   // R: instant on the death, win or level-complete screens; otherwise press twice.

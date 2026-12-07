@@ -119,7 +119,7 @@ const CORVEL = (() => {
   const DECK = [80, 94, -66, -22];                                        // his ship's deck, 14 by 44 m, alongside the pier's end (its bounds)
   // His ship (js/sea-dress.js draws her), her bow south to the open sea. (pass 364, Aleix's note 8: "be careful with the
   // ship arena, there are bugs") Her deck is her hull's, not a rect: the rect's bow corners stood 2 m out over the sea.
-  const SHIP = { id: 'brann-ship', room: 'deck', at: [87, -44], yaw: r3(Math.PI), len: 50, beam: 15, deck: 5, mast: 26, mastAt: 0.36 };
+  const SHIP = { id: 'brann-ship', room: 'deck', at: [87, -44], yaw: r3(Math.PI), len: 50, beam: 15, deck: 5, mast: 26, mastAt: 0.36, gangGap: [-3.4, 3.4] };   // gangGap: her band's gap where the gangway (z -47..-41) comes aboard
   const HOUSE = [80.7, 93.3, -23.1, -19.5], HOUSE_T = 0.083;              // her stern house (sea-dress: B * 0.84 wide, 3.6 deep, 2.3 m in), the deck ending at its face
   const poly = r => [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
 
@@ -184,6 +184,10 @@ const CORVEL = (() => {
     { kind: 'boulders', x: -20, z: -96, yaw: 0.4 }, { kind: 'nets', x: -6, z: -66, yaw: 0.1 },
     { kind: 'crates', x: 12, z: -66, yaw: 0.3 }, { kind: 'barrels', x: -14, z: -72, yaw: 0.7 },
     { kind: 'rack', x: -24, z: -82, yaw: 1.2 }, { kind: 'crates', x: 35, z: -77, yaw: 0.9 }, { kind: 'palm', x: -20, z: -78 }, { kind: 'palm', x: 2, z: -64 },
+    // (pass 450, tools/camera-walk.cjs) a low rock at the foot of the beach wall's end, where the way turns up onto the quay: a
+    // walk hugging that corner put the wall on the boom's line and hid him; round the rock, under his head, the camera keeps the
+    // beach behind him (barrels there, taller than his head, crushed the boom onto him as he passed)
+    { kind: 'boulders', x: 25, z: -61, yaw: 0 },
     // The quay: the catch and the cargo.
     { kind: 'crane', x: 41, z: -36, yaw: E }, { kind: 'crates', x: 38, z: -18, yaw: 0.2 }, { kind: 'cart', x: 26, z: -40, yaw: 1.3 },
     { kind: 'nets', x: 25, z: -12, yaw: 1.4 }, { kind: 'barrels', x: 40, z: -52, yaw: 0.4 }, { kind: 'heap', x: 26, z: -2, yaw: 0.2 },
@@ -260,8 +264,8 @@ const CORVEL = (() => {
         sail: 0x2a2420, stripe: 0x7a1a14, flag: 0x1a1414, window: 0xff8a3c, spar: 0x2a1e16, rope: 0x2a1e16 },
     ],
     boats: [[24, -116, 0.5], [-6, -118, 2.2], [44, -112, -0.8], [60, -20, -0.3], [104, 10, 1.1], [120, -60, 0.4]],   // your rowboat at the beach; the town's, adrift
-    fires: [[70, 112, 14, 9], [40, 100, 14, 7], [100, 104, 14, 8], [40, 36, 8, 6], [172, 128, 24, 9], [204, 110, 30, 7], [124, 100, 18, 6]],
-    islands: [[-120, -320, 90, 26, 40, 0.35], [130, -340, 60, 18, 30, 0.5], [380, -160, 80, 24, 36, 0.42], [400, 120, 70, 20, 30, 0.5], [-200, 60, 60, 18, 30, 0.5]],
+    fires: [[-430, 60, 22, 8], [70, 112, 14, 9], [40, 100, 14, 7], [100, 104, 14, 8], [40, 36, 8, 6], [172, 128, 24, 9], [204, 110, 30, 7], [124, 100, 18, 6]],
+    islands: [[-330, -200, 70, 22, 34, 0.45], [-120, -320, 90, 26, 40, 0.35], [130, -340, 60, 18, 30, 0.5], [380, -160, 80, 24, 36, 0.42], [400, 120, 70, 20, 30, 0.5], [-200, 60, 60, 18, 30, 0.5]],
     clouds: [[-80, 70, -290, 170, 0], [150, 82, -310, 180, 1], [-260, 66, -60, 150, 2], [360, 86, 170, 150, 3], [40, 92, -240, 130, 4], [-240, 80, 140, 140, 5]],
     colors: { wall: 0x8a7e68, weed: 0x3e6a4a, coping: 0xa0947c, rock: 0xa88458, rock2: 0x967048, rock3: 0xb89464, grass: 0x5a8a54,
       plank: 0x9a6a40, plank2: 0x8a5c36, plank3: 0xa8764a, dark: 0x3a2416, pile: 0x5a3a24, beam: 0x6a4428, bollard: 0x3a3430, post: 0x6a4428, rope: 0xc8a870,
@@ -280,7 +284,7 @@ const CORVEL = (() => {
     { id: 'market', at: [60, 20], y: 0, r: 16, trigger: MARKET, from: [35, 6], way: { x: 65, z: 47, along: 'x', width: 14 } },
     { id: 'stair-head', at: [65, 64], y: 6, r: 10, trigger: TERRACE, from: [65, 56], way: { x: 66, z: 72, along: 'x', width: 30 } },
     { id: 'square', at: [65, 90], y: 6, r: 18, trigger: SQUARE, from: [66, 74], way: { x: 104, z: 87, along: 'z', width: 14 },
-      lantern: { x: 108, z: 87, yaw: E } },
+      lantern: { x: 108, z: 89.5, yaw: E } },   // (pass 457, note 6) nearer the climb out of the square: the walk went by 6.5 m off
     { id: 'elite', at: [172, 92], y: 12, r: 20, trigger: CHURCH, from: [142, 87], way: { x: 189, z: 64, along: 'x', width: 14 } },
     { id: 'cliff', at: [189, 38], y: 14.36, yAt: z => r3(16 - 4 * (z - 20) / 44), r: 12, trigger: poly(ROAD), from: [189, 62], way: { x: 189, z: 21, along: 'x', width: 14 } },
     { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 } },
@@ -302,25 +306,14 @@ const CORVEL = (() => {
       const x = r3(S.at[0] + dx), z = r3(S.at[1] + dz), { enemy, at: _, yaw, ...o } = f;
       return { enemy, spawn: { x, y: S.yAt ? S.yAt(z) : S.y, z, yaw: yaw !== undefined ? yaw : r3(face(x, z, S.from)) }, ...o };
     });
-    const { foes: _f, might, why, intro: _i, ...extra } = F;   // anything else pass 311 sets (a view) rides on the zone; its `intro` becomes a scene (next slice)
+    const { foes: _f, might, why, ...extra } = F;   // anything else pass 311 sets (a view) rides on the zone
     return { id: `cv-${S.id}`, might: might || { damage: 0.7 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
       ...(S.lantern ? { lantern: S.lantern } : {}), ...(S.y >= 12 && S.id !== 'cliff' ? { floor: S.y } : {}),
       why: why || `stand-in foes at the ${S.id} until pass 311's are placed`, ...extra, enemies };
   };
-  // A fight's scene (Aleix: "a shot from the player to the thing that matters at the start of a scene"; pass 311's
-  // `intro`): as you step into the fight's place (its zone's own trigger, so the foes wake with it, at their posts), the camera stands 7 m from its first foe toward the way in, a little
-  // to the side and above, frames him while he shouts, and hands back to you facing him.
-  const intros = SPOTS.filter(S => fill[S.id] && fill[S.id].intro).map(S => {
-    const e0 = zoneOf(S).enemies[0], f = e0.spawn, def = typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[e0.enemy], k = def && def.scale > 1 ? def.scale : 1, ux0 = S.from[0] - f.x, uz0 = S.from[1] - f.z, l = Math.hypot(ux0, uz0) || 1, ux = ux0 / l, uz = uz0 / l;
-    const at = (d, side, h) => [r3(f.x + ux * d - uz * side), r3(f.y + h), r3(f.z + uz * d + ux * side)];
-    const line = fill[S.id].intro.line;
-    // `cast` (js/story-run.js): he holds his post, seen, until the scene, and stands at it through the shot
-    const hold = { from: [f.x, f.y, f.z], to: [f.x, f.y, f.z], yaw: f.yaw };
-    return { id: `cv-intro-${S.id}`, trigger: S.trigger, cast: `cv-${S.id}`, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
-      // a bigger foe (its `scale`) is framed from further back and higher, so his head stays in the shot
-      { time: 2.4, from: at(7 * k, 1.6, 2.6 * k), to: at(6.2 * k, 1.2, 2.3 * k), look: [f.x, r3(f.y + 1.5 * k), f.z], lookTo: [f.x, r3(f.y + 1.6 * k), f.z], ...(line ? { line } : {}), move: hold },
-    ] };
-  });
+  // (pass 455, Aleix: "Don't spam cutscenes everywhere") No scene before a fight: the foes' pans (pass 311's `intro`)
+  // are cut, and a fight starts as the player walks into it. Corvel's scenes: the opening, the first lantern, Brann's
+  // entrance and Gemini (STORY.md "How it is told").
   const BRANN = [87, 5, -55];
   const brannZone = { id: 'cv-brann', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 },
     trigger: poly(DECK), floor: 5, way: { x: 87, z: -60, along: 'x', width: 10 },
@@ -388,17 +381,14 @@ const CORVEL = (() => {
       ] },
       cutscenes: [
         // The scene's start (Aleix: "a shot from the player to the thing that matters"): from your shoulder across the bay to
-        // his ship, up to the burning town, then the shot glides back to you (js/story-cutscene.js).
+        // his ship, then the shot glides back to you (js/story-cutscene.js; pass 455: the pan up the town is cut).
         { id: 'cv-opening', at: 'start', then: { goal: [32, 1.2, -60] }, shots: [
-          { time: 2.6, from: [-9, 3.2, -99], to: [-7, 3.6, -96], look: [87, 7, -44], lookTo: [87, 9, -44], line: 'His ship. Everything that shines goes aboard her.' },
-          { time: 2.4, from: [-7, 3.6, -96], to: [-5, 5, -93], look: [72, 12, -30], lookTo: [68, 16, 90] },
+          { time: 3, from: [-9, 3.2, -99], to: [-7, 3.6, -96], look: [87, 7, -44], lookTo: [87, 9, -44], line: 'His ship. Everything that shines goes aboard her.' },
         ] },
-        ...intros,
         // (pass 409) The first lantern lit (Aleix: "a short cinematic works for the first introduced one"): close on its
-        // flame catching, then up the street it lights, toward the church square; it leaves you beside it, facing on.
+        // flame catching; it leaves you beside it, facing on up the street (pass 455: the shot up it is cut).
         { id: 'cv-lantern', lantern: 'cv-square', then: { at: [108, 87], goal: [142, 13.2, 87] }, shots: [
-          { time: 2.2, from: [107.2, 7.6, 84.6], to: [107.8, 7.9, 85.2], look: [109.8, 8.6, 87], lookTo: [109.8, 8.7, 87], line: 'Lit. If I fall, I wake here.' },
-          { time: 2.4, glideIn: 0.9, from: [106, 9.4, 89.6], to: [107, 10.6, 90.4], look: [128, 10, 87], lookTo: [142, 13, 87] },
+          { time: 2.4, from: [107.2, 7.6, 84.6], to: [107.8, 7.9, 85.2], look: [109.8, 8.6, 87], lookTo: [109.8, 8.7, 87], line: 'Lit. If I fall, I wake here.' },
         ] },
         // His entrance (the old wharf's, pass 252, on his own deck now): as you step onto the gangway, him at the deck's
         // far end in the low sun, then closer; it leaves you at the gangway's head, facing him.
@@ -408,8 +398,8 @@ const CORVEL = (() => {
           { time: 2, from: [92.4, 7.5, -48.2], to: [91.8, 7.7, -49.2], look: [BRANN[0], 7.9, BRANN[2]], lookTo: [BRANN[0], 8.2, BRANN[2]],   // (pass 339) back and up: his hat in the frame
             move: { from: BRANN, to: BRANN, yaw: brannZone.enemies[0].spawn.yaw } },
         ] },
-        // The one who was watching (STORY.md, "Met early"): on the pier by the gangway when he falls; then his ship, the
-        // camera turning up to her helm, and down behind you on the deck, facing it (pass 283: the ship after a boss).
+        // The one who was watching (STORY.md, "Met early"): on the pier by the gangway when he falls; then it glides
+        // back behind you on the deck, facing her helm (pass 283: the ship after a boss; pass 455: no shot of its own).
         // (pass 341, a fresh play: "Gemini unintroduced, Brann's fall unseen") It starts as he drops: the camera glides to him
         // going down, slowed, then glides across to her on the pier, her name over her, and her line.
         { id: 'cv-gemini', at: 'end', delay: 0.3, figures: [{ enemy: 'vesper', at: [108, 3, -40], yaw: -E }],
@@ -418,7 +408,6 @@ const CORVEL = (() => {
           { time: 2.4, around: 'cv-brann', fall: 0.3, from: [10, 6, 3], to: [8.6, 5.2, 2.6], look: [0, 1.8, 0], lookTo: [0, 0.7, 0] },
           { time: 3, glideIn: 1.3, from: [96, 9, -50], to: [97.5, 7.4, -48.5], look: [108, 4.8, -40], lookTo: [108, 5, -40], title: 'Gemini, the Lightkeeper' },
           { time: 2.6, from: [102.4, 5.6, -41.2], to: [102.9, 5.7, -40.9], look: [108, 6.9, -40], line: 'One down. Twelve to go, and then me.' },   // (pass 355) low, up at her mask: she stands 2.4x, her face near 7.4 m
-          { time: 2.4, glideIn: 1.2, from: [96, 9, -42], to: [94, 8.6, -39], look: [87, 6, -28], lookTo: [87, 6, -26] },
         ] },
       ],
     },
@@ -435,3 +424,46 @@ const CORVEL_DOORS = [['story-giant', 'giant', 'Hook Rock'], ['story-bell', 'bel
       doors: [{ id: id + '-door', x: 57.4, z: 0, yaw: -Math.PI / 2, to: 'corvel', trigger: [55.6, 58, -1.4, 1.4] }] },
   }));
 STORY_LEVELS.push(CORVEL, ...CORVEL_DOORS);
+// (PLAN R5, pass 500) Captain Brann's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in
+// js/data/rush.js): the sea wharf's deck and rail on ARENA's own bounds, so the fight and the rush curve are unchanged,
+// under Corvel's sunset sky. No `story`: a fight's ground, not a level on any menu (`STORY_LEVELS` only holds it for the lookup).
+// (pass 500, R5) Corvel's harbour round the boss arena's rails: the quay ring and the town behind it, a moored ship at the
+// jetty's end, mooring posts with lanterns, and stores on the quay. Every box and prop is outside the ring (|x| > 18 or
+// |z| > 13), so the combat floor and the walls stay clear. `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const HARBOUR_BACKDROP = (() => {
+  const C = CORVEL.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c) => B.push([cx, SEA_Y, cz, w, TOP - SEA_Y, d, c]);
+  block(-13.5, 15.6, 21, 2.8, C.coping); block(13.5, 15.6, 21, 2.8, C.coping);   // the quay either side of the jetty
+  block(0, -15.6, 48, 2.8, C.coping); block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  block(0, -22, 52, 10, C.wall);                                                 // the town's ground behind the quay
+  [-21, -14, -7, 0, 7, 14, 21].forEach((x, i) => {                              // the town: houses with lit windows
+    const wallH = 4.2 + (i % 3) * 1.1, c = [C.plank2, C.plank3, C.rock3][i % 3];
+    B.push([x, TOP, -21.5, 4.6, wallH, 4.2, c]);
+    B.push([x, TOP + wallH, -21.5, 5, 0.6, 4.6, C.dark]);
+    B.push([x, TOP + 1.4, -19.3, 0.5, 0.6, 0.1, C.fireGlow, true]);
+  });
+  B.push([0, SEA_Y, 30.5, 18, 2.8, 4, C.dark]);                                  // a moored ship at the jetty's end
+  B.push([0, 1.2, 30.5, 17.4, 0.12, 3.6, C.plank]);
+  B.push([-5, 1.32, 30.5, 5, 1.8, 3.2, C.boat]);
+  B.push([0, 1.3, 30.5, 0.4, 13, 0.4, C.beam]);
+  B.push([0, 11.6, 30.5, 8, 0.3, 0.3, C.beam]);
+  for (const [x, z] of [[-19.4, 14.6], [19.4, 14.6], [-19.4, -14.6], [19.4, -14.6]]) {   // mooring posts with lanterns
+    B.push([x, TOP, z, 0.3, 1.1, 0.3, C.post]); B.push([x, 1.05, z, 0.36, 0.36, 0.36, C.fireGlow, true]);
+  }
+  P.push({ kind: 'crates', x: 20.6, z: -15.4, yaw: 0.3 }, { kind: 'barrels', x: -20.4, z: -15.6, yaw: 0 },
+    { kind: 'cart', x: -8.5, z: 15.7, yaw: Math.PI / 2 }, { kind: 'cannon', x: 6.5, z: -15.6, yaw: 0.2 },
+    { kind: 'nets', x: 6.5, z: 15.6, yaw: 0 }, { kind: 'rack', x: 14.5, z: 15.6, yaw: 0 },
+    { kind: 'crates', x: 22.4, z: 6, yaw: 0.8 }, { kind: 'barrels', x: -22.4, z: -5, yaw: 0 }, { kind: 'loot', x: 12, z: -15.6, yaw: 0 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const CORVEL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'corvel-boss-arena', name: 'Corvel, the harbour',
+    description: 'Captain Brann\'s harbour: the sea wharf at sunset, its quay, town and moored ship under Corvel\'s sky.',
+    help: 'The sea wharf\'s deck and rails, with Corvel\'s quay, town and ship about it, under the sunset.',
+    atmosphere: CORVEL.atmosphere, bonfires: [], dispersed: [], backdrop: HARBOUR_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(CORVEL_BOSS_ARENA);
+}

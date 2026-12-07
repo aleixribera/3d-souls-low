@@ -15,7 +15,7 @@
 // that waits to deflect). BOTCFG='{"parryChanceScale":1,"tempo":{"comboBase":0.5}}' merges into CONFIG.bot (one level deep).
 // HITS=1.5 scales every player attack's damage; FINISHER='{"bossMul":12}' merges into CONFIG.finisher.damage (pass 173).
 // ENEMY='{"bossDamage":1.2}' merges into CONFIG.enemy (pass 173). COUNTER=3 sets the counter's worth in lights;
-// PARRY='{"counterReel":0.6}' merges into CONFIG.parry (pass 174).
+// PARRY='{"counterReel":0.6}' merges into CONFIG.parry (pass 174). RALLY='{"bossCounter":0}' into CONFIG.rally (pass 458).
 // SHARES='{"vesper":0.7}' merges into RUSH.health, a boss's Boss Rush share of its health (pass 168).
 //   node tools/rush-curve.cjs replay <run.ndjson> [trials]   (pass 189, PLAN Now 6) a recorded run's fights, each as he
 //                                                        fought it (boss, partners, modifiers, his kit, the recorded pace,
@@ -88,6 +88,7 @@ function setup(sim) {
   if (skill !== 1) skilled(name => global(sim, name));   // fitted to Aleix's replay (pass 189, tools/skilled-bot.cjs)
   if (process.env.COUNTER) global(sim, 'PLAYER_DEF').moveset.attacks.counter.riposte.damage = Number(process.env.COUNTER);
   if (process.env.PARRY) Object.assign(global(sim, 'CONFIG').parry, JSON.parse(process.env.PARRY));
+  if (process.env.RALLY) Object.assign(global(sim, 'CONFIG').rally, JSON.parse(process.env.RALLY));   // (pass 458) RALLY='{"lastChance":null}': the boss heals, tried
   if (process.env.HITS) for (const a of Object.values(global(sim, 'PLAYER_DEF').moveset.attacks)) a.damage *= Number(process.env.HITS);
   if (process.env.FINISHER) Object.assign(global(sim, 'CONFIG').finisher.damage, JSON.parse(process.env.FINISHER));
   if (process.env.BOTCFG) for (const [k, v] of Object.entries(JSON.parse(process.env.BOTCFG))) { const B = global(sim, 'CONFIG').bot; B[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...B[k], ...v } : v; }

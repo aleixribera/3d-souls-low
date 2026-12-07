@@ -127,3 +127,27 @@ The block-out (`js/levels/starspire.js` SPOTS; who stands there: `js/levels/star
     over `CONFIG.lamps.lag` s, so a blow the browser drew in the beam's edge still lands there (review).
   - Reader (given every earlier island's frames): not a reskin (closest: Aurel's gold mark, Stormhold's night),
     changes play ("every swing first asks: which foes are in the beam now, and where will it be next").
+  - Glass health: each kind about two thirds of what a foe elsewhere has, since a beam holds it only part of the time
+    (the bot, which goes for a lit one, took the jetty's four in 102 s at full health, 67 s after; Aurel's three: 34 s).
+    Override: if a player who reads the light finishes fights much faster than elsewhere, raise it back.
+  - The Flicker's flick lunges shorter: parried, it stood inside the player (glitch sweep overlap).
+  - Camera walk clean (`docs/islands/starspire/play/ss-cam.txt`). Glitch sweep: walk, zfight and fall clean; fight
+    overlap is open (a foe pressed into the player in a few frames; it moves from fight to fight run to run, as on
+    Stormhold and Confetti Key).
+  - A blow through glass in the dark passes harmlessly with no bounce. With the shield's bounce every glance left the
+    player open in a crowd, and the fresh run died in the first stretch every time; the ring and the empty swing say
+    "not now" without the punishment.
+  - The first stretch (five fights before the orrery's lantern) eased: the ledge one statue, the breach no statue and
+    a smaller crowd, the two foes moved to the crown's (still the biggest). The shrine's swing wider, the cloud stair's
+    lamp two beams. Fresh runs: the jetty 102 s -> 39 s; the shrine 150+ s -> 72 s.
+  - Owner retune (pass 447, 2026-12-06): the light lingers. A beam that leaves a glass foe keeps it real for 1.2 s
+    (`CONFIG`-free: `LINGER` in js/lamp-light.js), then it glances in the dark again; tests/starspire-light.cjs proves both.
+    Every beam is wider, most glass eased (the crown 1.45 -> 1.05 health, the ring 1.2 -> 0.85, the garden 1.2 -> 0.85),
+    the garden loses a statue, the ring lamps widen to 0.85, the crown takes two more glass (76 foes, the most of any island).
+  - Fresh runs, `OUT=docs/islands/starspire/play`: run e reached Gemini's fall (rank D, 3155 s, 7 deaths) with the garden
+    and ring settled by script; run f failed (21 deaths, the ring and garden settled); run g (the ring lamps widened) was
+    not finished. So: NOT yet proven clean. Open: the ring and the garden, where the bot walks the floor and does not
+    get into a beam.
+  - Not run in this pass: `tools/story-curve.cjs 8`, `tools/glitch-sweep.cjs fights`, `tools/camera-walk.cjs`.
+  - Node checks: `node tests/starspire-blockout.cjs` ok (76 foes; the crown is the biggest fight), `node tests/starspire-light.cjs`
+    ok (the linger included), `node tests/vesper.cjs` ok.

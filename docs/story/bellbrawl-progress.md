@@ -92,11 +92,11 @@ An earlier island's end sails here (STORY "The order": Bellbrawl is tier 5). Sto
 | tea | the tea barge, its pavilion beside | eight-sided | kickers and challengers |
 | kitchen | the cook boat, stoves on pontoons | five-sided | a kicker, challengers |
 | dice | the gambling junk (her whole deck, her mast a post in the ring) | hull | a heavyweight, punters |
-| twins | two junks lashed into one long ring | notched | heavyweight, kicker, crowd |
+| twins | two junks lashed into one long ring (pass 466: 7 m shorter at the west end) | notched | heavyweight, kicker, crowd |
 | barrel | the Cannonball's round raft | twelve-sided | the Cannonball and his seconds |
 | drum | the drum boat's bow, the great drum beside | triangle | kickers, a heavyweight, crowd |
-| market | the market raft between stalls | L | two heavyweights, a kicker, crowd |
-| bridge | the lantern bridge, poles along it | long six-sided | kickers and a crowd |
+| market | the market raft between stalls (pass 466: bar and leg narrowed) | L | two heavyweights, a kicker, crowd |
+| bridge | the lantern bridge, poles along it (pass 466: 18 m wide, not 24) | long six-sided | kickers and a crowd |
 | line | the challengers' junk | hull | every kind, the biggest crowd |
 | champ | the champion's junk, the bell gantry over her ring | square on a deck | the Ringer |
 
@@ -108,3 +108,17 @@ The crowd is more than Brassdeep's before it and under Starspire's, the finale (
   champion's junk), the rule (js/ring-ropes.js, its view js/ring-ropes-view.js, tests/bellbrawl-ropes.cjs), four
   Blender fighters (tools/blender/bb_*.py, tests/bellbrawl-foe-figures.cjs), the town's pieces (tools/blender/bb_places.py),
   junks in js/sea-dress.js, the door chain. Island walk shore to boss clean (docs/islands/bellbrawl/blockout/).
+- **Pass 444, playable:** fresh-play shore to the Ringer's fall clean (rank B, one death, nothing stuck;
+  docs/islands/bellbrawl/fresh/); camera walk clean; glitch sweep walk clean, z-fight within its bar. The fresh reader:
+  not a reskin. Its first read said the throw could not be seen (red ropes on red decks, the foe "simply appeared" by
+  the far rope), so the ropes went white-red-white, bow wide with a ring of dust, and a thrown body trails dust; its
+  second read said the flight still looked like a walk, so a thrown foe's drawn body now leaves the floor and lies back
+  along its flight (docs/islands/bellbrawl/throw/).
+- **Open:** the line fight (the biggest crowd) settled by script in fresh-play past the bot's patience: a real player
+  should be checked there for length once the freeflow core's tuning lands. The far junks' decks read greenish in one
+  early frame; the sky and hemisphere colours were changed, not yet confirmed from that angle. Bellbrawl's music is
+  the Music pass's.
+
+- **Pass 466 (rings tightened):** the three oversized rings cut to fit their crowds: twins (811 m² to ~650), market (867 to ~660)
+  and the bridge (850 to ~600), every foe spawn still at least 1.6 m inside its ring (the same margins as before; BELLBRAWL_FOES untouched).
+  Walks, planks, the town's pieces and the blockout invariants unchanged; the boss ring and the rest untouched.

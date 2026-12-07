@@ -9,12 +9,17 @@
 //   or rested at with the interact key (Game.restAtLantern), health refills, the kills so far stay dead and the run
 //   saves. A death returns the player to the last one lit at full health; the foes of rooms won since stand at their
 //   posts again. Nothing else refills health: no flasks, no refill as a zone is won (CONFIG.rally heals by fighting).
-// - When the level's last zone falls the clock stops and, after a beat, the result shows (js/story-result.js). Closing
+// - When the level's last zone falls the clock stops and, after a beat, the result shows (js/story-result.js) on a finale or an
+//   online party only; a linear Story level (pass 484) goes straight on to its next island with no scorecard. Closing
 //   it opens the level's doors, each named for the boss of the level it leads to; walking into one loads that level.
 // - Cutscenes (js/story-cutscene.js) play at the level's start (`at: 'start'`), the first time the player walks into
 //   their `trigger`, or when the last zone falls, before the result (`at: 'end'`); the world holds while one plays. A
 //   cutscene's `figures` ([{ enemy, at: [x, y, z], yaw }]) stand in it while it plays and are gone after (pass 217: Gemini
 //   on the gate tower, watching).
+// - Linear Story (pass 481): a level's next island is its first door (`story.doors[0]`); the instant its last zone falls the
+//   next island starts preloading (`preloadNext`, readable as `storyRun.preload`), and once the result closes the level's
+//   `sail` scene plays (or a plain fade, with no sail) and the next island loads. No chart, no walk back to the helm or
+//   the doors. A finale (no next island) and an online party keep the doors and the helm (below).
 // - A level with a `helm` (PLAN S4: your ship at the dock in place of doors): once the result is closed, stepping onto the
 //   helm opens the chart (js/story-chart.js) of the islands in reach, the level's doors; Set sail plays the level's `sail`
 //   scene, its ship (`sail.ship`, js/sea-dress.js draws it) and the player on it moving `sail.distance` m along its bow,
@@ -39,6 +44,8 @@ const storyRun = (() => {
   let leaving = null;           // a door walked into: { door, t }
   let sailing = null;           // the sail scene playing: { door, t, len, ship, distance, offset, x, z, fwd }
   let helmOff = false;          // the chart was closed: the helm waits until the player steps off it
+  let departing = null;         // (pass 481) linear Story: the next island's door, the way on once the result closes
+  let preload = null;           // (pass 481) the next island, loading from the boss's fall: { id, state, done, of }
   let data = null, status = 'none', storageOk = true, restoring = false;
   let menuBack = 'main';
   // Online (PLAN S7, friends as the crew): the lobby's simulation owns the level (js/lobby-sim.js), so this frame keeps the
@@ -106,7 +113,7 @@ const storyRun = (() => {
   function holding() { return active() && (storyCutscene.active || storyResult.open || storyChart.open || !!sailing || !!leaving); }
   function end() {
     if (!on) return;
-    on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false; draft = false;
+    on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false; draft = false; departing = null;
     storyCutscene.stop(); storyResult.hide(); storyChart.hide(); clearFigures(); skipButton(false); storyChase.end();
   }
   // The skip (level 0): its button shown while the player plays the level, never under a cutscene, the chart or a fade.
@@ -142,6 +149,8 @@ const storyRun = (() => {
     on = true; def = L; leaving = null; body = null;
     run = { time: 0, damage: 0, checkpoint: null, lit: [], zones: [], played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
     Game.startLevel(id);
+    // (pass 481) The preloaded island is the one loading (marked used); any other visit drops a preload that was never for it.
+    preload = preload && preload.id === id ? { ...preload, state: 'used' } : null;
     restoring = true;
     try {
       if (from) restore(from);
@@ -149,6 +158,8 @@ const storyRun = (() => {
       doors.build(L);
       doors.open(run.resultSeen);   // a visit saved after its result: the doors stand open
     } finally { restoring = false; }
+    // (pass 481) A linear visit saved after its result (a Continue, a reload): the way on is the sail, as it was when the result closed.
+    if (from && run.resultSeen && !online && linearNext(L)) departing = linearNext(L);
     const opening = !from && !online && (L.story.cutscenes || []).find(c => c.at === 'start');
     if (opening) play(opening);
     save();
@@ -222,13 +233,21 @@ const storyRun = (() => {
   }
   // (pass 341) A shot's `fall` (a share of its speed): the zone's first fighter, fallen, goes on falling through it while the
   // world holds (his death pose and fade run on his own clock), so the scene shows him go down.
+  // A lantern's scene: the kneel (js/player-pose.js, PS.REST: sin over stateTime / CONFIG.rest.time) goes down during the
+  // scene. The world holds, so its clock is ours: it runs to the kneel's peak (half the rest time) and holds there, since
+  // past it the pose would stand back up.
+  function kneelOf(cut, dt) {
+    const P = Game.player;
+    if (!cut.lantern || P.state !== PS.REST) return;
+    P.stateTime = Math.min(P.stateTime + dt, CONFIG.rest.time / 2);
+  }
   function fallOf(cut, dt) {
     const s = cut.shots[storyCutscene.shot];
     if (!s || !s.fall) return;
     const z = Game.zones.find(q => q.id === s.around), e = z && z.actors[0];
     if (e && !e.alive()) e.stateTime += dt * s.fall;
   }
-  function play(cut) {
+  function play(cut, after) {
     run.played.add(cut.id);
     if (cut.cast) {   // in place before its first shot draws (a shot before any move holds it at the first move's start)
       const e = castOf(cut), first = cut.shots.find(s => s.move);
@@ -238,17 +257,37 @@ const storyRun = (() => {
       const e = new Enemy(ENEMY_BY_ID[f.enemy], Game.spawnSpec({ spawn: { x: f.at[0], y: f.at[1], z: f.at[2], yaw: f.yaw } }, 'gated'));
       e.figure = true; return e;
     });
-    storyCutscene.play(cut, { onEnd: () => { clearFigures(mine); if (cut.cast) endCast(cut); } });   // a cutscene cut short ends its own figures first
+    storyCutscene.play(cut, { onEnd: () => { clearFigures(mine); if (cut.cast) endCast(cut); if (after) after(); } });   // a cutscene cut short ends its own figures first
     figures.push(...mine); Game.enemies.push(...mine);
   }
-  // A lantern lit or rested at (Game.restAtLantern, its 'rest' event): the checkpoint, the zones won so far kept.
+  // A lantern lit (Game.restAtLantern, its 'rest' event): the checkpoint, the zones won so far kept.
   function lanternRest(b) {
     run.checkpoint = b.id; run.zones = openZones();
     if (!run.lit.includes(b.id)) run.lit.push(b.id);
     events.emit('storyCheckpoint', { zone: b.id, lantern: b.id });
-    const first = (def.story.cutscenes || []).find(c => c.lantern === b.id);
-    if (first && !online && !run.played.has(first.id)) play(first);   // (pass 409) the first lantern's short scene
+    // (pass 409) the lantern's own short scene, else (pass 458) the generic one: it lights as the player walks up to it,
+    // so the camera glides to its flame and back. Once per lantern on this device.
+    // The kneel (PS.REST, set by Game.restAtLantern) holds through the scene, its clock frozen with the world; when the
+    // scene ends the kneel ends with it, so the player moves on that frame (not CONFIG.rest.time later).
+    const cut = (def.story.cutscenes || []).find(c => c.lantern === b.id) || { id: 'lantern:' + b.id, lantern: b.id, shots: [lanternShot(b)] };
+    if (!online && !run.played.has(cut.id)) play(cut, () => { if (Game.player.state === PS.REST) Game.player.setState(PS.IDLE); });
     save();
+  }
+  // (pass 458) The generic lantern scene: the camera at the player's shoulder, drifting to look at the flame as it catches.
+  // Its end glides back to the play camera (js/story-cutscene.js). Tuning: CONFIG.lantern.scene (m, s).
+  function lanternShot(b) {
+    const P = Game.player, S = CONFIG.lantern.scene, ux = P.x - b.x, uz = P.z - b.z, l = Math.hypot(ux, uz) || 1;
+    const ly = (b.y ?? P.y) + S.lamp;   // b.y: the floor under the lantern plus 1 m (js/world.js levelLanterns)
+    // (pass 458, review) the camera never starts inside a wall: the side offset shrinks until the eye sees both ends clear
+    const seen = q => !lineBlocked(P, { x: q[0], y: q[1], z: q[2], height: 0 }, 'all');
+    let best = null;
+    for (const k of [1, 0.6, 0.3, 0]) {
+      const sx = -uz / l * S.side * k, sz = ux / l * S.side * k, hx = -ux / l * S.near * k, hz = -uz / l * S.near * k;   // side: to the player's flank; near: in toward the lamp
+      const from = [P.x + sx, P.y + S.up, P.z + sz], to = [P.x + sx + hx, P.y + S.up - 0.4, P.z + sz + hz];
+      best = { time: S.time, from, to, look: [b.x, ly, b.z] };
+      if (seen(from) && seen(to)) break;
+    }
+    return best;
   }
   function complete() {
     if (run.done) return;
@@ -256,6 +295,7 @@ const storyRun = (() => {
     if (p === body && p.hp < lastHp) { run.damage += lastHp - p.hp; lastHp = p.hp; }   // a blow taken on the killing step
     run.done = true; run.doneFor = 0;
     run.result = { name: def.name, time: run.time, damage: run.damage, ...storyRank(run.time, run.damage, def.story.par) };
+    if (!online) preloadNext();   // (pass 481) the next island starts loading from the fall
     if (online || draft) return;   // a party's result is the visit's, never this save's best; a draft's is no one's
     const best = { ...(data ? data.best : {}) }, was = best[def.id];
     if (!was || run.result.score > storyRank(was.time, was.damage, def.story.par).score)
@@ -264,13 +304,68 @@ const storyRun = (() => {
     save();
   }
   function showResult() {
-    storyResult.show(run.result, () => { run.resultSeen = true; doors.open(true); save(); });
+    storyResult.show(run.result, () => onward());
+  }
+  // (pass 481) The result is closed (or there was none, a tutorial): linear Story sails on to the next island at once; a finale
+  // and an online party keep the way on as it was (the wayOn glow, the doors and the helm).
+  function onward() {
+    run.resultSeen = true; doors.open(true);
+    const next = !online && linearNext();
+    if (next) departing = next; else wayOn();
+    save();
+  }
+  // (pass 481) A level's next island: its first door (story.doors[0]) when that door names a Story level; null at the finale.
+  function linearNext(L = def) {
+    const d = L && L.story.doors && L.story.doors[0];
+    return d && levelOf(d.to) ? d : null;
+  }
+  // (pass 481) The way on, linear: the level's sail scene when it has one (setSail, the ship's scene, then the island loads), else a
+  // plain fade straight into the next island.
+  function depart(d) {
+    const ship = def.story.sail && def.harbour && def.harbour.ships.find(s => s.id === def.story.sail.ship);
+    if (ship) { setSail(d); return; }
+    leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to });
+  }
+  // (pass 481) The next island's load, from the boss's fall: a queue of small chunks of the next level's definitions, one chunk
+  // per fixed step while the result and the sail play (so it never hitches the victory). The world itself is still built by
+  // Game.startLevel when the player goes through. storyRun.preload reads it: { id, state: 'warming' | 'ready' | 'used', done, of }.
+  const preloadWarms = [
+    N => levelOf(N.id),
+    N => ENEMY_BY_ID[N.story.boss] || null,
+    N => (N.story.doors || []).map(d => levelOf(d.to)),
+  ];
+  let preloadLevel = null;   // the level the queue is for
+  function preloadNext() {
+    const door = linearNext(), N = door && levelOf(door.to);   // the next island's level (its door names it)
+    preloadLevel = N;
+    preload = N ? { id: N.id, state: 'warming', done: 0, of: preloadWarms.length } : null;
+  }
+  // One chunk, from step(): a failed chunk is no load (the level builds as it would), and the queue ends at 'ready'.
+  function preloadStep() {
+    if (!preload || preload.state !== 'warming' || !preloadLevel) return;
+    try { preloadWarms[preload.done](preloadLevel); } catch (err) { /* a warm that fails is no load */ }
+    const done = preload.done + 1;
+    preload = { ...preload, done, state: done >= preload.of ? 'ready' : 'warming' };
+  }
+  // (pass 455, STORY.md "How it is told") A level won with no closing scene: the camera turns to the way on (its helm,
+  // else its door) and the goal's glow stands there, as a scene's end leaves them, with no scene to stop play for.
+  function wayOn() {
+    const P = Game.player, St = def.story;
+    if (online || !P || !P.alive() || (St.cutscenes || []).some(c => c.at === 'end')) return;
+    const d = St.doors.find(q => Number.isFinite(q.x)), at = St.helm ? St.helm.at : d ? [d.x, d.z] : null;
+    if (!at) return;
+    const y = world.floorY(at[0], at[1], P.y + S().wayRise), goal = [at[0], (Number.isFinite(y) ? y : P.y) + VIS.storyGoal.rise, at[1]];
+    const L = Game.lock;
+    if (L && Math.hypot(L.x - goal[0], L.z - goal[2]) > S().goalLock) Game.setLock(null);   // as a scene's goal lets a far lock go
+    Game.faceWay({ x: goal[0], z: goal[2] });
+    if (typeof storyGoal !== 'undefined') storyGoal.show(goal);
   }
 
   // One fixed step, before the game's: true while the world holds.
   function step(game, dt) {
     if (!on) return false;
     if (!active()) { end(); return false; }
+    preloadStep();   // (pass 481) one chunk of the next island's preload per step
     skipButton(!!skipLevel() && game.mode === 'play' && !holding() && !(run.done && def.story.result === false));
     if (holding()) {   // frozen as in a hit-pause: every body's last step is this one, so drawing holds still
       for (const a of game.allies()) a.savePrev(); for (const e of game.enemies) e.savePrev();
@@ -281,6 +376,7 @@ const storyRun = (() => {
       const cut = storyCutscene.def, going = storyCutscene.step(dt);
       if (going && cut && cut.cast && !storyCutscene.gliding) stageCast(cut, dt);   // the glide back (pass 283) holds the cast where its last shot left it
       if (going && cut && !storyCutscene.gliding) fallOf(cut, dt);
+      if (going && cut && !storyCutscene.gliding) kneelOf(cut, dt);
       if (going && cut) storyChase.scene(cut, dt);   // (pass 389) the chase's reveal: the boss's glow-caps lighting one by one
       return true;
     }
@@ -308,12 +404,17 @@ const storyRun = (() => {
       const fin = (def.story.cutscenes || []).find(c => c.at === 'end'), wait = fin && !online && !run.played.has(fin.id) && 'delay' in fin ? fin.delay : S().resultDelay;
       if (run.doneFor >= wait && p.alive() && p.state !== PS.EXECUTE) {   // (pass 341) a closing scene's `delay`: his fall still under way
         if (fin && !online && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
-        if (def.story.result === false) { run.resultSeen = true; doors.open(true); save(); }   // a tutorial (level 0): no rank, the way on opens
+        // (pass 484) no S–D scorecard on a linear Story level: a tutorial (level 0) has none, and a level with a next island goes
+        // straight on to it (the sail out, the load). Only a finale (no next island) or an online party still shows its result.
+        if (def.story.result === false || (!online && linearNext())) onward();
         else { showResult(); return true; }
       }
     }
+    if (departing && run.resultSeen && p.alive() && !sailing && !leaving) {   // (pass 481) linear: the way on, no chart
+      const d = departing; departing = null; depart(d); return true;
+    }
     const helm = def.story.helm;
-    if (run.resultSeen && p.alive() && helm && !sailing && !leaving) {   // the helm: the chart of the islands in reach
+    if (run.resultSeen && p.alive() && helm && !sailing && !leaving && (online || !linearNext())) {   // the helm: the chart of the islands in reach
       const on = inArea(helm.trigger, p.x, p.z);
       if (on && !helmOff) { openChart(); return true; }
       if (!on) helmOff = false;
@@ -434,6 +535,8 @@ const storyRun = (() => {
   const api = {
     step, screens, begin, end, active, holding, save, load, erase, storyRank, skip,
     get skipTo() { return skipLevel(); },   // level 0's skip: the level it goes to, while it can be taken
+    get preload() { return preload; },      // (pass 481) the next island loading from the boss's fall, or null (a finale, none yet)
+    linearNext: () => linearNext(),         // (pass 481) the next island's door of the level being played, or null
     get run() { return run; }, get data() { return data; }, get status() { return status; }, get doors() { return doors.list; },
     // The ship sailing out (js/sea-dress.js draws it there): { ship, offset } or null.
     get sail() { return sailing; },   // { ship, offset, ... }: read, never written, by the drawing
@@ -441,6 +544,8 @@ const storyRun = (() => {
     open(game, from = 'main') { menuBack = from; load(); game.showMenu('storyRun'); },
     // Practice's "Corvel, draft" (PLAN S4): level `id` in the Story's frame, played through without saving.
     draft(id) { const L = levelOf(id); Game.loadingFirst(L.name, L.description, () => begin(id, null, false, true)); },
+    // The run ends where it stands (the level stays loaded): no result, sail or way on after it (the camera walk's setup).
+    stop() { if (on) end(); },
     newGame() { erase(); const L = levelOf(S().first); Game.loadingFirst(L.name, L.description, () => begin(L.id)); },
     resume() { load(); if (status !== 'ok') { Game.showMenu('storyRun'); return; } begin(data.level, data); },
     // Pause's Quit to title: saved first, Continue brings the player back to the last cleared room.

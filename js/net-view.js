@@ -29,6 +29,7 @@ const netView = {
     e.downFor = s.down || 0;   // (pass 391) a bell's toll: drawn down
     e.mending = !!s.mending;   // (pass 436) fallen mending (js/mend-view.js)
     e.stunFor = s.stun || 0;   // (pass 425) the stun: its sway and ring of stars (js/hit-marks.js)
+    e.stunBrace = s.brace || 0;   // (pass 458) braced against a new stun: it glances off (multiplayer.hit)
     e.gilt = s.gilt || 0; e.gildedFor = s.gilded || 0;   // (pass 433) Aurel's gilt: its gold and its statue (js/gilt-view.js)
     if (s.cut ? s.cut.length !== e.cut.length : e.cut.length) e.cut = s.cut ? s.cut.slice() : [];   // (pass 402) the Carillon's cut bells (js/bell-view.js draws them gone)
     e.sealed = s.sealed || 0; e.sealNo = s.seal ? s.serial : -1;   // Binding Seal: its strip, and the attack it spends
@@ -84,6 +85,7 @@ const netView = {
     p.vx = a.vx; p.vy = a.vy; p.vz = a.vz;
     p.usingItem = null; p.landTime = a.landTime; p.stunTime = a.stunTime; p.vanishLeft = Math.max(0, (a.vanish || 0) - Math.max(0, since));
     p.activeAt = a.activeAt < 0 ? Infinity : a.activeAt;
+    p.climbLen = a.climbLen || 0; p.climbUp = a.climbUp || 0;   // (pass 454) a vault or a climb, drawn only (js/player-pose.js)
     p.exec = a.execEnemy ? { enemy: Game.enemies.find(e => e.netId === a.execEnemy), aim: 0 } : null;
     if ([PS.ATTACK, PS.JUMP_ATTACK, PS.LAND, PS.EXECUTE].includes(p.state) && !p.attack) p.state = PS.IDLE;
   },

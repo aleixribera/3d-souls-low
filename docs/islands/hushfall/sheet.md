@@ -29,7 +29,7 @@ game once pass 363's change lands; the block-out frames are the game's own playe
 - **The bells fight on your side, fairly** (critique 367: the knock-down must be fair). A bell fills only from blows
   landed within 6 m of it, so a full bell is always one you have just been fighting beside. Its hum shows in three
   steps (the wrap glows paler, a ring is drawn on the ground at 6 m when full), and a full bell shakes for 1.1 s before
-  it tolls, a heavy attack's tell (`docs/combat-rework.md`). The ring is a wave along the ground: a dash through it, or
+  it tolls, a heavy attack's tell (`docs/combat-freeflow.md "Kept from the Souls rework"`). The ring is a wave along the ground: a dash through it, or
   being outside the drawn ring, is safe. On you it knocks you down for 0.8 s and does no damage; on foes it deals
   damage and downs them for 2 s. A heavy blow on the bell tolls it at once (once per 20 s). Check: the bell's frames,
   tell, answer and outcome as separate rows, a judge names the answer.

@@ -26,6 +26,18 @@ const crowd = {
   sinceStart: Infinity,   // seconds since an enemy last started an attack
   lastStarter: null,      // the enemy that started it (a solo companion's split crowds credit it to the right clock)
 
+  // (pass 485, Shadow of War's flank framing) how many foes fighting `p` within `range` m stand behind it (past 90 deg of its yaw):
+  // the camera widens for them (game-view frameFight). Pure, no allocation.
+  flankCount(enemies, p, yaw, range) {
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    let n = 0;
+    for (const e of enemies) {
+      if (!e.fightingPlayer() || e.figure) continue;
+      const rx = e.x - p.x, rz = e.z - p.z;
+      if (Math.hypot(rx, rz) <= range && rx * fx + rz * fz < 0) n++;
+    }
+    return n;
+  },
   reset() { this.enemies = []; this.sinceStart = Infinity; this.lastStarter = null; this.ruleLevel = undefined; },
   // The turn rules of the level being played (CONFIG.turns with the level's own `turns` over it), or null: off outside
   // Story and levels that ask (Boss Rush keeps its balance, tools/rush-curve.cjs).

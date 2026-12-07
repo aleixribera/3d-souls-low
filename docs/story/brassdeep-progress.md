@@ -132,3 +132,21 @@ takes it. If Bellbrawl lands first and takes Stormhold's door, its end sails her
     hoses read with two or three foes, not in a crowd, and the rule itself does not show. Answered: each line of a fight
     its own hose colour; a wounded body's partners wear a strike ring while the wound waits; the great bell ringed by
     derricks, belfries and a bell; the tender out of navy (Gust Strait's guards) into a wine-red knit.
+  - Fresh-play (`tools/fresh-play.cjs --level=brassdeep`, laptop; frames and log in `docs/islands/brassdeep/play/`):
+    shore to Hale's fall, nothing stuck, console clean. The first runs: the bot (it fights one foe at a time) ran fights
+    past the limit and died again and again under the great bell. Calls: the clock longer and the pump slower; then the
+    pump a share of the wound, not of the bar (a boss's wound came back as fast as a mudlark's whole bar). Override:
+    if a person clears Brassdeep's fights one foe at a time without ever switching, the pump is too slow; if the sisters
+    still cost far more tries than Stormhold's Agathe, slower again.
+  - The climb (`ONLY=hale story-curve 12 --level=brassdeep`) fights the sisters in the arena, without the island's
+    rule: about two tries there; fresh-play is the measure with the line on.
+  - Camera walk (`tools/camera-walk.cjs --level=brassdeep`): every count at its bar, stuck 0. Glitch sweep
+    (`tools/glitch-sweep.cjs --level=brassdeep`): nothing inside, fell, stuck or off; the player pressed into the
+    bellhead's figure (wider than his body): his body widened to his figure.
+  - Fresh-play with the pump a share of the wound: every fight won by play inside the limit but the causeway (the
+    whole town at once, settled by script), the sisters brought down by play after ten falls. Calls: the causeway a
+    pair smaller (still the biggest fight); the sisters' damage a step softer, toward tier 5's guide. Not re-run after
+    these two calls.
+  - Glitch sweep after the bellhead's body widened: foes inside each other down to a handful; still over the bar on
+    the player pressed into a foe's figure while it reels from a parry (mudlarks, cranemen, tenders, the sisters), the
+    same pattern Gust Strait's sweep showed: open, for a pass on the parried reel's spacing.

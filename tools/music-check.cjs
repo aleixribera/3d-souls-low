@@ -66,12 +66,25 @@ const out = path.resolve(arg('--out', '.scratch/music-check')); fs.mkdirSync(out
           p.x = e.x + 6; p.z = e.z; e.wake(p); return e.def.name || e.def.id;
         });
         check(!/^none/.test(boss), `Corvel has its boss (${boss})`);
-        check(await waitCue('boss', 20000), 'next to the awake boss: "boss" plays');
+        const brann = await page.evaluate(() => MUSIC.bossLevels.corvel);
+        check(await waitCue(brann, 20000), `next to the awake boss: "${brann}" plays`);
         report.boss = { state: await state(), rms: await listen() };
         await page.screenshot({ path: path.join(out, 'corvel-boss-desktop.jpg'), quality: 80 });
 
+        // Every level's track (MUSIC.levels) must name a real track: checked for all of them, not only the ones walked below.
+        const badLevels = await page.evaluate(() => Object.entries(MUSIC.levels).filter(([, t]) => !MUSIC.tracks[t]).map(([i, t]) => `${i}=${t}`));
+        check(badLevels.length === 0, `every MUSIC.levels entry is a real track${badLevels.length ? ' (missing: ' + badLevels.join(', ') + ')' : ''}`);
+        // Each level that has no boss of its own in MUSIC.bossLevels: its own track is played in the game too.
+        for (const id of await page.evaluate(() => Object.keys(MUSIC.levels).filter(i => !MUSIC.bossLevels[i] && i !== 'gull-rock' && i !== 'corvel'))) {
+          await page.evaluate(i => Game.startLevel(i), id);
+          await page.waitForFunction(i => Game.mode === 'play' && Game.level.id === i, id, { timeout: 60000 });
+          const want = await page.evaluate(i => MUSIC.levels[i], id);
+          check(await waitCue(want), `${id}: "${want}" plays`);
+          report[`${id}-level`] = { state: await state(), rms: await listen() };
+          check(report[`${id}-level`].rms > 0.002, `${id}: sound (rms ${report[`${id}-level`].rms.toFixed(4)})`);
+        }
         // The S5 islands (pass 399; every island with a boss track since pass 443): each its own track, its boss's,
-        // and a miniboss's where MUSIC.foes names one.
+        // and a miniboss's where MUSIC.foes names one. Starspire's level track is played here too (its boss is boss-gemini).
         for (const id of await page.evaluate(() => Object.keys(MUSIC.bossLevels))) {
           await page.evaluate(i => Game.startLevel(i), id);
           await page.waitForFunction(i => Game.mode === 'play' && Game.level.id === i, id, { timeout: 60000 });

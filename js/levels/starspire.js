@@ -108,26 +108,26 @@ const STARSPIRE = (() => {
     { id: 'jetty', at: [0, 6], y: 1, r: 12, from: [-2, -10], trigger: JETTY, way: { x: 4, z: 32, along: 'x', width: 8 },
       lamps: [lamp(15, 6, 6, { turn: 0.45, width: 0.85, reach: 30, arms: 2 })] },
     { id: 'shrine', at: [12, 55], y: 6, r: 12, from: [4, 43], trigger: SHRINE, way: { x: 4, z: 80, along: 'x', width: 8 },
-      lamps: [lamp(-5, 56, 11, { turn: 0.6, width: 0.55, reach: 34, arc: 2.2, face: r3(PI / 2) })] },
+      lamps: [lamp(-5, 56, 11, { turn: 0.6, width: 0.8, reach: 34, arc: 2.2, face: r3(PI / 2) })] },
     { id: 'cloudstair', at: [-8, 101], y: 13, r: 11, from: [-1, 91], trigger: CLOUDSTAIR, way: { x: -2, z: 122, along: 'x', width: 8 },
-      lamps: [lamp(9, 100, 18, { turn: 0.8, width: 0.65, reach: 28 })] },
+      lamps: [lamp(9, 100, 18, { turn: 0.6, width: 0.85, reach: 28, arms: 2 })] },   // (pass 447) two beams: a third fight, still learning; wider (a beam holds the movers longer: the bot waited out 150 s here)
     { id: 'ledge', at: [11, 146], y: 20, r: 9, from: [-2, 133], trigger: LEDGE, way: { x: 18, z: 168, along: 'x', width: 8 },
-      lamps: [lamp(-8, 136, 25, { turn: 0.7, width: 0.45, reach: 34, arc: 1.4, face: r3(face(-8, 136, [14, 150])) })] },
+      lamps: [lamp(-8, 136, 25, { turn: 0.7, width: 0.6, reach: 34, arc: 1.4, face: r3(face(-8, 136, [14, 150])) })] },
     { id: 'breach', at: [0, 195], y: 29, r: 15, from: [16, 183], trigger: BREACH, way: { x: 14, z: 217, along: 'x', width: 8 },
-      lamps: [lamp(-25, 195, 34, { turn: 0.4, width: 0.45, reach: 36, arms: 3 })] },
+      lamps: [lamp(-25, 195, 34, { turn: 0.4, width: 0.6, reach: 36, arms: 3 })] },
     { id: 'orrery', at: [22, 243], y: 33, r: 16, from: [15, 229], trigger: ORRERY, way: { x: 13, z: 262, along: 'x', width: 10 },
       lantern: { x: 13, z: 256, yaw: 0 } },   // the Lamplighter's own lamp is the court's only light
     { id: 'bridge', at: [13, 282], y: 33, r: 6, from: [13, 263], trigger: BRIDGE, way: { x: 13, z: 307, along: 'x', width: 10 },
-      lamps: [lamp(22, 282, 38, { turn: 0.8, width: 0.4, reach: 28, arc: 2.4, face: r3(-PI / 2) })] },
+      lamps: [lamp(22, 282, 38, { turn: 0.8, width: 0.6, reach: 28, arc: 2.4, face: r3(-PI / 2) })] },
     { id: 'garden', at: [-2, 331], y: 40, r: 13, from: [12, 318], trigger: GARDEN, way: { x: -11, z: 354, along: 'x', width: 8 },
-      lamps: [lamp(-24, 330, 45, { turn: 0.55, width: 0.5, reach: 32, arms: 2 })] },
+      lamps: [lamp(-24, 330, 45, { turn: 0.55, width: 0.65, reach: 32, arms: 2 })] },
     { id: 'ring', at: [-2, 380], y: 47, r: 15, from: [-11, 366], trigger: RING, way: { x: 4, z: 405, along: 'x', width: 8 },
-      lamps: [lamp(-28, 378, 52, { turn: 0.5, width: 0.45, reach: 34 }), lamp(23, 382, 52, { turn: -0.6, width: 0.45, reach: 34 })] },
+      lamps: [lamp(-28, 378, 52, { turn: 0.5, width: 0.85, reach: 34 }), lamp(23, 382, 52, { turn: -0.6, width: 0.85, reach: 34 })] },
     { id: 'flank', at: [7, 429], y: 55, r: 10, from: [5, 418], trigger: FLANK, way: { x: 1, z: 448, along: 'x', width: 8 },
-      lamps: [lamp(-10, 428, 60, { turn: 1.0, width: 0.4, reach: 30, arc: 2.0, face: r3(PI / 2) })] },
+      lamps: [lamp(-10, 428, 60, { turn: 1.0, width: 0.55, reach: 30, arc: 2.0, face: r3(PI / 2) })] },
     { id: 'crown', at: [1, 476], y: 62, r: 15, from: [1, 460], trigger: CROWN, way: { x: 0, z: 503, along: 'x', width: 8 },
       lantern: { x: 0, z: 492, yaw: 0 },
-      lamps: [lamp(-28, 476, 67, { turn: 0.5, width: 0.45, reach: 36, arms: 2 }), lamp(29, 474, 67, { turn: -0.45, width: 0.45, reach: 36 })] },
+      lamps: [lamp(-28, 476, 67, { turn: 0.5, width: 0.6, reach: 36, arms: 2 }), lamp(29, 474, 67, { turn: -0.45, width: 0.6, reach: 36 })] },
   ];
 
   const KIND = { glass: 'ssGlassling', flicker: 'ssFlicker', sentinel: 'ssSentinel', lamp: 'ssLamplighter' };
@@ -208,10 +208,9 @@ const STARSPIRE = (() => {
       tries: [6, 10],   // tier 6, the finale: past tier 5's (PLAN S5: boss tries rise island by island)
       doors: [{ id: 'ss-door', x: 0, z: 548.4, yaw: r3(PI), to: 'corvel', trigger: [-1.6, 1.6, 547, 549.2] }],   // the end of the Story: home to Corvel
       cutscenes: [
-        // The opening: from your boat up the ridge, the tower on the peak, its beam turning over the cloud.
+        // The opening: from your boat up the ridge, the tower on the peak, its beam turning over the cloud. (pass 455: one shot, STORY.md "How it is told")
         { id: 'ss-opening', at: 'start', then: { goal: [4, 2.2, 30] }, shots: [
           { time: 2.8, from: [-6, 3, -24], to: [-5, 4, -20], look: [0, 10, 60], lookTo: [0, 40, 260], line: 'Starspire. Where the stars are kept.' },
-          { time: 2.8, from: [-5, 4, -20], to: [-4, 5, -18], look: [0, 60, 420], lookTo: [0, 84, 556] },
         ] },
         // Her entrance: up the last stair, her alone on the gallery under the turning lens.
         { id: 'ss-gemini', trigger: [-4, 4, 512, 516], then: { goal: [GEMINI[0], 73, GEMINI[2]] }, shots: [
@@ -223,3 +222,37 @@ const STARSPIRE = (() => {
   };
 })();
 STORY_LEVELS.push(STARSPIRE);
+// (pass 509, R5) Vesper's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under Starspire's dark sky, with the spire's dark tower, a row of
+// obelisks with star-lamps on their tips, and an observatory dome about it. No `story`. Every box and prop sits outside
+// the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const STARSPIRE_BACKDROP = (() => {
+  const C = STARSPIRE.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [], STAR = 0xb8e0ff;
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the coping quay either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  for (const z of [-9, 0, 9]) {                                                       // obelisks on the east quay, each with a star-lamp on its tip
+    B.push([21.6, TOP, z, 1.6, 12, 1.6, C.islandTop]); B.push([21.6, TOP + 12, z, 0.8, 1.2, 0.8, C.coping]);
+    B.push([21.6, TOP + 13.4, z, 0.5, 0.5, 0.5, STAR, true]);
+  }
+  block(-27, 0, 9, 9, C.wall, 6);                                                     // the observatory's drum, on the sea
+  block(-27, 0, 7, 7, C.islandTop, 2, 4.4);                                           // its dome's base
+  B.push([-27, 6.4, 0, 4.2, 1.2, 4.2, C.islandTop]); B.push([-27, 7.6, 0, 1.6, 1.2, 1.6, C.dark]);   // the dome and its cupola
+  B.push([-27, 8.8, 0, 0.5, 0.5, 0.5, STAR, true]);                                  // a star-lamp on the cupola
+  block(27, 0, 6, 6, C.dark, 14);                                                     // the dark spire, its tower on the east quay's far side
+  block(27, 0, 4, 4, C.rock2, 2, 12.4); B.push([27, 14.4, 0, 1.4, 1.6, 1.4, C.dark]); B.push([27, 16, 0, 0.5, 0.5, 0.5, STAR, true]);
+  P.push({ kind: 'boulders', x: -20.5, z: -11, yaw: 0.6 }, { kind: 'crates', x: -20.5, z: 11, yaw: 0.2 },
+    { kind: 'cart', x: 20.5, z: 11, yaw: -Math.PI / 2 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const STARSPIRE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'starspire-boss-arena', name: 'Starspire, the dark observatory',
+    description: 'Vesper\'s island: the sea wharf\'s deck and rails under a starless sky, with obelisks and a dark spire about it.',
+    help: 'The sea wharf\'s deck and rails, with Starspire\'s obelisks, observatory dome and dark spire about it, lit by star-lamps.',
+    atmosphere: STARSPIRE.atmosphere, bonfires: [], dispersed: [], backdrop: STARSPIRE_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(STARSPIRE_BOSS_ARENA);
+}

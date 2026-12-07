@@ -43,8 +43,8 @@ const LESSONS = {
     text: () => 'Rest to heal. You return here if you fall, and foes you beat stay down.',
     on: type => type === 'rest' },
   // (pass 409) Corvel's first lantern (docs/combat-freeflow.md: the lesson lives on Corvel, at the first one): no arrow, its
-  // own light shows it.
-  lantern: { title: 'LANTERN', keys: ['rest'], text: () => 'Light it to heal fully. You wake here if you fall.',
+  // own light shows it. (pass 458) no key: a lantern lights by itself once its foes are beaten, F does nothing there.
+  lantern: { title: 'LANTERN', keys: [], noKeys: true, text: () => 'It lights as you reach it once its foes are beaten. Full health, and you wake here if you fall.',
     on: (type, d) => type === 'rest' && !!d.lantern },
   // Done on one dash through a blow (a perfect dodge: the counter's slow beat follows). A swing that ends without one
   // says why: dashed too early (its invulnerability over before the blow), too late (hit without having dashed), or not

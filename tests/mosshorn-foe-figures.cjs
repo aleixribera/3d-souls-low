@@ -60,7 +60,7 @@ assert.equal(D.mhBarrelback.moves.approach.style, 'sidestep', 'the Barrelback on
 assert.equal(D.mhCapman.moves.approach.style, 'still', 'the Capman never takes a step');
 assert.equal(D.mhCapman.moves.hide.as, 'still', 'the Capman stands as one cap among many');
 assert.ok(D.mhCrew.attacks.filter(a => a.learns).length >= 2, 'the Crew learns what you escape');
-// every attack's wind-up in the combat rework's band (docs/combat-rework.md): no blow under 0.43 s of warning
+// every attack's wind-up in the combat rework's band (docs/combat-freeflow.md "Kept from the Souls rework"): no blow under 0.43 s of warning
 for (const d of Object.values(D)) for (const a of d.attacks) assert.ok(a.hits[0].startup >= 0.45, `${d.id} ${a.id}: a wind-up of ${a.hits[0].startup} s`);
 // Mosshorn's fights wear them: no stand-in left, more foes than Corvel's 15
 const L = vm.createContext({});

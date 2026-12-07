@@ -23,7 +23,7 @@ function registerListeners() {
   events.on('foePounce', d => groundFx.puff(d.enemy.x, d.enemy.z, 10, d.enemy.y, 1));
   events.on('alert', d => spawnBurst({ x: d.enemy.x, y: d.enemy.y + d.enemy.height + 0.3, z: d.enemy.z }, F.alert));
   // (pass 388) a level's noise (js/game-level.js): a faint ring on the ground as wide as it carries
-  events.on('noise', d => groundFx.ring(d.x, d.z, d.r, CONFIG.noise.ring.color, CONFIG.noise.ring.peak, d.y));
+  events.on('noise', d => d.shown !== false && groundFx.ring(d.x, d.z, d.r, CONFIG.noise.ring.color, CONFIG.noise.ring.peak, d.y));
   // (pass 431) a rank's count (js/drill.js): a ring at its drummer's feet each beat, the call's beat wider and gold
   events.on('drillBeat', d => { const R = CONFIG.drill.ring, call = d.count === d.of; groundFx.ring(d.x, d.z, call ? R.call : R.r, call ? R.callColor : R.color, R.peak, d.caller.y); });
   events.on('boltStopped', d => spawnBurst({ x: d.bolt.x, y: d.bolt.y, z: d.bolt.z }, F.bolt));
@@ -117,7 +117,7 @@ window.addEventListener('keydown', ev => {
 window.addEventListener('keyup', ev => input.up(ev.code));
 function suspendInput() {
   input.suspended = true;
-  Game.clearControls(); gamepad.release(); gamepad.neutralRequired = true;
+  Game.clearControls(true); gamepad.release(); gamepad.neutralRequired = true;   // keyups are lost while away: let go of all
   // Online combat keeps running; returning always requires a deliberate Resume in solo play (Boss Rush alone too).
   // A replay just goes on.
   if ((!multiplayer.active() || multiplayer.alone) && !bootReplay?.enabled) Game.pause(true, true);
@@ -132,7 +132,7 @@ canvas.addEventListener('contextmenu', ev => ev.preventDefault());
 canvas.addEventListener('webglcontextlost', () => {
   if (Game.graphicsLost || bootReplay?.enabled) return;   // a replay just goes on, and draws again once restored
   Game.graphicsLost = true; Game.graphicsInGame = ['play', 'pause', 'loading', 'lab'].includes(Game.mode);
-  Game.clearControls(); gamepad.release(); gamepad.holdSteps();
+  Game.clearControls(true); gamepad.release(); gamepad.holdSteps();
   if (abilityLab.isOpen()) abilityLab.close();   // its Game.resume() holds behind the screen below
   Game.showMenu('graphicsLost');
   events.emit('graphicsLost');

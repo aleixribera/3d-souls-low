@@ -9,6 +9,7 @@ const PS = Object.freeze({   // player
   REST: 'rest', HURT: 'hurt', STAGGER: 'stagger', DEAD: 'dead',
   EXECUTE: 'execute',   // pass 100: running the Finishing Blow (js/finisher.js; the old executions' name); untouchable throughout
   HELD: 'held',         // pass 72: in a boss's grip (a hit's `seize`, Player.seize): carried, burned, struggling to break free
+  CLIMB: 'climb',       // pass 454: a context move run into (Player.climbStart): a vault over low cover, a climb up a ledge
 });
 const ES = Object.freeze({   // enemy
   IDLE: 'idle', PATROL: 'patrol', LURK: 'lurk', DORMANT: 'dormant', RISE: 'rise', LEAP: 'leap',
@@ -28,7 +29,7 @@ const PLAYER_GROUPS = {
   airborne: new Set([PS.JUMP, PS.FALL]),
   falls: new Set([PS.IDLE, PS.WALK, PS.BLOCK, PS.USE_ITEM, PS.REST, PS.HURT, PS.STAGGER]),   // no floor below: start falling
   attacking: new Set([PS.ATTACK, PS.JUMP_ATTACK]),
-  noLockFacing: new Set([PS.EXECUTE, PS.ROLL, PS.DEAD, PS.STAGGER, PS.REST, PS.LAND, PS.HELD]),
+  noLockFacing: new Set([PS.EXECUTE, PS.ROLL, PS.DEAD, PS.STAGGER, PS.REST, PS.LAND, PS.HELD, PS.CLIMB]),
   stunned: new Set([PS.HURT, PS.STAGGER]),
   // Busy states whose roll and attack presses go through the Souls-style input buffer (Player.bufferInputs).
   buffers: new Set([PS.ATTACK, PS.ROLL, PS.LAND, PS.HURT, PS.STAGGER, PS.USE_ITEM]),

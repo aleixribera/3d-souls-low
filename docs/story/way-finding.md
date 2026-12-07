@@ -60,8 +60,8 @@ the audit below, and 7 in the scene code. No arrow, no trail, no compass.
 - **Scenes end facing the goal**: every Story scene's `then.goal` turns the player to it, and a small warm glow stands
   there (`js/story-goal.js`) until they reach it or a fight wakes. The camera glides from the scene's last shot to the
   play camera (`js/story-cutscene.js`, `CONFIG.storyRun.glide`), never a cut. After the boss: Corvel's closing scene
-  turns to your ship and her lit helm, then glides down behind you at the gangway's foot; Gull Rock gets the same
-  (`gr-boat`).
+  turns to your ship and her lit helm, then glides down behind you at the gangway's foot. A level won with no closing
+  scene (Gull Rock) turns the camera to its helm or door and lights the glow there, no scene (pass 455).
 
 Measured by `node tools/way-sight.cjs`: from where the player first stands in each zone, is either bowl of its way on
 in sight through the walls, houses, floors and props as the game has them.

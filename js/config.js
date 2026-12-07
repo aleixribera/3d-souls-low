@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================// 1. CONFIG
 // =====================================================================// Shared tuning. Per-character data (player, enemies, items) and level layouts live in section 2.
-const VERSION = 'v7.309.0';   // shown in the footer of the title and the pause menu; each release is tagged with the same name
+const VERSION = 'v7.326.0';   // shown in the footer of the title and the pause menu; each release is tagged with the same name
 const CONFIG = {
   step: 1 / 60,          // fixed simulation timestep (s)
   maxSteps: 5,           // max simulation steps per rendered frame
@@ -81,6 +81,7 @@ const CONFIG = {
     // spread up to `lockPull`; the foe whose turn it is moves the lock's rest at up to `lockTurn` rad/s, at most `maxYaw`,
     // easing back at `backRate`.
     group: { range: 10, near: 3, pull: 0.45, maxPull: 6, lockPull: 3, pullRate: 1.2, edge: 0.75, margin: 0.3, gain: 2, turnRate: 1.1, turnEase: 3,
+             flankFov: 2.5, flankN: 2,   // (pass 485) foes engaged behind the player (past 90 deg) widen the view by up to flankFov deg, full at flankN of them (eased at wideRate)
              duelDead: 0.22, crowd: 3, pair: 0.6, wideRate: 1.2, centre: 0.4, wide: 1.6, raise: 0.12, lockTurn: 2.4, maxYaw: 0.9, backRate: 0.8,
              // (pass 429, js/game-view.js placeBoom) in a fight the view looks at most `down` rad under level: a boom crushed
              // short slides the aim ahead along the view, at most `reach` m, so the crowd before him stays in the frame; the
@@ -88,7 +89,7 @@ const CONFIG = {
              // `search` (Game.tightFrame): crushed under `below` of its boom in a fight, the camera turns toward the heading
              // that frames most of the fight from where its boom really fits (eased in at `ease` 1/s)
              tight: { down: 0.7, reach: 6, fov: 18, near: 4, fovRate: 3,
-                      search: { below: 0.6, step: 0.25, n: 6, strike: 3, boom: 2, turn: 0.5, rate: 1.6, ease: 4 } } },
+                      search: { below: 0.6, step: 0.25, n: 6, strike: 3, boom: 2, turn: 0.5, rate: 1.6, ease: 4, soft: 2 } } },   // soft: (pass 462c) 1/s at which the heading it turns to glides to the best one (a discrete argmax jumped the turn)
     // (pass 278, js/game-view.js placeBoom, docs/story/camera.md) Room levels: the boom eases in at `inRate` and out at
     // `outRate` (1/s) toward what fits now and from where the player will be `ahead` s on (that one `aheadSlack` looser);
     // only `hardMargin` m from a wall, or `hardFloor` m from a floor or roof, moves it at once. Its height eases at `heightRate`.
@@ -97,13 +98,16 @@ const CONFIG = {
             slew: 7,   // (pass 404) the most the share it wants moves in a second, so the spring never starts with a jump
             ahead: 0.35, aheadSlack: 0.15, hardMargin: 0.2, hardFloor: 0.25, heightRate: 6, lift: 1.6, liftGain: 0.25,
             pivotRate: 14,   // how fast (1/s) the trailing pivot closes on the player while something stands between them
-            uphill: 0.7 },   // (pass 392) the share of a stair's rise from him to the camera that it climbs over him
-    // (pass 227, js/game-view.js clearView) the camera swings off a body (at least `minHeight` m tall, `margin` m past its
+            uphill: 0.7,   // (pass 392) the share of a stair's rise from him to the camera that it climbs over him
+            thin: 1.2,   // (pass 450) m: in a fight, a solid its line passes through in less is let be (js/game-view.js boomFit)
+            cutRate: 9 },   // (pass 462) m/s at most the drawn camera follows a wall that cut its boom (js/game-view.js placeBoom)
+    // (pass 227, js/game-view.js clearView) the camera swings off a boss's body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
-    // on the other side when that side's boom fits `flip` further, held `hold` s while the camera swings over.
+    // on the other side when that side's boom fits `flip` further, held `hold` s while the camera swings over. In a fight
+    // (pass 450) the unlocked swing is at most `fightRate` rad/s.
     shake: { scale: 0.6, hz: 7 },   // (pass 325, js/game.js render) a shake's tremor: its amp x `scale`, at about `hz`
-    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, flip: 0.15, hold: 1.2, ease: 6, accel: 5 },   // ease (pass 325): 1/s the unlocked swing's speed eases at; accel (pass 421): rad/s2 at most
+    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, fightRate: 0.9, flip: 0.15, hold: 1.2, ease: 6, accel: 5 },   // ease (pass 325): 1/s the unlocked swing's speed eases at; accel (pass 421): rad/s2 at most
     // Camera feel (js/camera-feel.js, drawing only; the "Camera motion" option turns it off): critically damped springs
     // of stiffness `omega` (1/s). Offsets in m, rolls in rad, fov in degrees. A swing nudges forward (`swing`, heavies
     // `heavy` and dip), a roll widens and dips, a blow taken pushes away from the attacker (scaled by damage over
@@ -158,7 +162,7 @@ const CONFIG = {
              { id: 'ability3', code: 'TouchAbility3', r: 166, a: 132, size: 48 },
              { id: 'ability4', code: 'TouchAbility4', r: 166, a: 102, size: 48 },
              { id: 'jump', code: 'TouchJump', r: 166, a: 74, size: 44 },
-             { id: 'interact', code: 'TouchInteract', top: 1, size: 44 },   // light a lantern, talk, read
+             { id: 'interact', code: 'TouchInteract', top: 1, size: 44 },   // talk, read (pass 458: no lantern, they light by themselves)
              { id: 'pause', code: null, top: 0, size: 44 },
            ] },
   // (pass 408, freeflow) No lock-on: `lock` is the boss the camera frames by itself (Game.updateLock), taken within `range`
@@ -185,8 +189,9 @@ const CONFIG = {
           // (pass 381, BACKLOG: at fight range the Bell Warden's head and bell sat behind the boss bar) a locked foe stays whole:
           // its top (`height` x its `frameTop`, js/enemy.js) under `room` of the screen's upper half (the bar above it), the
           // player's feet above `feet` of its lower half. The view tilts up first; when both can't fit, it pulls back, up
-          // to `pull` m more (js/game-view.js lockTop).
-          top: { room: 0.58, feet: 0.88, pull: 6 } },
+          // to `pull` m more (js/game-view.js lockTop). (pass 450) Its weapon's highest point counts too, `weapon` m over it
+          // (held toward the camera, it stands nearer than the body the framing measures), and a boss framed after a look by hand.
+          top: { room: 0.58, feet: 0.88, pull: 6, weapon: 0.5 } },
   player: {
     // The player rework (pass 85, PLAN.md "First, urgent"): no stamina for anything. Pass 96 (PLAN.md "No hidden
     // meters"): no guard bar and no poise either; a blow flinches for `hurtTime`, an attack marked `heavy` staggers for
@@ -195,6 +200,12 @@ const CONFIG = {
     // in front (js/combat.js separatePair; tools/glitch-sweep.cjs fights measures the drawn figures' gap), grown in over
     // `ramp` s from the move's start, as the lean grows (all at once, a blow from contact hopped back).
     ahead: { roll: 0.5, attack: 0.3, ramp: 0.12 },
+    // Natural regeneration (pass 464, Player.regenStep; pass 476, Aleix, 2026-12-06: "make the auto-heal work even when on
+    // combat, but paused when attacking or taking damage ... an enemy engaged should not matter"): `delay` s with no attack
+    // (a swing, parry, jump attack or takedown) and no health lost, then `rate` of the max health a second. A foe targeting
+    // or chasing the player does not stop it. Call: 1.25% a second is a slow drip (about 80 s from empty to full), so a
+    // kite or a step back reads as health seeping up while enemies still press in; a fight that is engaged stays a fight.
+    regen: { delay: 6, rate: 0.0125 },
     walkSpeed: 4.3, accel: 26, decel: 30, turnRate: 11,   // pass 90: decel 30 (a run stops in about 9 frames, was 12); pass 282: turnRate 14 -> 11, a turn that leans round instead of snapping
     // The run (pass 282, Aleix's notes 10 and 18: "dashes to move faster ... cut you short"; "the player walk is exactly
     // the same as when the game was just boxes"): dash held, or a dash pressed with no charge left while moving, runs at
@@ -217,6 +228,9 @@ const CONFIG = {
       // from his side and `outBack` more at the back of its swing (clear of the coat from behind), the elbow bent `bend`
       // rad, `bendFwd` more as it comes forward
       arm: { swing: 1.3, out: 0.22, outBack: 0.4, bend: 0.75, bendFwd: 0.45 } },
+    // (pass 454, Arkham's plant-and-pivot; Player.update) a push more than `angle` rad off a body moving faster than
+    // `speed` m/s holds his facing while he brakes; below it he swings round at `spin` x turnRate until within `done` rad.
+    pivot: { speed: 1.6, angle: 2.0, spin: 3, done: 0.25 },
     airTurnMul: 0.4,       // turning while airborne, as a fraction of turnRate
     blockSpeedMul: 0.45,   // guarded shuffle: facing stays fixed (or on the lock target) while moving
     jumpVelocity: 8.2, airControl: 9,
@@ -247,13 +261,22 @@ const CONFIG = {
     // Pass 308 (Aleix, 2026-12-04, the combat rework: "slower, committed attacks ... make the player question their
     // actions"): the string flows out into the run only near the end of its recovery (was 0.3) and steers less (was 4.5).
     momentum: { carryTime: 0.22, flowSteer: 3, flowOut: 0.8 },
-    // Commitment without stamina (pass 308, docs/combat-rework.md): a blow can be taken back into a dash or a deflect only
+    // Commitment without stamina (pass 308, docs/combat-freeflow.md "Kept from the Souls rework"): a blow can be taken back into a dash or a deflect only
     // in the first `feint` of its wind-up; past that its strike and follow-through are thrown, and the body is free again
     // from `cancelFrom` of its recovery (Aleix: responsive, no locked recovery; a dash or deflect pressed sooner is kept
     // and fires there). Bailing out of a recovery loses the string and an open counter, and a dash costs `bailCost` of a
     // charge more. A blow that touched nothing over-swings: its follow-through and recovery run `whiffMul` times as long.
     // Foes punish the recovery (CONFIG.enemy.punish).
-    commit: { feint: 0.25, cancelFrom: 0, whiffMul: 1.3, bailCost: 0.5 },
+    // (pass 453, Batman parity: "same rhythm, same rules, same forgiveness") A dodge cuts a blow short at once too, as
+    // Arkham's evade does: any wind-up (`feint` 1, was 0.25), the follow-through (`follow`) and the recovery; only the
+    // strike's own frames hold, and a dodge pressed in them comes out as they end. Bailing loses the string only (no
+    // `bailCost`, was 0.5 of a charge).
+    // `active` (pass 465, ON): a dodge cuts the strike's own frames too, so the live hitbox goes at once (Shadow of War's
+    // "always answers"). With it on, Corvel's cv-elite rose from 92% to 107% of a bar lost, past the boss's 103%; retuned
+    // with the non-boss punish chance (punish.chance 0.6 to 0.5, boss untouched) to 101%, under the boss's 103%
+    // (tools/story-curve.cjs 6 --level=corvel: CHECKS ok).
+    commit: { feint: 1, follow: true, active: true, cancelFrom: 0, whiffMul: 1.3, bailCost: 0,
+      armour: 0.3 },   // (pass 453) a heavy's wind-up keeps its armour from this share of it (pass 316; was the feint, now 1)
     // The clang (pass 316): a blow a guard turns (a shield, a mashed foe, a boss's counter stance) bounces the blade off.
     // The swing ends at once into its recovery, the string with it (no chain out of it, so a swing into a guard is the
     // thing to stop doing), the body is pushed back `push` m/s and the game holds `hitstop` s. A dash or a deflect still
@@ -277,10 +300,23 @@ const CONFIG = {
     // to `speed` m/s, turned straight at him, and stops `gap` m from his body (or where the blade's box centres, if
     // further); the wind-up's clock waits at its last step until the body arrives, for at most `wait` s. Arrived, it
     // stays put: no slide past him.
-    zip: { range: 7.5, cone: 1.1, angleWeight: 12, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42 },
+    // (pass 453, Batman parity; Aleix: "the reach of the attack is too far, a bit unrealistic, turn it down a little
+    // bit") `range` 5.5, was 7.5: still into a foe a few steps off, no longer across half a street.
+    // (pass 453, Aleix: "if any enemy is inside my attack range, target it") no cone: every foe within `range` is a
+    // target whatever the facing; the push only picks which (`angleWeight`).
+    // heldReach / heldCone (pass 485, Shadow of War's magnet): with a direction held and no foe in `range`, a foe up to `heldReach` m
+    // further out inside `heldCone` rad of that direction is zipped to, so a gap between two foes is crossed, not walked.
+    zip: { range: 5.5, angleWeight: 12, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42, heldReach: 1.6, heldCone: 0.5 },
     // The vault (pass 408, docs/combat-freeflow.md "Inputs"): a dash pushed toward a foe whose body is within `range` m and
     // `cone` rad of the push goes over him: the dash passes through his body and the figure arcs `lift` m over it (drawn only).
     vault: { range: 2.6, cone: 0.6, lift: 1.25 },
+    // Context moves (pass 454, docs/combat-freeflow.md "Batman parity": Arkham's run-into vault and climb, no key of their
+    // own). Pushing into something for `dwell` s that the move clears: low cover (its top no more than `vaultMax` m up,
+    // no deeper than `depth` m, our own floor beyond) is vaulted over in at least `vaultTime` s, arcing `clear` m over its
+    // top; a ledge with a floor on it up to `climbMax` m is climbed in `climbTime` s plus `climbPerM` s a metre, the pull
+    // up taking `pull` of it. The run's speed carries out of a vault, `keep` of the walk out of a climb.
+    climb: { dwell: 0.08, vaultMax: 1.35, depth: 1.65, clear: 0.12, vaultTime: 0.4, climbMax: 2.05, climbTime: 0.42, climbPerM: 0.16,
+             pull: 0.58, keep: 0.7 },
   },
   // Ground pound visuals (no gameplay effect). Pools are fixed; the oldest effect is reused first.
   groundPound: { maxRings: 6, maxCracks: 6, maxDust: 60, ringTime: 0.45, crackTime: 4, crackFade: 1.5,
@@ -297,7 +333,11 @@ const CONFIG = {
   // (pass 408, freeflow) The counter: on a foe that is no boss, a tap of the counter key turns a blue blow any time its
   // sign shows (its whole wind-up, `grace` s into the strike), from any side, within `counterRange` m of its body; the
   // foe reels open and the counter strike goes to it at once. A boss keeps the timed deflect (`lead`, `grace`, front only).
-  parry: { arm: 0.17, lead: 0.13, grace: 0.05, spamLock: 0.5, reach: 0.6, hitstop: 0.12, counterRange: 5,
+  // (pass 453, Batman parity; js/combat.js counterOpen) The counter window is the sign: a person's press counters a
+  // blow whose sign shows at that moment and nothing else (no `arm`, no `spamLock`: those stay for a bot's hands and
+  // Iron Stance). A foe's sign shows from his wind-up's first frame until `hold` s into the strike; a boss's blue glow
+  // from `lead` s before his strike (was 0.13, plus the 0.17 a press stayed armed) until `grace` s into it.
+  parry: { arm: 0.17, lead: 0.35, hold: 0.12, grace: 0.05, spamLock: 0.5, reach: 0.6, hitstop: 0.12, counterRange: 5,
            counterReel: 0.5, riposteTime: 1.1, riposteHitstop: 1.6, flashTime: 0.4, shakeTime: 0.22, shakeAmp: 0.08 },
   // The Finishing Blow (pass 100, js/finisher.js; it replaced the posture bar and executions). Each counter that lands
   // cracks the foe's guard, and the cracks stay until the Finishing Blow spends them (or the foe gives up the fight and
@@ -309,7 +349,7 @@ const CONFIG = {
     // Pass 312 (the combat rework; Aleix: "a timed deflect that breaks posture"): a string deflected to its last blow cracks
     // the guard too, so two whole exchanges (deflect and counter, twice) break it, not three; three cracks (was two,
     // counters alone).
-    // Pass 319 (docs/combat-rework.md fault 6): every deflect builds posture. A deflected blow fills `deflect` of a crack
+    // Pass 319 (docs/combat-freeflow.md "Kept from the Souls rework" fault 6): every deflect builds posture. A deflected blow fills `deflect` of a crack
     // (the string's last blow a whole one, as before), and a full share cracks the guard. A long string deflected blow by
     // blow breaks a guard sooner than one blow deflected; mashing the guard key gains nothing (the deflect's spamLock).
     deflect: 0.35,
@@ -337,7 +377,12 @@ const CONFIG = {
   // bar (`heavy` for a heavy, `counter` for a counter), never more than the grey part. `opening`: the first blow landed on
   // a boss reeling from a stun (ES.STAGGER) heals that share of the bar, once a stun. The Finishing Blow's heal:
   // CONFIG.finisher.heal. The one full refill is a lantern (`lantern`).
-  rally: { hold: 4, drain: 0.12, light: 0.05, heavy: 0.09, counter: 0.12, opening: 0.15 },
+  // (pass 458, Aleix: "Bosses are too hard ... I cannot keep up with only the passive heal"; docs/combat-freeflow.md
+  // "Healing, no magic") each blow landed while grey shows holds it `hold` s again; `bossCounter`: a counter (a parry's
+  // answer) landed on a boss heals that share of the bar past the grey; `lastChance`: a boss's killing blow, once a boss
+  // (a lantern gives it back), leaves `left` of the bar, the rest grey, the body kneeling and untouchable `grace` s.
+  rally: { hold: 4, drain: 0.12, light: 0.05, heavy: 0.09, counter: 0.12, opening: 0.15, bossCounter: 0.05,
+           lastChance: { left: 0.1, grace: 1.2 } },
   // The combo (pass 420, docs/combat-freeflow.md "Combo"; Player.comboLanded, js/data/player.js `combo`): each blow the
   // player lands counts, on any foe; a blow taken breaks it, and so does `keep` s with nothing landed. The strikes
   // widen and grow flashier as it climbs (each move's `flow.from`), a finisher comes in by itself after `finisherEvery`
@@ -345,22 +390,32 @@ const CONFIG = {
   // last takedown ready the stun key's takedown (E: the Finishing Blow on the foe it picks, a crowd foe downed at once).
   // `stun`: s a foe the stun lands on reels open (a shield or an armoured swing no bar to it). `serverSlack`: blows the
   // server may have refused (a lost claim) that it still lets a takedown count. Picked by play (pass 420's Call lines).
-  combo: { keep: 2.4, finisherEvery: 4, far: 3.2, takedown: 8, stun: { time: 1.5 }, serverSlack: 2 },
+  // (pass 458) `stun.brace`: s after its reel a stunned foe stays braced, a new stun glancing off it (Enemy.stunned); the
+  // stun counts nothing toward the takedown and wins no health back (resolveCombat).
+  combo: { keep: 2.4, finisherEvery: 4, far: 3.2, takedown: 8, stun: { time: 1.5, brace: 2.5 }, serverSlack: 2 },
   // Lanterns (pass 409, js/lanterns.js): a level's checkpoints. A zone's `lantern` ({ x, z, yaw }: where a death brings the
-  // player back) has its post `ahead` m on along its yaw, on the way; lit or rested at with the interact key from within
-  // `range` m (no foe awake within CONFIG.rest.blockRange), it refills health and becomes the checkpoint. Its look is the
+  // player back) has its post `ahead` m on along its yaw, on the way. (pass 458, Aleix 2026-12-06: no F: it lights by itself
+  // once its zone is clear and the player walks up to it, Game.passLantern) it refills health and becomes the checkpoint,
+  // with a short camera glide to its flame (`scene`: `time` s, `side` m to the player's flank, `up` m above him, `near` m in
+  // toward the lamp, `lamp` m above its floor). `range` (the old F reach) is no longer read. Its look is the
   // level's `story.lantern`, one of `looks` (drawn by js/lantern-view.js): `post` a harbour lamp on a timber post (Corvel),
   // `stone` a moss-grown stone lamp (Mosshorn), `buoy` a striped buoy lamp on a pile (Hook Rock), `bell` a lamp hung
   // under a small bronze bell (Hushfall). `glass`: the flame's colour; `dim` its brightness unlit (seen from afar all the
   // same), 1 lit; `glow` the halo's size (m) lit.
-  lantern: { ahead: 1.8, range: 2.6, dim: 0.35, glow: 3.2, flicker: 0.08,
+  // (pass 457, note 6: "Lanterns are easy to miss") `far`: its halo never looks smaller than at this many m per m of
+  // distance, so an unlit one reads from the approach as a warm point down the way; `pass`: m from its post an unlit one
+  // catches as the player walks by (Game.passLantern)
+  lantern: { ahead: 1.8, range: 2.6, dim: 0.5, glow: 3.2, flicker: 0.08, far: 0.07, pass: 6,
+    scene: { time: 2.2, side: 2.6, up: 2.2, near: 1.2, lamp: 1.2 },
     looks: { post: { wood: 0x4a3222, iron: 0x24221f, glass: 0xffb24a },
              stone: { stone: 0x7c7a6c, moss: 0x4e6a3a, glass: 0xffc05a },
              buoy: { buoy: 0xb8312a, band: 0xe8e0cc, iron: 0x24221f, wood: 0x3e2a1c, glass: 0xffa840 },
              bell: { wood: 0x3a2a1e, bronze: 0x9a7030, iron: 0x24221f, glass: 0xffc870 } } },
   // Loading screen (js/game.js): `time` includes work behind the title card, with at least `readyTime` after preparation,
-  // fades out over `fade` s. It carries a level tip and the controller note.
-  loading: { time: 1.4, readyTime: 0.1, fade: 0.6 },
+  // fades out over `fade` s. It carries a level tip and the controller note. (pass 451) `settle`: past its time it stays
+  // until `frames` frames in a row have each taken at most `frame` s, at most `max` s more: the first full-size draws of a
+  // new level (the GPU's first sight of it) land under the card, not in play.
+  loading: { time: 1.4, readyTime: 0.1, fade: 0.6, settle: { frame: 0.022, frames: 3, max: 1 } },
   // Hazard floors (v7.0, a level's `hazards`, js/game.js): the `hazard` event (sound, a flash of the health bar) every `tick` s.
   hazards: { tick: 0.5 },
   // The arena kit (PLAN S3, js/arena-kit.js): walls closing in slide over `close` s unless a shift says; the view's colours.
@@ -392,7 +447,7 @@ const CONFIG = {
   // takes more than `blowCap` of a full player bar ("a forward thrust ... does more than half my health"). The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
   // against the level's par (1 at or under par, 0 at `parSpan` times it), averaged, then the first of `ranks` reached.
   storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 3, first: 'gull-rock',
-              foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2, goalLock: 3,   // glide: a cutscene's camera back to play (pass 283); goalLock (pass 392): m a scene's goal may lie from the foe locked on and keep the lock
+              foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2, goalLock: 3, wayRise: 4, skipBeat: 0.6,   // glide: a cutscene's camera back to play (pass 283); goalLock (pass 392): m a scene's goal may lie from the foe locked on and keep the lock; wayRise (pass 455): m above the player wayOn looks for the way on's floor; skipBeat (pass 455): s before interact skips a first viewing
               ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
   // (pass 389) A level's chase (js/story-chase.js, its `story.chase`): its hunter shows and holds `show` s (the tell), lowers
   // its head `windup` s before each charge, charges at the chase's `burst` m/s `overshoot` m past where you stood (at most
@@ -404,7 +459,12 @@ const CONFIG = {
   // (pass 396) Its notices (warn, glance, hidden) hold `told` s on screen: read while running.
   chase: { show: 1.4, windup: 0.75, overshoot: 7, rushTime: 2.4, reach: 2.2, high: 2.6, damage: 0.3, knock: 9, turn: 0.9,
            lose: 12, hunt: 16, sniff: 1.8, fade: 1.2, clear: 0.35, glance: 4.2, prints: 12, told: 5,
-           glanceBurst: { color: 0xf4f8ff, count: 26, speed: 6.5 } },
+           glanceBurst: { color: 0xf4f8ff, count: 26, speed: 6.5 },
+           // (pass 456) its comings and goings (js/story-chase.js): quake s unseen, a leap in from burstFrom m over burstTime s;
+           // call s turned away, then bounds at bound m/s, hop m high every boundLen m, fading once goneAt m off
+           // its quake and landing shake the screen in full at its side, fading to nothing `shakeNear` m off
+           arrive: 1.3, burstFrom: 9, burstTime: 0.55, call: 0.9, bound: 12, hop: 1.1, boundLen: 5, goneAt: 44, shakeNear: 40,
+           shake: { quake: 0.1, land: [0.3, 0.14] }, quakeBurst: { color: 0x6a5a40, count: 18, speed: 3 }, landBurst: { color: 0x7a6a48, count: 34, speed: 5 } },
   // Bolts (js/projectiles.js): a pool of `max`, each `length` m, leaving the bow at `muzzle` of the archer's
   // height and aimed at `aimAt` of the target's; gone after `life` s. Speed, arc and size are per attack.
   projectile: { max: 24, length: 0.7, color: 0x8a7458, glow: 0xffd8a0, glowSize: 0.6, muzzle: 0.72, aimAt: 0.6, life: 4 },
@@ -413,7 +473,9 @@ const CONFIG = {
   death: { slowTime: 1.4, respawnDelay: 4.8, textDelay: 0.6, textFade: 2.2, hintDelay: 2.6 },
   debug: { slowMo: 0.25 },   // developer builds (#dev): F6 runs the game at this speed
   restartConfirmTime: 2.2,   // R must be pressed twice within this time to restart mid-fight
-  enemy: { hitstopScale: 0.0022, hitstopBase: 0.05, hitstopMax: 0.16, knockFriction: 7, accel: 14,
+  // `reel` (pass 453): m a countered foe that is no boss reels clear of the player (Enemy.reelReach), unless its def
+  // sets its own: its figure thrown back never draws inside the one who countered it.
+  enemy: { reel: 0.6, hitstopScale: 0.0022, hitstopBase: 0.05, hitstopMax: 0.16, knockFriction: 7, accel: 14,
            windupTrack: 0.7,   // fraction of the wind-up during which the enemy still turns
            counterArc: 1.0,    // a counter stance (a hit's `counter`, pass 55) turns blows from within this many rad of its front
            firstDelay: [0.6, 1.0],   // delay before a fresh enemy's first attack (an enemy can override)
@@ -427,7 +489,7 @@ const CONFIG = {
            // Punishing (pass 308, the combat rework): a free foe (chasing, facing the player within `arc` rad, the turns
            // allowing it) whose quickest attack reaches within its range + `reach` m answers a player's blow in its
            // follow-through or recovery at once, cooldown aside: `chance` per blow for a foe, `bossChance` for a boss.
-           punish: { chance: 0.6, bossChance: 0.4, reach: 0.6, arc: 1.0 },
+           punish: { chance: 0.5, bossChance: 0.4, reach: 0.6, arc: 1.0 },
            // Hit reactions (pass 312b): a heavy-tier blow that leaves a foe's poise whole reels it `heavyFlinch` x its
            // flinchTime and adds `heavyPush` x the blow's knock (spacing); a light one is the plain flinch.
            react: { heavyFlinch: 1.8, heavyPush: 0.6 },
@@ -541,7 +603,7 @@ const CONFIG = {
   swift: { par: 45, late: 80, pair: 0.5, max: 120, extra: 1, might: { common: 0.03, rare: 0.06, legendary: 0.18 } },
   // Endless (pass 65, PLAN.md track B item 5): a Boss Rush run goes on until everyone falls. Every fight draws from every
   // boss (since 2026-11-21, Aleix). `warmHealth`: any boss's share of its health in the warm-up's fights (CONFIG.pace.warm),
-  // one entry a fight, climbing to whole (Aleix: "making the very first few bosses have lesser stats"; it was 0.45 to 0.7
+  // one entry a fight, climbing to whole (Aleix: "making the very first few bosses have lesser stats"; pass 458: raised from 0.55-0.85 as the boss heals eased the warm-up; it was 0.45 to 0.7
   // for five easier bosses only). No boss comes back until every boss has come,
   // and never twice in a row. Every `crowned`th fight is Crowned (its win offers `crownedOffer` abilities, one of them a
   // legendary); from fight `pairFrom`, every `pairEvery`th fight brings two bosses at once (never a Crowned one). From fight
@@ -572,7 +634,7 @@ const CONFIG = {
   // of the blows grows by `mightLate` more each fight (rushBlows), so a strong kit's long runs end before the 40-fight
   // cap while its middle stays as it was; `mightBlows` back to 0.25. Strong kit, 60 runs: median 25 -> 28, at the cap
   // 3 -> 1 (docs/balance/README.md).
-  endless: { warmHealth: [0.55, 0.65, 0.75, 0.85], crowned: 5, crownedOffer: 4, pairFrom: 9, pairEvery: 5, pairRest: 0.5, pairTurns: true, pairHealth: 0.5, settle: [], mods: [8, 16, 26], longest: 999,
+  endless: { warmHealth: [0.8, 0.9, 1, 1], crowned: 5, crownedOffer: 4, pairFrom: 9, pairEvery: 5, pairRest: 0.5, pairTurns: true, pairHealth: 0.5, settle: [], mods: [8, 16, 26], longest: 999,
              mightBlows: 0.25, mightHealth: 0.6, mightStep: 0.03, mightCap: 1.35, mightLate: 0.15, mightLateFrom: 25 },
   // The kill moment (v7.69.0), drawn only: when a Boss Rush fight's last boss falls, its death and the effects play at
   // `slow` of their speed for `time` s (the simulation and the other players run on), `embers` embers burst from it
@@ -726,7 +788,10 @@ const CONFIG = {
   alert: { radius: 14 },
   // (pass 388) A level's `noise` (js/game-level.js): a run is heard once it is past `runAbove` x walking pace, every
   // `runEvery` s (a move faster than `runBelow` m/s is a respawn or a checkpoint, not a run); the view draws each noise as a faint ring as wide as it carries (`ring`: its colour and opacity).
-  noise: { runAbove: 1.12, runBelow: 30, runEvery: 0.5, ring: { color: 0xf4ecd8, peak: 0.16 } },
+  noise: { runAbove: 1.12, runBelow: 30, runEvery: 0.5, ring: { color: 0xf4ecd8, peak: 0.16 },
+    // (pass 457) a Story level without its own `noise` hears this (m as a level's; `hear`: every foe's share of it):
+    // a run heard close by, a fight's blows a little further, a foe's cry as it notices calling its friends round it
+    story: { run: 7, roll: 5, blow: 12, shout: 16, hunt: 6, hear: 1 } },
   // (pass 431) the drill's count, seen (js/drill.js, js/boot.js): a ring at the caller's feet each beat, `r` m; the count's last beat, the call, wider and gold
   drill: { ring: { r: 2.2, call: 4.5, color: 0xf2e6c8, callColor: 0xffc850, peak: 0.2 } },
   // (pass 447) a level's lamps (js/lamp-light.js): the server tells its lamp clock to every browser each `sync` s
@@ -773,14 +838,21 @@ const CONFIG = {
   // (pass 387) A zone's `riot` (js/riot.js), each field a default its zone may set: it starts when the player comes
   // within `start` m on its floor (inside the foes' notice, so it is under way when they could see him), and its sides
   // fight each other until the player stays within `near` m of one for `notice` s (walks in) or strikes one. Till then a
-  // blow between them does `brawl` of its damage and never takes a foe below `floor` of its bar (they don't finish each
-  // other while the player watches); once broken, `harm` of it.
+  // blow between them does `brawl` of its damage and never takes a foe below `floor` of its bar; once broken, `harm` of it.
+  // (pass 456, Aleix: "The fights between them are pathetic, they don't deal enough damage to each other") A riot is a
+  // real fight: their blows land on each other harder than on the player, and they kill each other, so a riot left alone
+  // thins out and turning the sides on each other is a tactic (Shadow of War's rivalries). Call in the commit.
   // `padSlack` (m): added to a prey's body when a foe measures its reach to it (riot.pad). `pace`: how many times as fast
   // a foe's cooldown runs on a riot's prey (a brawl reads by its blows: one every few seconds didn't).
-  riot: { start: 22, near: 6, notice: 1.6, brawl: 0.4, floor: 0.35, harm: 1, padSlack: 0.25, pace: 2.5 },
+  // Call: (pass 456) brawl and harm 1.6 -> 2.4: riots now land real blows on both sides (riot-stand: 13-48 a blow). Not yet
+  // enough: at 2.4 and at 3 the prisoners fall and the warders (Turnkey 300 hp, Hound 238) never do in riot-stand's 30 s zones;
+  // the gap is the warders' heavier blows (44-48 vs 13-15), which live in the enemy data, not here.
+  riot: { start: 22, near: 6, notice: 1.6, brawl: 2.4, floor: 0, harm: 2.4, padSlack: 0.25, pace: 2.5 },
   // Unaware enemies (idle, patrolling or walking home) see the player only within `cone` rad either side of their
   // facing (or within `near` m, bumping into them). Once fighting, or searching, they see all round.
-  vision: { cone: 1.1, near: 1.2 },
+  // (pass 457, note 5) `close`: m within which a foe walking home turns on a player it sees, past its leash too, and
+  // hunts him `closeHunt` s (no foe walks home past him); a fresh-play counted foes on their way home ignoring him at arm's length
+  vision: { cone: 1.1, near: 1.2, close: 5, closeHunt: 5 },
   // Enemy attack choice (js/enemy.js). An attack's chance is its own `chance` per second, else the default for its
   // kind below (an attack of several kinds takes the lowest). Once its cooldown is over, an enemy facing the player
   // strikes at once if a basic close attack (no `minRange`, no kind below) reaches, picking among its close attacks in
@@ -805,7 +877,9 @@ const CONFIG = {
   // the way home only once the player is within `leashResume` of that (no flicker at the line).
   ai: { chance: { basic: 0.9, dash: 0.3, rollOnly: 0.22, shove: 0.26, projectile: 0.6 }, busyMul: 0.4, busyCooldown: 0.5, gap: 0.3,
         approach: 0.3, holdInset: 0.5, holdMax: 10, holdBand: 1, holdSpeedMul: 0.62, stepOut: 2, commitReach: 1,
-        kite: 0.35, leashResume: 0.85, search: { speedMul: 0.55, arrive: 0.8, look: 2.2, max: 9, lookRate: 1.6, lookTurn: 0.25 },
+        // (pass 488, Shadow of War's readable crowd) a waiting foe in a turn-taking group (CONFIG.turns) drifts round its place at
+        // `orbit.speed` of its speed, turning its way every `orbit.flip` s, instead of standing stiff while its turn is out.
+        kite: 0.35, leashResume: 0.85, orbit: { speed: 0.3, flip: [2.5, 4.5] }, search: { speedMul: 0.55, arrive: 0.8, look: 2.2, max: 9, lookRate: 1.6, lookTurn: 0.25 },
         // v7.0: while the player stands in a woken zone (wakeZones), its members hunt: no leash for `huntTime` s, renewed each step.
         huntTime: 0.25,
         // Spacing (pass 347, Enemy.spacingSteer): a foe (not a boss) keeps `gap` m between its body and each other foe's
@@ -877,8 +951,9 @@ const CONFIG = {
   props: { lookahead: 4, clearance: 0.3 },
   // Culling (levels with `cull`): a pool of `maxLights` real lights follows the nearest light sources within
   // `lightRange` of the player, each fading out over `fadeBand` m before it is dropped. Unaware enemies more than
-  // `enemyRange` m away sleep (no update, not drawn); fighting enemies always run.
-  cull: { maxLights: 8, lightRange: 45, fadeBand: 8, enemyRange: 40, noticeMargin: 6 },   // a far-sighted enemy stays awake within its notice + margin
+  // `enemyRange` m away sleep (no update, no AI); a sleeper within `drawRange` m (the camera's far plane) still stands
+  // drawn in its idle pose, so a foe is seen from far off. Fighting enemies always run.
+  cull: { maxLights: 8, lightRange: 45, fadeBand: 8, enemyRange: 40, noticeMargin: 6, drawRange: 200 },   // a far-sighted enemy stays awake within its notice + margin
   // Heights (room levels, js/terrain.js). A body walks up onto anything within `stepUp` of its feet and
   // stays on floors that drop away by at most `stepDown` per step (stairs, ramps); a bigger drop is a fall.
   // `slab`: floor and roof thickness (blocks sight and the camera). `rail`: parapet height and thickness.
@@ -1152,7 +1227,7 @@ const CONFIG = {
     airLine: { hose: 0xe8461c, air: 0xe8fbff, ring: 0x6af0e0, pumpRing: 0xe8fbff, seal: 0xf0a020, opacity: 0.9, pumpOpacity: 1, ringWidth: 0.2, pad: 0.5,   // (pass 446) the air line (js/airline-view.js): the hoses, a loose wound's clock, the air pumping back
       hoses: [0xe8461c, 0x24c8b0, 0xb05cff, 0xf4f0e0], strike: 0xf0a020,   // each line of a fight its own hose colour (pairs read apart in a crowd); `strike`: the ring on a wounded body's partners (strike here now)
       width: 0.07, segments: 10, pool: 20, sag: 0.25, high: 0.62, pulses: 3, flow: 9, near: 70 },
-    ringRopes: { heights: [0.8, 1.15, 1.5], strand: 0.04, red: 0xc8221a, white: 0xf0e8d8, post: 0x6a1a10, postR: 0.13, postH: 1.75, straight: 0.97, bow: 0.7, spring: 6 },   // (pass 444) the ring's ropes (js/ring-ropes-view.js): three strands, posts where they turn, a bow where a body met them
+    ringRopes: { heights: [0.8, 1.15, 1.5], strand: 0.055, red: 0xd8281e, white: 0xfff4e0, post: 0x6a1a10, postR: 0.13, postH: 1.75, straight: 0.97, bow: 1.1, spring: 5, trail: 0.05, trailDust: 2, hitRing: 1.6, hitDust: 10, tilt: 1.15, lift: 0.7, ease: 9 },   // (pass 444) the ring's ropes (js/ring-ropes-view.js): three strands, posts where they turn, a bow where a body met them
     mendRing: { color: 0xffc860, opacity: 0.85, width: 0.16, pad: 0.45, pool: 8, glow: [0.45, 0.9], glowColor: 0xfff2c0, glowH: 2.8, glowW: 0.6, thread: 0.08 },   // (pass 436) a foe falling mending (js/mend-view.js): a gold clock round it, closing as it mends, a glow rising off it (dim to bright as it nears standing; a reader: "make a mending body loud from across the deck"), a thread from a raiser's lantern
     // A ground area attack's whole reach on the floor from the start of its wind-up (js/area-marks.js, CONFIG.area, pass 93):
     // its line and fill at `opacity`, gone `fade` s after its strike; `pool` marks at once. Its colour is its own (PLAN R4):
@@ -1506,7 +1581,7 @@ const CONFIG = {
       stormColor: 0xa8ccff },
     // Freeflow's sign over a foe's head (pass 408, js/signal-signs.js): `size` m across, `lift` m over its drawn top,
     // swelling `grow` of its size by the strike; it stays `hold` s into the strike. Blue: countered; red: dodge or jump.
-    signalSign: { size: 0.55, lift: 0.3, grow: 0.35, hold: 0.12, pool: 12, blue: 0x3aa0ff, red: 0xff2a14 },
+    signalSign: { size: 0.55, lift: 0.3, grow: 0.35, pool: 12, blue: 0x3aa0ff, red: 0xff2a14 },
     // Floating astral prisms & light-lances (js/astral-prisms.js): pooled crystal diamonds, spinning rings, sightlines,
     // and firing lances. `eclipseColor` takes over once the caster enters a revealed/eclipse phase.
     astralPrisms: { pool: 16, color: 0x2cb4ff, core: 0xe6f8ff, eclipseColor: 0x9c46ff, eclipseCore: 0xf8e4ff,
@@ -1547,7 +1622,7 @@ const CONFIG = {
     markLines: { least: 2.5, hold: 5, side: 1.0, top: 0.16, storageKey: 'combatArena.markLines' },   // (pass 362) js/mark-lines.js
     helmRing: { every: 1.4, color: 0xffd27a, peak: 0.9 },   // (pass 362) a helm's `ring` on the deck (js/sea-dress.js)
     helmBeam: { radius: 0.7, color: 0xff9a20, opacity: 0.95, wheel: 0.9 },   // its `beam` of light; `wheel`: the lit wheel's glow
-    storyGoal: { color: 0xffd27a, boost: 1.5, size: 1.8, opacity: 0.75, breathe: 0.2, pulse: 3, fadeIn: 0.5, near: 3, fight: 14, least: 1.5 },
+    storyGoal: { color: 0xffd27a, boost: 1.5, size: 1.8, opacity: 0.75, breathe: 0.2, pulse: 3, fadeIn: 0.5, near: 3, fight: 14, least: 1.5, rise: 1.2 },   // rise (pass 455): m over the floor a goal set with no scene glows (js/story-run.js wayOn)
     banners: { width: 1.15, height: 3.0, topGap: 1.0, every: 2, sway: 0.07, swaySpeed: 1.1, colors: [0x4a1c1a, 0x2a2a30] },
     debris: { max: 36, interval: 2.4, radius: 8, gateBurst: 10 },   // a level's `debris` scales how often pieces fall
     // Grass: `count` clumps around the arena; in room levels `perSquareMetre` over open rooms with `grass: true`

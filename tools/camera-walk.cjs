@@ -334,6 +334,8 @@ function install() {
   await page.evaluate(`(${src})()`);
   await page.evaluate(([fight, lockOn]) => {
     if (storyCutscene.active) storyCutscene.stop(); Game.manualClock = true;
+    // the run stops here: killing every foe below would otherwise start linear Story's way on (the sail or the fade) mid-walk
+    if (typeof storyRun !== 'undefined') storyRun.stop();
     // every fight won but the one fought; with --lock one foe kept back to walk ahead
     const keep = lockOn ? Game.enemies.find(e => e.alive() && !e.isBoss() && e.height < 2.6) : null;
     for (const z of Game.zones) { if (z.id === fight) continue; for (const a of z.actors) if (a.alive() && a !== keep) { a.hp = 0; a.die(); } z.beaten = true; }

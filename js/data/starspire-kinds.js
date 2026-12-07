@@ -51,7 +51,7 @@
   const GLASSLING = { ...foe, id: 'ssGlassling', model: 'ssGlassling', name: 'Glassling', crowdFoe: true,
     description: 'One of Gemini\'s reflections, mirror-glass in the stolen night. Only the light makes it real: strike it in the beam.',
     scale: 1.35, bulk: 1.0, radius: 0.55, bodyRadius: 0.85, front: 0.5, lean: 0.7, reel: 1.0, color: 0x8aa8e8, weapon: 'club', idle: 'still',
-    hp: 110, poise: 16, speed: 3.6, turnRate: 4.5, trackRate: 3.2, approach: 0.45, kite: 0, cooldown: [1.3, 2.3],
+    hp: 70, poise: 16, speed: 3.6, turnRate: 4.5, trackRate: 3.2, approach: 0.45, kite: 0, cooldown: [1.3, 2.3],
     moves: { approach: { style: 'walk' }, pack: { weight: 0.5 } },
     attacks: [
       { id: 'glCut', signal: 'blue', name: 'Glass Cut', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
@@ -63,7 +63,7 @@
   const FLICKER = { ...foe, id: 'ssFlicker', model: 'ssFlicker', name: 'Flicker', crowdFoe: true,
     description: 'A quick reflection that never stands in one place. Catch it as the light sweeps over it.',
     scale: 1.3, bulk: 0.85, radius: 0.45, bodyRadius: 0.65, front: 0.3, lean: 0.45, color: 0xa8c0f0, weapon: 'club', idle: 'twitch',
-    hp: 120, poise: 22, speed: 4.4, turnRate: 6, trackRate: 3.6, approach: 0.5, kite: 0, cooldown: [1.1, 1.9],
+    hp: 80, poise: 22, speed: 4.4, turnRate: 6, trackRate: 3.6, approach: 0.5, kite: 0, cooldown: [1.1, 1.9],
     // the mover: fast zig-zags side to side, working round to your flank
     moves: { approach: { style: 'dart', speed: 10, time: 0.3, rest: [0.3, 0.7], side: 0.9 }, flank: { at: Math.PI / 2, weight: 0.6 } },
     attacks: [
@@ -77,7 +77,7 @@
   const SENTINEL = { ...foe, id: 'ssSentinel', model: 'ssSentinel', name: 'Sentinel', crowdFoe: true,
     description: 'A statue of glass that wakes when you come near. Tall and slow: wear it down each time the light passes.',
     scale: 1.9, bulk: 1.4, radius: 0.8, bodyRadius: 1.2, front: 0.8, lean: 0.9, reel: 1.0, color: 0x8aa8e8, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
-    hp: 340, poise: 90, speed: 2.6, turnRate: 2.6, trackRate: 2.0, approach: 0.5, kite: 0, cooldown: [1.5, 2.4], stun: { time: 1.3 },
+    hp: 220, poise: 90, speed: 2.6, turnRate: 2.6, trackRate: 2.0, approach: 0.5, kite: 0, cooldown: [1.5, 2.4], stun: { time: 1.3 },
     moves: { approach: { style: 'walk' }, hide: { as: 'still', near: 6 } },
     attacks: [
       { id: 'snSweep', signal: 'blue', name: 'Sweep', anim: 'sweep', pose: 'anchorSwing', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0),
@@ -90,7 +90,7 @@
   const LAMPLIGHTER = { ...foe, id: 'ssLamplighter', model: 'ssLamplighter', name: 'the Lamplighter', duel: true,
     description: 'A giant reflection carrying the old lamp. It is real only inside its own light: face it where its blows come from.',
     scale: 1.9, bulk: 1.5, radius: 0.85, bodyRadius: 1.3, front: 0.8, lean: 0.9, reel: 1.0, color: 0x8aa8e8, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.4,
-    hp: 560, poise: 170, speed: 2.5, turnRate: 2.4, trackRate: 1.8, approach: 0.5, kite: 0, cooldown: [1.3, 2.0], stun: { time: 1.4 },
+    hp: 400, poise: 170, speed: 2.5, turnRate: 2.4, trackRate: 1.8, approach: 0.5, kite: 0, cooldown: [1.3, 2.0], stun: { time: 1.4 },
     glass: { carry: { width: 1.0, reach: 12, y: 3.0 } },
     attacks: [
       { id: 'llSwing', signal: 'blue', name: 'Lamp Swing', anim: 'sweep', pose: 'anchorSwing', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0),

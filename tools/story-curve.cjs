@@ -32,6 +32,8 @@
 // a `boss` placement, or its `story.boss` (Gull Rock's Hob). Each fight's might is the game's own (levelMight).
 // MASH=1 (pass 272, note 3): the player only mashes light attack at the nearest foe (no roll or guard): it should
 // lose real health (a fifth of a bar or more) in every fight.
+// STUN=1 (pass 458, Aleix's play note 8): the same masher pressing only the stun (E): spamming it should lose to playing
+// well (the default bot) in every fight, crowd and boss.
 const { createSimulation } = require('../server/headless.cjs');
 const { fork } = require('child_process');
 const os = require('os');
@@ -53,14 +55,14 @@ function masher(global) {
       brain.target = t;
       if (!t || !me.alive()) return { mv: { x: 0, z: 0, has: false }, lock: null };
       const dx = t.x - me.x, dz = t.z - me.z, d = Math.hypot(dx, dz) || 1, edge = d - me.radius - t.radius;
-      if (edge < 1.3) hands.press('light');
+      if (edge < 1.3) hands.press(process.env.STUN ? 'stun' : 'light');
       return { mv: edge > 0.6 ? { x: dx / d, z: dz / d, has: true } : { x: 0, z: 0, has: false }, lock: t };
     } };
     return brain;
   };
 }
 function setup(sim) {
-  if (process.env.MASH) masher(name => global(sim, name));
+  if (process.env.MASH || process.env.STUN) masher(name => global(sim, name));
   if (process.env.SKILLED) require('./skilled-bot.cjs').skilled(name => global(sim, name));   // fitted to Aleix's replay (pass 189)
   if (process.env.CONF) {
     const merge = (to, from) => { for (const [k, v] of Object.entries(from)) if (v && typeof v === 'object' && !Array.isArray(v) && to[k]) merge(to[k], v); else to[k] = v; };

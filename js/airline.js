@@ -6,7 +6,8 @@
 // opts in:
 //   - a level's  airline: { hold, pump, suit: { pace, damage, poise } }
 //       hold   s a wound waits, loose, for a blow on a partner (a blow on a partner seals it for good);
-//       pump   the share of the body's bar a second that a loose wound pumps back once `hold` runs out;
+//       pump   the share of the loose wound a second that pumps back once `hold` runs out (the whole wound back in
+//              1/pump s, however big the body: a boss's wound as slow as a mudlark's);
 //       suit   what the last of a line gains when its partners have all fallen: its pace times `pace` (sooner blows),
 //              its blows' damage times `damage`, its poise at least `poise` times its own (a boss keeps its own phases);
 //   - a gated zone member's  line: '<word>'   the bodies of one zone with the same word share a line (two, or more: a
@@ -109,12 +110,13 @@ const airline = (() => {
             if (alive < 2 && A.loose > 0) { A.loose = 0; A.clock = 0; A.pumping = false; }   // its partners fell while it waited
             if (A.loose > 0 && !A.pumping) {
               A.clock -= dt;
-              if (A.clock <= 0) { A.pumping = true; events.emit('airPumping', { body: e }); }
+              if (A.clock <= 0) { A.pumping = true; A.rate = L.pump * A.loose; events.emit('airPumping', { body: e }); }
             }
             if (A.pumping) {
-              const back = Math.min(A.loose, L.pump * e.def.hp * dt, Math.max(0, e.def.hp - e.hp));
+              A.rate = Math.max(A.rate || 0, L.pump * A.loose);   // struck again while pumping: the bigger wound pumps faster
+              const back = Math.min(A.loose, A.rate * dt, Math.max(0, e.def.hp - e.hp));
               e.hp += back; A.loose -= back;
-              if (A.loose <= 0.01 || e.hp >= e.def.hp) { if (back > 0 || A.loose > 0) events.emit('airBack', { body: e, amount: back }); A.loose = 0; A.pumping = false; }
+              if (A.loose <= 0.01 || e.hp >= e.def.hp) { e.hp = Math.min(e.def.hp, Math.round((e.hp + Math.max(0, A.loose)) * 1e6) / 1e6); if (back > 0 || A.loose > 0) events.emit('airBack', { body: e, amount: back }); A.loose = 0; A.pumping = false; A.rate = 0; }
             }
             A.last = e.hp;
           }

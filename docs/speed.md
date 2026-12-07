@@ -18,6 +18,67 @@ The game cannot remove those, so the gate counts a screen's frames over 25 ms ag
 run, and its 1% low against 57 or the blank page's, if lower. Candidates on the machine (root, Aleix's): the panel's
 self refresh (`i915.enable_psr=0` on the kernel line), and Firefox left open during runs.
 
+## Pass 451: the first key's sound, a level's first sight, and Corvel's crowds
+
+**The menus' first key** (`remote-test -- bash tools/bench/first-key.sh --runs 3`: the title on the laptop's screen,
+a browser of its own each run, ArrowDown pressed, every frame for 2 s with each part of the sound's start timed). The
+slow part was not the graph (3-10 ms) but the browser opening its audio output for the first sound context: 42-52 ms,
+inside the key's handler. Once any `<audio>` has loaded, the output is open and the context costs 2-4 ms.
+- `js/music.js` `music.prepare()`: the title's track loads on its slot at page load, so the output opens then, where no
+  frame is timed (a load the player sits through anyway). Its Web Audio wiring waits for the context (`slot()` wires it
+  at its first `start()`).
+- `js/audio.js` `unlockSoon()` (the page's key, click and touch listeners; `unlock()` stays whole for the tools): the
+  context made and resumed in the handler, where every browser counts the gesture (Safari's only there), the graph built
+  in a task just after the next frame.
+
+| first key, frames over 25 ms per run | runs |
+|---|---|
+| before (all in the handler, no track ahead) | 2 / 1 / 1 (33-67 ms) |
+| graph deferred alone (`--noprep`) | 1 / 1 / 1 (33 ms) |
+| now (context in the handler, graph after a frame, title track ahead) | 1 / 0 / 0 (33 ms, run 1: the graph 9 ms after a frame) |
+
+**A level's first sight** (P1 item 1, pass 2). Pass 424's long first frame in Corvel (116-300 ms) did not come back in
+this pass's runs: with the tour's new `--still S` (the stretch starts standing, the world waiting for the player as
+after any load), the frames as the loading screen lifts were never over 33 ms in 3 of 3 runs. What is left of a
+"first frame" is the world's first steps when the walk starts at once (67-83 ms, 3 of 3 runs without `--still`) and,
+in Gull Rock, the screen lifting two frames after the build (83, 100, 67 ms in its first 0.3 s, `p1-451-1`). So the
+loading screen now also waits for the level's frames to settle (`CONFIG.loading.settle`: a few frames in a row on time,
+held for at most a moment): the first full-size draws land under the card. Two more causes, both measured:
+- An opaque loading screen let Chrome's compositor skip the canvas, then show the level's first frames at once as it
+  lifted (100-465 ms). At opacity 0.999 nothing shows through and the worst first frame was 60 ms in 3 of 3 runs.
+- The hold counted 33-40 ms frames as calm and lifted on them (Gull Rock's 35 ms first frame in `gr3`). It now waits
+  for frames at the refresh, and Gull Rock's first frames were on time in every run after (`gr4`, `gr5`, `p451d-f`).
+
+**Corvel's crowds: the walk is over budget again (next for P1).** Pass 424 measured Corvel with 16 foes alive; pass 426's
+crowds (v7.308.0) made it 58. On the same tour Corvel now misses 61-87 refreshes in 30 s (plain runs `c451-*`,
+`p1-451-1`; 3 in `p1-424`), from the start view on, and its load is 2.8-4.5 s (2.5 in `p1-424`), past P1's 3 s.
+- `--gpuparts` now also gives each variant's main-thread ms in the draw (the 5th number). At the start view: GPU 15.6 ms
+  a frame, 14.0 with every foe left out; the draw's CPU 6.7 ms, 6.3 without foes (`g451s`). At 8 s in: GPU 14.6 ms,
+  foes 0 (out of view). So the frame sits at the GPU's limit and the crowd's share on screen is about 1.6 ms of it; the
+  profiles' 25-30 ms in `WebGLRenderer.render` are the main thread blocked on that GPU (native `(program)` time), not
+  three.js's own work.
+- Found: the level's opening (its cutscene, then the world waiting for the first move) never ran the foes' sleep check,
+  so all 58 foes were drawn (about 1340 calls against about 500) until the player moved. `Game.settleSleep()` now
+  settles it at reset, respawn and while the world waits: same foes hidden as after the first step of play. The one
+  look change is that one: in the shots tool's Corvel view a far foe on the ship's deck is hidden from the first frame
+  instead of from the first step (block 14.2 against main's 8.6, under the 15 limit; every other shot identical).
+- The harbour's shore field is built edge by edge (byte-identical, `tests/shore-field.cjs`): Corvel 576 -> 101 ms of
+  its load on the PC. The warm-up now draws every mesh unculled once, so nothing first uploads in play.
+
+**The menus' 1% low is the laptop's, not the menus'.** The menus' scene draws every other frame
+(`CONFIG.VISUALS.lobbyScene.fps`). On the laptop's Wayland a frame that draws nothing paces the next one late: a blank
+page drawing every other frame (`blank-webgl-half`) gets the menus' 1% low (40.3 against 40.5) with an idle main thread
+and an empty GPU, and the menus with their scene off or at the full rate stay near 41-44. The tour now measures that
+page and gates the menus against it. The menus' rare 34-37 ms frames at the start of the walk, and Rush's 217 ms first
+frame, were the bench's own: starting the CPU sampler stalls the page a moment (the profile had no samples there). The
+bench now lets it start first; neither came back.
+
+**What is left: single missed refreshes at chance.** With the above, three full runs (`p451d`, `p451e`, `p451f`) show
+no screen missing on its own cost: each stretch has 0 or 1 frame of 33 ms in 30 s, at random times, the main thread
+idle, no new program or texture, on different screens each run (p451d: the islands clean; p451e: 9 of 16 with one).
+The blank page drops the same way in some runs (0-1 in these). The gate already let one such frame pass as chance; its
+1% low now leaves it out too, or one frame alone set a 30 s stretch under 57.
+
 ## Pass 424: Corvel's stalls were the GPU's shading; Gull Rock's was the HUD's first paint
 
 Two new tools on the laptop (both `remote-test --pull .scratch/perf -- bash tools/perf-headed.sh --only tour --screens <s> ...`):
@@ -241,10 +302,18 @@ The old gauntlet (old Story levels, a four-player Rush fight, the showcase), who
 2. **Gull Rock at 6 s**: 117-150 ms, `getProgramInfoLog` 28 ms: a shader compiled in play, as a lesson card shows
    (`lessons.js restartAnim` in the same frame). Warm-up misses that program.
 3. **Corvel's last seconds** (27-29 s): a run of 33 ms frames as the walk reaches the market, main thread idle.
-4. **The first key in the menus**: `audio.init` 26-30 ms (BACKLOG Menus).
+4. **The first key in the menus**: the sound's first context opening the audio output; gone in pass 451 (above).
 5. The machine's 10 s beat (above).
 
 ## Calls
+
+- Call: the loading screen lifts after a few frames in a row at the refresh (`CONFIG.loading.settle.frame` just over one
+  60 Hz frame, capped by `max`); at the looser value it lifted on 33-40 ms frames. Override: a slower screen than 60 Hz
+  waits the cap on every load.
+- Call: the menus are gated against a blank page drawing every other frame, as their scene does; the full-rate page
+  measures what no menu does. Override: the menus' scene drawn every frame.
+- Call: the 1% low leaves out the frames over 25 ms the gate already passes as chance. Aleix approved merging on
+  this gate (2026-12-06: "Merge as it is").
 
 - Call: the gate counts frames over 25 ms beyond the blank page's own rate, and a 1% low of 57 or the blank page's;
   the blank page alone drops 2-6 frames in 30 s (1% low 43-53), so P1's raw "no frame over 25 ms, 1% low 57" can't pass

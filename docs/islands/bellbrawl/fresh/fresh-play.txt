@@ -1,0 +1,49 @@
+t 2 s: fight bb-weighin wakes, 3 awake; walked 2 s since the last fight's end
+t 28 s: fight bb-weighin over in 26 s (peak 3 at once)
+t 29 s: fight bb-street wakes, 5 awake; walked 1 s since the last fight's end
+t 129 s: fight bb-street over in 100 s (peak 5 at once)
+t 135 s: fight bb-tea wakes, 5 awake; walked 6 s since the last fight's end
+t 179 s: fight bb-tea over in 44 s (peak 5 at once)
+t 183 s: fight bb-kitchen wakes, 5 awake; walked 4 s since the last fight's end
+t 254 s: fight bb-kitchen over in 71 s (peak 5 at once)
+t 258 s: fight bb-dice wakes, 5 awake; walked 4 s since the last fight's end
+t 310 s: fight bb-dice over in 52 s (peak 5 at once)
+t 313 s: fight bb-twins wakes, 8 awake; walked 3 s since the last fight's end
+t 379 s: fight bb-twins over in 66 s (peak 8 at once)
+t 382 s: fight bb-barrel wakes, 5 awake; walked 4 s since the last fight's end
+t 443 s: fight bb-barrel over in 60 s (peak 5 at once)
+t 445 s: lantern bb-barrel lit: health full true
+t 448 s: fight bb-drum wakes, 8 awake; walked 5 s since the last fight's end
+t 448 s: forced a death in bb-drum (past checkpoint bb-barrel): the fights before stay won (7), its foes all stand again (true), full health (true), back at the checkpoint 124,82 (true)
+t 450 s: fight bb-drum wakes, 8 awake; walked 2 s since the last fight's end
+t 501 s: fight bb-drum over in 52 s (peak 8 at once)
+t 504 s: fight bb-market wakes, 8 awake; walked 3 s since the last fight's end
+t 584 s: fight bb-market over in 79 s (peak 8 at once)
+t 586 s: fight bb-bridge wakes, 10 awake; walked 2 s since the last fight's end
+t 690 s: fight bb-bridge over in 104 s (peak 10 at once)
+t 696 s: fight bb-line wakes, 12 awake; walked 6 s since the last fight's end
+t 846 s: fight bb-line SETTLED by script past 150 s
+t 849 s: every foe of bb-line went back to its post, the fight not won (it wakes again on the next approach)
+t 851 s: fight bb-line wakes, 2 awake; walked 161 s since the last fight's end
+t 863 s: fight bb-line over in 12 s (peak 2 at once)
+t 865 s: lantern bb-line lit: health full true
+t 868 s: scene bb-ringer starts, camera at 135.49,5.37,145.11 looking at 130.54,4.99,142.90, yaw -14.66, player 130.93,3.51,143.00
+t 871 s: fight bb-champ wakes, 1 awake; walked 7 s since the last fight's end
+t 907 s: death at 105.3,3.6,149
+t 910 s: fight bb-champ wakes, 1 awake; walked 46 s since the last fight's end
+t 1001 s: scene bb-end starts, camera at 122.52,6.65,135.60 looking at 117.18,5.76,140.29, yaw -13.49, player 117.55,3.60,140.03
+freeflow verbs pressed by the bot: 148 zips, 3 takedowns
+
+fights:
+bb-weighin: peak 3 awake, 26 s
+bb-street: peak 5 awake, 100 s
+bb-tea: peak 5 awake, 44 s
+bb-kitchen: peak 5 awake, 71 s
+bb-dice: peak 5 awake, 52 s
+bb-twins: peak 8 awake, 66 s
+bb-barrel: peak 5 awake, 60 s
+bb-drum: peak 8 awake, 52 s
+bb-market: peak 8 awake, 79 s
+bb-bridge: peak 10 awake, 104 s
+bb-line: peak 2 awake, 12 s
+

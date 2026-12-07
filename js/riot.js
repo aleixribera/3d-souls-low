@@ -17,7 +17,7 @@
 //     turns on whoever hit it: roll out of a drop and it lands on the other side; lead a warder's swing onto a prisoner;
 //   - a foe whose prey falls turns on the player;
 //   - before it breaks, their blows on each other do `brawl` of their damage and never take one below `floor` of its
-//     bar (they don't finish each other off while the player waits outside); once broken, `harm` of it.
+//     bar; once broken, `harm` of it (pass 456: they kill each other, so a riot left alone thins out).
 // Each foe's own fight takes its own turns (js/crowd.js: one group per target, as js/boss-battle.js does).
 // Alone in the page (Game.update). Online Story fights (js/lobby-sim.js) don't riot yet: their foes fight the players.
 const riot = (() => {
@@ -129,7 +129,11 @@ const riot = (() => {
     // never below its `floor`; and `t` turns on the one who hit it.
     land(game, strike, owner, t, at, from = owner, projectile = false) {
       const z = zoneOf(t), S = z && stateOf(z), R = S ? S.R : CONFIG.riot;
-      let damage = strike.damage * (S && !S.broken ? R.brawl : R.harm);
+      // a hold (`seize`, a bear hug) grabs only the player; on a rival it crushes, for its whole grip (dps x time)
+      const crush = strike.seize && strike.seize.dps ? strike.seize.dps * (strike.seize.time || 1) : 0;
+      // (pass 456) the striker's kind may scale its own blows on rivals (moves.riot.dmg in js/data/hookrock-kinds.js)
+      const mul = (owner.def.moves && owner.def.moves.riot && owner.def.moves.riot.dmg) || 1;
+      let damage = (strike.damage + crush) * mul * (S && !S.broken ? R.brawl : R.harm);
       if (S && !S.broken) damage = Math.min(damage, Math.max(0, t.hp - R.floor * t.def.hp));
       const s = { ...strike, damage };
       const res = t.takeHit(s, from);

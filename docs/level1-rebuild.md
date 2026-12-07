@@ -40,9 +40,9 @@ What still holds: big open places, linear, foes with mechanics of their own, a s
 ## Combat
 
 - ~~Slower, with Elden Ring weight~~ (replaced by freeflow: fast chained strikes). Readable wind-ups stay.
-- No stamina bar ("stamina feels wrong"). Attacks still commit you enough that the player questions each one.
-- Responsive: no slow locked recovery. Inputs queue, so a desperate block or dodge after an attack always comes
-  out at the earliest cancel point, at a cost.
+- No stamina bar ("stamina feels wrong"). ~~Attacks still commit you enough that the player questions each one.~~ (replaced: the counter cancels any strike, Batman parity)
+- Responsive: no slow locked recovery. ~~Inputs queue, so a desperate block or dodge after an attack always comes
+  out at the earliest cancel point, at a cost.~~ (replaced: the counter is instant, `docs/combat-freeflow.md` "Batman parity")
 - ~~A timed deflect that breaks posture stays~~ (the counter on blue replaces it). Repeated attacks are punished, and foes are never dumb.
 - Bosses: heavy attack reworks. Movesets may be redesigned so bosses don't all fight alike.
-- Design notes and progress: `docs/combat-rework.md`.
+- Design notes and progress: `docs/combat-freeflow.md "Kept from the Souls rework"`.

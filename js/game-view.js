@@ -309,11 +309,23 @@ Object.assign(Game, {
   // (pass 343) A rail counts too, at its drawn height (`railTop` m over its box: the posts, the rope, the stone's cap) and
   // with no margin: the camera looks over a rail from above, as before, but never stands below one beside a gangway or a
   // stair with the rail between it and the player (it hid him for 6 steps on Brann's gangway, and a scene glided from there).
-  boomFit(x, y, z, dx, dy, dz, hard) {
+  // (pass 450, "Calm in combat") `thin` (m): a solid the line passes clean through in less than that (a crane's leg, a post)
+  // is let be, as Arkham lets a pillar pass in front: in a fight the boom closing in for it, or cutting in one step past
+  // it, moved the camera metres in a step (tools/crowd-camera.cjs calm, the quay's crane). One the line ends in counts.
+  boomFit(x, y, z, dx, dy, dz, hard, thin = 0) {
     const m = hard ?? CONFIG.camera.wallMargin, pm = hard ?? CONFIG.camera.propMargin, R = RAIL_BOX, lift = CONFIG.camera.railTop;
     let f = 1;
+    const L = thin > 0 ? Math.hypot(dx, dy, dz) : 0;
     for (const s of world.solids) {
-      if (!s.low) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, s.kind === 'prop' ? pm : m));
+      if (!s.low) {
+        const sm = s.kind === 'prop' ? pm : m, a = segBox3(x, y, z, dx, dy, dz, s, sm);
+        if (a >= f) continue;
+        // (pass 462) continuous, not a switch: a run of `thin` m or less is let be, one of `thin * 1.5` m or more counts in full,
+        // and between the two the solid's share eases from nothing to its own (the 4.6 m boom cut at the old threshold)
+        let fa = a;
+        if (thin > 0 && a > 0) { const b = segBox3(x + dx, y + dy, z + dz, -dx, -dy, -dz, s, sm); if (b > 0 && b < 1) fa = 1 - (1 - a) * clamp(((1 - b - a) * L - thin) / (thin * 0.5), 0, 1); }
+        if (fa < f) f = fa;
+      }
       else if (s.kind === 'rail') { R.x0 = s.x0; R.x1 = s.x1; R.z0 = s.z0; R.z1 = s.z1; R.y0 = s.y0; R.y1 = s.y1 + lift; R.ob = s.ob; R.poly = s.poly; f = Math.min(f, segBox3(x, y, z, dx, dy, dz, R, 0)); }
     }
     for (const s of world.slabs) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, m));
@@ -332,7 +344,14 @@ Object.assign(Game, {
     const S = CONFIG.camera.group.tight.search, G = CONFIG.camera.group, c = this.cam, p = this.player;
     const on = c.fightN > 0 && this.mouseHold <= 0 && !c.recenter && p.alive() ? clamp((S.below - boomAt(c.yaw)) / S.below * 2, 0, 1) : 0;
     c.tightA = (c.tightA || 0) + (on - (c.tightA || 0)) * (1 - Math.exp(-S.ease * dt));
-    if (c.tightA < 0.01 || this.mouseHold > 0 || c.recenter) { c.tightV = 0; return; }   // the hand takes the camera at once (review 429)
+    // the hand takes the camera at once (review 429): while the mouse or stick holds it, no turn is left to run on (pass 471b: a
+    // pad rest drifted 1.9 rad). Otherwise (pass 462c) a boom freed or a recenter runs its turn out at the framing's own rate
+    if (this.mouseHold > 0) { c.tightV = 0; return; }
+    if (c.tightA < 0.01 || c.recenter) {
+      c.tightT = c.yaw; c.tightV = (c.tightV || 0) * Math.exp(-G.turnEase * dt);
+      if (Math.abs(c.tightV) < 1e-4) c.tightV = 0;
+      c.yaw += c.tightV * dt; return;
+    }
     const half = Math.atan(Math.tan((CONFIG.camera.fov + (c.fovAdd || 0)) * Math.PI / 360) * camera.aspect) * G.edge;   // the sim's own frame, not the drawn one's feel kicks
     let best = c.yaw, bestScore = -Infinity;
     for (let k = -S.n; k <= S.n; k++) {
@@ -345,7 +364,11 @@ Object.assign(Game, {
       }
       if (score > bestScore + 1e-6 || (Math.abs(score - bestScore) < 1e-6 && Math.abs(k) < Math.abs(angDiff(best, c.yaw)) / S.step)) { bestScore = score; best = y; }
     }
-    const want = clamp(angDiff(best, c.yaw) * G.gain, -S.rate, S.rate) * c.tightA;
+    // (pass 462c) the heading it steers to is smoothed (`soft`, 1/s): when two headings trade the lead, the argmax flipped
+    // and the turn's target jumped by a whole `step`; now the target glides there, and the turn follows it
+    if (c.tightT === undefined) c.tightT = c.yaw;
+    c.tightT += angDiff(best, c.tightT) * (1 - Math.exp(-S.soft * dt));
+    const want = clamp(angDiff(c.tightT, c.yaw) * G.gain, -S.rate, S.rate) * c.tightA;
     c.tightV = (c.tightV || 0) + clamp((want - (c.tightV || 0)) * (1 - Math.exp(-G.turnEase * dt)), -CONFIG.camera.clear.accel * dt, CONFIG.camera.clear.accel * dt);
     c.yaw += c.tightV * dt;
   },
@@ -359,7 +382,9 @@ Object.assign(Game, {
     const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), t = boomAt(c.yaw), reach = dist * t;
     let push = 0;
     for (const e of this.enemies) {
-      if (e === lock || !e.alive() || e.height < C.minHeight) continue;
+      // (pass 450, "Calm in combat") only a boss's body swings the camera off: an ordinary foe tall enough (a Hauler, a
+      // Brute) crossing the boom mid-fight swung it round with every step he took; he is drawn see-through instead (js/foe-fade.js)
+      if (e === lock || !e.alive() || e.height < C.minHeight || !e.isBoss()) continue;
       const rx = e.x - p.x, rz = e.z - p.z, back = -(rx * fx + rz * fz), lat = rx * fz - rz * fx, r = (e.bodyRadius ?? e.radius) + C.margin;
       if (back > 0 && back < reach + r && Math.abs(lat) < r) push += (lat >= 0 ? 1 : -1) * (1 - 0.5 * Math.abs(lat) / r);
     }
@@ -380,10 +405,17 @@ Object.assign(Game, {
     // (pass 421) and its change capped at `accel` rad/s2: a body crossing the boom's line in a crowd (a Dock Thug) flipped
     // the push from one side to the other, a near cut (tools/crowd-camera.cjs: 0.36 deg/step against a 0.3 bar)
     push *= 1 - (c.tightA || 0);   // (pass 429) crushed in a fight: tightFrame picks the side
-    const cv = c.clearV || 0;
-    c.clearV = cv + clamp((clamp(push, -1, 1) * C.rate - cv) * (1 - Math.exp(-C.ease * dt)), -C.accel * dt, C.accel * dt);
+    // (pass 462c) with nothing pushing, a tail under 1e-5 rad/s is zeroed (the dead band frameV has): the exponential ease
+    // never reached 0, so a fight's tail (5e-6 rad/s) swung the next view's first steps off a plain tall foe (pass 450 test)
+    const cv = push === 0 && Math.abs(c.clearV || 0) < 1e-5 ? 0 : c.clearV || 0;
+    // (pass 450, "Calm in combat": never spin) in a fight it swings off a wall at `fightRate`: at `rate` the view spun round
+    // the crowd at a sprint's pace in the market's corner (tools/crowd-camera.cjs calm)
+    c.clearV = cv + clamp((clamp(push, -1, 1) * (c.fightN > 0 ? C.fightRate : C.rate) - cv) * (1 - Math.exp(-C.ease * dt)), -C.accel * dt, C.accel * dt);
     c.yaw += c.clearV * dt;
   },
+  // (pass 450) in a fight (a crowd or a lock) the boom lets thin things on its line be (boomFit `thin`); out of one it
+  // closes in for them as before (a corner walked round keeps him in sight, pass 278)
+  fightThin() { return this.cam.fightN > 0 || this.lock ? CONFIG.camera.boom.thin : 0; },
   // A camera height at (x, z): above the floor there and under the roof (or walkway) over the player's head.
   camY(x, z, y, base) {
     const K = CONFIG.camera, floor = world.groundAt(x, z, y), ceil = world.ceilingAt(x, z, base + K.lookHeight);
@@ -442,8 +474,13 @@ Object.assign(Game, {
     const y = snap || c.camY === undefined ? yWant : c.camY + (yWant - c.camY) * (1 - Math.exp(-B.heightRate * dt));
     c.camY = Math.min(Math.max(y, flo + B.hardFloor), ceil - B.hardFloor);
     // the hard limit: never past what fits with the small margins (a wall's face, not its cushion)
-    const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin);
+    const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin, this.fightThin());
     if (hard < 1) { c.boom *= hard; c.boomV = 0; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
+    // (pass 462, Aleix: "no harsh movements") a wall the boom's line meets at once still holds the boom at once (above), but the
+    // drawn camera follows that at most `cutRate` m/s: a corner grazed by the line (Corvel's quay wall) cut the camera 1.1 m in a step.
+    // (pass 462c) only this cut is capped: clamping the drawn position for any other move (a yaw swing, a boom jump) moved it
+    // without its look, a turn spike (tools/camera-walk.cjs corvel, jump at step 1785). The yaw steering eases those instead.
+    if (!snap && hard < 1 && c.pos.lengthSq() > 0) { const mx = x - c.pos.x, my = c.camY - c.pos.y, mz = z - c.pos.z, mv = Math.hypot(mx, my, mz), cap = B.cutRate * dt; if (mv > cap) { const k = cap / mv; x = c.pos.x + mx * k; c.camY = c.pos.y + my * k; z = c.pos.z + mz * k; } }
     c.pos.set(x, c.camY, z);
     // (pass 429) in a fight, a boom crushed short never looks steeply down on him: risen over his back (closeRaise) it
     // looked at his head from above, and the crowd in front of him stood over the top of the frame (the market's corner:
@@ -459,7 +496,7 @@ Object.assign(Game, {
     // crushed on his back, the foes beside him fell outside a frame only a few metres across
     // only with the boom crushed (review 429: a short zoom, a cramped zone's view or a Finishing Blow's push-in is near by choice)
     const crushed = clamp((T.search.below - c.boom) / T.search.below * 2, 0, 1) * (1 - clamp(c.finK || 0, 0, 1));
-    const wideWant = T.fov * c.tightW * crushed * clamp(1 - Math.hypot(x - p.x, z - p.z) / T.near, 0, 1);
+    const wideWant = T.fov * c.tightW * crushed * clamp(1 - Math.hypot(x - p.x, z - p.z) / T.near, 0, 1) + CONFIG.camera.group.flankFov * (c.flankW || 0);
     c.fovAdd = snap || c.fovAdd === undefined ? wideWant : c.fovAdd + (wideWant - c.fovAdd) * (1 - Math.exp(-T.fovRate * dt));
     if (snap) c.look.copy(look);
     else c.look.lerp(look, 1 - Math.exp(-this.lookRate() * dt));
@@ -476,7 +513,7 @@ Object.assign(Game, {
   // (ax, az ahead, `reach` of it through open floor, never through the wall beside him), that one `aheadSlack` looser.
   boomShare(x, z, h, ox, oz, head, base, ax, az, reach) {
     const B = CONFIG.camera.boom, p = this.player;
-    let f = Math.max(0, this.boomFit(x, head, z, ox, this.camY(x + ox, z + oz, base + h, base) - head, oz));
+    let f = Math.max(0, this.boomFit(x, head, z, ox, this.camY(x + ox, z + oz, base + h, base) - head, oz, undefined, this.fightThin()));
     // (pass 343) from his head as it will be there: up a stair the floor ahead is higher, and a boom from today's head
     // height started inside the steps, read 0.15 every few steps and held the camera on his back (Corvel's pier stair)
     if (ax || az) { const qx = p.x + ax * reach, qz = p.z + az * reach, g = world.groundAt(qx, qz, head), qh = g > -Infinity ? Math.max(head, g + CONFIG.camera.lookHeight) : head, rise = qh - head;
@@ -500,9 +537,10 @@ Object.assign(Game, {
   frameFight(dt, snap, dist, look) {
     const G = CONFIG.camera.group, c = this.cam, p = this.player, cw = c.crowd || (c.crowd = { w: 0, x: 0, z: 0 });
     const q = rate => snap ? 1 : 1 - Math.exp(-rate * dt);
-    if (typeof camera === 'undefined' || !p) { c.groupPull = 0; c.frameYaw = 0; c.fightN = 0; cw.w = cw.x = cw.z = 0; return 0; }
+    if (typeof camera === 'undefined' || !p) { c.groupPull = 0; c.frameYaw = 0; c.fightN = 0; c.flankW = 0; cw.w = cw.x = cw.z = 0; return 0; }
     if (!p.alive()) {   // eased out, never dropped at once
       c.groupPull = (c.groupPull || 0) * Math.exp(-G.pullRate * dt); c.frameYaw = 0; c.fightN = 0;
+      c.flankW = (c.flankW || 0) * (1 - q(G.wideRate));
       c.frameV = (c.frameV || 0) * (1 - q(G.turnEase)); c.yaw += c.frameV * dt;   // a turn under way runs out
       cw.w *= 1 - q(G.wideRate); cw.x *= 1 - q(G.wideRate); cw.z *= 1 - q(G.wideRate); look.x += cw.x; look.z += cw.z;
       return c.groupPull;
@@ -522,6 +560,9 @@ Object.assign(Game, {
       if (Math.abs(a) > lim) shift = Math.sign(a) * (Math.abs(a) - lim);   // a > 0: it stands where the yaw grows
     }
     c.fightN = lock ? 0 : n;
+    // (pass 485) foes behind him: the view widens for them, eased at wideRate; they are framed, never snapped to
+    const flankers = lock || typeof crowd === 'undefined' ? 0 : crowd.flankCount(this.enemies, p, c.yaw, G.range);
+    c.flankW = snap || c.flankW === undefined ? clamp(flankers / G.flankN, 0, 1) : c.flankW + (clamp(flankers / G.flankN, 0, 1) - c.flankW) * q(G.wideRate);
     // the crowd's weight, and the aim drawn toward its middle
     const wWant = lock || n < 2 ? 0 : n >= G.crowd ? 1 : G.pair;
     cw.w += (wWant - cw.w) * q(G.wideRate);
@@ -549,17 +590,24 @@ Object.assign(Game, {
     const spread = n >= 2 ? Math.max(0, (far - G.near) * G.pull) : 0;
     const want = lock ? (n >= 2 ? clamp(spread, 0, G.lockPull) : 0) : n >= 2 ? clamp(Math.max(spread, fit) + G.wide * cw.w, 0, G.maxPull) : 0;
     c.groupPull = snap || c.groupPull === undefined ? want : c.groupPull + (want - c.groupPull) * q(G.pullRate);
-    if (snap) { c.frameYaw = 0; c.frameV = 0; }
+    if (snap) { c.frameYaw = 0; c.frameV = 0; c.shiftS = 0; }
     else if (lock) {
       c.frameV = 0;
       if (shift) c.frameYaw = clamp((c.frameYaw || 0) + clamp(shift, -G.lockTurn * dt, G.lockTurn * dt), -G.maxYaw, G.maxYaw);
     } else {
       // (pass 429) a boom crushed by a wall: tightFrame turns the camera, this framing gives way to it (`tightA`)
-      const v = this.mouseHold > 0 || c.recenter || !n ? 0 : clamp(shift * G.gain, -G.turnRate, G.turnRate) * (1 - (c.tightA || 0));
-      if (this.mouseHold > 0) c.frameV = 0;   // the mouse or the stick has it: the hand's turn alone, as the follow rests
-      c.frameV = (c.frameV || 0) + (v - (c.frameV || 0)) * q(G.turnEase);
-      if (Math.abs(c.frameV) < 1e-4 && !v) c.frameV = 0;
-      c.yaw += c.frameV * dt;
+      // (pass 462c) the shift it turns for glides (a foe joining, a second attacker taking the lead, the duel's dead band all
+      // stepped it); a recenter lets it run out through the same ease. The hand's turn (mouseHold) takes it at once (pass 471b:
+      // the framing kept turning for a while under a resting pad, which the CI rest check caught)
+      if (this.mouseHold > 0) { c.shiftS = 0; c.frameV = 0; }
+      else {
+        const sWant = c.recenter || !n ? 0 : shift;
+        c.shiftS = (c.shiftS || 0) + (sWant - (c.shiftS || 0)) * q(G.turnEase);
+        const v = clamp(c.shiftS * G.gain, -G.turnRate, G.turnRate) * (1 - (c.tightA || 0));
+        c.frameV = (c.frameV || 0) + (v - (c.frameV || 0)) * q(G.turnEase);
+        if (Math.abs(c.frameV) < 1e-4 && !v) c.frameV = 0;
+        c.yaw += c.frameV * dt;
+      }
     }
     if (!shift || !lock) c.frameYaw = (c.frameYaw || 0) * Math.exp(-G.backRate * dt);
     return c.groupPull;
@@ -600,7 +648,7 @@ Object.assign(Game, {
     out.pull = out.lift = 0;
     if (!p || !T) return out;
     const half = Math.tan(CONFIG.camera.fov * Math.PI / 360), fit = Math.atan(T.room * half) + Math.atan(T.feet * half), aFeetRoom = Math.atan(T.feet * half);
-    const topY = t.y + (t.frameTop ?? t.height), hr = CONFIG.zoom.heightRatio + pitch, fr = CONFIG.lock.frame;
+    const topY = Math.max(t.y + (t.frameTop ?? t.height), (t.isBoss() ? this.weaponTop(t) + T.weapon : -Infinity)), hr = CONFIG.zoom.heightRatio + pitch, fr = CONFIG.lock.frame;
     const near = Math.max(0.5, sep - (t.bodyRadius ?? t.radius) * 0.5);   // its top leans toward us: taken at the front of its body
     // a wall that held the boom short last frame (`boomLen`, m) caps where the camera can stand: framed there, and no
     // pull back past it (review 381: a share of the boom ratcheted the pull to its most against a wall)
@@ -619,6 +667,39 @@ Object.assign(Game, {
     if (tilt > 0) out.lift = (out.camY + hl * Math.tan(aView + tilt) - aimY) * keep;
     out.pull *= keep;
     return out;
+  },
+  // (pass 450, Aleix: Brann's weapon glow, the boss's only signal, off the top of the frame) The highest point of a boss's
+  // drawn weapon now (m, world): each weapon mesh's few farthest points in its bind pose (along the axes and the
+  // diagonals, found once), carried through its bones. -Infinity with no weapon drawn (the server's simulation has none).
+  weaponTop(t) {
+    const r = t.rig;
+    let top = -Infinity;
+    if (!r || !r.weaponMeshes) return top;
+    const v = this._wv || (this._wv = new THREE.Vector3());
+    for (const m of r.weaponMeshes) {
+      if (!m.visible || !m.isSkinnedMesh) continue;
+      const P = m.geometry.attributes.position;
+      if (!m.userData.tipIx) {
+        const D = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1], [1, 1, -1], [1, -1, 1], [-1, 1, 1]], ix = new Set();
+        for (const d of D) { let lo = 0, hi = 0, a = Infinity, b = -Infinity;
+          for (let i = 0; i < P.count; i++) { const q = P.getX(i) * d[0] + P.getY(i) * d[1] + P.getZ(i) * d[2]; if (q < a) { a = q; lo = i; } if (q > b) { b = q; hi = i; } }
+          ix.add(lo); ix.add(hi); }
+        m.userData.tipIx = [...ix];
+      }
+      for (const i of m.userData.tipIx) { v.fromBufferAttribute(P, i); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld); if (v.y > top) top = v.y; }
+    }
+    return top;
+  },
+  // (pass 450) The boss the unlocked camera keeps whole: the nearest living boss fighting him within the lock's range.
+  frameBoss() {
+    const p = this.player, R = trackingRange(CONFIG.lock.range);
+    let best = null, bd = Infinity;
+    for (const e of this.enemies) {
+      if (!e.alive() || !e.isBoss() || e.figure || !e.fightingPlayer() || !e.awake()) continue;
+      const d = Math.hypot(e.x - p.x, e.z - p.z);
+      if (d < R && d < bd && !closedGateBetween(p, e)) { best = e; bd = d; }   // as the lock lets one go (updateLock)
+    }
+    return best;
   },
   updateCamera(dt, snap) {
     if (this.kind === 'bossBattle') { this.cam.fovAdd = 0; bossBattle.updateCamera(this, dt, snap); return; }   // (pass 429) placeBoom's widening is the room levels' own
@@ -682,7 +763,18 @@ Object.assign(Game, {
           const a = clamp(w * w * err - 2 * w * (v - c.lineRate), -Lk.maxAccel, Lk.maxAccel);
           c.yawV = clamp(v + a * dt, -Lk.maxTurn, Lk.maxTurn); c.yaw += c.yawV * dt;
         }
-      } else { c.lineOf = null; c.lineRate = 0; }
+      } else {
+        c.lineOf = null; c.lineRate = 0;
+        // (pass 450, Aleix on v7.309.0: "Boss not visible when playing", Brann close in front with only his legs on screen)
+        // A look by hand lets the boss's frame go (handLook) and the camera his to turn, but the boss stays whole: a boss
+        // fighting him keeps his top under the boss bar and the player's feet in the frame (lockTop's tilt and pull-back),
+        // weighted by how squarely the view faces the boss, so a boss behind the camera moves nothing
+        const b = this.frameBoss();
+        if (b) {
+          const dx = b.x - p.x, dz = b.z - p.z, sep = Math.hypot(dx, dz), w = clamp(Math.cos(angDiff(Math.atan2(dx, dz), c.yaw)), 0, 1);
+          if (w > 0) { const top = this.lockTop(b, sep, dist, base, pitch, 0, look.y); gd = top.pull * w; gy = top.lift * w; }
+        }
+      }
       if (snap || c.frSnap === undefined) { Object.assign(fr, { x: gx, z: gz, y: gy, d: gd, w: gw, sh: gsh, h: gh, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0, vh: 0 }); c.frSnap = 1; }
       else {
         const w = Lk.frameOmega, q = (k, g) => { const vk = 'v' + k; fr[vk] += (w * w * (g - fr[k]) - 2 * w * fr[vk]) * dt; fr[k] += fr[vk] * dt; };
