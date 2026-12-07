@@ -1,4 +1,3 @@
-// @ts-nocheck -- being typed (CONTINUE-rebuild.md); remove once the file checks clean
 // Moved from js/bot.js by tools/migrate/to-modules.mjs.
 import { angDiff, canParryHit, clamp } from './helpers.js';
 import { CONFIG } from './config.js';
@@ -6,6 +5,7 @@ import { actionName } from './data/actions.js';
 import { PLAYER_DEF } from './data/player.js';
 import { BOT_DODGES, BOT_MOODS, BOT_TACTICS } from './data/bots.js';
 import { ENEMY_GROUPS, ES, PHASE, PS } from './states.js';
+// @ts-ignore -- world.js declares `let world = null` with no type, so every read of it is an implicit any; read as BotWorld below
 import { world } from './world.js';
 import { attackTimeline, gateBetween, trackingRange } from './character.js';
 import { REACTIONS } from './enemy.ts';
@@ -13,6 +13,7 @@ import { lampLight } from './lamp-light.js';
 import { ABILITY_ACTIONS, ABILITY_KEYS } from './abilities.ts';
 import { BotNavigation } from './bot-navigation.js';
 import { late } from './late.js';
+import type { Blow, BlowPlan, Bolt, BotBody, BotFoe, BotOrder, BotProfile, BotWorld, Dir, FightProfile, Fire, Flat, FoeHit, FoeMove, Mood, MoodId, PlayerMove, Reaction } from './bot-types.ts';
 // ============================================================================
 // Friendly bots (v7.15.0)
 // ============================================================================
@@ -28,43 +29,46 @@ const GUARD_HURT = new Set(['heal', 'pool', 'rewind']), GUARD_BRACE = new Set(['
 // The interface Player reads from `input`, keyed by action name (an older name and its action are one: actionName,
 // js/data/actions.js). Presses age on the bot's own clock.
 class BotHands {
+  declare time: number;
+  declare held: Set<string>;
+  declare pressed: Map<string, number>;   // action -> the hands' time it was pressed
   constructor() { this.time = 0; this.held = new Set(); this.pressed = new Map(); }
-  tick(dt) { this.time += dt; }
-  press(action) { this.pressed.set(actionName(action), this.time); }
-  hold(action, on) { if (on) this.held.add(actionName(action)); else this.held.delete(actionName(action)); }
-  isHeld(action) { return this.held.has(actionName(action)); }
-  peek(action) { action = actionName(action); return this.pressed.has(action) && this.time - this.pressed.get(action) <= CONFIG.input.buffer; }
-  consume(action) { if (!this.peek(action)) return false; this.pressed.delete(actionName(action)); return true; }
+  tick(dt: number) { this.time += dt; }
+  press(action: string) { this.pressed.set(actionName(action), this.time); }
+  hold(action: string, on: boolean) { if (on) this.held.add(actionName(action)); else this.held.delete(actionName(action)); }
+  isHeld(action: string) { return this.held.has(actionName(action)); }
+  peek(action: string) { action = actionName(action); return this.pressed.has(action) && this.time - this.pressed.get(action)! <= CONFIG.input.buffer; }
+  consume(action: string) { if (!this.peek(action)) return false; this.pressed.delete(actionName(action)); return true; }
   pressedCode() { return null; }
   clear() { this.held.clear(); this.pressed.clear(); }
 }
 
 const bot = (() => {
   const B = () => CONFIG.bot;
-  const span = ([a, b], r) => a + (b - a) * r();
-  const flat = (x, z) => { const d = Math.hypot(x, z); return d > 1e-6 ? { x: x / d, z: z / d, has: true } : { x: 0, z: 0, has: false }; };
-  const rot = (v, a) => ({ x: v.x * Math.cos(a) + v.z * Math.sin(a), z: -v.x * Math.sin(a) + v.z * Math.cos(a) });
-  const edge = (me, e) => Math.hypot(e.x - me.x, e.z - me.z) - me.radius - e.radius;
-  const A = () => PLAYER_DEF.moveset.attacks;
+  const span = ([a, b]: readonly number[], r: () => number) => a + (b - a) * r();
+  const flat = (x: number, z: number): Dir => { const d = Math.hypot(x, z); return d > 1e-6 ? { x: x / d, z: z / d, has: true } : { x: 0, z: 0, has: false }; };
+  const rot = (v: Flat, a: number): Flat => ({ x: v.x * Math.cos(a) + v.z * Math.sin(a), z: -v.x * Math.sin(a) + v.z * Math.cos(a) });
+  const edge = (me: BotBody, e: Flat & { radius: number }) => Math.hypot(e.x - me.x, e.z - me.z) - me.radius - e.radius;
+  const A = () => PLAYER_DEF.moveset.attacks as Record<string, PlayerMove>;
   // Seconds from pressing an attack until a roll can cancel it (CONFIG.player.commit.cancelFrom of its recovery, pass
   // 308), with the hit-pause it lands with: online, only the striker pauses while the enemies carry on.
-  const commit = a => a.hits.reduce((n, h) => n + h.startup + h.active + (h.follow || 0), 0) + a.recovery * CONFIG.player.commit.cancelFrom + (a.hitstop || 0);
-  const firstStartup = new WeakMap();
-  const attacksOf = e => (e.def.attacks || e.baseDef.attacks).map(a => typeof a === 'string' ? e.baseDef.attacks.find(x => x.id === a) : a).filter(Boolean);
-  function quickest(e) {   // the fastest blow this enemy (its current phase) can open with
+  const commit = (a: PlayerMove) => a.hits.reduce((n, h) => n + h.startup + h.active + (h.follow || 0), 0) + a.recovery * CONFIG.player.commit.cancelFrom + (a.hitstop || 0);
+  const firstStartup = new WeakMap<object, number>();
+  const attacksOf = (e: BotFoe) => (e.def.attacks || e.baseDef.attacks).map(a => typeof a === 'string' ? e.baseDef.attacks.find(x => x.id === a) : a).filter(Boolean) as FoeMove[];
+  function quickest(e: BotFoe) {   // the fastest blow this enemy (its current phase) can open with
     const list = e.def.attacks || e.baseDef.attacks;
     if (!firstStartup.has(list)) firstStartup.set(list, Math.min(Infinity, ...attacksOf(e).filter(a => !a.when).map(a => a.hits[0].startup)));
-    return firstStartup.get(list);
+    return firstStartup.get(list)!;
   }
   // Reactions bypass cooldown, but only in their range and situation. Anticipate the counters a swing or flask
   // would trigger; an inactive rear/flank counter must not make every approach look unsafe forever.
-  function quickestReaction(e, me, intent) {
+  function quickestReaction(e: BotFoe, me: BotBody, intent: string) {
     const dist = Math.hypot(e.x - me.x, e.z - me.z), rel = angDiff(Math.atan2(me.x - e.x, me.z - e.z), e.yaw);
     return Math.min(Infinity, ...attacksOf(e).filter(a => a.when && dist >= (a.minRange || 0) && dist <= a.range &&
-      (REACTIONS[a.when](e, me, rel, a) || (intent === 'heal' ? a.when === 'healing' : a.when === 'struck' || a.when === 'shielded'))).map(a => a.hits[0].startup));
+      ((REACTIONS as Record<string, Reaction>)[a.when](e, me, rel, a) || (intent === 'heal' ? a.when === 'healing' : a.when === 'struck' || a.when === 'shielded'))).map(a => a.hits[0].startup));
   }
   // How far (centre to body edge of `me`) a blow can land, from its box, ring, lunge, dash, step, leap or blink.
-  function reach(e, a, hit, me) {
+  function reach(e: BotFoe, a: FoeMove, hit: FoeHit, me: BotBody) {
     const C = B(), b = hit.box || a.box;
     // Lands wherever you stand: a burrow's heave, a blink, a storm's bolt on your mark (pass 54: the bot used to read a bolt
     // by the box at the caster's feet, stand still under it and take every one), fire up every open seam.
@@ -78,12 +82,12 @@ const bot = (() => {
   }
   // The next blow of an enemy mid-attack: { attack, hit, index, eta } with eta the s until its hitbox opens (<= 0: open
   // now), or null if no blow is coming. A held (delayed) wind-up adds its hold, as a watcher sees it freeze.
-  function nextBlow(e, me) {
+  function nextBlow(e: BotFoe, me: BotBody): Blow | null {
     const a = e.attack;
     if (!a || a.projectile || (e.state !== ES.WINDUP && e.state !== ES.ACTIVE)) return null;   // a bolt is read in flight
-    let i = e.hitIndex, hit = a.hits[i], eta;
+    let i = e.hitIndex, hit = a.hits[i], eta: number;
     // A boss late in a Boss Rush winds up faster (Enemy.tellRate), and the bot reads the quicker tell as a person would.
-    if (e.state === ES.WINDUP) eta = (hit.startup - e.stateTime) / (e.tellRate ? e.tellRate() : 1) + (e.holdLeft > 0 ? e.holdLeft : 0);
+    if (e.state === ES.WINDUP) eta = (hit.startup - e.stateTime) / (e.tellRate ? e.tellRate() : 1) + (e.holdLeft! > 0 ? e.holdLeft! : 0);
     else if (e.hitbox) eta = -e.stateTime;
     else {
       if (i + 1 >= a.hits.length) return null;
@@ -105,16 +109,16 @@ const bot = (() => {
     return { attack: a, hit, index: i, eta, end, active: Math.min(hit.active, b.ring ? b.ring.time : hit.active) };
   }
   // The follow-ups an attack may chain at once as its last hit ends (no recovery between): their moves.
-  const follows = new WeakMap();
-  function followsOf(e, a) {
+  const follows = new WeakMap<FoeMove, FoeMove[]>();
+  function followsOf(e: BotFoe, a: FoeMove) {
     let list = follows.get(a);
-    if (!list) follows.set(a, list = (a.followUps || []).filter(f => f.chance > 0).map(f => e.baseDef.attacks.find(m => m.id === f.attack)).filter(Boolean));
+    if (!list) follows.set(a, list = (a.followUps || []).filter(f => f.chance > 0).map(f => e.baseDef.attacks.find(m => m.id === f.attack)).filter(Boolean) as FoeMove[]);
     return list;
   }
   // A string: an enemy mid-attack, with the hits it has left and the follow-ups it may chain. `more`: a blow after
   // the next one; `reach`: the farthest of them that can be outrun lands (centre to the edge of `me`, as reach()).
   // A shot's draw is no string: its wind-up stays a window to punish.
-  function stringOf(e, me) {
+  function stringOf(e: BotFoe, me: BotBody) {
     const a = e.attack;
     if (!a || a.projectile || (e.state !== ES.WINDUP && e.state !== ES.ACTIVE)) return null;
     const next = followsOf(e, a), from = e.state === ES.ACTIVE && !e.hitbox ? e.hitIndex + 1 : e.hitIndex;
@@ -125,9 +129,9 @@ const bot = (() => {
     return { more: a.hits.length - from > 1 || next.length > 0, reach: r };
   }
   // Seconds of safety this enemy grants: until a blow from it could open on `me`. Infinity when it cannot reach.
-  function opening(e, me, intent = 'attack') {
+  function opening(e: BotFoe, me: BotBody, intent = 'attack') {
     const C = B(), d = e.def, quick = quickest(e), st = e.stateTime;
-    if (!e.alive() || ENEMY_GROUPS.hidden.has(e.state)) return Infinity;
+    if (!e.alive() || (ENEMY_GROUPS.hidden as Set<string>).has(e.state)) return Infinity;
     // A boss's pace (Enemy.pace) runs its recoveries and cooldown faster and its tell (Enemy.tellRate) its wind-ups:
     // their seconds are read in real time here.
     const pace = e.pace > 0 ? e.pace : 1, tell = e.tellRate ? e.tellRate() : 1, rests = pace * (e.rest > 0 ? e.rest : 1);
@@ -137,10 +141,10 @@ const bot = (() => {
     const walk = Number.isFinite(long) ? Math.max(0, edge(me, e) + me.radius - long) / Math.max(0.5, d.speed || 2) : 0;
     switch (e.state) {
       case ES.WINDUP: case ES.ACTIVE: {
-        const a = e.attack;
+        const a = e.attack!;
         if (a && a.projectile) {   // a bolt: until it could arrive
           const hit = a.hits[e.hitIndex], fly = Math.hypot(e.x - me.x, e.z - me.z) / a.projectile.speed;
-          return Math.max(0, e.state === ES.WINDUP ? hit.startup - st + (e.holdLeft > 0 ? e.holdLeft : 0) : 0) + fly;
+          return Math.max(0, e.state === ES.WINDUP ? hit.startup - st + (e.holdLeft! > 0 ? e.holdLeft! : 0) : 0) + fly;
         }
         const blow = nextBlow(e, me);
         if (blow && edge(me, e) + me.radius + e.radius <= reach(e, blow.attack, blow.hit, me)) return Math.max(0, blow.eta);
@@ -160,14 +164,14 @@ const bot = (() => {
   }
   // A blow swung at someone else, in front of the enemy while `me` stands behind it: a player watching it lets it go.
   // Only where the enemy's target is known (the server's netTarget); rings, blinks, leaps and boxes round it count.
-  function aimedElsewhere(e, blow, me) {
+  function aimedElsewhere(e: BotFoe, blow: Blow, me: BotBody) {
     const b = blow.hit.box || blow.attack.box;
     if (!e.netTarget || e.netTarget === (me.id ?? me.botId) || b.ring || blow.hit.blink || blow.hit.burrow || blow.hit.leap || blow.hit.prismFire || blow.attack.breath || blow.attack.sphere || b.fwd - b.d / 2 < 0) return false;
     return Math.abs(angDiff(Math.atan2(me.x - e.x, me.z - e.z), e.yaw)) > Math.PI / 2 + B().behindMargin;
   }
   // The enemy's attention is on `me`: the server's netTarget where it is known, else (a solo companion) it faces `me`
   // and nobody else is nearer to it.
-  function huntedBy(e, me, allies) {
+  function huntedBy(e: BotFoe, me: BotBody, allies: BotBody[]) {
     if (e.netTarget !== undefined && e.netTarget !== null) return e.netTarget === (me.id ?? me.botId);
     const mine = Math.hypot(me.x - e.x, me.z - e.z);
     if (allies.some(a => a.alive() && Number.isFinite(a.x) && Math.hypot(a.x - e.x, a.z - e.z) < mine)) return false;
@@ -175,28 +179,28 @@ const bot = (() => {
   }
   // Whoever the enemy is after, when it is not `me`: the server's netTarget where it is known, else (a solo companion)
   // the nearest one it faces, nearer to it than `me`.
-  function quarry(e, me, allies) {
-    const live = a => a.alive() && Number.isFinite(a.x);
+  function quarry(e: BotFoe, me: BotBody, allies: BotBody[]) {
+    const live = (a: BotBody) => a.alive() && Number.isFinite(a.x);
     if (e.netTarget !== undefined && e.netTarget !== null)
       return e.netTarget === (me.id ?? me.botId) ? null : allies.find(a => live(a) && a.id === e.netTarget) || null;
-    let best = null, near = Math.hypot(me.x - e.x, me.z - e.z);
+    let best: BotBody | null = null, near = Math.hypot(me.x - e.x, me.z - e.z);
     for (const a of allies) if (live(a)) { const d = Math.hypot(a.x - e.x, a.z - e.z); if (d < near) { best = a; near = d; } }
     return best && Math.abs(angDiff(Math.atan2(best.x - e.x, best.z - e.z), e.yaw)) < Math.PI / 3 ? best : null;
   }
   // The positional counters (REACTIONS behind / flank) this enemy's current moves hold.
-  const sideWhens = new WeakMap();
-  function sideCounters(e) {
+  const sideWhens = new WeakMap<object, string[]>();
+  function sideCounters(e: BotFoe) {
     const list = e.def.attacks || e.baseDef.attacks;
-    if (!sideWhens.has(list)) sideWhens.set(list, [...new Set(attacksOf(e).filter(a => a.when === 'behind' || a.when === 'flank').map(a => a.when))]);
-    return sideWhens.get(list);
+    if (!sideWhens.has(list)) sideWhens.set(list, [...new Set(attacksOf(e).filter(a => a.when === 'behind' || a.when === 'flank').map(a => a.when!))]);
+    return sideWhens.get(list)!;
   }
   // On its floor (a leaping enemy is in the air above it, and still coming).
-  const level = (e, me) => e.leaping || Math.abs(e.y - me.y) <= CONFIG.height.reach + 1;
-  const attackable = e => e.alive() && !e.invulnerable() && !ENEMY_GROUPS.hidden.has(e.state);
+  const level = (e: BotFoe, me: BotBody) => e.leaping || Math.abs(e.y - me.y) <= CONFIG.height.reach + 1;
+  const attackable = (e: BotFoe) => e.alive() && !e.invulnerable() && !(ENEMY_GROUPS.hidden as Set<string>).has(e.state);
 
   // A jump is a physical clearance, never invulnerability. Only a low/ground-only hit with time to land
   // before another blow is eligible; tall sweeps, gap closers and projectiles still call for a roll or space.
-  function jumpLead(e, blow, me) {
+  function jumpLead(e: BotFoe, blow: Blow, me: BotBody): [number, number] | null {
     const C = B().jumpDodge, P = CONFIG.player, a = blow.attack, h = blow.hit, b = h.box || a.box;
     if (a.projectile || a.breath || a.sphere || a.dash || h.leap || h.blink || h.burrow || h.step || e.leaping) return null;
     const top = b.ground ? 0 : e.y + b.y + b.h / 2 - me.y;
@@ -218,34 +222,34 @@ const bot = (() => {
     return [low, high];
   }
 
-  function create(base, rng = Math.random) {
+  function create(base: BotProfile, rng = Math.random) {
     const hands = new BotHands(), C = B(), navigator = BotNavigation.create();
     // `profile`: this fight's traits, the base profile scaled by the mood drawn for it (newFight).
-    let profile = base, mood = null, moodId = null, spacing = 0, goIn = 0, stringSeen = -Infinity, wasString = false;
+    let profile: FightProfile = base, mood: Mood | null = null, moodId: string | null = null, spacing = 0, goIn = 0, stringSeen = -Infinity, wasString = false;
     // offered: openings left to a person; backup: s spent behind an enemy that was after someone else; drew: times it
     // pressed to draw an enemy off a hurt or drinking ally; waiting: s spent free within 3 m of a light's reach of an
     // enemy it could hit, not swinging (waiting out a string, a beat before going in, circling, baiting or regrouping).
     const tally = { waited: 0, gaps: 0, offered: 0, backup: 0, drew: 0, waiting: 0, slips: 0, dashIns: 0 };
-    let waitedThis = false, nearThis = false, offeredThis = null, sharedThis = null, rescuing = false, unplaced = 0, flankSide = 1, quietSince = 0;
+    let waitedThis = false, nearThis = false, offeredThis: BotFoe | null = null, sharedThis: BotFoe | null = null, rescuing = false, unplaced = 0, flankSide = 1, quietSince = 0;
     // Edge gap it keeps from an enemy mid-string: past the reach of the blows it can outrun (at most string.outrun), else its spacing.
-    function holdGap(me, o) {
+    function holdGap(me: BotBody, o: BotFoe) {
       const s = stringOf(o, me);
       return Math.max(B().spacing + spacing, s ? Math.min(B().string.outrun, s.reach + spacing - me.radius - o.radius) : 0);
     }
-    const pick = (weights, r) => {
+    const pick = (weights: Record<string, number>, r: number) => {
       const all = Object.entries(weights).filter(([, w]) => w > 0);
       let roll = r * all.reduce((sum, [, w]) => sum + w, 0);
       return (all.find(([, w]) => (roll -= w) < 0) || all[all.length - 1])[0];
     };
     function newFight() {
-      moodId = pick(base.moods, rng()); mood = BOT_MOODS[moodId];
-      const patterns = {};
+      moodId = pick(base.moods, rng()); mood = BOT_MOODS[moodId as MoodId];
+      const patterns: Record<string, number> = {};
       for (const [id, w] of Object.entries(base.patterns)) patterns[id] = w * span(C.moodJitter, rng);
       profile = { ...base, patterns, patience: base.patience * mood.patience, greed: clamp(base.greed * mood.greed, 0, 1),
-        reset: base.reset.map(x => x * mood.reset), healBelow: C.healBelow + mood.heal };
+        reset: base.reset.map(x => x * mood!.reset), healBelow: C.healBelow + mood.heal };
       spacing = span(mood.spacing, rng); goIn = span(mood.goIn, rng);
       side = rng() < 0.75 ? base.side : -base.side; flankSide = side;
-      for (const k of Object.keys(tally)) tally[k] = 0;
+      for (const k of Object.keys(tally) as (keyof typeof tally)[]) tally[k] = 0;
     }
     function describe() {
       if (!mood) return 'no fight yet';
@@ -256,13 +260,13 @@ const bot = (() => {
         `Waited out ${tally.waited} strings, swung into ${tally.gaps} pauses, left ${tally.offered} openings to a player; ` +
         `${tally.backup.toFixed(0)} s behind an enemy on someone else, drew it off a hurt ally ${tally.drew} times.`;
     }
-    const seen = new WeakMap();   // enemy -> { key, at, plan, done }: what was decided about its current blow
-    let target = null, side = profile.side, sideTimer = span(C.strafeSwitch, rng), heavyHold = 0, jumpPlan = 0;
+    const seen = new WeakMap<BotFoe, BlowPlan>();   // enemy -> { key, at, plan, done }: what was decided about its current blow
+    let target: BotFoe | null = null, side = profile.side, sideTimer = span(C.strafeSwitch, rng), heavyHold = 0, jumpPlan = 0;
     let wasAlive = new WeakSet(), cheer = 0;
-    let tacticId = null, tacticTimer = 0, tacticDuration = 1, quietTime = 0, lastHp = 0, lastTargetHp = 0;
-    let resetLeft = 0, resetPending = false, decisionLeft = 0, jumpRest = 0, punishLeft = 0, comboChoice = null, counterTake = null;
-    let finishChoice = null, dashPlan = null, dashRest = 0;   // pass 88: a string's finisher, a dash attack under way
-    let lastAttacking = false, lastMove = null, lastMoveTime = 0;
+    let tacticId: string | null = null, tacticTimer = 0, tacticDuration = 1, quietTime = 0, lastHp = 0, lastTargetHp: number | undefined = 0;
+    let resetLeft = 0, resetPending = false, decisionLeft = 0, jumpRest = 0, punishLeft = 0, comboChoice: boolean | null = null, counterTake: boolean | null = null;
+    let finishChoice: boolean | null = null, dashPlan: { action: string; t: number } | null = null, dashRest = 0;   // pass 88: a string's finisher, a dash attack under way
+    let lastAttacking = false, lastMove: PlayerMove | null = null, lastMoveTime = 0;
     const newBurst = () => Math.floor(span([profile.burst[0], profile.burst[1] + 1], rng));
     let burstLeft = newBurst();
     let riskLeft = 0, riskWait = span(C.risk.interval, rng), wary = false, steady = false;
@@ -275,11 +279,11 @@ const bot = (() => {
       tacticDuration = tacticTimer = span(C.tacticTime, rng);
     }
 
-    function chooseTarget(me, enemies) {
+    function chooseTarget(me: BotBody, enemies: BotFoe[]) {
       const C = B();
-      let best = null, bestScore = Infinity;
+      let best: BotFoe | null = null, bestScore = Infinity;
       for (const e of enemies) {
-        if (!e.alive() || ENEMY_GROUPS.hidden.has(e.state) || Math.abs(e.y - me.y) > CONFIG.height.reach + 1 || gateBetween(me, e)) continue;
+        if (!e.alive() || (ENEMY_GROUPS.hidden as Set<string>).has(e.state) || Math.abs(e.y - me.y) > CONFIG.height.reach + 1 || gateBetween(me, e)) continue;
         const d = Math.hypot(e.x - me.x, e.z - me.z);
         const awake = !(e.in && (e.in('unaware') || e.state === ES.DORMANT));
         if (d > trackingRange(awake ? C.engageRange : C.wakeRange)) continue;
@@ -290,17 +294,19 @@ const bot = (() => {
       }
       return best;
     }
-    function escapeDir(me, e, blow) {
+    function escapeDir(me: BotBody, e: BotFoe, blow: Blow) {
       const b = blow.hit.box || blow.attack.box, s = Math.sin(e.yaw), c = Math.cos(e.yaw);
       const dx = me.x - e.x, dz = me.z - e.z, lz = dx * s + dz * c, lx = dz * s - dx * c;
       const dir = Math.abs(lx) > 0.3 ? Math.sign(lx) : side;
       return b.w / 2 - Math.abs(lx) < b.fwd + b.d / 2 - lz + 0.5 ? { x: -c * dir, z: s * dir } : { x: s, z: c };
     }
-    function clearPath(me, end) {
+    function clearPath(me: BotBody, end: Flat & { y: number; height: number }) {
       if (gateBetween(me, end)) return false;
-      if (!world.solids && (end.x < world.minX + me.radius || end.x > world.maxX - me.radius || Math.abs(end.z) > world.halfZ - me.radius)) return false;
+      // @ts-ignore -- world.js's untyped `world` (see its import)
+      if (!(world as BotWorld).solids && (end.x < (world as BotWorld).minX + me.radius || end.x > (world as BotWorld).maxX - me.radius || Math.abs(end.z) > (world as BotWorld).halfZ - me.radius)) return false;
       for (const at of [end, { x: (me.x + end.x) / 2, z: (me.z + end.z) / 2 }]) {
-        const floor = world.floorY(at.x, at.z, me.y);
+        // @ts-ignore -- world.js's untyped `world` (see its import)
+        const floor = (world as BotWorld).floorY(at.x, at.z, me.y);
         if (!Number.isFinite(floor) || me.y - floor > CONFIG.height.stepDown || floor - me.y > CONFIG.height.stepUp) return false;
       }
       return true;
@@ -308,7 +314,7 @@ const bot = (() => {
     // Blows that land away from the caster (pass 54): a storm's bolt falls on the mark it laid by your feet, clear once
     // the mark has stopped following you and you stand off it; an eruption stands every open seam up as a wall of fire
     // longer than a roll's i-frames, clear only off every seam. Read where they land, not the box at the caster's feet.
-    function offMark(me, e, blow, x = me.x, z = me.z) {
+    function offMark(me: BotBody, e: BotFoe, blow: Blow, x = me.x, z = me.z): boolean {
       if (blow.hit.erupt) { const s = nearestSeam(e, x, z); return !s || s.dist > CONFIG.seams.width / 2 + me.radius + C.defence.margin; }
       if (blow.hit.prismFire) {
         if (!(e.hitbox && e.hitbox.lines) && !(e.prisms && e.prisms.length && e.prisms.every(p => p.locked))) return false;
@@ -321,9 +327,9 @@ const bot = (() => {
       return Math.abs(dz * s - dx * c) > b.w / 2 + margin || Math.abs(dx * s + dz * c - (b.fwd || 0)) > b.d / 2 + margin;
     }
     // The open seam (or prism lance) nearest (x, z): { dist, away } (away: the flat direction off it), or null with none.
-    function nearestLine(e, x, z, prism = false) {
+    function nearestLine(e: BotFoe, x: number, z: number, prism = false) {
       const list = (e.hitbox && e.hitbox.lines) || (prism ? (e.prismLines ? e.prismLines() : []) : e.seams) || [];
-      let best = null;
+      let best: { dist: number; away: Dir } | null = null;
       for (const L of list) {
         const ax = L.x1 - L.x0, az = L.z1 - L.z0, len2 = ax * ax + az * az || 1;
         const t = clamp(((x - L.x0) * ax + (z - L.z0) * az) / len2, 0, 1), px = L.x0 + ax * t, pz = L.z0 + az * t, dist = Math.hypot(x - px, z - pz);
@@ -331,12 +337,12 @@ const bot = (() => {
       }
       return best;
     }
-    const nearestSeam = (e, x, z) => nearestLine(e, x, z, false);
+    const nearestSeam = (e: BotFoe, x: number, z: number) => nearestLine(e, x, z, false);
     // A way off every open seam or prism lance within `travel` m (null if none): straight off the nearest first, then 16 bearings.
-    function offSeams(me, e, blow, travel) {
+    function offSeams(me: BotBody, e: BotFoe, blow: Blow, travel: number) {
       const s = nearestLine(e, me.x, me.z, !!blow.hit.prismFire);
       if (!s) return null;
-      const tries = [s.away];
+      const tries: Flat[] = [s.away];
       for (let i = 0; i < 16; i++) tries.push(rot(s.away, (i % 2 ? -1 : 1) * Math.ceil((i + 1) / 2) * Math.PI / 8));
       for (const d of tries) {
         const end = { x: me.x + d.x * travel, z: me.z + d.z * travel, y: me.y, height: me.height };
@@ -344,7 +350,7 @@ const bot = (() => {
       }
       return null;
     }
-    function outsideBox(me, e, blow, x = me.x, z = me.z, yaw = e.yaw, extra = 0) {
+    function outsideBox(me: BotBody, e: BotFoe, blow: Blow, x = me.x, z = me.z, yaw = e.yaw, extra = 0) {
       const b = blow.hit.box || blow.attack.box;
       if (blow.hit.bolt || blow.hit.erupt || blow.hit.prismFire) return offMark(me, e, blow, x, z);
       if (b.ring) return false;
@@ -357,7 +363,7 @@ const bot = (() => {
     // (rad), and how far its steps, dash, leap, lunge and present momentum can move it along its facing (lo..hi m) and
     // sideways (side m). curve: the part of that travel that can start while it still turns, so its path can bend.
     // null for a blink, which can put it anywhere.
-    function carry(e, blow) {
+    function carry(e: BotFoe, blow: Blow) {
       const a = blow.attack, v = Math.hypot(e.vx || 0, e.vz || 0);
       // What it is moving at now runs on: an enemy only slows at CONFIG.enemy.accel (a dash slides on through its strike).
       const out = { turn: 0, lo: 0, hi: v * v / (2 * CONFIG.enemy.accel), side: 0, curve: 0 };
@@ -368,10 +374,10 @@ const bot = (() => {
           const st = current ? e.stateTime : 0, rate = (a.tracking && a.tracking.rate) || a.track || e.def.trackRate || 0;
           const until = a.tracking ? h.startup * a.tracking.commit : a.track ? Infinity : h.startup * CONFIG.enemy.windupTrack;
           // A held wind-up turns longer: what is left of a hold, or the longest one not yet rolled.
-          const rolled = current && e.holdLeft !== null, held = rolled ? Math.max(0, e.holdLeft) : h.hold ? h.hold.time[1] : 0;
+          const rolled = current && e.holdLeft !== null, held = rolled ? Math.max(0, e.holdLeft!) : h.hold ? h.hold.time[1] : 0;
           if (!h.still) out.turn += rate * (Math.max(0, Math.min(until, h.startup) - st) + held);   // a `still` hit does not turn (pass 50)
-          const moving = from => Math.max(0, h.startup - Math.max(st, h.startup * from));
-          const go = (from, d) => { if (from < until / h.startup) out.curve += Math.abs(d); return d; };
+          const moving = (from: number) => Math.max(0, h.startup - Math.max(st, h.startup * from));
+          const go = (from: number, d: number) => { if (from < until / h.startup) out.curve += Math.abs(d); return d; };
           if (h.step) { const t = moving(h.step.from); out.hi += go(h.step.from, h.step.speed * t); out.side += Math.abs(h.step.side || 0) * t; }
           // A dash does not stop for a hold.
           if (a.dash && j === 0) out.hi += go(a.dash.from, a.dash.speed * (moving(a.dash.from) + (h.hold && h.hold.at >= a.dash.from ? held : 0)));
@@ -393,7 +399,7 @@ const bot = (() => {
     // rolling at each hit. Exact, not sampled: the angles at which the swept box covers my distance from the enemy are
     // [inLo, inHi] (cut to where its width reaches), and the enemy can face me at any angle from |bearing| - turn to
     // |bearing| + turn. Travel that can bend while it turns (curve) widens the box by as far as the bend can carry it.
-    function clearOf(me, e, blow) {
+    function clearOf(me: BotBody, e: BotFoe, blow: Blow) {
       const b = blow.hit.box || blow.attack.box;
       if (blow.hit.bolt || blow.hit.erupt) return offMark(me, e, blow);
       const t = !b.ring && carry(e, blow);
@@ -405,10 +411,10 @@ const bot = (() => {
       const bearing = Math.abs(angDiff(Math.atan2(me.x - e.x, me.z - e.z), e.yaw)), turn = Math.min(Math.PI, t.turn);
       const from = Math.max(0, bearing - turn), to = Math.min(Math.PI, bearing + turn);
       const inLo = Math.acos(clamp(far / r, -1, 1)), inHi = Math.acos(clamp(near / r, -1, 1)), side = Math.asin(clamp(half / r, 0, 1));
-      const overlaps = (lo, hi) => Math.max(from, inLo, lo) <= Math.min(to, inHi, hi);
+      const overlaps = (lo: number, hi: number) => Math.max(from, inLo, lo) <= Math.min(to, inHi, hi);
       return !overlaps(0, side) && !overlaps(Math.PI - side, Math.PI);
     }
-    function walkEscape(me, e, blow) {
+    function walkEscape(me: BotBody, e: BotFoe, blow: Blow) {
       const a = blow.attack, h = blow.hit, box = h.box || a.box;
       if (box.ring || a.dash || a.breath || a.sphere || h.step || h.leap || h.blink || h.burrow || blow.eta < C.defence.walkLead) return null;
       const travel = CONFIG.player.walkSpeed * (blow.eta - C.defence.walkMargin);
@@ -429,7 +435,7 @@ const bot = (() => {
     }
 
     // Pick a response once per blow. Most are spacing/rolls; a rare parry or physically safe jump adds variety.
-    function plan(e, blow, me, enemies, bolt) {
+    function plan(e: BotFoe, blow: Blow, me: BotBody, enemies: BotFoe[], bolt: { eta: number } | null) {
       const key = `${e.netAttack ?? ''}/${blow.attack.id}/${blow.index}`;
       let s = seen.get(e);
       if (!s || s.key !== key) {
@@ -449,21 +455,21 @@ const bot = (() => {
         // less often when badly hurt and minding every blow (CONFIG.bot.caution.slip).
         const slip = response === 'roll' && !risky && mood && rng() < mood.slip * (steady ? C.caution.slip : 1) ? (rng() >= C.slip.lateShare ? span(C.slip.early, rng) : -span(C.slip.late, rng)) : null;
         s = { key, at: hands.time + span(C.notice, rng), plan: response, done: false, walk, risky, slip: slip !== null,
-          lead: slip !== null ? slip : response === 'parry' ? span(C.parryLead, rng) : response === 'jump' ? span(jump, rng) : span(early ? C.risk.rollLead : C.rollLead, rng) };
+          lead: slip !== null ? slip : response === 'parry' ? span(C.parryLead, rng) : response === 'jump' ? span(jump!, rng) : span(early ? C.risk.rollLead : C.rollLead, rng) };
         seen.set(e, s); if (s.slip) tally.slips++;
       }
       return s;
     }
-    const moreAfter = (e, blow) => blow.index < blow.attack.hits.length - 1 || followsOf(e, blow.attack).length > 0;
+    const moreAfter = (e: BotFoe, blow: Blow) => blow.index < blow.attack.hits.length - 1 || followsOf(e, blow.attack).length > 0;
     // Ordinary rolls seek an escape. Risky ones drive forward to keep pressure, accepting body contact and
     // unsafe landing positions; real collision and the remaining attack decide whether that gamble pays off.
     // Walls and ledges still veto a path. Rings/breaths keep their appropriate directional response.
-    function rollDir(me, e, blow, risky = false) {
+    function rollDir(me: BotBody, e: BotFoe, blow: Blow, risky = false): Flat {
       const C = B().roll, P = CONFIG.player, to = flat(e.x - me.x, e.z - me.z), b = blow.hit.box || blow.attack.box;
       const turn = rng() < C.reverseChance ? -side : side;
       if (blow.hit.erupt || blow.hit.prismFire) {   // off every seam or prism lance
         const way = offSeams(me, e, blow, P.rollSpeed * P.rollTime * (1 - P.rollSlow / 3)), s = !way && nearestLine(e, me.x, me.z, !!blow.hit.prismFire);
-        if (way || s) return way || s.away;
+        if (way || s) return way || (s as { away: Dir }).away;
       }
       if (b.ring) return rot(to, turn * span(C.ringAngle, rng));
       if (blow.attack.sphere) return rot(to, Math.PI + turn * span(C.retreatAngle, rng));   // a breath is left sideways, out of its box
@@ -482,7 +488,7 @@ const bot = (() => {
       const t = P.rollIFrames, travel = P.rollSpeed * (t - P.rollSlow * t * t * t / (3 * P.rollTime * P.rollTime));
       const margin = me.radius + C.margin;
       const candidates = Object.entries(profile.dodges).filter(([, weight]) => weight > 0).map(([id, weight]) => {
-        const d = BOT_DODGES[id], v = rot(d.basis === 'escape' ? escape : to, d.angle * side);
+        const d = BOT_DODGES[id as keyof typeof BOT_DODGES], v = rot(d.basis === 'escape' ? escape : to, d.angle * side);
         return { v, weight, inward: d.basis === 'target' && Math.cos(d.angle) > 0.01 };
       }).filter(({ v, inward }) => {
         if (risky && !inward) return false;
@@ -507,8 +513,8 @@ const bot = (() => {
     }
 
     // The bolt in flight that will strike it soonest: { eta, dir } (dir: across its flight), or null.
-    function incoming(me, bolts) {
-      let best = null;
+    function incoming(me: BotBody, bolts: Bolt[]) {
+      let best: { eta: number; dir: Flat } | null = null;
       for (const b of bolts) {
         if (b.passed && b.passed.has(me)) continue;
         const rx = me.x - b.x, rz = me.z - b.z, v2 = b.vx * b.vx + b.vz * b.vz;
@@ -524,16 +530,16 @@ const bot = (() => {
     // Every decision, then out of the fires on the floor (offFires); but not a dodge's own direction (a roll pressed this
     // step goes where it was aimed, its i-frames carry it through a fire) nor a defence that must stand still (`hold`:
     // outside a blow's box, or waiting to jump it).
-    function think(dt, me, enemies, allies, bolts = [], leader = null) {
+    function think(dt: number, me: BotBody, enemies: BotFoe[], allies: BotBody[], bolts: Bolt[] = [], leader: BotBody | null = null) {
       const out = decide(dt, me, enemies, allies, bolts, leader);
       if (me.alive() && !out.hold && !hands.peek('roll')) out.mv = offFires(me, enemies, out.mv);
       return out;
     }
-    function decide(dt, me, enemies, allies, bolts, leader) {
+    function decide(dt: number, me: BotBody, enemies: BotFoe[], allies: BotBody[], bolts: Bolt[], leader: BotBody | null): BotOrder {
       const C = B(), P = CONFIG.player, R = C.risk;
       hands.tick(dt);
       if (!(me.riposte > 0)) counterTake = null;   // a counter's take-or-leave is rolled once an opening
-      const idle = { x: 0, z: 0, has: false };
+      const idle: Dir = { x: 0, z: 0, has: false };
       if (!me.alive()) { hands.clear(); return { mv: idle, lock: null }; }
       if ((sideTimer -= dt) <= 0) { sideTimer = span(C.strafeSwitch, rng); if (rng() < 0.6) side = -side; }
       // Flair: a hop when a foe it fought falls.
@@ -584,7 +590,7 @@ const bot = (() => {
       // Support (CONFIG.bot.support): a person near this enemy sets the tempo, and whoever it is after gets backup:
       // the bot fights from their far side, and presses to draw it off them when they are hurt or drinking.
       const S = C.support, X = C.yieldTo;
-      let person = null, nearest = X.range;
+      let person: BotBody | null = null, nearest = X.range;
       for (const a of allies) { const d = Math.hypot(a.x - e.x, a.z - e.z); if (!a.botId && a.alive() && d <= nearest) { person = a; nearest = d; } }
       const hunted = quarry(e, me, allies), flank = behind(me, e, hunted);
       const rescue = !!hunted && !careful && (hunted.hp < (hunted.maxHp || me.maxHp) * CA.below || hunted.state === PS.USE_ITEM);
@@ -593,7 +599,7 @@ const bot = (() => {
       if (flank && !flank.far && gap <= C.reach + 2) tally.backup += dt;
       const patience = profile.patience * (careful ? CA.patience : 1) * (person ? S.patience : 1);
       // Walk toward a gap of `want` m: round to the enemy's back while it is after someone else, else circling as planned.
-      const orbit = (want, circle) => flank ? strafe(me, to, gap, want, flank.far ? Math.max(circle, 1) : 0, flank.dir) : strafe(me, to, gap, want, circle);
+      const orbit = (want: number, circle: number) => flank ? strafe(me, to, gap, want, flank.far ? Math.max(circle, 1) : 0, flank.dir) : strafe(me, to, gap, want, circle);
       if ((tacticTimer -= dt) <= 0) chooseTactic();
       decisionLeft = Math.max(0, decisionLeft - dt); jumpRest = Math.max(0, jumpRest - dt); dashRest = Math.max(0, dashRest - dt);
       if (dashPlan && (dashPlan.t -= dt) <= 0) dashPlan = null;   // a dash-in's strike, if the dash never came
@@ -622,7 +628,7 @@ const bot = (() => {
       }
       const greedy = riskLeft > 0;
       const pressing = rescue || !shy && quietTime >= patience;   // hurt, or beside a person, it waits longer before forcing an exchange
-      const tactic = BOT_TACTICS[pressing || greedy ? 'pressure' : tacticId];
+      const tactic = BOT_TACTICS[(pressing || greedy ? 'pressure' : tacticId) as keyof typeof BOT_TACTICS];
       const settled = 1 - tacticTimer / tacticDuration >= tactic.commitAt;
       // The target's string: wait it out from past its reach, then go in a human beat (goIn) after it ends.
       const str = stringOf(e, me);
@@ -637,7 +643,7 @@ const bot = (() => {
       const settling = !str && hands.time - stringSeen < goIn;
 
       // ---- 1. Defence: the most urgent blow (from any enemy) that can land on it ----
-      let urgent = null;
+      let urgent: { enemy: BotFoe; blow: Blow; s: BlowPlan } | null = null;
       const bolt = incoming(me, bolts);
       for (const o of enemies) {
         if (!o.alive() || !level(o, me) || gateBetween(o, me)) continue;
@@ -653,7 +659,7 @@ const bot = (() => {
         if (me.isFree()) { hands.hold('block', true); return { mv: idle, lock: e }; }
       }
       // Greed can trade with the target, but does not ignore another opponent or a projectile to do it.
-      const trading = urgent && greedy && urgent.enemy === e && !moreAfter(e, urgent.blow) && mood.gap !== null &&
+      const trading = urgent && greedy && urgent.enemy === e && !moreAfter(e, urgent.blow) && mood!.gap !== null &&
         (me.state === PS.ATTACK || me.isFree() && gap <= C.reach && urgent.blow.eta >= R.minWindow) &&
         (!bolt || bolt.eta > commit(A()[me.def.moveset.ground.light]) + C.safety) &&
         enemies.every(o => o === e || !o.alive() || !level(o, me) || gateBetween(o, me) || opening(o, me) > commit(A()[me.def.moveset.ground.light]) + C.safety);
@@ -662,7 +668,7 @@ const bot = (() => {
         const iFrames = P.rollIFrames - 0.02, lead = s.risky || s.slip ? s.lead : Math.max(0.01, Math.min(s.lead, iFrames - (blow.end - blow.eta)));
         if (s.plan === 'space') {
           if (outsideBox(me, enemy, blow)) return { mv: idle, lock: enemy, hold: true };
-          if (me.isFree() && blow.eta > lead) return { mv: { ...s.walk, has: true }, lock: enemy };
+          if (me.isFree() && blow.eta > lead) return { mv: { ...s.walk!, has: true }, lock: enemy };
           s.plan = 'roll';   // tracked, boxed in, or too little space: use the emergency dodge
         }
         if (s.plan === 'jump' && blow.eta <= s.lead) {
@@ -703,7 +709,7 @@ const bot = (() => {
       const heavy = A().heavy;
       if (me.state === PS.ATTACK && me.attack === heavy && me.charge === 1) {
         heavyHold -= dt;
-        const left = heavy.hits[0].startup * (1 - heavy.charge.at) + heavy.hits[0].active;
+        const left = heavy.hits[0].startup * (1 - heavy.charge!.at) + heavy.hits[0].active;
         if (heavyHold <= 0 || window < left + C.safety + 0.15) hands.hold('heavy', false);
         return { mv: idle, lock: e };
       }
@@ -715,7 +721,7 @@ const bot = (() => {
       // slipped a blow on the beat (a riposte open) comes out as the counter instead, if the foe is still in reach.
       if (dashPlan && me.state === PS.ROLL) { hands.press(dashPlan.action); dashPlan = null; return { mv: { ...to, has: true }, lock: e }; }
       if (me.state === PS.ROLL && me.riposte > 0 && !me.buffer && !str && gap <= C.reach + C.dashIn.counterReach) {
-        const fits = act => window > commit(A()[me.def.moveset.counter[act]]) + C.safety;
+        const fits = (act: string) => window > commit(A()[me.def.moveset.counter[act]]) + C.safety;
         if (fits('light')) hands.press('light');
       }
 
@@ -743,12 +749,12 @@ const bot = (() => {
       const big = me.riposte <= 0 && (e.state === ES.STAGGER || e.state === ES.RECOVER && e.attack && e.attack.recovery / pace >= T.punishRecovery);
       const near = big && person && edge(person, e) <= C.reach + S.near;
       if (!big) offeredThis = sharedThis = null;
-      if (near && person.isAttacking && person.isAttacking()) sharedThis = e;
+      if (near && person!.isAttacking && person!.isAttacking()) sharedThis = e;
       if (near && sharedThis !== e && e.stateTime / pace < S.first && me.isFree()) {
         if (offeredThis !== e) { offeredThis = e; tally.offered++; }
         return { mv: room(me, e, allies, orbit(C.reach, 0.6)), lock: e };
       }
-      const opportunity = me.riposte > 0 || [ES.PARRIED, ES.STAGGER].includes(e.state) ||
+      const opportunity = me.riposte > 0 || ([ES.PARRIED, ES.STAGGER] as string[]).includes(e.state) ||
         e.state === ES.RECOVER && e.attack && (e.attack.recovery - e.stateTime) / pace >= T.punishRecovery && window >= T.punishWindow ||
         !person && e.hp <= e.def.hp * T.finishBelow && window >= T.punishWindow;   // beside a person, it does not rush the kill
       if (opportunity) punishLeft = T.punishCommit;
@@ -756,13 +762,13 @@ const bot = (() => {
       const retreating = (resetLeft > 0 || wary) && !keyOpening && !pressing && !greedy;
       const committed = greedy || keyOpening || pressing || !retreating && settled;
       const attackWindow = window + (greedy && window >= R.minWindow ? R.windowSlack : 0);
-      const can = () => true;   // pass 85: attacks and jumps cost nothing (only blocking wears the guard)
+      const can: (cost?: number) => boolean = () => true;   // pass 85: attacks and jumps cost nothing (only blocking wears the guard)
       if (!attackable(e)) return { mv: room(me, e, allies, strafe(me, to, gap, C.spacing + 1, 1)), lock: e };
       const inReach = gap <= C.reach;
       // Mid-string, only a mood that takes pauses swings: into one this long, or a greedy trade against a string's last
       // blow. After the string, a beat (goIn) before going in.
-      const swingGap = !!str && mood.gap !== null && (window >= mood.gap || greedy && !str.more);
-      const free = me.riposte > 0 || (str ? swingGap : !settling || [ES.PARRIED, ES.STAGGER].includes(e.state));
+      const swingGap = !!str && mood!.gap !== null && (window >= mood!.gap || greedy && !str.more);
+      const free = me.riposte > 0 || (str ? swingGap : !settling || ([ES.PARRIED, ES.STAGGER] as string[]).includes(e.state));
       // Chain the combo: in a light's follow-through, press again if the window still holds the next swing.
       // Pass 88: or end the string with that point's finisher: always after the last light, else by its taste for heavies
       // (more in a real opening), when the window holds the bigger swing.
@@ -773,7 +779,7 @@ const bot = (() => {
           comboChoice = rng() < (greedy ? R.combo : keyOpening ? T.punishCombo : T.comboBase + profile.aggression * T.comboAggression);
           finishChoice = !light || rng() < profile.heavy * (keyOpening ? T.finisherOpening : T.finisher);
         }
-        const fits = a => a && attackWindow > left + commit(a) + spare;
+        const fits = (a: PlayerMove | '' | undefined) => a && attackWindow > left + commit(a) + spare;
         const next = finishChoice && fits(fin) ? fin : light;
         if (next && comboChoice && (burstLeft > 0 || keyOpening || greedy) && fits(next) && can(next.cost) && (!str || swingGap)) {
           hands.press(next === fin ? 'heavy' : 'light'); comboChoice = false;
@@ -797,7 +803,7 @@ const bot = (() => {
           // The open counter always uses light; heavy remains a normal attack.
           if (rip && ready && attackWindow > commit(A().counter) + spare) { hands.press('light'); return { mv: idle, lock: e }; }
           if (!rip && ready && !near && window > C.chargeWindow + commit(heavy) && can(heavy.cost) && rng() < profile.heavy) {
-            hands.press('heavy'); hands.hold('heavy', true); heavyHold = heavy.charge.hold * (0.5 + 0.5 * rng());
+            hands.press('heavy'); hands.hold('heavy', true); heavyHold = heavy.charge!.hold * (0.5 + 0.5 * rng());
             return { mv: idle, lock: e };
           }
           if (!rip && ready && rng() < profile.heavy && attackWindow > commit(heavy) + spare && can(heavy.cost)) { hands.press('heavy'); return { mv: idle, lock: e }; }
@@ -805,7 +811,7 @@ const bot = (() => {
         }
         // Pass 88: from a few steps out, with both dashes in hand and a long opening, it dashes in and strikes out of the
         // dash (a heavy by its taste for them).
-        const D = C.dashIn, dashFits = act => window > CONFIG.player.dashAttackFrom + commit(A()[me.def.moveset.dash[act]]) + spare;
+        const D = C.dashIn, dashFits = (act: string) => window > CONFIG.player.dashAttackFrom + commit(A()[me.def.moveset.dash[act]]) + spare;
         if (!inReach && !str && !settling && committed && !retreating && decisionLeft <= 0 && dashRest <= 0 && gap >= D.gap[0] && gap <= D.gap[1] &&
             me.dashes >= CONFIG.player.dashCharges && dashFits('light') && rng() < D.rate * (0.5 + profile.aggression) * dt &&
             !fireOnLine(me, enemies, to, gap)) {
@@ -830,16 +836,16 @@ const bot = (() => {
     // Backup: the enemy's far side from whoever it is after: the first `support.behind` offset from straight behind it
     // that none of its counters behind or at its flank covers. { dir, off, far }: which way to circle there, how far off
     // it is (rad), and whether that is more than `slack`.
-    function behind(me, e, hunted) {
+    function behind(me: BotBody, e: BotFoe, hunted: BotBody | null) {
       if (!hunted) return null;
       const S = B().support, back = Math.atan2(e.x - hunted.x, e.z - hunted.z), whens = sideCounters(e), mine = Math.atan2(me.x - e.x, me.z - e.z);
       // The closest to straight behind that is open; of its two sides the nearer (on a tie, the side this fight drew).
-      let want = null;
+      let want: number | null = null;
       for (const d of S.behind) {
         let best = Infinity;
         for (const k of [flankSide, -flankSide]) {
           const at = back + k * d, cost = Math.abs(angDiff(at, mine)) + (k === flankSide ? 0 : S.slack);
-          if (cost < best && !whens.some(w => REACTIONS[w](e, me, angDiff(at, e.yaw)))) { want = at; best = cost; }
+          if (cost < best && !whens.some(w => (REACTIONS as Record<string, Reaction>)[w](e, me, angDiff(at, e.yaw)))) { want = at; best = cost; }
         }
         if (best < Infinity) break;
       }
@@ -849,7 +855,7 @@ const bot = (() => {
     }
     // Out of the way (CONFIG.bot.room): away from a person or bot standing too close, and round the enemy out of a
     // person's lane to it, so a bot never body-blocks the player or stands in their swing.
-    function room(me, e, allies, mv) {
+    function room(me: BotBody, e: BotFoe, allies: BotBody[], mv: Dir) {
       const R = B().room;
       let px = 0, pz = 0;
       for (const a of allies) {
@@ -868,9 +874,9 @@ const bot = (() => {
       return flat((mv.has ? mv.x : 0) + px * R.push, (mv.has ? mv.z : 0) + pz * R.push);
     }
     // (pass 437) the ground's vents and burning patches (js/ground-heat.js) count as fires on the floor, laid by no foe
-    const HEAT = { x: 0, z: 0 }, heatFires = () => (typeof late.groundHeat !== 'undefined' ? late.groundHeat.fires() : null);
+    const HEAT: { x: number; z: number; fires?: Fire[] } = { x: 0, z: 0 }, heatFires = (): Fire[] | null => (typeof late.groundHeat !== 'undefined' ? late.groundHeat.fires() : null);
     // Pass 88: whether a burning fire lies within its margin of the straight line `len` m from `me` along `dir` (a dash in).
-    function fireOnLine(me, enemies, dir, len) {
+    function fireOnLine(me: BotBody, enemies: BotFoe[], dir: Flat, len: number) {
       const F = B().fire;
       for (const e of [...enemies, HEAT]) for (const f of (e === HEAT ? heatFires() : e.fires) || []) {
         if (f.time - f.age < F.ending || Math.abs(me.y - f.y) >= CONFIG.height.stepUp) continue;
@@ -882,7 +888,7 @@ const bot = (() => {
     // Out of the fire (CONFIG.bot.fire; a hit's `fire`, Enemy.noteFires): a bot within `margin` m of a burning fire steps
     // away from its middle, weighed by `push` against where it was walking; standing in one, it walks straight out (away
     // from the enemy that laid it, if it stands on the very middle). A fire with under `ending` s left is let be.
-    function offFires(me, enemies, mv) {
+    function offFires(me: BotBody, enemies: BotFoe[], mv: Dir) {
       const F = B().fire; let px = 0, pz = 0, inside = false, mx = mv.has ? mv.x : 0, mz = mv.has ? mv.z : 0;
       for (const e of [...enemies, HEAT]) {
         const L = e === HEAT ? heatFires() : e.fires; if (!L || !L.length) continue;
@@ -904,7 +910,8 @@ const bot = (() => {
       return flat(mx + px * F.push, mz + pz * F.push);
     }
     // Walk toward a gap of `want` m, circling to `dir` (the bot's current side) by `circle` (0..1 of CONFIG.bot.strafe).
-    function strafe(me, to, gap, want, circle, dir = side) {
+    // @ts-expect-error -- `me` is unused, kept as it was (typing changes nothing that runs)
+    function strafe(me: BotBody, to: Flat, gap: number, want: number, circle: number, dir = side) {
       const C = B(), radial = clamp((gap - want) * 1.2, -1, 1);
       const tang = rot(to, dir * Math.PI / 2), k = C.strafe * circle * (Math.abs(radial) < 0.6 ? 1 : 0.4);
       return flat(to.x * radial + tang.x * k, to.z * radial + tang.z * k);
