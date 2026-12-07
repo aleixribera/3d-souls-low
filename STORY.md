@@ -19,9 +19,20 @@ twice as tall as now), the bot that walks it is refitted in S4b, not before: the
 
 ## How it is told
 
-- **In scenes, short and loud.** An entrance, an ambush, a taunt: 4 to 8 seconds, a moving camera, skippable after
-  the first viewing, control back the instant it ends. No text screens, no lore to read. A villain says one or two
-  lines in their own voice.
+- **In scenes, short and loud.** An entrance, an ambush, a taunt: a moving camera, over before it drags, control back
+  the instant it ends. No text screens, no lore to read. A villain says one or two lines in their own voice.
+- **Few scenes, each earning its place** (Aleix, 2026-12-05, after playing v7.309.0: "Don't spam cutscenes
+  everywhere"). Every scene stops play, so a scene plays only when it tells the player something they need and can't
+  get by playing, or it is a moment the story stands on: an island's opening (its name and its turn in the story),
+  the voyage to a new island, a boss's first appearance, a boss's fall (and who was watching it), the first lantern
+  (the one thing a player can't learn without dying first). Everything else goes: no scene before an ordinary fight,
+  no pan over foes, no shot that only shows where the player is about to walk, no second glide over the same ground.
+  The world shows the way on instead: a landmark in sight, lit ways, the camera turning by itself toward the goal and
+  the goal's glow when a level is won with no closing scene. What stays is as short as its line allows, and every
+  scene can be skipped from its first viewing on a deliberate skip (a strike pressed as it starts never eats it).
+  Checked by `tests/way-finding.cjs` on every built island.
+  Why: in v7.309.0 Corvel stopped play for a scene at nearly every fight, and the scenes that matter (Brann, Gemini)
+  were lost among them; they land when they are rare.
 - **The fight says the rest.** Each villain's moveset is their personality. A player who skips every scene still knows
   who they fought.
 - **Some of it is funny.** Big personalities, absurd crews, a joke between fights, high stakes around them.

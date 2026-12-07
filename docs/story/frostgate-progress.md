@@ -125,3 +125,21 @@ camera: `docs/islands/frostgate/blockout/` (places), `docs/islands/frostgate/foe
   - A fresh reader (given Hook Rock's, Hushfall's and Mosshorn's frames): "not a reskin / idea changes play"; weakest:
     by the call the line closes round the player (the volley's lunge and rush carry the marines in) and the drummer is
     hard to find at the quay and in the yard. Next on it: keep the line's ends from wrapping round him, mark the caller.
+- **Pass 459, the places (pass 2 of them).** The readers saw the yard and the parade ground as plain walled boxes and the
+  walks as bare slabs. Each place now wears the fort in stone and snow, a Blender kit (`tools/blender/fg_places.py`,
+  `js/baked/frostgate-places.js`) placed by `harbour.pieces`: the barracks block round the yard and the parade ground
+  (bays laid along their walls, a door bay on each; a room's `wallsUnseen` lets the pieces draw walls that still
+  collide), the parade gate's pylons and crest, the parapet with its embrasures along the ravelin, rampart and bastion,
+  the scarp under them and on both sides of the moat (now a ditch between walls, not kerbs, so the camera stays in it as
+  in the yard), sentry turrets on the points, guns in the embrasures, flags, stores under snow, and pack ice heaved up
+  round the floe. Floors, rails, lanterns and fight spots unchanged; what stands on a floor collides (unseen pillars),
+  clear of the foes, the lanterns and the way (`tests/frostgate-places.cjs`). A first reader still found the open ice
+  bare near the player, so ridges of pack ice heave up on the floe and the moat near their edges, away from the fights
+  and the way, each colliding.
+  - Call: the moat's kerbs become walls drawn as the scarp. Override: a camera walk or a player finding the ditch
+    cramped (then kerbs again, the scarp further out).
+
+
+- Pass 459, verification round (branch haiku/pass-459): `tests/frostgate-places.cjs` ok (211 placed); `frostgate-blockout`
+  passes; glitch sweep zfight 2, overlap 149, foeInside 114 (main: 3, 154, 186); fresh-play ok. Frames: `.scratch/p459/f4/fr-*.jpg`.
+  The sweep's overlap FAIL is its absolute-0 bar, not a regression.

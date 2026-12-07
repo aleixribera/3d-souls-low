@@ -40,14 +40,53 @@ assert.ok(beats.some(b => b.count === D.count && Math.abs(b.t - v.t) < dt / 2), 
 assert.ok(heard.drillVolley.length >= 2 ? heard.drillVolley[1].attack !== v.attack : true, 'the next volley is the other one');
 assert.ok(M.every(e => drill.holds(e, Game)), 'the shield wall holds while the rank stands');
 
+// The line bends round him but never wraps (pass 486, Frostgate's "call wrap"): every marine's place in the line stands no
+// nearer him than 0.75 of the hold, measured along the line's own depth (uncapped, the ends' places stood 2.8 m off at 4.5 m).
+{
+  const depth = (x, z) => { const a = R.ax - p.x, b = R.az - p.z, L = Math.hypot(a, b) || 1; return ((x - p.x) * a + (z - p.z) * b) / L; };
+  let nearest = Infinity, checked = 0;
+  for (const e of M) {
+    const at = drill.placeOf(Game, e);
+    if (!at) continue;
+    nearest = Math.min(nearest, depth(at[0], at[1])); checked++;
+  }
+  assert.ok(checked >= 2 && nearest >= D.hold * 0.75 - 1e-6, `the line's ends never wrap round him (nearest place ${nearest.toFixed(2)} m, hold ${D.hold} m, ${checked} marines)`);
+}
+// The landing's line is three marines, its ends never bent far enough to meet the cap: so the same rule on a fight with a
+// rank of four (its ends stand 4.2 m out, a 1.68 m bend uncapped), a player stood in front of it on the far side from its drummer.
+{
+  const marinesOf = (z, name) => z.actors.filter(a => a.def.drill && a.def.drill.role === 'rank' && a.rank === name).length;
+  const Z = Game.zones.find(z => z.drill && z.actors.some(a => a.rank != null && marinesOf(z, a.rank) >= 4));
+  assert.ok(Z, 'a fight with a rank of four marines');
+  const name = Z.actors.find(a => a.rank != null && marinesOf(Z, a.rank) >= 4).rank;
+  const Fs = Z.actors.filter(e => e.alive()), MR = Fs.filter(e => e.def.drill.role === 'rank' && e.rank === name), CR = Fs.find(e => e.def.drill.role === 'caller' && e.rank === name);
+  const cx = MR.reduce((s, e) => s + e.x, 0) / MR.length, cz = MR.reduce((s, e) => s + e.z, 0) / MR.length, ul = Math.hypot(cx - CR.x, cz - CR.z);
+  const q = new Player(PLAYER_DEF, cx + (cx - CR.x) / ul * 8, cz + (cz - CR.z) / ul * 8, 0, MR[0].y); q.hp = q.maxHp = 1e9;
+  for (const e of Fs) e.wake(q);
+  for (let i = 0; i < Math.ceil(Z.drill.beat * Z.drill.count * 3 / dt); i++) {
+    for (const e of Fs) if (e.alive()) e.update(dt, q);
+    drill.update(Game, dt, q);
+  }
+  const RR = drill.rankState(Game, Z.id, MR[0].rank);
+  assert.ok(RR && RR.on, 'the four-marine rank formed up');
+  const a = RR.ax - q.x, b = RR.az - q.z, L = Math.hypot(a, b) || 1;
+  const places = MR.map(e => drill.placeOf(Game, e)).filter(Boolean);
+  const near = Math.min(...places.map(([x, z]) => ((x - q.x) * a + (z - q.z) * b) / L));
+  assert.ok(places.length >= 4 && near >= Z.drill.hold * 0.75 - 1e-6, `a four-marine line's ends never wrap round him (nearest place ${near.toFixed(2)} m, hold ${Z.drill.hold} m, ${places.length} marines)`);
+}
+
+// Its drummer down: the rank breaks.
+C.hp = 0; C.setState(ES.DEAD);
+
 // Its drummer down: the rank breaks.
 C.hp = 0; C.setState(ES.DEAD);
 step(1);
 assert.equal(heard.drillBroken.length, 1, 'the rank breaks once');
 assert.ok(drill.rankState(Game, zone.id, C.rank).broken && M.every(e => !drill.holds(e, Game)), 'its shield wall gone');
 assert.ok(M.filter(e => e.alive()).every(e => e.state === ES.STAGGER || e.state === ES.ACTIVE || e.state === ES.RECOVER), 'its marines reel, a volley winding up dropped (a blow already loosed lands)');
-const before = heard.drillBeat.length; step(Math.ceil(D.beat * D.count / dt));
-assert.equal(heard.drillBeat.length, before, 'no count without its drummer');
+const beatsOf = () => heard.drillBeat.filter(b => b.zone === zone.id && b.rank === C.rank).length;
+const before = beatsOf(); step(Math.ceil(D.beat * D.count / dt));
+assert.equal(beatsOf(), before, 'no count without its drummer');
 
 // A marine placed loose (no rank) has no shield wall: the weak crowd foe.
 const loose = Game.enemies.find(e => e.def.drill && e.def.drill.role === 'rank' && e.rank == null);

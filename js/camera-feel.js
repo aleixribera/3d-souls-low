@@ -15,8 +15,9 @@ const cameraFeel = (() => {
   const enabled = () => settings.cameraMotion !== false;
   // An impulse that peaks near `amount` (a critically damped spring kicked at rest peaks at v0 / (w e)).
   const kick = (k, amount) => { if (enabled()) vel[k] += amount * w * Math.E; };
-  // A world direction in the camera's own frame (right, forward), flattened.
-  const local = (dx, dz) => { const l = Math.hypot(dx, dz) || 1; return [(dx * right.x + dz * right.z) / l, (dx * fwd.x + dz * fwd.z) / l]; };
+  // A world direction in the camera's own frame (right, forward), flattened. Written to `lc` (no array per call: this runs every frame).
+  const lc = { x: 0, z: 0 };
+  const local = (dx, dz) => { const l = Math.hypot(dx, dz) || 1; lc.x = (dx * right.x + dz * right.z) / l; lc.z = (dx * fwd.x + dz * fwd.z) / l; return lc; };
   const isPlayer = b => b && b === Game.player;
   const heavy = a => a && (a.feel === 'heavy' || a.charge);   // charged heavies, or attacks that opt in (jumpHeavy)
 
@@ -35,7 +36,8 @@ const cameraFeel = (() => {
     if (isPlayer(d.target) && d.rooted) kick('fov', F.hurtFov * 0.5);   // Iron Root: planted, the view stays with the body
     else if (isPlayer(d.target)) {   // knocked away from the blow
       const k = clamp((d.strike.damage || 10) / F.hurtRef, 0.3, 1.4) * (d.blocked || d.plated ? F.blockMul : 1);
-      const [lx, lz] = d.attacker ? local(d.target.x - d.attacker.x, d.target.z - d.attacker.z) : [0, -1];
+      if (d.attacker) local(d.target.x - d.attacker.x, d.target.z - d.attacker.z); else { lc.x = 0; lc.z = -1; }
+      const lx = lc.x, lz = lc.z;
       kick('x', lx * F.hurtPush * k); kick('z', lz * F.hurtPush * k);
       kick('roll', (lx >= 0 ? -1 : 1) * F.hurtRoll * k); kick('fov', F.hurtFov * k);
     } else if (isPlayer(d.attacker) && !d.blocked) {   // a heavy, a finisher or a counter landing punches in (pass 92), and any big blow
@@ -124,6 +126,7 @@ const cameraFeel = (() => {
     const k = isPlayer(d.body) ? 1 : clamp(1 - Math.hypot(p.x - d.x, p.z - d.z) / F.powerNear, 0, 1);
     if (k > 0) { kick('fov', P[0] * k); kick('y', -P[1] * k); }
   });
+  events.on('lastChance', d => { if (isPlayer(d.body)) { const P = F.powers.undying; kick('fov', P[0]); kick('y', -P[1]); } });   // (pass 458) a boss's killing blow held: the kneel's kick
   events.on('abilityPerk', d => {
     if (!isPlayer(d.body)) return;
     if (d.saved) { const P = F.powers.undying; kick('fov', P[0]); kick('y', -P[1]); return; }   // Unbroken holding a killing blow: wide, with the kneel
@@ -161,8 +164,9 @@ const cameraFeel = (() => {
     }
     // held motions: moving sideways leans the horizon, moving at all opens the view a touch
     if (p && p.alive()) {
-      const [lx, lz] = local(p.vx, p.vz), sp = Math.hypot(p.vx, p.vz), k = clamp(sp / F.moveRef, 0, 1);
-      goal.roll = -lx * k * F.strafeRoll; goal.fov = k * F.moveFov * Math.max(0, lz * 0.5 + 0.5);
+      local(p.vx, p.vz);
+      const sp = Math.hypot(p.vx, p.vz), k = clamp(sp / F.moveRef, 0, 1);
+      goal.roll = -lc.x * k * F.strafeRoll; goal.fov = k * F.moveFov * Math.max(0, lc.z * 0.5 + 0.5);
     } else goal.roll = goal.fov = 0;
     const decay = Math.exp(-w * dt);
     for (const k of keys) {   // exact critically damped solution: the same response at every display rate

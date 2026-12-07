@@ -17,6 +17,7 @@
   {"pattern": "tools/(menu-directions)\\.cjs", "name": "frames {1}", "fail": null},
   {"pattern": "tools/(kit-play)\\.cjs", "name": "play {1}", "fail": "(?m)^page errors:"},
   {"pattern": "tools/(corvel-play|fresh-play)\\.cjs", "name": "play {1}", "fail": "(?m)^\\s+FAIL: "},
+  {"pattern": "tools/foe-sense\\.cjs", "name": "foe sense", "fail": "(?m)^foe-sense: .*not clean"},
   {"pattern": "tools/island-door\\.cjs", "name": "island door", "fail": "(?m)^\\s+FAIL: "},
   {"pattern": "tools/flash-meter\\.cjs", "name": "flash meter", "fail": "(?m)NOT DONE|not reached|page error"},
   {"pattern": "tools/(several-foes)\\.cjs", "name": "play {1}", "fail": "(?m)^\\s+FAIL: "},
@@ -36,5 +37,7 @@
   {"pattern": "tools/(laptop-browsers)\\.cjs", "name": "{1}", "fail": "(?m)^\\s+failed: "},
   {"pattern": "tools/(boss-framing)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL:|^\\w*Error"},
   {"pattern": "tools/(music-check)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL |music-check: FAILED"},
-  {"pattern": "tools/music/listen\\.py", "name": "music listen", "fail": "(?m)^FAIL "}
+  {"pattern": "tools/music/listen\\.py", "name": "music listen", "fail": "(?m)^FAIL "},
+  {"pattern": "tools/(foe-spin-probe).cjs", "name": "{1}", "fail": "(?m)^SPIN"},
+  {"pattern": "tools/(move-sheet|climb-spots)\\.cjs", "name": "{1}", "fail": "(?m)^page errors:|^\\w*Error"}
 ]

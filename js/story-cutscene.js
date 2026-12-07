@@ -5,8 +5,10 @@
 // A cutscene is a level's data (`story.cutscenes`, js/levels/story-greybox.js): a few shots, each a camera moving from
 // one point to another while it looks at a third, eased, with an optional caption. The world holds while it plays (the
 // Story run stops the step), the HUD and the touch controls hide, and black bars frame it. The first viewing on this
-// device plays to its end; later ones show a skip cap and end on Enter, Space, a click or tap, or an attack, dodge or
-// jump press. Esc pauses, as anywhere (the browser gives it to pointer lock, which opens the pause menu).
+// device shows the skip cap too (pass 455, STORY.md "How it is told": every scene skippable) and ends on a deliberate skip
+// only: Enter, the interact key or button, or a click or tap on the cap, so a strike mashed as it starts never eats it;
+// later ones also end on Space or an attack, dodge or jump press. Esc pauses, as anywhere (the browser gives it to
+// pointer lock, which opens the pause menu).
 // (pass 283, Aleix's note 13: "smoothly transition the camera ... no cuts, smooth camera movement") Watched to its end, its
 // camera glides from its last shot to the play camera behind the player (CONFIG.storyRun.glide s, the bars drawing back),
 // the player already where the scene leaves them (`then`: `at`, and facing `yaw` or its `goal`, the objective, which
@@ -20,10 +22,10 @@
 // may `glideIn` (s) from where the shot before it ended instead of cutting, and carry a `title`, a name over the scene.
 const storyCutscene = (() => {
   const S = () => CONFIG.storyRun;
-  let cur = null;   // { def, shot, t, skippable, onEnd }
+  let cur = null;   // { def, shot, t, seen (watched before: any skip press ends it), onEnd }
   let seen = null;  // ids of the cutscenes watched to their end on this device
   let overlay = null;
-  const SKIPPERS = ['light', 'heavy', 'roll', 'jump'];
+  const SKIPPERS = ['light', 'heavy', 'roll', 'jump'];   // a scene seen before also ends on these; any scene on 'interact'
   const v3 = (a, b, k, out) => out.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
   const ease = k => k * k * (3 - 2 * k);
   // A glide between two camera poses: the position along the line, the view turned on the shortest arc (its look point
@@ -98,10 +100,10 @@ const storyCutscene = (() => {
     const root = document.createElement('div');
     root.id = 'storyCut';
     root.innerHTML = '<div class="bar top"></div><div class="bar bottom"></div><h2 class="title" aria-live="polite"></h2><p class="line" aria-live="polite"></p>'
-      + '<button type="button" class="skip"><span class="ui-key">Enter</span><span>Skip</span></button>';
+      + '<button type="button" class="skip" tabindex="-1"><span class="ui-key">Enter</span><span>Skip</span></button>';
     document.body.appendChild(root);
     overlay = { root, line: root.querySelector('.line'), title: root.querySelector('.title'), skip: root.querySelector('.skip'), bars: [...root.querySelectorAll('.bar')] };
-    overlay.skip.addEventListener('click', ev => { ev.preventDefault(); api.skip(); });
+    overlay.skip.addEventListener('click', ev => { ev.preventDefault(); ev.currentTarget.blur(); api.skip(); });   // never kept focused: Space on a first viewing must not click it
     return overlay;
   }
 
@@ -109,7 +111,7 @@ const storyCutscene = (() => {
   window.addEventListener('keydown', ev => {
     if (!cur || Game.mode !== 'play' || ev.defaultPrevented) return;   // pause over it keeps its keys
     if (ev.code === 'Enter' || ev.code === 'Space' || ev.code === 'KeyJ') {
-      if (!cur.skippable) return;   // a first viewing: Esc pauses as anywhere
+      if (ev.code !== 'Enter' && !cur.seen) return;   // a first viewing ends on Enter alone (a strike or a jump plays on)
       ev.preventDefault(); ev.stopImmediatePropagation();
       if (!ev.repeat) api.skip();
     }
@@ -172,7 +174,8 @@ const storyCutscene = (() => {
 
   const api = {
     get active() { return !!cur; },
-    get skippable() { return !!cur && cur.skippable; },
+    get skippable() { return !!cur; },   // (pass 455) every scene, its first viewing too (on a deliberate skip)
+    get seenBefore() { return !!cur && cur.seen; },
     get id() { return cur ? cur.def.id : null; },
     get def() { return cur ? cur.def : null; },
     get shot() { return cur ? cur.shot : -1; },   // the shot playing and its time in s (js/story-run.js moves a cast by them)
@@ -183,7 +186,7 @@ const storyCutscene = (() => {
     play(def, { onEnd, glide = true } = {}) {
       if (cur) finish(true);
       def = placed(def);
-      cur = { def, shot: 0, t: 0, skippable: readSeen().has(def.id), onEnd, glide: glide ? 0 : -1, from: null, to: null, lead: null };
+      cur = { def, shot: 0, t: 0, age: 0, seen: readSeen().has(def.id), onEnd, glide: glide ? 0 : -1, from: null, to: null, lead: null };
       const c = Game.cam, P = Game.player;
       if (P && P.alive()) {   // the glide in starts at the play camera; one left elsewhere (a level just loaded) is put behind the player first
         if (Math.hypot(c.look.x - P.x, c.look.z - P.z) > 12) { c.yaw = P.yaw; Game.updateCamera(0, true); }
@@ -191,11 +194,11 @@ const storyCutscene = (() => {
       }
       input.clear();   // a press made before it never skips it
       const o = build();
-      o.skip.classList.toggle('on', cur.skippable);
+      o.skip.classList.add('on');
       show(true);
       this.pose(0);
       Game.cam.prevPos.copy(Game.cam.pos); Game.cam.prevLook.copy(Game.cam.look);
-      events.emit('cutsceneStart', { id: def.id, skippable: cur.skippable });
+      events.emit('cutsceneStart', { id: def.id, seen: cur.seen });
       return true;
     },
     // The camera for the current shot at its `t`, and its caption.
@@ -221,7 +224,8 @@ const storyCutscene = (() => {
       if (!cur) return false;
       const c = Game.cam;
       c.prevPos.copy(c.pos); c.prevLook.copy(c.look);
-      if (cur.skippable) for (const a of SKIPPERS) if (input.peek(a)) { this.skip(); return false; }
+      cur.age += dt;   // a first viewing takes interact as a skip only after a beat: the F that lit a lantern, tapped twice, never eats its scene
+      if ((input.peek('interact') && (cur.seen || cur.age > S().skipBeat)) || (cur.seen && SKIPPERS.some(a => input.peek(a)))) { this.skip(); return false; }
       if (cur.from) {   // the glide back: from the last shot's camera to the play camera's, eased
         cur.glide += dt;
         const k = ease(clamp(cur.glide / S().glide, 0, 1));
@@ -257,7 +261,7 @@ const storyCutscene = (() => {
       this.pose(dt);
       return true;
     },
-    skip() { if (cur && cur.skippable) { finish(true); return true; } return false; },
+    skip() { if (cur) { finish(true); return true; } return false; },
     // Ends it at once, watched or not (leaving the level, a test).
     stop() { if (cur) { const c = cur; cur = null; show(false); events.emit('cutsceneEnd', { id: c.def.id, skipped: true, stopped: true }); if (c.onEnd) c.onEnd(true); } },
     // The whole cutscene's length in s, its glide back to play included (`glide: false`: without).

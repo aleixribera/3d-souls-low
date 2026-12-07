@@ -60,10 +60,12 @@ const drill = (() => {
     R.order = M.slice().sort((a, b) => ((a.x - R.ax) * px + (a.z - R.az) * pz) - ((b.x - R.ax) * px + (b.z - R.az) * pz));
     R.order.forEach((e, i) => { e.drillSlot = (i - (R.order.length - 1) / 2) * D.gap; });
   }
-  // A marine's place: `slot` m across the line, and its ends `curl` m ahead a metre out, so the line wraps round him
-  // and every marine in it is in reach on the call.
+  // A marine's place: `slot` m across the line, and its ends `curl` m ahead a metre out, so the line bends round him
+  // and every marine in it is in reach on the call. The bend stops short of wrapping: its ends never come nearer him than
+  // `WRAP` of the hold (pass 486: uncapped, the ends stood 2.8 m off him at a 4.5 m hold and the line closed round him).
+  const WRAP = 0.75;
   function place(R, e, D) {
-    const px = Math.cos(R.facing), pz = -Math.sin(R.facing), ahead = Math.abs(e.drillSlot) * (D.curl || 0);
+    const px = Math.cos(R.facing), pz = -Math.sin(R.facing), ahead = Math.min(Math.abs(e.drillSlot) * (D.curl || 0), D.hold * (1 - WRAP));
     return [R.ax + px * e.drillSlot + Math.sin(R.facing) * ahead, R.az + pz * e.drillSlot + Math.cos(R.facing) * ahead];
   }
   function breakIt(z, R, M) {
@@ -162,6 +164,11 @@ const drill = (() => {
       if (e.rank == null) return false;   // a marine placed loose has no line to hold: he fights as the weak crowd foe he is
       const R = R_of(game, e);
       return !!R && !R.broken;
+    },
+    // The place `e` walks to in its line now ([x, z]), or null when its rank is not in line: for a view or a test.
+    placeOf(game, e) {
+      const R = R_of(game, e), D = R && zoneOf(game, e).drill;
+      return R && R.on && !R.broken && e.drillSlot !== undefined ? place(R, e, D) : null;
     },
     // The rank's state for a view or a test: { on, broken, beat, of, facing, ax, az }.
     rankState(game, zoneId, name) {

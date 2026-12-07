@@ -113,7 +113,8 @@ const GUSTSTRAIT = (() => {
   const spot = (id, o = {}) => { const P = PL[id], i = ORDER.indexOf(id), inW = i > 0 ? WALKS[ORDER[i - 1]] : null;
     return { id, at: P.c, y: P.y, r: 12, from: inW ? inW.to : [P.c[0] - 14, P.c[1] - 6], trigger: P.outline, way: way(WALKS[id], 14), ...o }; };
   // a lantern `back` m before the way on and `side` m to its left, off the line the player walks (pass 432's camera walk: one on it hid him)
-  const lanternOut = (id, back = 4, side = 4) => { const W = WALKS[id]; return { x: r3(W.from[0] - W.dir[0] * back - W.dir[1] * side), z: r3(W.from[1] - W.dir[1] * back + W.dir[0] * side), yaw: r3(Math.atan2(W.dir[0], W.dir[1])) }; };
+  // but beside it, so the walk passes it (pass 457, note 6: at 4 m aside the walk to the vane went by it unlit)
+  const lanternOut = (id, back = 4, side = 2) => { const W = WALKS[id]; return { x: r3(W.from[0] - W.dir[0] * back - W.dir[1] * side), z: r3(W.from[1] - W.dir[1] * back + W.dir[0] * side), yaw: r3(Math.atan2(W.dir[0], W.dir[1])) }; };
   const SPOTS = [
     spot('quay', { at: [8, 3] }),
     spot('tollgate'), spot('mill-1'), spot('lock-1', { r: 10 }), spot('weigh'),
@@ -214,6 +215,7 @@ const GUSTSTRAIT = (() => {
       far: 900,
       land, decks, pieces,
       pieceColors: { iron: 0x16161a, paint: 0xf2f0ea, tar: 0x2a2018, timber: 0x5a3e28, navy: 0x1e3a70, navy2: 0x142850, dark: 0x1a2028, red: 0xc8281c },
+      fires: [[-440, 300, 18, 8]],
       islands: [[-200, 220, 60, 50, 26, 0.6], [260, -200, 80, 40, 30, 0.6], [620, 200, 70, 60, 34, 0.65], [200, 380, 90, 50, 30, 0.7], [-160, -180, 60, 40, 30, 0.5]],
       clouds: [[-60, 110, 160, 190, 0], [160, 120, 260, 200, 1], [360, 100, -80, 170, 2], [500, 110, 200, 180, 3], [100, 130, -160, 200, 4]],
       colors: { wall: 0x8e4a38, weed: 0x3a5a4a, coping: 0xeae6dc, rock: 0x6a6a64, rock2: 0x5a5a56, rock3: 0x7a7a72, grass: 0x6a8a58,
@@ -232,10 +234,9 @@ const GUSTSTRAIT = (() => {
       tries: [4, 7],   // tier 3, as Frostgate (STORY.md tiers; PLAN S5: boss tries rise tier by tier)
       doors: [{ id: 'gs-door', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], [G.c[0], G.c[1]])), to: 'aurel', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1, DOOR[1] + 1] }],   // (pass 433) on to Aurel, the tier's last, which sails to the Wreck Throne
       cutscenes: [
-        // The opening: from your shoulder out over the strait, the mills turning, the great lock far off.
+        // The opening: from your shoulder out over the strait, the mills turning, the great lock far off. (pass 455: one shot, STORY.md "How it is told")
         { id: 'gs-opening', at: 'start', then: { goal: [WALKS.quay.from[0], 3.6, WALKS.quay.from[1]] }, shots: [
           { time: 2.8, from: [-18, 6, -12], to: [-16, 6.6, -9], look: [40, 6, 10], lookTo: [120, 10, 10], line: 'Gust Strait. Everything here pays a toll.' },
-          { time: 2.4, from: [-16, 6.6, -9], to: [-14, 7, -7], look: [300, 14, 60], lookTo: [404, 12, 188] },
         ] },
         // His entrance: onto the great lock's south end, him on the gate, his lantern lit.
         { id: 'gs-ostrey', trigger: [GATE_IN[0] - 6, GATE_IN[0] + 6, GATE_IN[1] - 2, GATE_IN[1] + 6], then: { goal: [OSTREY[0], G.y + 3, OSTREY[2]] }, shots: [
@@ -252,3 +253,39 @@ const GUSTSTRAIT = (() => {
   };
 })();
 STORY_LEVELS.push(GUSTSTRAIT);
+// (pass 502, R5) Old Ostrey's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js):
+// the sea wharf's deck and rails on ARENA's own bounds, under Gust Strait's pale sky. No `story`. Every box and prop sits
+// outside the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const GUSTSTRAIT_BACKDROP = (() => {
+  const C = GUSTSTRAIT.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(-13.5, 15.6, 21, 2.8, C.coping); block(13.5, 15.6, 21, 2.8, C.coping);        // the stone toll quays either side of the jetty
+  block(0, -15.6, 48, 2.8, C.coping); block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  block(0, -22, 52, 10, C.wall);                                                      // the town's ground behind the quays
+  // the canal's lock: two gate leaves in their walls, a gap between, on the east side of the ring
+  block(25.5, -8, 3.2, 9, C.coping, 3.6, TOP); block(25.5, 8, 3.2, 9, C.coping, 3.6, TOP);
+  B.push([24.2, TOP, -6.4, 1.0, 5.2, 0.4, C.plank2]); B.push([24.2, TOP, 6.4, 1.0, 5.2, 0.4, C.plank2]);   // the gate leaves
+  B.push([24.2, TOP, 0, 0.5, 2.6, 0.5, C.post]);                                       // the lock's bollard between them
+  // the windmill on the west, its tower and cross-sails
+  block(-27.5, -18, 5, 5, C.rock3, 12, TOP); B.push([-27.5, 12, -18, 3.4, 2.4, 3.4, C.dark]);   // tower and cap
+  B.push([-27.5, 12.2, -18, 0.5, 9, 0.4, C.beam]); B.push([-27.5, 12.2, -18, 9, 0.5, 0.4, C.beam]);   // the sails' cross
+  B.push([-27.5, 12.2, -15.4, 1.0, 1.0, 0.8, C.post]);                                 // the hub
+  // a toll house by the quay with a lit lamp, and the barrier pole
+  block(-12.5, 17.5, 4.6, 3.6, C.plank, 3.8, TOP); B.push([-12.5, 4.6, 17.5, 4.8, 0.5, 4, C.dark]);   // the roof
+  B.push([-12.5, 3.2, 16.0, 0.4, 0.4, 0.4, C.fireGlow, true]);                          // the toll lamp
+  B.push([-19.6, 1.4, 14.6, 0.2, 2.8, 0.2, C.post]);                                    // the toll pole
+  P.push({ kind: 'cart', x: 19.6, z: -15.5, yaw: 0.2 }, { kind: 'crates', x: -20.6, z: -5.5, yaw: 0.6 },
+    { kind: 'barrels', x: 21.4, z: 9.5, yaw: 0 }, { kind: 'stall', x: -6.5, z: 16.5, yaw: Math.PI });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const GUSTSTRAIT_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'guststrait-boss-arena', name: 'Gust Strait, the toll quay',
+    description: 'Old Ostrey\'s island: the sea wharf\'s deck and rails, with the canal lock, windmill and toll quays about it.',
+    help: 'The sea wharf\'s deck and rails, with Gust Strait\'s lock gates, windmill and toll quays about it, under a pale sky.',
+    atmosphere: GUSTSTRAIT.atmosphere, bonfires: [], dispersed: [], backdrop: GUSTSTRAIT_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(GUSTSTRAIT_BOSS_ARENA);
+}

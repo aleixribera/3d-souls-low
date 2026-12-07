@@ -54,8 +54,6 @@ const PIER_END = [103, -44, 3, -Math.PI / 2];
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); storyRun.begin('corvel'); storyCutscene.stop(); });
     await page.waitForFunction(() => Game.level && Game.level.id === 'corvel' && Game.loading <= 0, null, { timeout: 90000 });
-    // the fights' intros counted as played: none takes the camera from a view (his entrance and the sail still play)
-    await page.evaluate(() => { for (const c of Game.level.story.cutscenes) if (/^cv-intro-/.test(c.id)) storyRun.run.played.add(c.id); storyCutscene.stop(); });
     return { page, ctx };
   }
   const fps = page => page.evaluate(() => new Promise(res => { const f = []; let last = performance.now();

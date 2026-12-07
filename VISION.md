@@ -44,7 +44,9 @@ side by side, and each should feel like the main event.
   weapons and world ("Make all combat and movement feel more like Batman ... don't stop until the movement and combat
   are the same"); the Souls part that stays is the bosses' challenge, each attack with its own tell. Any rule that
   stands in the way of that feel may go ("Take all the freedom you want, skip preestablished rules, to achieve similar
-  combat and feel to Shadow of War", 2026-12-05 night). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
+  combat and feel to Shadow of War", 2026-12-05 night; reinforced 2026-12-06: "I want you to do another full combat and
+  camera pass, getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops.
+  Remember, some established systems might be wrong, and reworking them is fine."). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
   scale with the world, his hat modest (Aleix, on his first play: "the character is too big
   compared to everything else, the pirate hat is too big and obnoxious"), and he carries no shield (Aleix,
   2026-12-05: "Remove the shield from the player, refine its animations"). Every boss gets a new look made for this world (a
@@ -73,8 +75,13 @@ side by side, and each should feel like the main event.
   - The same player combat as Boss Rush.
   - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
-  - The player picks the next island at their ship, docked at the end of the level just finished: the helm, a chart
-    of the islands in reach, a short sailing scene. No menus, no sailing gameplay.
+  - **Linear Story, straight into the next level** (Aleix, 2026-12-06, replacing the old helm/island-choice chart:
+    "I don't really like the end of the level after beating a boss, there should always be a straight up cinematic and
+    to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story, and we
+    need more future island foreshadowing inside the other levels, and more enemy variety between islands."): when a
+    boss falls, start lazily preloading the next level immediately while a short victory/transition cinematic plays
+    straight into the next island — no helm chart, no island picker, no post-boss walk-back. Earlier levels plant clear
+    foreshadowing of future islands and bosses, and enemy rosters vary strongly from island to island.
   - Levels are simple, arcade and built for combat. Most fights are out in the open, under the sky (Aleix,
     2026-12-03: "I don't want all fights to be closed spaces, in fact, I think most of them should be out in the
     open"): a square, a quay, a beach, a deck, the rooftops, each shaped by what stands in it to make the fight fun,
@@ -114,8 +121,11 @@ side by side, and each should feel like the main event.
     whole, not just our recipe that works for bosses (same goes for bosses, not just big tanky bosses with just
     their attacks, innovate, think outside the box, try cool shit out, take inspiration from hundreds of games").
     Every level has a miniboss, some two ("I really like the idea of the miniboss in each level. Future levels can
-    even have 2! Really go wild with the enemies"). Each foe stands where it makes sense and never hides another in
-    a scene shot. A foe holds its ground with attacks, danger, blocks and parries, never by stepping just out of reach
+    even have 2! Really go wild with the enemies"). A miniboss's health bar always appears at the top of the screen,
+    same as a boss, even when other enemies are around (Aleix, 2026-12-06: "Miniboss health bar should always appear on
+    top, same as boss, even when other enemies are around"). Each foe stands where it makes sense and never hides another in
+    a scene shot, and enemies are always visible from very far away (Aleix, 2026-12-06: "Increase enemy draw distance,
+    enemies should always be visible from very far away"). A foe holds its ground with attacks, danger, blocks and parries, never by stepping just out of reach
     (Aleix, 2026-12-05: "they should push you back through attacks, danger, them parrying, blocking, not by moving
     centimeters out").
   - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
@@ -129,15 +139,29 @@ side by side, and each should feel like the main event.
     the boss rush, instead, use the 0,x damage multipliers"). Nothing hurts the player unseen (on the fire: "right
     now I only noticed because I looked at my health bar").
   - Checkpoints are lanterns the player sees and lights, and nothing heals by magic (Aleix, 2026-12-05: "health
-    magically restores to full and heals aswell. Let's make it no magic"). One always right before the boss ("On
-    checkpoint before the boss always"); the rest where a death would cost too much walking, usually one mid-level,
-    more on a big island (Aleix, 2026-12-05 vetting: as many as needed). Each on the path, seen from afar, hard to
-    skip; the first one gets a short scene and an in-game lesson. A lantern is the only
-    full refill. No manual heals: health comes back by fighting ("a heal-by-fighting system would be good, not just
-    waiting, breaking the flow"), though a boss fight needs a real way back ("Bosses are too hard compared to
-    everything else, I cannot keep up with only the passive heal, solve that", 2026-12-05 night): rally (lost health won back by hitting back), takedowns, a boss's stun opening.
+    magically restores to full and heals aswell. Let's make it no magic"). Lanterns are never F-interactable: once
+    the player beats that zone's enemies and naturally goes to the lantern, a short animation and cutscene light it
+    automatically (Aleix, 2026-12-06: "Make the lanterns not interactible with f, but an amination and cutscene
+    auto-happens when the player beats that zones's enemies and he would naturally go to the lantern."), with the kneel
+    happening during the cutscene itself so the player moves freely as soon as the cutscene ends (Aleix, 2026-12-06:
+    "For the lamp animation, it is too long counting the kneel, the character should kneel while the cutscene is
+    playing, and when it ends, the player moves freely again."). One always
+    right before the boss ("On checkpoint before the boss always"); the rest where a death would cost too much
+    walking, usually one mid-level, more on a big island (Aleix, 2026-12-05 vetting: as many as needed). Each on the
+    path, seen from afar, hard to skip; the first one gets a short scene and an in-game lesson. A lantern refills
+    health at a checkpoint. No manual flasks: in combat, health comes back by fighting ("a heal-by-fighting system
+    would be good, not just waiting, breaking the flow"), with rally, takedowns, and boss stun openings keeping boss
+    fights fair ("Bosses are too hard compared to everything else, I cannot keep up with only the passive heal, solve
+    that", 2026-12-05 night); natural health regeneration drips health back very slowly even while enemies are targeting
+    you, pausing only when you attack or take damage and resuming after a quiet spell without engaging (Aleix,
+    2026-12-06: "We should make the auto-heal work even when on combat, but paused when attacking or taking damage, and
+    it resumes after 6 seconds of not combat, but an enemy engaged should not matter. The heal should be much slower
+    always, and we get this feeling of health dripping up even when enemies are targeting us as long as we don't
+    engage.").
     Design: `docs/combat-freeflow.md`.
-  - Each level ends with a result: time, damage taken, a rank from S to D.
+  - No end-of-level result/rank scorecard: beating a level's boss goes straight into the transition cinematic and next
+    island (Aleix, 2026-12-07, replacing the old S-to-D rank card: "Remove the end level \"S\" or \"B\" score card,
+    straight to the cinematic and next island").
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
     four, unlocked by playing the Story, apart from Boss Rush's run abilities. No levelling, no stat sheet.
   - Built for one player; friends can join from Story's own menu (simple, not bloated) as the player's crew, and
@@ -184,8 +208,10 @@ side by side, and each should feel like the main event.
   that might catch someone ("both batman and shadow of war move the charcter with the attack animation to impact the
   enemy, even if it isn't right in front of the player"). "Don't change the combat between different enemy types, one single combat
   system, and the bosses also follow it, but they get adjusted." One colour language, taught: blue is countered (L),
-  red is dodged or jumped; crowd foes show it over the head, bosses only on their weapon glow ("keep the bosses weapon
-  glows as the only signals"). The counter works as long as the sign shows, and at once, even mid-strike ("pressing
+  red is dodged or jumped; EVERY blue (counterable) and EVERY red (unblockable/dodge) attack in the game — crowd foes,
+  minibosses, AND every boss's blue and red attacks — shows the overhead indicator (Aleix, 2026-12-06, replacing the
+  old boss-glow-only rule: "Also, all blue attacks in the game should have the indicator, also the boss' blue attacks,
+  all of them." + "Also the same for red attacks"). The counter works as long as the sign shows, and at once, even mid-strike ("pressing
   the counter automatically counters, no delay"). The mechanics are few and normal: a newcomer understands each
   ("I don't really understand all combat mechanics, revise them and make them more normal"). The tutorial teaches all of it on the tutorial island already built ("re-do the whole
   tutorial ... don't remake that").
@@ -257,6 +283,18 @@ side by side, and each should feel like the main event.
   "Always show the FPS counter by default").
   The menus are fresh and bright and show what the game is about, drawn live from the game's own models, so a new
   model shows there with no work on the menu (Aleix, 2026-12-03).
+- **Personalized music for every level and every boss — ONLY 1 song per level** (Aleix, 2026-12-06: "1 ndividual
+  epic/suspense/calm song for each level, then one more epic and with more rhythm boss music for each boss.
+  Personalized, so 1 music per level, and 1 music per boss." + "Inside a level the music changed 4 times, this can't
+  be. ONLY 1 SONG PER LEVEL. The boss has ITS OWN SONG. Maybe for the miniboss you can try with a more
+  exciting/suspenseful rhythm, but keep it similar to the level's song, check all levels."): every built Story level
+  plays its ONE bespoke level track continuously across the whole level (exploration and normal fights — never swapping
+  tracks mid-level for zones or combat!), switching only to the boss's own bespoke, more epic, higher-rhythm boss track
+  for the boss fight (optional subtle rhythm/intensity lift for minibosses that stays clearly the same level song,
+  never a different song), lanterns/lamps never touch or reset the music (only a lamp sound effect; Aleix, 2026-12-07:
+  "Error, the music is resetting on lamps? Lamps shouldn't affect music, nothing, music keeps playing normally, lamps
+  can have a sound effect."), and all music transitions crossfade smoothly with zero abrupt cuts (Aleix, 2026-12-07:
+  "Also make all music transitions way smoother.").
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset, locked on the Fedora laptop, with no
   stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). One preset, Normal, for everyone (Aleix, 2026-12-05: "Make normal the only quality
   preset available, and it should run at a locked 60 fps on the laptop"); Ultra and the preset menu go. Models may be as detailed as they need to be within that. No preset ever renders below 100% render

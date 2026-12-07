@@ -260,7 +260,9 @@
   /* Loading screen (Game.loading): the level's name and a tip, the controller note with a small pad icon at the foot. */
   #loading { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: var(--ui-well, #06080a); opacity: 0; pointer-events: none; transition: opacity var(--load-fade, 0.6s); }
-  #loading.show { opacity: 1; transition: none; }
+  /* (pass 451) Not quite opaque: a fully opaque screen hides the game's canvas from the compositor, which then showed the
+     level's first frames all at once as it lifted (a 100-465 ms frame on the laptop); at 0.999 nothing shows through. */
+  #loading.show { opacity: 0.999; transition: none; }
   /* The card is in the one type system (js/ui-theme.js, PLAN R4): the name in the display face at the title size, the line
      under it in the text face, flat on the well. */
   #loadName { font: 400 clamp(28px, 4vw, var(--ui-size-title, 40px))/1.1 var(--ui-display, Georgia, serif); letter-spacing: .01em; color: var(--ui-ink, #ece5d3);
@@ -312,8 +314,12 @@
     color: #e1ddd2; font: 14px/1.5 Georgia, 'Times New Roman', serif; text-shadow: 0 1px 3px #000c; }
   .hud-tip::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: #c7ad7566; }
   .hud-tip[hidden] { display: none; }
-  #controlsTipsRows { display: grid; gap: 6px; }
-  #controlsTipsRows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 26px; }
+  /* Pass 494: the controls legend is compact and tucked under the top-left bars, so it stays above the left-middle lane
+     where a flanking foe stands (the judge's SoW gap). The group count sits under the boss bar, out of that lane. */
+  #controlsTips { margin-top: 10px; padding: 8px 14px 9px; min-width: 0; background: #0a0807b8; }
+  #controlsTipsRows { display: grid; gap: 2px; }
+  #controlsTipsRows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 22px; }
+  #aTC #groupTip { margin-top: 6px; padding: 6px 14px 7px; min-width: 0; }
   #controlsTipsRows > div > span:last-child { color: #f1e4c8; font: 12px/1.5 Arial, sans-serif; }
 
   /* Meters: a near-black plate in a gilt hairline, bevelled (light edge on top, dark edge below, a shadow cut
@@ -857,7 +863,7 @@ const GAME_FILES = [
   'baked/wanderer.js',
   'baked/hollow.js',
   'baked/knight.js',
-  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/guststrait-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/starspire-foes.js', 'baked/confettikey-foes.js', 'baked/emberisle-foes.js', 'baked/brassdeep-foes.js', 'baked/brassdeep-places.js', 'baked/stormhold-foes.js', 'baked/bellbrawl-foes.js', 'baked/bellbrawl-places.js', 'baked/stormhold-places.js', 'baked/starspire-places.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/guststrait-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
+  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/guststrait-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/starspire-foes.js', 'baked/confettikey-foes.js', 'baked/emberisle-foes.js', 'baked/brassdeep-foes.js', 'baked/brassdeep-places.js', 'baked/frostgate-places.js', 'baked/wreckthrone-places.js', 'baked/stormhold-foes.js', 'baked/bellbrawl-foes.js', 'baked/bellbrawl-places.js', 'baked/stormhold-places.js', 'baked/starspire-places.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/guststrait-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
   'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/aurel-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
   'baked/straw-dummy.js',   // the Gull Rock yard's straw dummies (js/levels/gull-rock.js)
   'baked/hound.js',   // the Grave Hound summon's own model (js/summon-beasts.js)
@@ -1027,7 +1033,7 @@ const GAME_FILES = [
   'device-report.js', // a phone's frame rate, preset, errors and insets to the home server (server/devices.cjs)
   'boot.js',
 ];
-const LOAD_STAMP = '7.309.0';   // bump for each release; stable within a release so browsers can cache scripts
+const LOAD_STAMP = '7.326.0';   // bump for each release; stable within a release so browsers can cache scripts
 const scriptUrl = (file, dir = 'js/') => dir + file + '?v=' + LOAD_STAMP;
 if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // else the loader first adds the trailing slash
   for (const file of GAME_FILES) if (file !== 'replay.js') {
@@ -1061,9 +1067,6 @@ if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // 
       <aside id="controlsTips" class="hud-tip" aria-label="Basic controls" hidden>
         <div id="controlsTipsRows"></div>
       </aside>
-      <aside id="groupTip" class="hud-tip" aria-label="Boss group reminder" hidden>
-        <div id="groupTipCount"></div><div id="groupTipText"></div>
-      </aside>
       <div id="lesson" role="status" aria-live="polite" aria-hidden="true"><div class="lesson-title"><span id="lessonTitle"></span></div>
         <div id="lessonKeys"></div><div id="lessonText"></div><div id="lessonHint"></div><div class="lesson-seal" aria-hidden="true">✓</div></div>
     </div>
@@ -1075,6 +1078,9 @@ if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // 
           <div id="eDmg"></div>
         </div>
       </div>
+      <aside id="groupTip" class="hud-tip" aria-label="Boss group reminder" hidden>
+        <div id="groupTipCount"></div><div id="groupTipText"></div>
+      </aside>
       <div id="rushClock" hidden><span id="rushFight"></span><span id="rushCrown" hidden>Crowned</span><span id="rushTime"></span></div>
       <div id="rushMods" hidden></div>
     </div>

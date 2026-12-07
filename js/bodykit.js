@@ -91,6 +91,8 @@ function rigidSkinning(mat) {
   const baseKey = key(); mat.customProgramCacheKey = () => baseKey + '|rigidSkin';
   return mat;
 }
+// Pose bones Rig.reset leaves alone (or resets only in part, the knees' bend): a model's rest sets them (pass 456)
+const RESET_TOO = ['chest', 'elbowL', 'elbowR', 'kneeL', 'kneeR'];
 // Model detail (the Ultra preset): while a model is built, every round primitive takes `k` times its segments, so limbs,
 // rims, horns and tubes come out smooth. KIT.setDetail picks k; each detail level has its own cache (bodies spawned
 // after a change use it). Also used by parts defined in data, which build inside modelParts.
@@ -1931,6 +1933,11 @@ const KIT = (() => {
     if (M.weaponRest != null) rig.weaponRest = M.weaponRest;   // (pass 42, opt-in) the same for a weapon baked into the figure
     if (M.weapon && M.weapon.rest != null) rig.weaponRest = M.weapon.rest;   // (v7.43.0, opt-in) the angle a resting weapon hangs at
     rig.rest = Object.entries(M.posture || {}).map(([b, r]) => [rig.bones[b], r]);
+    // (pass 456, Aleix: "weird spin instead of normal animations", Mosshorn's mushroom and crab, Hook Rock's foes) Rig.reset
+    // sets the old rig's bones; a model's chest and elbows were set only through its posture, so a figure whose posture
+    // left one out kept every frame's key poses, turn lag and walk twist added on top of the last: the chest wound up
+    // turn after turn and the whole body tumbled. Every pose bone starts each frame from its rest, named or not.
+    for (const b of RESET_TOO) if (rig.bones[b] && !(b in (M.posture || {}))) rig.rest.push([rig.bones[b], [0, 0, 0]]);
     rig.armLRest = M.holdArmL ? M.posture.armL[0] : null;   // (pass 243, opt-in) a raised left arm the walk keeps (Rig.walk)
     rig.foreRest = M.gait === 'four' ? [M.posture.armL[0], M.posture.armR[0]] : null;   // (pass 257, opt-in) forelegs the walk swings about their stance
     if (M.grip) { rig.grip = { y: -0.045, gap: 0.2, fist: 0.06, ...M.grip }; rig.gripWrist = rig.weapon.position.clone(); rig.haftNow = [...M.grip.rest]; rig.gripW = M.grip.held ? 1 : 0; rig.gripZ = 0; rig.haftW = 1; }   // (pass 53, opt-in) a two-handed haft: Rig.holdHaft

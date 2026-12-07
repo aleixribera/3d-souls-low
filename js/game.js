@@ -125,6 +125,7 @@ const Game = {
       // The player's see-through twins (js/player-xray.js) are made now, not at the first drawn frame, so warm-up compiles
       // their shader: it compiled the first time a wall covered the player (pass 301, a 117-150 ms frame on the laptop).
       if (typeof playerXray !== 'undefined') playerXray.sync(this);
+      this.settleSleep();
       visuals.warmUp(this.cam);   // include enemies: prepare their shadows and materials behind the loading screen
     } finally { for (const b of retired) b.rig.dispose(); }
   },
@@ -157,9 +158,10 @@ const Game = {
     const z = this.zones.find(q => q.id === b.litBy);
     return !!z && z.gate.open;
   },
+  // A lantern is never rested at or prompted for: it lights by itself (pass 458, passLantern).
   nearBonfire() {
     const p = this.player;
-    return world.bonfires.find(b => this.bonfireLit(b) && Math.hypot(b.x - p.x, b.z - p.z) < CONFIG.rest.range
+    return world.bonfires.find(b => !b.lantern && this.bonfireLit(b) && Math.hypot(b.x - p.x, b.z - p.z) < CONFIG.rest.range
       && Math.abs(world.floorY(b.x, b.z, b.y) - p.y) < CONFIG.height.reach) || null;
   },
   // The bonfire the player could rest at right now, or null (none near, or an enemy is closing in).
@@ -175,7 +177,6 @@ const Game = {
   tryRest() {
     const p = this.player, b = this.canRest();
     if (!b || !p.isFree()) return;
-    if (b.lantern) { this.restAtLantern(p, b); return; }
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) return;   // online is Boss Rush: no bonfires
     p.hp = p.maxHp; p.vx = p.vz = 0;
     p.setState(PS.REST);
@@ -189,20 +190,45 @@ const Game = {
     hud.showRested();
     events.emit('rest', { bonfire: b });
   },
-  // A lantern (pass 409, CONFIG.lantern): lit or rested at, health full and it is where a death brings the player back;
-  // the kills so far stay down. Nothing comes back to life (no respawn as a bonfire's): its zone's fight is just won. The
-  // Story frame keeps the checkpoint and the save (js/story-run.js, the 'rest' event); online the server keeps the
-  // party's (js/lobby-sim.js), and this only heals this body.
+  // A lantern (pass 409, CONFIG.lantern): lit, health full, and it is where a death brings the player back; the kills so
+  // far stay down. Nothing comes back to life (no respawn as a bonfire's): its zone's fight is just won. The Story frame
+  // keeps the checkpoint and the save (js/story-run.js, the 'rest' event, which plays its scene once); online the server
+  // keeps the party's (js/lobby-sim.js), and this only heals this body.
+  // (pass 458, Aleix 2026-12-06: "Make the lanterns not interactible with f ... an animation and cutscene auto-happens when
+  // the player beats that zone's enemies and he would naturally go to the lantern") A lantern is never lit by F: it lights
+  // by itself once its zone is clear (lanternClear) and the player walks up to it (within CONFIG.lantern.pass m, on its
+  // floor, with no foe on him). Alone only (online keeps its own).
+  passLantern() {
+    const p = this.player;
+    if (this.kind !== 'level' || !p.alive() || !p.isFree() || (typeof multiplayer !== 'undefined' && multiplayer.active())) return;
+    const R = CONFIG.lantern.pass;
+    for (const b of world.bonfires) {
+      if (!b.lantern || b.lit || Math.hypot(b.x - p.x, b.z - p.z) > R || Math.abs(world.floorY(b.x, b.z, b.y) - p.y) >= CONFIG.height.reach) continue;
+      if (!this.lanternClear(b)) return;
+      if (this.enemies.some(e => !e.training && e.alive() && e.awake() && !e.in('unaware') && Math.hypot(e.x - p.x, e.z - p.z) < CONFIG.rest.blockRange && !gateBetween(e, p))) return;
+      this.restAtLantern(p, b);
+      return;
+    }
+  },
+  // Its zone is won: the gate open, or no foe of the zone alive. A zone with no foes at all is clear from the start.
+  lanternClear(b) {
+    const z = this.zones.find(q => q.id === b.id);
+    if (!z || !z.members.length || z.gate.open) return true;
+    return z.spawned && !z.actors.some(a => a.alive());
+  },
   restAtLantern(p, b) {
-    const first = !b.lit;
-    p.refill(); p.vx = p.vz = 0; p.setState(PS.REST);
+    p.refill();
     b.lit = true;
+    // (pass 458, review) the player stops, turns to the lamp and holds the rest pose while its flare and scene play
+    p.vx = p.vz = p.kx = p.kz = 0;
+    p.yaw = Math.atan2(b.x - p.x, b.z - p.z);
+    p.setState(PS.REST);
     if (!(typeof multiplayer !== 'undefined' && multiplayer.active())) {
       this.spawn = { ...b.spawn };
       for (const e of this.enemies) if (!e.alive() && e.key && !e.bandMark) this.cleared.add(e.key);   // (pass 440) a band place is never beaten: who fills it is its mark's (js/parade.js)
     }
-    hud.showRested(first ? 'LANTERN LIT' : 'RESTED');
-    events.emit('rest', { bonfire: b, lantern: b, first });
+    hud.showRested('LANTERN LIT');
+    events.emit('rest', { bonfire: b, lantern: b, first: true });
   },
   // Rest or death: every enemy returns at full HP except those killed before the last rest (`cleared`: confirmed at a
   // bonfire) and beaten bosses (a boss stays beaten; v5.1). A won zone's gate stays open, but its other fighters killed
@@ -219,6 +245,7 @@ const Game = {
     if (typeof groundHeat !== 'undefined') groundHeat.reset();   // (pass 437) the ground cool again
     for (const z of this.zones) { const kept = z.actors.filter(a => keep.has(a)); z.actors = []; this.spawnZone(z, kept); }
     arenaKit.reset(world);   // the arena kit's shifts start over with the fight (js/arena-kit.js)
+    this.settleSleep();
   },
   // Zone enemies stand at their posts from the start (visible down the hall), and wait there until they notice the player.
   // kept: beaten bosses of the zone that stay as they are (respawnEnemies).
@@ -262,11 +289,20 @@ const Game = {
   // Culled levels: an unaware enemy far from the player sleeps (no update, not drawn) until the player comes
   // near or an alert wakes it. Enemies that are fighting, reeling or dying always run.
   sleeps(e) {
-    if (e.offstage) { e.asleep = false; return true; }   // a cutscene's cast waiting for its entrance (js/story-run.js): seen, never acting
+    if (e.offstage) { e.asleep = false; e.sleepPosed = false; return true; }   // a cutscene's cast waiting for its entrance (js/story-run.js): seen, never acting
     const p = this.player, range = Math.max(CONFIG.cull.enemyRange, e.notice + CONFIG.cull.noticeMargin);
     e.asleep = this.kind === 'level' && !!this.level.cull && !e.boss && e.alive() && (e.in('unaware') || e.state === ES.DORMANT)   // a boss placement never sleeps
       && Math.hypot(e.x - p.x, e.z - p.z) > range;   // a far-sighted placement stays awake to see
+    if (!e.asleep) e.sleepPosed = false;
     return e.asleep;
+  },
+  // (pass 451) Every foe's sleep known before the world steps: a level's opening scene, the wait for the player's first
+  // move and a rest's or death's return draw only what play would. Before, a foe that had not stepped yet was drawn
+  // wherever it was: all 58 of Corvel's foes through its opening and wait (1300+ draw calls; its walk's missed frames
+  // on the laptop). Online the host decides (js/net-view.js).
+  settleSleep() {
+    if (typeof multiplayer !== 'undefined' && multiplayer.active()) return;
+    for (const e of this.enemies) this.sleeps(e);
   },
   // One fixed step. Order: death sequence or hit-pause (and stop), lock-on, rest, player, enemies,
   // body separation, combat, deaths, level gates, camera, then the lesson cards (which only read).
@@ -297,7 +333,10 @@ const Game = {
       this.updateCamera(dt, false);
       return;
     }
-    if (this.hitstop > 0) { this.hitstop -= dt; input.hold(dt); return; }   // hit-pause: both sides freeze
+    // hit-pause: both sides freeze; (pass 450, Aleix: "Camera when on combat still moves crazily sometimes") the camera
+    // eases on through it, as online (js/multiplayer.js): held still, every landed blow stopped it dead for a few frames
+    // and started it again (tools/crowd-camera.cjs calm: the worst turn and move jerks were all at a hit-pause's edges)
+    if (this.hitstop > 0) { this.hitstop -= dt; input.hold(dt); this.updateCamera(dt, false); return; }
     const mv = this.moveInput();
     if (this.worldWaiting) {
       let fresh = false;
@@ -307,6 +346,7 @@ const Game = {
         || Math.hypot(p.x - this.spawn.x, p.z - this.spawn.z) > 0.05) {
         this.worldWaiting = false;
       } else {
+        this.settleSleep();
         this.updateLock(dt);
         p.update(dt, mv, this.enemies.filter(e => e.alive()), this.lock);
         this.updateCamera(dt, false);
@@ -316,6 +356,7 @@ const Game = {
     }
     this.updateLock(dt);
     if (input.peek('rest') && this.restWins()) { input.consume('rest'); this.tryRest(); }
+    else this.passLantern();   // (pass 457) an unlit lantern on the way catches as he passes
     const live = this.enemies.filter(e => e.alive());
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
@@ -339,7 +380,7 @@ const Game = {
     arenaKit.step(this, dt, this.kind === 'level' ? null : p, [p]);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
     if (this.kind === 'level' && this.level.bells) bells.step(this.level, this.enemies, this.allies(), dt, this.zones);   // (pass 391) a level's `bells`; its toll is a noise, heard below
     if (this.kind === 'level' && this.level.gilt) gilt.step(this.level, this.enemies, this.allies(), dt);   // (pass 433) a level's gilt: what holds still turns to gold (js/gilt.js)
-    if (this.kind === 'level' && this.level.noise) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
+    if (this.kind === 'level' && noise.of(this.level)) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
     if (this.kind === 'level' && this.level.heat) groundHeat.step(this.level, this.enemies, this.allies(), dt);   // (pass 437) a level's `heat`: the mountain breathes, a lava channel flooding on its beat (js/ground-heat.js)
     if (this.kind === 'level' && this.level.wind) wind.step(this.level, this.enemies, this.allies(), dt);   // (pass 432) a level's gusts (js/wind.js), taking effect from the next step's movement
     if (alerting) this.spreadAlert(unaware);
@@ -371,7 +412,16 @@ const Game = {
     for (const b of this.enemies) put(b);
     for (const [b, q] of placed) {
       if (b === p && this.kind === 'bossBattle') { b.rig.root.visible = b.rig.shadow.visible = false; continue; }
-      if (b.asleep || (b.def && b.def.moves && FoeMoves.buried(b))) { b.rig.root.visible = b.rig.shadow.visible = false; continue; }   // (pass 374) buried: under the floor
+      if (b.def && b.def.moves && FoeMoves.buried(b)) { b.rig.root.visible = b.rig.shadow.visible = false; continue; }   // (pass 374) buried: under the floor
+      if (b.asleep) {
+        // A sleeper (no update, no AI) still stands where it is, drawn in its idle pose, out to the draw range: posed once
+        // when it falls asleep (its pose does not change while it sleeps), so far foes cost draw calls, not animation.
+        if (Math.hypot(b.x - p.x, b.z - p.z) > CONFIG.cull.drawRange) { b.rig.root.visible = b.rig.shadow.visible = false; b.sleepPosed = false; continue; }
+        b.rig.root.visible = true;   // its shadow is as its pose sets it, as awake
+        b.rig.place(q.x, q.y, q.z, q.yaw, world.groundAt(q.x, q.z, q.y + 0.05));
+        if (!b.sleepPosed) { b.pose(b.stateTime, { t, dt: frameDt, yaw: q.yaw, px: p.x, pz: p.z }); b.sleepPosed = true; }
+        continue;
+      }
       b.rig.place(q.x, q.y, q.z, q.yaw, world.groundAt(q.x, q.z, q.y + 0.05));
       const looking = this.kind === 'bossBattle' && b.battleTarget || this.player;
       b.pose(b.drawLag ? Math.max(0, b.stateTime + sub - b.drawLag) : b.stateTime + sub, { t, dt: frameDt, yaw: q.yaw, px: looking.x, pz: looking.z });   // drawLag: js/kill-moment.js

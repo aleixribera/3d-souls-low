@@ -109,6 +109,16 @@
       steps('takedown', 3);
     },
     rally: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && here('rally'); i++) { sim.press('attack'); sim.seconds(0.6); } steps('rally', 1.5); },
+    // (pass 453) the dock thug dazed once by the stun key, the combo low
+    stun: () => {
+      for (let i = 0; i < 40 && here('stun'); i++) {
+        const e = Game.enemies.find(e => !e.training && e.alive()); if (!e) break;
+        if (Math.hypot(e.x - P().x, e.z - P().z) > 3) approach(e);
+        sim.move(e.x - P().x, e.z - P().z); sim.press('stun'); sim.step(3); sim.move(null);
+        sim.until(() => P().isFree(), 1.5);
+      }
+      steps('stun', 1);
+    },
   };
   const lastLive = () => course.steps().indexOf(course.live().at(-1));
   // The driver as tools/gull-rock-play.cjs uses it: does the step on screen, true once it is done.
@@ -120,7 +130,7 @@
     const ids = Game.enemies.map(e => e.def.id);
     expect.ok(ids.length === 3 && ids.every(i => i === 'strawDummy') && Game.enemies.every(e => e.training), `only the yard's dummies (${ids})`);
     expect.ok(Game.zones.length === 0 && L().rooms.filter(r => !r.unseen).length === 1 && !L().lessons, 'one place, no fights, no lesson cards but the course');
-    expect.ok(course.steps().join() === 'move,attack,counter,dodge,jump,mixed,rally,takedown', `the course, in order (${course.steps()})`);
+    expect.ok(course.steps().join() === 'move,attack,counter,dodge,jump,mixed,rally,stun,takedown', `the course, in order (${course.steps()})`);
     sim.until(() => !storyCutscene.active, 10); Game.loading = 0; sim.step(2); Game.render(1, CONFIG.step);
     expect.ok(at() === 'move' && $('lesson').classList.contains('show') && $('lessonTitle').textContent === 'MOVE', `MOVE first, on the card (${at()})`);
   }));
@@ -154,43 +164,27 @@
     }));
   }
 
-  test('Gull Rock: the course done, the boat\'s scene; her helm charts Corvel and the boat sails there', () => aside(() => {
+  // (pass 481, linear Story) the course done is the way on: no result screen, no helm, no chart. Her sail out plays on its own
+  // and Corvel loads (the level's first door, its next island).
+  test('Gull Rock: the course done, the sail out on its own with no result or chart; Corvel loads', () => aside(() => {
     start();
     course.jump(lastLive()); sim.step(2);
     DO[course.steps()[lastLive()]]();
-    expect.ok(sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1) >= 0 && storyCutscene.id === 'gr-boat', 'the course done: the scene of your boat plays');
-    expect.ok(course.state.over, 'and the course is over');
-    // (pass 392, fresh-play) the course ends locked on a dummy: the scene lets it go, and play resumes facing her helm
-    const dummy = Game.enemies.find(e => e.alive() && !e.figure); Game.setLock(dummy); Game.retarget = true;
-    sim.until(() => !storyCutscene.active, 12); sim.step(2); Game.render(1, CONFIG.step);
-    { const P = Game.player, goal = L().story.cutscenes.find(c => c.id === 'gr-boat').then.goal, dir = Math.atan2(goal[0] - P.x, goal[2] - P.z);
-      sim.step(60);
-      expect.ok(!Game.lock, `the lock on the dummy let go (${Game.lock && Game.lock.def.id})`);
-      expect.below(Math.abs(angDiff(Game.cam.yaw, dir)), 0.2, `the camera faces her helm a second on (${(angDiff(Game.cam.yaw, dir) * 180 / Math.PI).toFixed(1)} deg off)`); }
-    expect.ok(!storyResult.open && storyRun.run.resultSeen && storyGoal.shown, 'no result screen: her helm glows, the way on open');
-    expect.ok($('storySkip').hidden && $('lesson').classList.contains('show') && $('lessonTitle').textContent === COURSE_SAIL.title,
-      `the skip steps aside; one card says where to go (${$('lessonTitle').textContent})`);
-    const helm = seaDress.state.helm;
-    expect.ok(helm.beam && helm.beam.visible && helm.mat.emissiveIntensity > 0, 'her wheel lit, a column of light over it');
-    const H = L().story.helm;
-    sim.place(H.at[0], H.at[1]); sim.step(2); Game.render(1, CONFIG.step);
-    expect.ok(!$('lesson').classList.contains('show'), 'at the helm the card goes');
-    expect.ok(storyChart.open && storyChart.text.includes('Corvel'), `at the helm the chart shows Corvel (${storyChart.text.replace(/\s+/g, ' ')})`);
-    storyChart.choose(0);
-    document.querySelector('#storyChart .sail').click();
-    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-sail', 'Set sail plays the sail out');
+    expect.ok(sim.until(() => course.state.over, CONFIG.course.done + 1) >= 0, 'the course done');
+    expect.ok(sim.until(() => storyCutscene.active && storyCutscene.id === 'gr-sail', R.resultDelay + 2) >= 0, 'then the sail out plays on its own');
+    expect.ok(!storyResult.open && !storyChart.open && storyRun.run.resultSeen, 'no result screen, no island chart: linear Story');
     expect.ok(sim.until(() => Game.level.id === 'corvel', 12) >= 0, 'then Corvel loads');
     expect.ok(!course.active(), 'no course in Corvel');
   }));
 
-  test('Gull Rock: Continue on a save after the course: it stays done, the helm open, its card', () => aside(() => {
+  test('Gull Rock: Continue on a save after the course: it stays done, the way on (the sail out) plays on its own', () => aside(() => {
     start();
     course.jump(lastLive()); sim.step(2); DO[course.steps()[lastLive()]]();
-    sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1); sim.until(() => !storyCutscene.active, 12); sim.step(2);
-    expect.ok(storyRun.run.resultSeen && storyRun.data && storyRun.data.done, 'the course done and saved');
-    storyRun.resume(); sim.until(() => !storyCutscene.active, 6); Game.worldWaiting = false; Game.loading = 0; sim.step(3); Game.render(1, CONFIG.step);   // the veil lifts on the real clock (start)
-    expect.ok(Game.level.id === 'gull-rock' && storyRun.run.resultSeen, 'back at the yard, the way on open');
-    expect.ok(course.state.over && $('lessonTitle').textContent === COURSE_SAIL.title, `the course stays done, only the way to her helm shown (${JSON.stringify(course.state)} ${$('lessonTitle').textContent})`);
+    expect.ok(sim.until(() => storyRun.data && storyRun.data.done, CONFIG.course.done + R.resultDelay + 3) >= 0, 'the course done and saved');
+    storyRun.resume(); Game.worldWaiting = false; Game.loading = 0; sim.step(3); Game.render(1, CONFIG.step);   // the veil lifts on the real clock (start)
+    expect.ok(Game.level.id === 'gull-rock' && !storyRun.run.resultSeen, 'back at the yard, the result not yet closed (saved before it)');
+    expect.ok(course.state.over, `the course stays done (${JSON.stringify(course.state)})`);
+    expect.ok(sim.until(() => storyCutscene.active && storyCutscene.id === 'gr-sail', R.resultDelay + 4) >= 0, 'then the way on plays on its own (the sail out): no card, no helm');
   }));
 
   test('Gull Rock: a death keeps the course\'s step; a new game starts it over', () => aside(() => {
@@ -217,7 +211,7 @@
     sim.until(() => { if (at() !== 'rally') return true; low = Math.min(low, P().rally); return false; }, CONFIG.course.done + 1);
     expect.ok(low >= g0 - 1e-6, `the grey held through the seal (${g0.toFixed(1)} to ${low.toFixed(1)})`);
     sim.step(2);
-    expect.ok(P().rally < 1e-6 && P().hp < P().maxHp, `the takedown's wound is plainly lost, its heal to come (grey ${P().rally.toFixed(1)}, hp ${P().hp})`);
+    expect.ok(P().rally < 1e-6 && at() === 'stun', `(pass 453) the stun step next, its bar fresh with no grey (${at()}, grey ${P().rally.toFixed(1)}, hp ${P().hp})`);
   }));
 
   // (pass 430, the fresh judge) a dummy at the player's elbow, plain on screen beside him, swings: the course reads what
@@ -249,10 +243,9 @@
     expect.ok(at() === 'takedown' && !!thug() && thug() !== e, `a death on the step: back on it, a new thug to take down (${at()})`);
     DO.takedown();
     expect.ok(sim.until(() => course.state.over, CONFIG.course.done + 2) >= 0, 'the takedown ends the course');
-    sim.until(() => storyCutscene.active, R.resultDelay + 2); sim.until(() => !storyCutscene.active, 12); sim.step(2);
-    P().hp = 0; P().die(); Game.onPlayerDeath();
-    sim.until(() => P().alive() && Game.mode === 'play', 12); sim.step(2);
-    expect.ok(course.state.over && !thug(), `back in the yard: the course stays done, no thug (${thug() && thug().def.id})`);
+    // (pass 481) linear Story: the course done sails on at once, so the yard's death check is no longer reachable after it
+    sim.step(2);
+    expect.ok(course.state.over && !thug(), `the course done: no thug left in the yard (${thug() && thug().def.id})`);
   }));
 
   test('Gull Rock: the skip, on screen and in pause, goes straight to Corvel', () => aside(() => {

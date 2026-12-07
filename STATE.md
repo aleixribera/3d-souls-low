@@ -3,35 +3,18 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 448 (S4b Oswin): kit model, new moves; judge 0/3 (BACKLOG).
-- 449 (Broken): blockout costs timed in turns (`tests/level-cost.cjs`), S walk on clear ground; met.
-- 428+438 (Freeflow combo): met; judges 3/3 (ANIM on recheck); E with no target stuns.
-- 443 (Music): Wreck Throne met; 6 to go.
-- 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
-- 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
-- 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
-- 442 (S4b figure kit): `docs/bosses/figure-method.md`; King's Blade 0/3 (BACKLOG).
-- 440 (S5 Confetti Key): playable (the parade); not a reskin. Open: houses, sweep overlap, music.
-- 437 (S5 Ember Isle): playable (the flood); fresh-play clean; not a reskin. Open: overlap, crowds, music.
-- 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
-- 433 (S5 Aurel): playable (gilt), not a reskin. Open: zfight.
-- 431 (S5 Frostgate): playable (the drill); fresh-play clean; not a reskin. Open: line wraps on the call, places, music.
-- 432+445 (S5 Gust Strait, 2 of 2): met; not a reskin. Open: music.
-- 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
-- 412+421+429 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; beach wall open.
-- 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
-- 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
-- 294: Aldric reworked, awaits Aleix.
-- Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
-- Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
-  (`tests/way-finding.cjs`); open: reader 7/13, squares.
-- Notes 18, 10, mashing (282); movement 2 (305).
-- 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
-- S4 left: notes 11-13, 15; judges; popup. UI style met (323).
-- S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
-- Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Oswin, Castellans, Bertil
-- 424 (Speed P1): Gull Rock holds 60; Corvel's stalls gone but its first frame (`docs/speed.md`).
-- Rush: waits on S4, then R5a.
+- Shipped v7.311-v7.326: P1, freeflow/SoW combat & camera (462/465/485/488/491), 1 song/level + crossfades (483/487), linear Story + no scorecard (481/484), enemy variety & foreshadowing (479/482), miniboss bar/auto-heal/signs/lantern kneel (475-480), HUD left-lane clear (494), Rush R5a dusk sea-wharf (495, v7.324.0), Frostgate spacing/zfight + off-balance body separation (497+499, v7.325.0), first 5 Rush R5 island boss arenas + `FOLLOW_IF.near` reach fix (500/502/503/505/508, v7.326.0).
+- On `main`: Passes 504+506+509 (final 9 Rush R5 island boss arenas — Aurel, Hook Rock, Mosshorn, Brassdeep, Wreck Throne, Bellbrawl, Frostgate, Starspire, Stormhold — all 14 built islands now in `RUSH.arenas`!) + Pass 507 (`js/sea-dress.js` mitred `copingRing` z-fight fix + `tools/glitch-sweep.cjs` per-piece attribution). **Cut `v7.327.0` once CI on `main` is green!**
+- Next: cut `v7.327.0` on green CI, resume `wip/pass-460` (Confetti Key houses + Aurel z-fight/camera now unblocked by Pass 507 `sea-dress.js` fix), Rush R5 remaining items (S2b ship-deck lobby, Gemini's arena), S4b bosses (`wip/pass-452`, `wip/pass-461`).
+- 460/492/496 (places 2): `wip/pass-460` (`3f03cffe`, `docs/story/CONTINUE-pass-460.md`; 492 fixed sea-dress weed strip 1596 m2 pair + town.js shopFront plinth y=0.4 pairs; 496 tested/reverted 4 depth tweaks).
+- 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
+- 452/461 (S4b figure kit): parked `wip/pass-452` (Oswin 0/3), `wip/pass-461` (unrendered).
+- 443 (Music): met (`music-islands`, `music-one-song`).
+- S5 islands: Bellbrawl (444+466), Brassdeep (446+467), Stormhold (441+469+472, open: places), Confetti Key (440, open: houses 460), Ember Isle (437+468+489+493, fights overlap 0/0 met), Wreck Throne (436+459), Aurel (433, open: zfight 460), Frostgate (431+459+486, open: sweep overlap), Gust Strait (432+445 met), Hushfall (415+423+427, reader FAIL, BACKLOG).
+- 422+430+491+494 (Freeflow tutorial/Corvel): TUTORIAL/VERBS/FUN/CLEAR PASS; Shadow of War parity PASS; HUD left-lane gap fixed (494).
+- Story: S1-S3, S7 met; S4 under way (notes 11-13, 15, judges, popup; UI style 323); S5 recipe/tools/foe moves met (365/366/374).
+- S4b: Antlered Hunger, Bertil, King's Blade, Ostrey (`wip/pass-435`), Hollis (FAIL), Oswin (448). 8 to go.
+- Rush: R5a met (495, 3/3 blind judge PASS, v7.324.0); next R5. Speed P1: met (v7.311.0).
 
 ## Works
 
@@ -84,9 +67,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Broken
 
 - Flaky once: reconnect-browser "menu recovery".
-- Hook Rock sweep: `overlap` 5 (Bolter parried reel), bar 0 (393).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568).
 
 ## Needs Aleix
 
-- Nothing (2026-12-04 review: the Fedora laptop answers over `uni-laptop`; the iPhone check is no longer a plan item).
+- Nothing.

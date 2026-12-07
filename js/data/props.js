@@ -5,7 +5,8 @@
 // bottom (default 0). Bodies walk round props, and props stop bolts, sight and the camera wherever they are tall enough
 // to meet the line: a well (lower than the eyes) hides nobody, a stall's back panel does. A prop turns by `yaw` in
 // quarter turns, its boxes square to the level, or (pass 241, "A more organic world") at any angle, its boxes turned with
-// it (js/helpers.js turnedBox). Its look is in js/town.js (PROP_LOOKS), under the same name.
+// it (js/helpers.js turnedBox). Its look is in js/town.js (PROP_LOOKS), under the same name. `noClimb` (pass 454): a
+// run into it never vaults it (Player.climbProbe), for a prop whose drawing stands over what its boxes hold (an awning).
 const PROP_KINDS = {
   fountain: { boxes: [{ w: 4.4, d: 4.4, h: 0.85 }, { w: 0.9, d: 0.9, h: 2.8 }] },   // a basin round a column
   gildedFountain: { boxes: [{ w: 4.4, d: 4.4, h: 0.85 }, { w: 0.9, d: 0.9, h: 2.8 }] },   // Aurel's: the same, its trim gilt (pass 167)
@@ -28,7 +29,7 @@ const PROP_KINDS = {
   palm: { boxes: [{ w: 0.6, d: 0.6, h: 5 }] },   // (pass 233) Gull Rock's: its trunk (js/props-world.js draws it, leaning)
   // (pass 270, Corvel's judges: "fights on bare floor") a harbour town's working things. A prop may carry `color` (an
   // index into its look's colours) where it has one.
-  awningStall: { boxes: [{ z: 0.25, w: 3.0, d: 1.0, h: 1.0 }] },   // a market stall: its counter of goods under a striped awning on posts
+  awningStall: { boxes: [{ z: 0.25, w: 3.0, d: 1.0, h: 1.0 }], noClimb: true },   // a market stall: its counter of goods under a striped awning on posts
   nets: { boxes: [{ w: 3.4, d: 0.7, h: 2.4 }] },                     // fishing nets hung to dry between two posts, a heap of net at their foot
   loot: { boxes: [{ w: 2.6, d: 1.6, h: 0.95 }] },                    // the town's silver and plate: open chests, sacks, candlesticks
   barrels: { boxes: [{ w: 1.9, d: 1.5, h: 1.6 }] },                  // a stack of barrels

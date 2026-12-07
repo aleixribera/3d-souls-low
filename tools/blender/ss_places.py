@@ -53,7 +53,9 @@ frustum(bm, 12.6, 5.4, 13.4, 5.4, N)      # the gallery floor's slab
 frustum(bm, 21.6, 4.6, 22.2, 4.6, N)      # the lamp room's roof ring
 finish('ss-tower:stone__stone', bm, 'stone', STONE)
 bm = bmesh.new()
-for y in (3.0, 7.5, 12.0): frustum(bm, y - 0.35, 5.7 - (y - 3) * 0.09 + 0.06, y, 5.7 - (y - 3) * 0.09 + 0.06, N)   # gold bands
+for y in (3.0, 7.5, 12.0):   # gold bands; the lowest rises off the plinth's top (its cap sat on the plinth's plane)
+    y0, y1 = (3.0, 3.35) if y == 3.0 else (y - 0.35, y - 0.02)   # the upper bands stop short of the stone's cap at 12
+    frustum(bm, y0, 5.7 - (y - 3) * 0.09 + 0.06, y1, 5.7 - (y - 3) * 0.09 + 0.06, N)
 frustum(bm, 22.2, 4.4, 27.0, 0.6, N)      # the dome (gold, below the star)
 gem(bm, (0, 27.0, 0), 0.5, 1.6, 4)        # the star on top
 finish('ss-tower:gold__gold', bm, 'gold', GOLD)
@@ -98,7 +100,7 @@ box(bm, -7.2, 7.2, 7.5, 8.8, -1.0, 1.0)
 finish('ss-arch:stone__stone', bm, 'stone', STONE)
 bm = bmesh.new()
 gem(bm, (0, 8.8, 0), 0.6, 1.3, 4)
-for sx in (-1, 1): box(bm, sx * 6.2 - 0.9, sx * 6.2 + 0.9, 7.2, 7.5, -0.9, 0.9)
+for sx in (-1, 1): box(bm, sx * 6.2 - 0.9, sx * 6.2 + 0.9, 7.2, 7.6, -0.9, 0.9)   # tucked 0.1 into the lintel: no face shares the lintel's or the pillar's plane
 finish('ss-arch:gold__gold', bm, 'gold', GOLD)
 
 # ---- a statue ----

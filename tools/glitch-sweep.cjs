@@ -72,8 +72,12 @@ function install({ FOOT, STUCK }) {
   const visible = o => { for (let v = o; v; v = v.parent) if (!v.visible) return false; return true; };
   const matOf = o => Array.isArray(o.material) ? o.material[0] : o.material;
   const solid = o => { const m = matOf(o); return m && !(m.transparent && m.opacity < 0.5) && m.depthWrite !== false && m.colorWrite !== false; };
-  S.name = o => { const m = matOf(o), c = m && m.color ? m.color.getHexString() : '-';
-    let n = o.name; for (let v = o.parent; !n && v; v = v.parent) n = v.name; return `${n || o.geometry.type}#${c}`; };
+  // (pass 507) a piece's attribution: its own name, else its geometry's type; then its named ancestors down from the level's
+  // group (`Frostgate>sea>...`), its material colour and its vertex count, so a z-fight names the two pieces that collided
+  S.name = o => { const m = matOf(o), c = m && m.color ? m.color.getHexString() : '-', chain = [];
+    for (let v = o.parent; v && v !== stage.group; v = v.parent) if (v.name) chain.unshift(v.name);
+    const own = o.name || o.geometry.type, verts = o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count;
+    return `${chain.length ? chain.join('>') + '>' : ''}${own}#${c}/${verts}v`; };
   S.collect = () => { const l = []; stage.group.updateMatrixWorld(true);
     stage.group.traverse(o => { if (o.isMesh && !o.isSprite && visible(o) && solid(o) && o.geometry && o.geometry.attributes.position) l.push(o); });
     S.meshes = l; return l.length; };

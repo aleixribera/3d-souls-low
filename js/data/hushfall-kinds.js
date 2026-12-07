@@ -175,7 +175,7 @@
   const foe = { flinchTime: 0.2, staggerTime: 1.2, parriedTime: 1.8, noRepeat: 1 };
   const ECHO = { ...foe, id: 'hfEcho', model: 'hfEcho', name: 'Echo',
     description: 'A novice sworn to silence: he gives back the string you last landed on him. Deflect the second blow of his staff and his raised palm; roll his vault.',
-    scale: 1.3, bulk: 1, radius: 0.6, bodyRadius: 0.95, front: 0.4, lean: 0.4, color: 0xc83c24, weapon: 'club', idle: 'still',
+    scale: 1.3, bulk: 1, radius: 0.6, bodyRadius: 0.95, front: 0.4, lean: 0.4, color: 0xc83c24, weapon: 'club', idle: 'sway',
     hp: 200, poise: 70, speed: 3.0, turnRate: 5, trackRate: 2.4, approach: 0.3, kite: 0, cooldown: [1.1, 1.7],
     moves: { approach: { style: 'stalk', speed: 0.6, burst: 1.8 } },
     // pass 402, Your Echo (sheet "Foes"): once your string on him ends, his next blow is that string given back, slowed

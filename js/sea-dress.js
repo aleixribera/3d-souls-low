@@ -128,17 +128,38 @@ void main() {
     const b = polys.reduce((a, P) => { const q = polyBounds(P); return [Math.min(a[0], q[0]), Math.max(a[1], q[1]), Math.min(a[2], q[2]), Math.max(a[3], q[3])]; }, [Infinity, -Infinity, Infinity, -Infinity]);
     const m = SHORE_FAR + 2, x0 = b[0] - m, z0 = b[2] - m, w = b[1] - b[0] + 2 * m, d = b[3] - b[2] + 2 * m;
     const nx = Math.min(SHORE_MAX, Math.ceil(w / SHORE_CELL)), nz = Math.min(SHORE_MAX, Math.ceil(d / SHORE_CELL)), data = new Uint8Array(nx * nz);
-    const boxes = polys.map(polyBounds);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-      const x = x0 + (i + 0.5) * w / nx, z = z0 + (j + 0.5) * d / nz;
-      let best = SHORE_FAR;
-      for (let k = 0; k < polys.length && best > 0; k++) {
-        const q = boxes[k];
-        if (x < q[0] - best || x > q[1] + best || z < q[2] - best || z > q[3] + best) continue;
-        best = Math.min(best, inPoly(polys[k], x, z) ? 0 : polyDist(polys[k], x, z));
+    // (pass 451) The same field, built edge by edge: each outline's edges reach only the texels within SHORE_FAR of them,
+    // and each row's crossings fill the insides (inPoly's own test). Texel by texel against every outline it was 1.3 s
+    // of Corvel's load on the laptop; the texture is the same byte for byte (tests/shore-field.cjs).
+    const far = new Float64Array(nx * nz).fill(SHORE_FAR), inside = new Uint8Array(nx * nz);
+    const xs = new Float64Array(nx), zs = new Float64Array(nz);
+    for (let i = 0; i < nx; i++) xs[i] = x0 + (i + 0.5) * w / nx;
+    for (let j = 0; j < nz; j++) zs[j] = z0 + (j + 0.5) * d / nz;
+    const col0 = v => Math.max(0, Math.floor((v - x0) * nx / w) - 1), col1 = v => Math.min(nx - 1, Math.ceil((v - x0) * nx / w) + 1);
+    const row0 = v => Math.max(0, Math.floor((v - z0) * nz / d) - 1), row1 = v => Math.min(nz - 1, Math.ceil((v - z0) * nz / d) + 1);
+    for (const P of polys) {
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) {   // polyDist's segment distance, kept where it is nearest
+        const [ax, az] = P[j], [bx, bz] = P[i], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+        const c0 = col0(Math.min(ax, bx) - SHORE_FAR), c1 = col1(Math.max(ax, bx) + SHORE_FAR);
+        const r0 = row0(Math.min(az, bz) - SHORE_FAR), r1 = row1(Math.max(az, bz) + SHORE_FAR);
+        for (let r = r0; r <= r1; r++) { const z = zs[r]; for (let c = c0; c <= c1; c++) {
+          const x = xs[c], t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), k = r * nx + c;
+          const e = Math.hypot(x - ax - dx * t, z - az - dz * t); if (e < far[k]) far[k] = e;
+        } }
       }
-      data[j * nx + i] = Math.round(best / SHORE_FAR * 255);
+      const q = polyBounds(P), cross = [];
+      for (let r = row0(q[2]); r <= row1(q[3]); r++) {   // inPoly per row: inside where an odd count of crossings lies past x
+        const z = zs[r]; cross.length = 0;
+        for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+          const [xi, zi] = P[i], [xj, zj] = P[j];
+          if ((zi > z) !== (zj > z)) cross.push((xj - xi) * (z - zi) / (zj - zi) + xi);
+        }
+        if (!cross.length) continue;
+        cross.sort((a, b) => a - b);
+        for (let c = 0, n = 0; c < nx; c++) { const x = xs[c]; while (n < cross.length && cross[n] <= x) n++; if ((cross.length - n) & 1) inside[r * nx + c] = 1; }
+      }
     }
+    for (let k = 0; k < nx * nz; k++) data[k] = inside[k] ? 0 : Math.round(far[k] / SHORE_FAR * 255);
     const tex = new THREE.DataTexture(data, nx, nz, THREE.RedFormat, THREE.UnsignedByteType);
     tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
     return { tex, box: new THREE.Vector4(x0, z0, w, d) };
@@ -165,12 +186,12 @@ void main() {
   function land(G, H, seaY) {
     const parts = [];
     for (const l of H.land || []) {
-      if (l.outline || l.turn) { shapedLand(G, H, l, seaY, parts); continue; }
+      if (l.outline || l.turn) { shapedLand(G, H, l, seaY); continue; }
       const [x0, x1, z0, z1] = l.rect, y0 = seaY - 3, y1 = l.top, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
       if (l.kind === 'wall') {
         parts.push({ geo: box(cx, (y0 + y1) / 2, cz, x1 - x0, y1 - y0, z1 - z0), tint: H.colors.wall });
         parts.push({ geo: box(cx, seaY + 0.25, cz, x1 - x0 + 0.08, 0.7, z1 - z0 + 0.08), tint: H.colors.weed });
-        parts.push({ geo: box(cx, y1 - 0.12, cz, x1 - x0 + 0.3, 0.24, z1 - z0 + 0.3), tint: H.colors.coping });
+        parts.push({ geo: box(cx, y1 - 0.14, cz, x1 - x0 + 0.3, 0.24, z1 - z0 + 0.3), tint: H.colors.coping });   // (pass 507) top 0.02 under the wall's, not coplanar with it
         continue;
       }
       const w = x1 - x0, d = z1 - z0, h = y1 - y0, sx = Math.max(2, Math.round(w / 2.2)), sz = Math.max(2, Math.round(d / 2.2)), sy = Math.max(3, Math.round(h / 1.6));
@@ -191,12 +212,12 @@ void main() {
       g.translate(cx, (y0 + y1) / 2, cz); g.computeVertexNormals();   // flat faces: cel bands read each facet of the rock
       mesh(G, g, painted());
     }
-    if (parts.length) mesh(G, merge(parts), painted());
+    if (parts.length) mesh(G, merge(parts), painted()).name = 'land walls and cliffs (rect)';
   }
 
   // A land piece of any outline (pass 241): its sides a band of quads every ~2.2 m along and ~1.6 m up, a rock's pushed
   // out by noise along the side's normal (more toward the water), a wall's straight with its weed line and coping.
-  function shapedLand(G, H, l, seaY, parts) {
+  function shapedLand(G, H, l, seaY) {
     const P = outlineOf(l), n = P.length, y0 = seaY - 3, y1 = l.top, rock = l.kind !== 'wall';
     let area = 0; for (let i = 0; i < n; i++) area += P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1];
     if (rock && H.columns) return basaltLand(G, H, P, area, y0, y1, l.stack ? H.columns.rise || 0 : 0);
@@ -223,17 +244,54 @@ void main() {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     g.computeVertexNormals();
     g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
-    mesh(G, g, painted());
-    if (!rock) {   // the weed line at the water and the coping along the top: a thin strip along each side
+    mesh(G, g, painted()).name = rock ? 'shapedLand rock (sides and cap)' : 'shapedLand wall (sides and cap)';
+    if (!rock) {
+      // the weed line at the water: a thin strip along each side (its corners only meet, never overlap)
+      const weed = [];
       for (let i = 0; i < n; i++) {
         const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], len = Math.hypot(bx - ax, bz - az), ry = -Math.atan2(bz - az, bx - ax);
         const [ox, oz] = area > 0 ? [(bz - az) / len, -(bx - ax) / len] : [-(bz - az) / len, (bx - ax) / len];
-        // (the weed strip sits 2 cm off the wall's face, its inner face on the face made coplanar before; the coping's top
-        // stands a hair over the cap's, not on it)
-        parts.push({ geo: box((ax + bx) / 2 + ox * 0.06, seaY + 0.25, (az + bz) / 2 + oz * 0.06, len, 0.7, 0.08, ry), tint: H.colors.weed });
-        parts.push({ geo: box((ax + bx) / 2 + ox * 0.08, y1 - 0.10, (az + bz) / 2 + oz * 0.08, len + 0.3, 0.24, 0.5, ry), tint: H.colors.coping });
+        // (pass 507) its back a hair off the wall's face (0.02 m), so the two never share a plane
+        weed.push({ geo: box((ax + bx) / 2 + ox * 0.06, seaY + 0.25, (az + bz) / 2 + oz * 0.06, len, 0.7, 0.08, ry), tint: H.colors.weed });
       }
+      mesh(G, merge(weed), painted()).name = 'shapedLand weed line';
+      mesh(G, copingRing(P, area, y1, col(H.colors.coping)), painted()).name = 'shapedLand coping';
     }
+  }
+
+  // (pass 507) The coping along a wall's top: a ring of blocks, one per side, mitred at each corner so neighbouring blocks
+  // meet on the bisector and never share a coplanar overlap (the old per-side boxes overlapped their neighbours' corners
+  // and their tops sat at the cap's own height, so both z-fought). The ring runs from 0.17 m inside the outline to 0.33 m
+  // out, its top 0.02 m under the cap's plane and 0.24 m deep, the same size and place as before.
+  function copingRing(P0, area, y1, C) {
+    const DIN = -0.17, DOUT = 0.33, YT = y1 - 0.02, YB = y1 - 0.26;
+    const Q = P0.filter((p, i) => Math.hypot(P0[(i + 1) % P0.length][0] - p[0], P0[(i + 1) % P0.length][1] - p[1]) > 1e-3), m = Q.length;
+    const nrm = Q.map((p, i) => { const q = Q[(i + 1) % m], dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz) || 1;
+      return area > 0 ? [dz / len, -dx / len] : [-dz / len, dx / len]; });   // outward, as the weed and the rock's push
+    const M = Q.map((_, i) => {   // the mitre at vertex i: the bisector scaled so both neighbouring edges' offsets meet there
+      const a = nrm[(i - 1 + m) % m], b = nrm[i], dt = 1 + a[0] * b[0] + a[1] * b[1];
+      return dt < 0.25 ? b : [(a[0] + b[0]) / dt, (a[1] + b[1]) / dt]; });
+    const at = (i, d, y) => { const k = (i % m + m) % m; return [Q[k][0] + d * M[k][0], y, Q[k][1] + d * M[k][1]]; };
+    const pos = [], colors = [];
+    const quad = (a, b, c, d, N) => {   // two triangles, wound so the face's normal points along N
+      const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      const flip = cr[0] * N[0] + cr[1] * N[1] + cr[2] * N[2] < 0, tri = flip ? [a, c, b, a, d, c] : [a, b, c, a, c, d];
+      for (const q of tri) { pos.push(...q); colors.push(C.r, C.g, C.b); }
+    };
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m, nx = nrm[i][0], nz = nrm[i][1];
+      quad(at(i, DIN, YT), at(j, DIN, YT), at(j, DOUT, YT), at(i, DOUT, YT), [0, 1, 0]);      // top
+      quad(at(i, DOUT, YB), at(j, DOUT, YB), at(j, DOUT, YT), at(i, DOUT, YT), [nx, 0, nz]);  // outer face
+      quad(at(i, DIN, YB), at(j, DIN, YB), at(j, DIN, YT), at(i, DIN, YT), [-nx, 0, -nz]);   // inner face
+      quad(at(i, DIN, YB), at(j, DIN, YB), at(j, DOUT, YB), at(i, DOUT, YB), [0, -1, 0]);     // underside
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
+    return g;
   }
 
   // (pass 427) Rock as basalt columns (`columns`): along each side of the outline a row of prisms, each its own depth out
@@ -328,8 +386,8 @@ void main() {
   // (pass 427) Baked models placed by the level (`pieces`), each slot painted from `pieceColors`, all in one mesh.
   function pieces(G, H) {
     const parts = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
-    for (const [model, x, y, z, yaw, s = 1] of H.pieces) {
-      M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, yaw), new THREE.Vector3(s, s, s));
+    for (const [model, x, y, z, yaw, s = 1] of H.pieces) {   // s: a scale, or [x, y, z] (pass 459: a bay stretched to fit its wall)
+      M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, yaw), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
       for (const name of Object.keys(BAKED)) if (name.startsWith(model + ':')) {
         const geo = bakedGeometry(name); geo.applyMatrix4(M);
         parts.push({ geo, tint: H.pieceColors[name.split('__')[1].split('.')[0]] });
@@ -493,13 +551,20 @@ void main() {
   // (pass 364) A band round her side, `depth` tall under her gunwale's line: her wale, her gunwale's cap. They were hulls
   // of their own (hullGeo), a trough spanning her beam: a shallow one rose over the deck where her sheer lifts it (the
   // cap 0.85 m over the deck amidships, 1.5 m at the bow), unseen from above but cutting through the camera's line.
-  function bandGeo(len, beam, depth, sheer) {
-    const N = 26, pos = [], idx = [];
-    for (let i = 0; i <= N; i++) {
-      const t = i / N, z = len / 2 - t * len, b = Math.max(halfBeam(t, beam), 0.02), top = sheer * ((2 * t - 1) ** 2);
+  // (pass 462) `gap` ([z0, z1], her local z, the bow at -z): no band across it, where a gangway comes aboard. Its
+  // columns go in at the gap's edges, so the cut is exact, not a quad short or long.
+  function bandGeo(len, beam, depth, sheer, gap) {
+    const N = 26, pos = [], idx = [], zs = [];
+    for (let i = 0; i <= N; i++) zs.push(len / 2 - i / N * len);
+    if (gap) zs.push(gap[0], gap[1]);
+    zs.sort((a, b) => b - a);
+    for (const z of zs) {
+      const t = (len / 2 - z) / len, b = Math.max(halfBeam(t, beam), 0.02), top = sheer * ((2 * t - 1) ** 2);
       pos.push(-b, top, z, -b, top - depth, z, b, top - depth, z, b, top, z);
     }
-    for (let i = 0; i < N; i++) { const a = i * 4, n = a + 4;
+    for (let i = 0; i < zs.length - 1; i++) {
+      if (gap && (zs[i] + zs[i + 1]) / 2 > gap[0] && (zs[i] + zs[i + 1]) / 2 < gap[1]) continue;
+      const a = i * 4, n = a + 4;
       idx.push(a, n, a + 1, a + 1, n, n + 1);           // port side, facing out
       idx.push(a + 3, a + 2, n + 3, a + 2, n + 2, n + 3); }   // starboard side, facing out
     return indexed(pos, idx);
@@ -531,9 +596,10 @@ void main() {
     const side = wreck || S.junk ? 0.35 : 1.1, rise = wreck || S.junk ? 0.35 : sheer;   // (pass 444) a junk's too: her rings' gangplanks come aboard at her stern
     const hullC = wreck ? S.hull : burnt ? C.charred : S.hull, waleC = wreck ? S.wale : burnt ? C.charredWale : S.wale;
     const hull = mesh(g, hullGeo(L, B, side + free + 1.6, rise), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = side;
-    mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, rise), lit(waleC)).position.y = -0.05;
-    mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, rise), lit(burnt ? C.charred : S.trim)).position.y = side + 0.05;   // the gunwale's cap
-    const deck = mesh(g, deckGeo(L, B), lit(burnt && !wreck ? C.charredDeck : 0xffffff, burnt && !wreck ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;
+    const gap = S.gangGap || null;   // (pass 462) a level's gangway: her wale and gunwale cap stop for it (Corvel's gangway hid the player)
+    mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, rise, gap), lit(waleC)).position.y = -0.05;
+    mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, rise, gap), lit(burnt ? C.charred : S.trim)).position.y = side + 0.05;   // the gunwale's cap
+    const deck = mesh(g, deckGeo(L, B), lit(burnt && !wreck ? C.charredDeck : S.deckTint ?? 0xffffff, burnt && !wreck ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;   // (pass 459) deckTint: her planks' own paint (a gun deck's red)
     const parts = [];
     const junk = !!S.junk, mx = S.mastX || 0;
     if (!wreck && !junk) {
@@ -754,7 +820,7 @@ void main() {
     // (pass 423) sea stacks: columns of rock out in the sea, [x, z, r, top], none walked on, drawn as a land cliff (no
     // shore foam: the sea's shader sees only the land and decks)
     for (const [x, z, r, top] of H.stacks || []) shapedLand(G, H, { outline: Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, k = 0.8 + 0.4 * hash(x + i, z - i);
-      return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k]; }), top, kind: 'rock', stack: true }, seaY, []);
+      return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k]; }), top, kind: 'rock', stack: true }, seaY);
     if (H.columns && H.columns.crowns) crowns(G, H, def);
     let foam = 0;   // (review, pass 436) the foam's slots go to the sailing ships first; a wreck has one only if any are left
     const order = (H.ships || []).map((S, i) => i).sort((a, b) => !!H.ships[a].wreck - !!H.ships[b].wreck);

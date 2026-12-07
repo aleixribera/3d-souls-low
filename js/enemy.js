@@ -63,7 +63,7 @@ function pincerMate(e, p, a) {
 const FOLLOW_IF = {
   any: () => true,
   far: (e, dist) => dist > e.attack.range,
-  near: (e, dist) => dist <= e.attack.range,
+  near: (e, dist, rel, to = e.attack) => dist <= to.range && dist >= (to.minRange || 0),   // in reach of the follow-up itself (pass 508: harpLine's 8.5 m reach let harpJab2 start at 4.3 m)
   flank: (e, dist, rel) => REACTIONS.flank(e, null, rel) && dist <= e.attack.range + CONFIG.enemy.followReach,
   behind: (e, dist, rel) => REACTIONS.behind(e, null, rel) && dist <= e.attack.range + CONFIG.enemy.followReach,
 };
@@ -324,7 +324,20 @@ class Enemy {
   // while parried) how much further its figure reaches in a parried reel (the strike's reach blending into the stumble,
   // a wide figure's twist): on top of the rest while parried, grown in and let go over the same ramp (`reelK`).
   // Its figure is struck there too (reelOut, js/combat.js Hitbox.overlaps): a blow at the opening it gave still lands.
-  reelOut() { return this.def.reel ? this.def.reel * (this.reelK || 0) : 0; }
+  // (pass 453, Batman parity: a countered foe is thrown clear, bodies never interpenetrate) every foe that is no boss
+  // reels by CONFIG.enemy.reel unless its def sets its own: the islands each patched it foe by foe.
+  reelReach() { return this.def.reel ?? (this.isBoss() ? 0 : CONFIG.enemy.reel); }
+  reelOut() { const r = this.reelReach(); return r ? r * (this.reelK || 0) : 0; }
+  // (pass 453, Arkham: a countered foe is thrown clear) countered while pressed against `from`, a foe that is no boss is
+  // knocked back to where his reeling figure stands clear of `from`'s body (a knock: CONFIG.enemy.knockFriction).
+  throwClear(from) {
+    if (!from || this.isBoss() || this.def.rooted || !this.reelReach()) return;
+    const dx = this.x - from.x, dz = this.z - from.z, d = Math.hypot(dx, dz);
+    const short = (this.bodyRadius ?? this.radius) + this.reelReach() + (from.bodyRadius ?? from.radius) - d;
+    if (short <= 0) return;
+    const ux = d > 1e-6 ? dx / d : Math.sin(from.yaw || 0), uz = d > 1e-6 ? dz / d : Math.cos(from.yaw || 0), v = short * CONFIG.enemy.knockFriction;
+    this.kx += ux * v; this.kz += uz * v;
+  }
   // (pass 398) a boss's lean holds in a Story level's fight only (a zone's: the Bell Warden pressed into the rolling player,
   // Hushfall's sweep): in Boss Rush it would keep the player's dashes and blows off him, and its fights are tuned as they
   // stand (tools/rush-curve.cjs: the Warden's damage taken 77 -> 48 with it).
@@ -420,6 +433,16 @@ class Enemy {
   setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.punishFor = null; this.state = s; this.stateTime = 0; this.downFor = 0; this.stunFor = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; if (s !== ES.LEAP) this.pouncing = false; if (s === ES.STAGGER) this.stuns = (this.stuns || 0) + 1; }   // stuns: counted for a boss's opening heal (Player.rallyLanded)
   in(group) { return ENEMY_GROUPS[group].has(this.state); }
   alive() { return this.state !== ES.DEAD && this.state !== ES.GONE; }
+  // (pass 463) Whether this body still blocks the living (js/combat.js separatePair): only while it is drawn. A corpse is
+  // drawn only inside its death fade (pose: root.visible = stateTime < deathFade). A GONE foe is hidden (pose), a culled
+  // foe is not drawn (js/game.js draw: asleep), and a buried foe lies under the floor (js/game.js draw: FoeMoves.buried).
+  // Every other state is drawn by pose, so it still blocks (a hiding `still` foe stands visibly IDLE; RETREAT, LURK,
+  // DORMANT and a blink are drawn too). tests/no-ghost-hitboxes.cjs checks this against pose for every state.
+  solidBody() {
+    if (this.state === ES.GONE || this.asleep) return false;
+    if (this.state === ES.DEAD) return this.stateTime < (this.def.deathFade || CONFIG.enemy.deathFade);
+    return !(this.def.moves && typeof FoeMoves !== 'undefined' && FoeMoves.buried(this));
+  }
   isAttacking() { return this.in('attacking'); }
   awake() { return !this.in('hidden') && !this.hiding; }   // visible and engaged enough to be a target
   // Has noticed the player and is fighting it (alive, not a training dummy, not unaware or asleep).
@@ -561,9 +584,10 @@ class Enemy {
     // A ground area hit's wind-up keeps its own length at any pace (CONFIG.area: its tell is a promise).
     this.stateTime += this.state === ES.RECOVER ? dt * this.pace / this.recoverMul : this.state === ES.WINDUP ? dt * this.windupRate() : dt;
     this.updateFeedback(dt);
+    if (this.stunBrace > 0) this.stunBrace -= dt;   // (pass 458) braced against a new stun (Enemy.stunned)
     if (d.lean) { const st = this.state, out = st === ES.CHASE || st === ES.WINDUP || st === ES.ACTIVE || ((st === ES.RECOVER || st === ES.HURT || st === ES.PARRIED || st === ES.STAGGER) && this.leanK > 0);
       this.leanK = clamp(this.leanK + (out ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1); }
-    if (d.reel) this.reelK = clamp((this.reelK || 0) + (this.state === ES.PARRIED ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1);
+    if (this.reelReach()) this.reelK = clamp((this.reelK || 0) + (this.state === ES.PARRIED && !this.panicking ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1);
     this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
     if (player) {   // how long the player it fights has stood still (the `still` reaction): slower than `stillPace` m/s, on its feet
       const moved = this.preyX === undefined ? Infinity : Math.hypot(player.x - this.preyX, player.z - this.preyZ);
@@ -690,10 +714,16 @@ class Enemy {
         const hx = this.home.x - this.x, hz = this.home.z - this.z, hd = Math.hypot(hx, hz);
         // Back to the chase only well inside its leash (else it flickers in place, alerting every step).
         if (engage && playerFromHome <= this.homeLeash * CONFIG.ai.leashResume) { this.setState(ES.CHASE); break; }
+        // (pass 457, note 5) never home past him: one he walks up to turns and fights a while, past its leash
+        if (sees && reach && dist <= V.close && !this.arena) { this.huntTime = Math.max(this.huntTime, V.closeHunt); this.setState(ES.CHASE); break; }
         // (pass 407) No nearer home in E.returnGiveUp s (it walks straight: another floor or a wall between): set back home.
         if (this.stateTime <= dt || hd < this.homeBest - 0.3) { this.homeBest = hd; this.homeSince = this.stateTime; }
         const lost = this.stateTime - this.homeSince > E.returnGiveUp && !(this.pinned > 0);   // a pinned one has its place put back after its step
-        if (lost) { this.x = this.px = this.home.x; this.z = this.pz = this.home.z; this.y = this.py = this.home.y; this.vx = this.vz = 0; }
+        // (pass 457, note 5: never "appearing out of nothing") set home only out of the player's sight range; near him, where
+        // it stands becomes its post, so nobody sees it blink back
+        const seen = lost && Math.hypot(player.x - this.x, player.z - this.z) < CONFIG.cull.enemyRange;
+        if (seen) { this.home.x = this.x; this.home.z = this.z; this.home.y = this.y; }
+        else if (lost) { this.x = this.px = this.home.x; this.z = this.pz = this.home.z; this.y = this.py = this.home.y; this.vx = this.vz = 0; }
         if (lost || hd < E.homeArrive) {   // home: the fight is over, its guard whole again (js/finisher.js)
           this.yaw = this.home.yaw; this.setState(this.home.state); FoeMoves.home(this);
           this.posture = 0;
@@ -988,6 +1018,11 @@ class Enemy {
       if ((this.circleLeft -= dt) <= 0) { this.circleDir = -this.circleDir; this.circleLeft = rand(M.circle.flip[0], M.circle.flip[1]); }
       along = this.circleDir * M.circle.speed;
     }
+    // (pass 488) a waiting foe in a turn-taking group drifts round its place, so it reads as waiting, not as stuck.
+    if (!boss && this.orbitsWhileWaiting(dist, want)) {
+      if ((this.orbitLeft = (this.orbitLeft ?? 0) - dt) <= 0) { this.orbitDir = -(this.orbitDir || 1); this.orbitLeft = rand(A.orbit.flip[0], A.orbit.flip[1]); }
+      along += (this.orbitDir || 1) * A.orbit.speed;
+    }
     let vx = rx * out + ux * along, vz = rz * out + uz * along;
     if (!boss) { const [sx, sz] = this.spacingSteer(ux, uz); vx += sx; vz += sz; }
     const l = Math.hypot(vx, vz);
@@ -996,6 +1031,12 @@ class Enemy {
     const mul = !boss ? 1 : this.moveRate() * (dist > want + M.close.beyond ? M.close.mul : 1) * (this.respace > 0 ? M.respace.mul : 1);
     const sp = this.def.speed * mul / Math.max(1, l);
     return [vx * sp, vz * sp];
+  }
+  // Waiting its turn in a turn-taking group, holding its distance and place (CONFIG.ai.orbit): not a boss, not stepping in,
+  // not backing off, not the turn's holder nor mid-attack. Story rules only (crowd.rules); Boss Rush keeps its balance.
+  orbitsWhileWaiting(dist, want) {
+    return this.slot !== null && !!crowd.rules() && crowd.takesTurns(this) && !this.ranged && !this.turnNext && !this.stepIn && !this.backingOff
+      && !crowd.holding(this) && Math.abs(dist - want) <= CONFIG.ai.holdBand;
   }
   // Holding its ground (pass 364, Aleix's note 12: "they should push you back through attacks, danger, them parrying,
   // blocking, not by moving centimeters out"): a melee foe (not a boss, not a ranged foe keeping its distance) never backs
@@ -1311,7 +1352,7 @@ class Enemy {
   // (`if`, FOLLOW_IF) holds and whose `chance` rolls starts at once instead of the recovery: a combo that branches.
   followUp() {
     for (const f of this.attack.followUps || []) {
-      if (!FOLLOW_IF[f.if || 'any'](this, this.playerDist, this.playerRel) || this.spent(this.attackById(f.attack)) || Math.random() >= pacedChance(f.chance, this.pace * this.chain)) continue;
+      if (!FOLLOW_IF[f.if || 'any'](this, this.playerDist, this.playerRel, this.attackById(f.attack)) || this.spent(this.attackById(f.attack)) || Math.random() >= pacedChance(f.chance, this.pace * this.chain)) continue;
       this.learn(); this.beginAttack(this.attackById(f.attack));   // the attack it chains from is over: escaped, it is learned
       return true;
     }
@@ -1543,7 +1584,11 @@ class Enemy {
 
   // The stun (pass 420, the player's E; CONFIG.combo.stun): whatever it was doing (a raised shield, a counter stance, an
   // armoured swing), it reels open for `time` s, its run of blows taken forgotten. A boss takes it as any light blow.
+  // (pass 458, Aleix: "Stun is way too OP"; Arkham's and Shadow of War's stun opens a foe once, never a lock) a foe stunned
+  // stays braced through its reel and `brace` s after it: a stun then glances off it as off a guard (the striker rebounds,
+  // open), so the stun opens a foe for the blows that follow and spamming it does not hold one down.
   stunned(strike, kx, kz) {
+    if (this.stunBrace > 0) { this.kx += kx * 0.2; this.kz += kz * 0.2; this.clang(); this.blockTime = 0; events.emit('foeStunned', { enemy: this, time: 0, braced: true }); return { died: false, blocked: true }; }
     this.loseHp(strike.damage); this.struckTime = 0; this.mash = 0; this.guardHits = 0; this.bashDue = false;
     if (this.hp <= 0 && this.outlast()) return { died: false };
     if (this.hp <= 0) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
@@ -1553,16 +1598,17 @@ class Enemy {
     const S = this.def.stun || {};
     if (S.after && this.hp > this.def.hp * S.after) {
       if (this.state === ES.WINDUP || this.state === ES.ACTIVE) { this.hitbox = null; this.cooldown = Math.max(this.cooldown, this.def.cooldown[0]); this.setState(ES.CHASE); }
+      this.stunBrace = CONFIG.combo.stun.brace;
       events.emit('foeStunned', { enemy: this, time: 0 });
       return { died: false };
     }
     if (!this.def.rooted) { this.kx += kx; this.kz += kz; }
-    this.hitbox = null; this.setState(ES.STAGGER); this.stunFor = S.time || CONFIG.combo.stun.time;
+    this.hitbox = null; this.setState(ES.STAGGER); this.stunFor = S.time || CONFIG.combo.stun.time; this.stunBrace = this.stunFor + CONFIG.combo.stun.brace;
     events.emit('foeStunned', { enemy: this, time: this.stunFor });
     // the burst spares a foe held in a Finishing Blow (EXECUTED, netExec online), one that can't be hurt, and an elite above its `after`
     if (S.burst) for (const k of this.kin || []) if (k !== this && k.alive() && !k.mending && !k.isBoss() && !k.invulnerable() && !k.netExec && k.state !== ES.EXECUTED
       && !(k.def.stun && k.def.stun.after && k.hp > k.def.hp * k.def.stun.after) && Math.hypot(k.x - this.x, k.z - this.z) <= S.burst.range) {
-      k.hitbox = null; k.setState(ES.STAGGER); k.stunFor = S.burst.time; events.emit('foeStunned', { enemy: k, time: k.stunFor });
+      k.hitbox = null; k.setState(ES.STAGGER); k.stunFor = S.burst.time; k.stunBrace = k.stunFor + CONFIG.combo.stun.brace; events.emit('foeStunned', { enemy: k, time: k.stunFor });
     }
     return { died: false, stunned: true };
   }
@@ -1831,7 +1877,11 @@ class Enemy {
           const k = clamp((tt - W.startup * CONFIG.area.held) / 0.15, 0, 1);
           r.spin.rotation.z += Math.sin(tt * 38) * 0.025 * k; r.tip.rotation.x += Math.sin(tt * 31) * 0.015 * k;
         }
-        if (this.state === ES.WINDUP && !a.hits[this.hitIndex].echo) warn = clamp(tt / CONFIG.fx.windupGlowTime, 0, 1);   // an echo's tell is the gilt's own (js/gilt-echo.js)
+        // (pass 453, Batman parity) a blue glow shows exactly while the counter key turns the blow (counterOpen: a boss's from
+        // `lead` s before his strike, the one rule the counter reads); a red one through the wind-up, faded in
+        if (a.hits[this.hitIndex].echo) { /* an echo's tell is the gilt's own (js/gilt-echo.js) */ }
+        else if (canParryHit(a, this.hitIndex)) warn = counterOpen(this, counterWide(typeof Game !== 'undefined' ? Game.player : null)) ? 1 : 0;
+        else if (this.state === ES.WINDUP) warn = clamp(tt / CONFIG.fx.windupGlowTime, 0, 1);
         if (this.state === ES.WINDUP && a.heavy) heavy = clamp(tt / Math.max(a.hits[this.hitIndex].startup, 0.01), 0, 1);   // pass 96: the body warms through a heavy's wind-up
         break;
       }

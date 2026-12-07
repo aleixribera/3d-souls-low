@@ -30,22 +30,36 @@
   function start() {
     storyRun.newGame();
     expect.ok(storyRun.active() && Game.level.id === R.first, `a new game starts ${R.first} as a Story run`);
-    expect.ok(storyCutscene.active && storyCutscene.id === 'gb-opening' && !storyCutscene.skippable, 'the opening plays, and a first viewing cannot be skipped');
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gb-opening' && !storyCutscene.seenBefore, 'the opening plays, a first viewing');
     sim.until(() => !storyCutscene.active, 10);
     Game.worldWaiting = false;
   }
   const die = () => { const p = Game.player; p.hp = 0; p.setState(PS.DEAD); Game.onPlayerDeath(); sim.seconds(CONFIG.death.respawnDelay + 0.2); };
 
-  // (pass 409) Light a zone's lantern as a player does: stand where it wakes you, press the interact key.
+  // (pass 409, pass 458) Light a zone's lantern as a player does: once its zone is won, walk up to it; it lights by itself (no key).
   const lanternOf = id => world.bonfires.find(b => b.lantern && b.id === id);
   function light(id) {
     const b = lanternOf(id);
-    sim.place(b.spawn.x, b.spawn.z); sim.step(2);
-    sim.press('rest'); sim.step(3);
-    expect.ok(b.lit, `zone ${id}: its lantern lights with the interact key`);
-    sim.seconds(CONFIG.rest.time + 0.2);
+    sim.place(b.spawn.x, b.spawn.z); sim.step(3);
+    expect.ok(b.lit, `zone ${id}: its lantern lights on its own as he walks up, its foes beaten`);
+    sim.until(() => !storyCutscene.active, 10); sim.seconds(CONFIG.rest.time + 0.2);
     return b;
   }
+
+  test('Story frame: a lantern is lit kneeling through its scene; the player moves the frame it ends', () => aside(() => {
+    start();
+    win('gb-pair');
+    const b = lanternOf('gb-pair'), p = Game.player;
+    sim.place(b.spawn.x, b.spawn.z); sim.step(3);
+    expect.ok(b.lit && storyCutscene.active, 'walking up lights the lantern and its scene plays');
+    expect.ok(p.state === PS.REST && !p.isFree(), `the kneel holds during the scene (${p.state})`);
+    sim.seconds(1);
+    expect.ok(storyCutscene.active && p.state === PS.REST && p.stateTime > 0, `the kneel goes down during the scene (stateTime ${p.stateTime})`);
+    sim.until(() => !storyCutscene.active, 10);
+    expect.ok(p.state !== PS.REST && p.isFree(), `free the frame the scene ends (${p.state})`);
+    sim.step(1);
+    expect.ok(p.isFree(), 'and still free a frame on, without waiting out the rest time');
+  }));
 
   test('Story frame: a lit lantern is the checkpoint; a death returns there, health full, the room still won', () => aside(() => {
     start();
@@ -74,7 +88,9 @@
     expect.ok(storyRun.run.checkpoint === 'gb-group' && Game.player.hp === Game.player.maxHp, 'its own lantern: the checkpoint, health full');
   }));
 
-  test('Story frame: the result ranks time and damage, then a door loads the next level', () => aside(() => {
+  // (pass 484, linear Story) the boss falls: the rank is kept for the save, but no scorecard ever opens; the way on loads the
+  // next island straight away.
+  test('Story frame: the rank ranks time and damage (kept, never shown), then a boss kill loads the next level with no scorecard', () => aside(() => {
     const par = { time: 100, damage: 100 }, rank = (t, d) => storyRun.storyRank(t, d, par).rank;
     expect.ok(rank(90, 0) === 'S' && rank(100, 100) === 'S' && rank(300, 300) === 'D', 'S at par, D far past it');
     expect.ok(rank(130, 120) === 'A' && rank(140, 145) === 'B' && rank(165, 170) === 'C', `A, B and C between (${rank(130, 120)}${rank(140, 145)}${rank(165, 170)})`);
@@ -87,34 +103,51 @@
     sim.step(2);
     expect.ok(storyCutscene.active && storyCutscene.id === 'gb-captain', 'the Captain\'s entrance plays on the way in');
     sim.until(() => !storyCutscene.active, 6);
+    let scorecard = false;
     win('gb-boss');
     const r = storyRun.run;
     expect.ok(r.done && r.result && r.damage >= 30, `the clock stops at the last zone (damage ${r.damage})`);
+    expect.ok(/^[SABCD]$/.test(r.result.rank), `the rank is still worked out for the save (${r.result.rank})`);
     const counted = r.damage; Game.player.hp -= 10; sim.step(2);
     expect.ok(r.damage === counted, 'a blow after the last zone falls is not counted');
-    expect.ok(sim.until(() => storyResult.open, R.resultDelay + 1) >= 0, 'the result shows after a beat');
-    const shown = document.querySelector('#storyResult').innerText;
-    expect.ok(shown.includes(storyClock(r.result.time)) && shown.includes(String(Math.round(r.result.damage))) && /^[SABCD]$/.test(document.querySelector('#storyResult .rank').textContent),
-      `it shows the time, the damage and the rank ("${shown.replace(/\n/g, ' | ')}")`);
-    const t = r.time; sim.seconds(1);
-    expect.ok(storyResult.open && r.time === t, 'it holds the world and the clock');
-    expect.ok(storyRun.doors.length === 2 && storyRun.doors.every(d => d.panel.material.color.getHex() !== 0xffd9a0), 'the doors stand shut under it');
-    Game.pause(false);
-    const paused = Game.mode;
-    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
-    expect.ok(storyResult.open && !storyRun.run.resultSeen, `pause over it keeps its own keys: Enter goes to the menu, the result stays (${paused} -> ${Game.mode}, open ${storyResult.open}, seen ${storyRun.run.resultSeen})`);
-    if (Game.mode !== 'play') Game.resume();
-    expect.ok(hud.root.classList.contains('hidden'), 'and the HUD stays hidden under it');
-    document.querySelector('#storyResult .ui-primary').click();   // a click or a tap
-    expect.ok(!storyResult.open && r.resultSeen, 'Continue closes it');
-    expect.ok(storyRun.doors.every(d => d.panel.material.color.getHex() === 0xffd9a0) && storyRun.doors[0].name === 'Bell Warden', 'the doors open, named for the next boss');
-    storyRun.quit(); storyRun.resume();
-    expect.ok(storyRun.run.resultSeen && storyRun.doors.every(d => d.panel.material.color.getHex() === 0xffd9a0) && !storyResult.open, 'Continue after the result: the doors stand open, no result again');
+    expect.ok(!storyResult.open, 'the boss falls: no scorecard opens');
+    // (pass 481, linear Story) the way on is the level's next island, its first door: it loads on its own, no walk to the door
     const door = A.ALL_LEVELS.find(l => l.id === R.first).story.doors[0];
-    sim.place((door.trigger[0] + door.trigger[1]) / 2, (door.trigger[2] + door.trigger[3]) / 2);
-    expect.ok(sim.until(() => Game.level.id === door.to, 3) >= 0, `walking into the door loads ${door.to}`);
+    expect.ok(sim.until(() => { if (storyResult.open) scorecard = true; return Game.level.id === door.to; }, 10) >= 0, `the way on loads ${door.to} with no walk to the door`);
+    expect.ok(!scorecard && !storyResult.open, 'the scorecard never opened between the boss and the next island');
     expect.ok(storyRun.active() && storyRun.data.level === door.to && storyRun.data.best[R.first], 'as a Story run, saved, the last level\'s best kept');
     expect.ok(storyRun.run.time === 0 && !storyRun.run.done, 'its own clock from zero');
+  }));
+
+  // (pass 481/484, linear Story) the boss falls: the next island starts preloading at once; no chart, no scorecard, the way on
+  // loads it straight away and the player never walks to a door.
+  test('Story frame: a boss kill preloads the next island; the way on loads it at once, no scorecard, no chart, no walk back', () => aside(() => {
+    const next = A.ALL_LEVELS.find(l => l.id === R.first).story.doors[0].to;
+    start();
+    for (const id of ['gb-pair', 'gb-group']) win(id);
+    sim.place(84, 0); sim.step(2);
+    sim.until(() => !storyCutscene.active, 6);
+    expect.ok(storyRun.preload === null, 'nothing preloads while the boss stands');
+    win('gb-boss');
+    expect.ok(storyRun.preload && storyRun.preload.id === next && storyRun.preload.state !== 'used', `the boss's fall starts the next island preloading (${JSON.stringify(storyRun.preload)})`);
+    expect.ok(sim.until(() => storyRun.preload.state === 'ready', 5) >= 0, 'the preload runs its chunks to ready');
+    let chart = false, scorecard = false;
+    expect.ok(sim.until(() => { if (storyChart.open) chart = true; if (storyResult.open) scorecard = true; return Game.level.id === next; }, 10) >= 0, `the way on loads ${next} by itself`);
+    expect.ok(!chart && !storyChart.open, 'the chart never opened: no island choice, no walk back to the helm or doors');
+    expect.ok(!scorecard && !storyResult.open, 'no scorecard opened between the boss and the next island');
+    expect.ok(storyRun.preload.state === 'used' && storyRun.active() && storyRun.data.level === next, 'the preloaded island is the one that loaded');
+  }));
+
+  // (pass 491, tools/camera-walk.cjs) a run stopped once its foes are all down stays on its level: linear Story's way on (the
+  // sail, the fade) does not start under it, and no scorecard or chart opens.
+  test('Story frame: a stopped run stays on its level: no sail, no fade, no way on', () => aside(() => {
+    start();
+    for (const id of ['gb-pair', 'gb-group', 'gb-boss']) win(id);
+    storyRun.stop();
+    sim.step(420);   // 7 s: the scorecard's beat and the sail's start would both have fallen in this
+    expect.ok(!storyRun.active() && storyRun.sail === null, 'the run is off and no sail plays');
+    expect.ok(!$('fade').classList.contains('show'), 'no fade into the next island');
+    expect.ok(Game.level.id === R.first && !storyResult.open && !storyChart.open, 'the level stays loaded, no scorecard or chart');
   }));
 
   test('Story frame: Continue rebuilds the last checkpoint', () => aside(() => {
@@ -166,27 +199,72 @@
     }
   });
 
-  test('Story frame: a cutscene holds the world, skips only after its first viewing, and hands control back at once', () => aside(() => {
+  // (pass 455, STORY.md "How it is told") every scene skippable; a first viewing only on a deliberate skip, so a strike, dodge
+  // or jump pressed as it starts never eats it
+  test('Story frame: a cutscene holds the world, a first viewing skips only on a deliberate skip, and hands control back at once', () => aside(() => {
     storyRun.newGame();
     const p = Game.player, x0 = p.x, len = storyCutscene.length(A.ALL_LEVELS.find(l => l.id === R.first).story.cutscenes[0]);
     sim.move(1, 0); sim.step(30);
     expect.ok(storyCutscene.active && Math.abs(p.x - x0) < 1e-6, 'the player does not move while it plays');
-    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
-    expect.ok(storyCutscene.active, 'a first viewing does not skip');
-    expect.ok(document.querySelector('#storyCut').classList.contains('on') && getComputedStyle(document.querySelector('#storyCut .skip')).display === 'none', 'bars up, no skip cap');
-    const steps = sim.until(() => !storyCutscene.active, len + 2);
+    for (const a of ['light', 'roll', 'jump']) { sim.press(a); sim.step(1); }
+    for (const code of ['Space', 'KeyJ']) {   // a real press, let go (a held key stays held through scenes since 1cdc1331)
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code, bubbles: true, cancelable: true }));
+    }
+    expect.ok(storyCutscene.active, 'a first viewing does not skip on a strike, a dodge or a jump');
+    expect.ok(document.querySelector('#storyCut').classList.contains('on') && getComputedStyle(document.querySelector('#storyCut .skip')).display !== 'none', 'bars up, the skip cap shown');
+    const steps = sim.until(() => !storyCutscene.active, len + 2) + 3;
     expect.near(steps * CONFIG.step, len - 30 * CONFIG.step, 0.1, 'it lasts its shots');
     sim.step(10);
     expect.above(p.x - x0, 0.1, 'control is back at once: it walks in the next steps');
     sim.move(null);
     expect.ok(storyCutscene.seen('gb-opening'), 'watched to the end: seen');
     storyRun.newGame();
-    expect.ok(storyCutscene.active && storyCutscene.skippable && getComputedStyle(document.querySelector('#storyCut .skip')).display !== 'none', 'the next time it shows the skip cap');
+    expect.ok(storyCutscene.active && storyCutscene.seenBefore && getComputedStyle(document.querySelector('#storyCut .skip')).display !== 'none', 'the next time it shows the skip cap');
+    sim.press('light'); sim.step(1);
+    expect.ok(!storyCutscene.active, 'seen before: a strike skips it');
+    storyRun.newGame(); storyCutscene.forget(); storyRun.newGame();
+    expect.ok(storyCutscene.active && !storyCutscene.seenBefore, 'forgotten: a first viewing again');
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
-    expect.ok(!storyCutscene.active && Game.mode === 'play', 'Enter skips it, and opens no pause');
+    expect.ok(!storyCutscene.active && Game.mode === 'play', 'Enter skips even a first viewing, and opens no pause');
+    storyRun.newGame();
+    sim.press('interact'); sim.step(1);
+    expect.ok(storyCutscene.active, 'an interact tapped as a first viewing starts (the F that lit a lantern, twice) plays on');
+    sim.step(Math.ceil(CONFIG.storyRun.skipBeat / CONFIG.step) + 1);
+    sim.press('interact'); sim.step(1);
+    expect.ok(!storyCutscene.active, "after a beat the interact key skips it (a pad's skip)");
     storyRun.newGame();
     document.querySelector('#storyCut .skip').click();
     expect.ok(!storyCutscene.active, 'a click or a tap on Skip ends it too');
+  }));
+  // (pass 454, docs/combat-freeflow.md "Batman parity": Arkham's movement) Run into low cover: he vaults it; run into a
+  // ledge with a floor on it: he climbs it; a wall too high: neither; walk off the ledge: he drops and runs on.
+  // No key of their own. Built on open ground by the spawn, taken away after.
+  test('Story frame: running into low cover vaults it, into a ledge climbs it, off it drops; a high wall stops him', () => aside(() => {
+    start();
+    const p = Game.player, x = p.x + 0.5, z = p.z, y = p.y, S = world.solids, R = world.regions, added = [], kinds = [];
+    const seen = d => kinds.push(d.kind); events.on('climb', seen);
+    const solid = (x0, x1, h) => { const o = { x0, x1, z0: z - 2, z1: z + 2, y0: y, y1: y + h, kind: 'wall' }; S.push(o); added.push([S, o]); return o; };
+    const go = (secs) => { sim.place(x, z, y + 0.1); p.yaw = Math.PI / 2; sim.move(1, 0); sim.seconds(secs); sim.move(null); };
+    try {
+      expect.ok([1, 2, 3, 4, 6].every(d => Math.abs(world.groundAt(x + d, z, y) - y) < 0.05) && !S.some(s => s.x1 > x && s.x0 < x + 7 && s.z1 > z - 2.5 && s.z0 < z + 2.5 && s.y1 > y + 0.4), 'open flat ground ahead of the spawn to build on');
+      const wall = solid(x + 1.5, x + 1.8, 0.95);
+      go(1.6);
+      expect.ok(kinds[0] === 'vault' && p.x > x + 1.8 + p.radius && Math.abs(p.y - y) < 0.1, `waist-high cover: vaulted over (${kinds[0]}, at ${(p.x - x).toFixed(2)} m)`);
+      wall.y1 = y + 3; kinds.length = 0;
+      go(1.2);
+      expect.ok(!kinds.length && p.x < x + 1.5, 'a wall above his head: no move, he stays this side');
+      S.splice(S.indexOf(wall), 1);
+      const top = y + 1.7, ledge = { rect: [x + 1.5, x + 4, z - 2, z + 2], floorAt: () => top, open: true, pits: [] };
+      R.push(ledge); added.push([R, ledge]); solid(x + 1.5, x + 4, 1.7);
+      kinds.length = 0; sim.place(x, z, y + 0.1); p.yaw = Math.PI / 2; sim.move(1, 0); sim.until(() => kinds.length && p.state !== PS.CLIMB, 3); sim.move(null); sim.step(5);
+      expect.ok(kinds[0] === 'climb' && Math.abs(p.y - top) < 0.1 && p.x > x + 1.5, `a ledge at chest height with a floor on it: climbed onto (${kinds[0]}, y ${(p.y - y).toFixed(2)} m)`);
+      sim.move(1, 0); sim.until(() => !p.grounded, 3); sim.until(() => p.grounded, 3); sim.step(2); sim.move(null);
+      expect.ok(Math.abs(p.y - y) < 0.1 && p.in('free'), 'walked off its far edge: he drops to the floor and runs on');
+    } finally {
+      const hs = events.handlers.climb; if (hs) hs.splice(hs.indexOf(seen), 1);
+      for (const [arr, o] of added) { const i = arr.indexOf(o); if (i >= 0) arr.splice(i, 1); }
+    }
   }));
   // Aleix (2026-12-05): "Maintaining a movement key, showing the cutscene, then resuming, the key should still move the
   // character." A key or a pad's stick held through a scene, and through the pause menu, moves him the moment play is back.

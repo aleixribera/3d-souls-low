@@ -15,11 +15,13 @@
 //   overlap   two visible pieces of on-screen text whose boxes cross, at each frame
 //   respawn   at the first checkpoint after the first fight past it: a death there brings back its foes, not the ones before
 //   errors    page errors and console errors
+//   foe sense (pass 457) foes noticing late, idle while a friend is hit, popping in (tools/foe-sense.js), in foe-sense-<level>.json
 // Exit 1 on a failed step or a page error.
 // Any Story level (pass 366, PLAN S5): --level=<id> plays that level from its start as a draft (Practice's frame, no save),
 // walked and fought the same way to its boss's fall and the result; the goals are each fight's first foe's post. Without --level (or with the level the tutorial's helm sails to), the new save
 // above: the title, the tutorial level (the one with a `course`), its helm, Set sail, and the level it sails to.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/fresh-play.cjs [--level=<id>] [--no-death] [--limit=<s per fight>]
+//   [--pass-by] (pass 457) lanterns are never walked to, only lit when the walk passes one (note 6's check; pass 458: they light by themselves, no F)
 //   [--draw-every=<n>] (one GPU draw in n frames between shots, default 5; 1 draws every frame)
 //   [--tutorial] (pass 406) ends after the tutorial's tasks and its boat scene (lock-on and its --unlocked went in pass
 //   408); each task gets three frames: its card, standing ready after the 4 s idle (`-ready`), and just after the move (`-done`)
@@ -32,13 +34,13 @@ const { createServer } = require('../server/index.cjs');
 const flags = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'limit', 'draw-every']), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(__dirname, '..', 'docs', 'scorecard', 'now');
 const DRAW_EVERY = +flag('draw-every') || 5;   // one real draw in this many renders (1: every frame, as before pass 390)
-const LIMIT = +flag('limit') || 150, forceDeath = !flags.includes('--no-death'), target = flag('level') || null;
+const PASS_BY = flags.includes('--pass-by'), LIMIT = +flag('limit') || 150, forceDeath = !flags.includes('--no-death'), target = flag('level') || null;
 const levelWay = require('./level-way.cjs');
 const short = id => id.replace(/^[^-]+-/, '');   // a zone's or a scene's id without its level's prefix (cv-dock: dock)
 
 // In the page: the planner, the walker and the fighter, all on the test clock.
 function install() {
-  const F = window.__fresh = { log: [], deaths: 0, checkpoints: [], n: 0, verbs: { zip: 0, takedown: 0 } };
+  const F = window.__fresh = { log: [], deaths: 0, checkpoints: [], n: 0, verbs: { zip: 0, takedown: 0 }, passBy: PASS_BY_, lanternNear: {} };
   const { sim } = __arena.tests, STEP = CONFIG.step;
   events.on('playerDeath', () => { F.deaths++; F.died = true; });
   events.on('storyCheckpoint', d => { F.checkpoints.push(d.zone); F.newCp = d.zone; });
@@ -99,19 +101,65 @@ function install() {
   const down = e => e.in('unaware') || e.state === ES.DORMANT;
   const awake = () => Game.enemies.filter(e => e.alive() && !e.figure && !down(e) && e.zone && Math.hypot(e.x - Game.player.x, e.z - Game.player.z) < 40);
   F.awake = () => awake().length;
+  // (pass 473) Starspire's reflections are real only where a lamp's beam falls on them (js/lamp-light.js). The bot chased the
+  // dark ones across the floor, and out of every beam they glanced off: the ledge, the breach, the ring and the crown were
+  // settled by script at 150 s. When every awake reflection is dark and none is within reach, the stick walks to a floor
+  // point a lamp of its fight sweeps over (among the crowd), and holds there until the foes come into the light.
+  F.lampSpot = null;
+  F.beamWalk = foes => {
+    const p = Game.player, wrap = a => { a %= 2 * Math.PI; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
+    const glass = foes.filter(e => e.def.glass && !e.isBoss());
+    const zone = glass.length && Game.zones.find(q => q.id === glass[0].zone);
+    if (!zone || !zone.lamps || !zone.lamps.length || glass.some(e => lampLight.lit(e, Game, null))) { F.lampSpot = null; return null; }
+    // a dark glass foe in reach does not stop the walk (its blows glance off, and it follows the bot into the light);
+    // a solid foe in reach does: the bot fights that one from where it stands
+    if (foes.some(e => !e.def.glass && !e.figure && Math.hypot(e.x - p.x, e.z - p.z) <= 3)) { F.lampSpot = null; return null; }
+    const fl = glass[0].y, cx = glass.reduce((s, e) => s + e.x, 0) / glass.length, cz = glass.reduce((s, e) => s + e.z, 0) / glass.length;
+    const L_ = zone.lamps.map(L => ({ L, face: L.face || 0 }));
+    const lit = (x, z) => {   // a floor point of the fight's height that a beam sweeps over (the sweep's reach, and an arc's swing)
+      const y = world.floorY(x, z, fl + 1);
+      if (!(y > -1e6) || Math.abs(y - fl) > 0.6) return false;
+      return L_.some(({ L, face }) => {
+        const dx = x - L.at[0], dz = z - L.at[1], d = Math.hypot(dx, dz);
+        if (d < 2 || d > L.reach - 2) return false;
+        return !L.arc || Math.abs(wrap(Math.atan2(dx, dz) - face)) <= L.arc / 2 + L.width / 2;
+      });
+    };
+    const cur = F.lampSpot;
+    if (cur && cur.zone === zone.id && F.t - cur.t < 6 && cur.path && cur.path.length) {
+      const P = cur.path; while (cur.k < P.length - 1 && Math.hypot(P[cur.k][0] - p.x, P[cur.k][1] - p.z) < 1.0) cur.k++;
+      const q = P[cur.k], dx = q[0] - p.x, dz = q[1] - p.z, l = Math.hypot(dx, dz);
+      if (cur.k === P.length - 1 && l < 0.8) return { x: 0, z: 0, has: true };   // holding in the light's way
+      return { x: dx / (l || 1), z: dz / (l || 1), has: true };
+    }
+    const spots = [];
+    for (let dx = -9; dx <= 9; dx += 1.5) for (let dz = -9; dz <= 9; dz += 1.5) {
+      const x = r3(cx + dx), z = r3(cz + dz);
+      if (lit(x, z)) spots.push({ x, z, d: Math.hypot(x - p.x, z - p.z) });
+    }
+    spots.sort((a, b) => a.d - b.d);
+    for (const s of spots.slice(0, 4)) {   // the nearest four a path reaches
+      const path = F.plan([p.x, p.z, p.y], [s.x, s.z, fl]);
+      if (path && path.length) { F.lampSpot = { zone: zone.id, to: [s.x, s.z], path, k: 0, t: F.t }; return F.beamWalk(foes); }
+    }
+    F.lampSpot = null;
+    return null;
+  };
+  const r3 = v => Math.round(v * 1000) / 1000;
   // the stick: toward the path's next point while walking, the bot's while a foe is awake
   F.stick = () => {
     const p = Game.player;
     if (F.mode === 'fight') {
       if (p.ctl !== brain.hands) p.ctl = brain.hands;
       let mv = brain.think(STEP, p, awake(), [], projectiles.live(), null).mv;
+      const beam = F.beamWalk(awake()); if (beam) mv = beam;   // (pass 473) every reflection in the dark: into a lamp's light first
       // (pass 430) The freeflow verbs a player has (docs/combat-freeflow.md), which the bot of the Souls duel never used:
       // with the combo full, the stun key is the takedown on the nearest foe; a foe out of reach but within the zip's,
       // and not winding up, is leapt to by pushing toward him and attacking. Without them a crowd of Corvel's last fights
       // took the bot past its time (the fort 187 s, the Powder Monkey darting out of its reach the last minute and more).
       // Only on a step the bot chose nothing of its own (no press, no hold): a dodge or a counter it just chose stays its.
       const H = brain.hands, chose = H.held.size > 0 || ['attack', 'stun', 'dodge', 'counter', 'jump', 'heavy'].some(a => H.peek(a));
-      if (p.isFree() && !chose) {
+      if (p.isFree() && !chose && !beam) {   // (pass 473) while the walk to a lamp's light is on, the zip/takedown stays off
         const foes = awake().filter(e => !e.figure), dist = e => Math.hypot(e.x - p.x, e.z - p.z) - p.radius - e.radius;
         const near = foes.sort((a, b) => dist(a) - dist(b))[0];
         const coming = foes.some(e => e.state === ES.WINDUP && dist(e) < 4);
@@ -159,7 +207,7 @@ function install() {
     return { x: dx / l, z: dz / l, has: true };
   };
   // The next goal: the first fight not won, its first foe's post (Brann's on his deck: the gangway's scene wakes him on the way);
-  // (pass 409) before it, a won room's lantern not yet lit: walked to and lit with F, as a player does on the way.
+  // (pass 409) before it, a won room's lantern not yet lit: walked up to, where it lights by itself (pass 458: no F).
   const lanternOf = id => world.bonfires.find(b => b.lantern && b.id === id);
   F.next = () => {
     const L = Game.level;
@@ -169,7 +217,7 @@ function install() {
       // the bot stood at an empty post for hours (Hook Rock's gallery, Hushfall's shore)
       if (a.alive() && Math.hypot(a.x - a.home.x, a.z - a.home.z) > 4) return { id: g.id, to: [a.x, a.z, a.y] };
       return { id: g.id, to: [a.home.x, a.home.z, a.home.y || 0] }; }
-      const b = g.lantern && lanternOf(g.id);
+      const b = g.lantern && !F.passBy && lanternOf(g.id);
       if (b && !b.lit) return { id: g.id + ' lantern', lantern: g.id, to: [b.spawn.x, b.spawn.z, b.y] }; }
     return null;
   };
@@ -182,6 +230,7 @@ function install() {
       sim.step(1);
       F.t = (F.t || 0) + STEP;
       if (++F.n % 3 === 0) Game.render(1, 3 * STEP);   // the camera, its glides and the HUD's timers move as drawn (every 3rd step: 20 fps)
+      if (F.n % 6 === 0 && window.__sense) __sense.sample(6 * STEP);   // (pass 457) foes noticing late, idle by a struck friend, popping in (tools/foe-sense.js)
       if (storyCutscene.active && storyCutscene.id !== cutId) { beats.push({ kind: 'scene', id: storyCutscene.id }); break; }
       if (cut && !storyCutscene.active) { beats.push({ kind: 'sceneEnd', id: cutId }); break; }
       if (storyResult.open) { beats.push({ kind: 'result' }); break; }
@@ -203,7 +252,9 @@ function install() {
         F.goal = g; F.path = F.plan([p.x, p.z, p.y], g.to); F.k = 0; F.best = Infinity; F.still = 0;
         if (!F.path) { beats.push({ kind: 'noPath', goal: g }); break; } }
       if (F.poke) { F.still = 0; continue; }   // walking up to strike a foe that never wakes (F.stick)
-      if (F.goal.lantern) { const b = Game.canRest(); if (b && b.id === F.goal.lantern && !b.lit && p.isFree()) { sim.press('rest'); F.path = null; continue; } }
+      if (F.passBy) {   // (pass 457, pass 458) lanterns light by themselves as the walk passes them: no press, just note how near it came
+        for (const b of world.bonfires) if (b.lantern && !b.lit) { const d = Math.hypot(b.x - p.x, b.z - p.z), m = F.lanternNear[b.id]; if (!m || d < m.d) F.lanternNear[b.id] = { d: +d.toFixed(1), at: [+p.x.toFixed(1), +p.z.toFixed(1)], from: m ? m.from : null }; if (d < 22 && !F.lanternNear[b.id].from) F.lanternNear[b.id].from = [+p.x.toFixed(1), +p.z.toFixed(1), +p.y.toFixed(1)]; }   // from: where the walk first came within sight of it (its approach frame, tools/lantern-frames.cjs)
+      }
       const left = (F.path.length - F.k) + Math.hypot(F.path[Math.min(F.k, F.path.length - 1)][0] - p.x, F.path[Math.min(F.k, F.path.length - 1)][1] - p.z);
       if (left < F.best - 0.05) { F.best = left; F.still = 0; } else F.still += STEP;
       if (F.still > 4) { beats.push({ kind: 'stuck', at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), goal: F.goal.id }); F.still = 0; break; }
@@ -288,7 +339,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
     const first = await page.evaluate(() => ({ id: Game.level.id, name: Game.level.name })), tag = first.id.split('-')[0];
     step(true, `a new save: Story, Begin by Enter, ${first.name} loads`);
     // The test clock from here on.
-    await page.evaluate(`(${install.toString().replace(/DRAW_EVERY_/g, DRAW_EVERY)})()`);
+    await page.evaluate(`(${install.toString().replace(/DRAW_EVERY_/g, DRAW_EVERY).replace(/PASS_BY_/g, PASS_BY)})()`);
     await page.evaluate(`window.__secs = ${SECS}`);
     await page.evaluate(() => { __arena.tests.sim.begin(); Game.loading = 0; $('loading').classList.remove('show'); });
     if (await page.evaluate(() => storyCutscene.active)) {
@@ -311,8 +362,8 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       step(c.show && idle && r.ok, `tutorial ${id}: card "${c.title}", idle 4 s stays, done by the move (now ${r.now})`);
     }
     if (flags.includes('--tutorial')) { if (errors.length) step(false, 'page errors: ' + errors.join(' | ')); await browser.close(); app.server.close(); console.log(failed.length ? `FAIL: ${failed.join('; ')}` : 'ok: every tutorial task'); process.exit(failed.length ? 1 : 0); }
-    // the scene the course's end plays (Gull Rock's boat), if any
-    const boat = await page.evaluate(() => { const { sim } = __arena.tests; const got = sim.until(() => storyCutscene.active, 8) >= 0; const id = storyCutscene.id; sim.seconds(1.5); return got ? id : null; });
+    // the scene the course's end plays, if any (pass 455: Gull Rock's boat has none; the camera turns to her helm)
+    const boat = await page.evaluate(() => { const { sim } = __arena.tests; sim.until(() => storyCutscene.active || storyRun.run.resultSeen, 8); const got = storyCutscene.active, id = storyCutscene.id; sim.seconds(1.5); return got ? id : null; });
     if (boat) await shot(`${tag}-${short(boat)}`);
     if (boat) { await page.evaluate(() => window.__secs(2.6)); await shot(`${tag}-${short(boat)}-helm`); }   // (pass 362) close on her lit wheel
     await page.evaluate(() => { const { sim } = __arena.tests; sim.until(() => !storyCutscene.active, 10); sim.step(10); });
@@ -338,13 +389,15 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); });
       await page.evaluate(id => storyRun.draft(id), target);
       await page.waitForFunction(id => Game.level && Game.level.id === id && Game.loading <= 0, target, { timeout: 90000 });
-      await page.evaluate(`(${install.toString().replace(/DRAW_EVERY_/g, DRAW_EVERY)})()`);
+      await page.evaluate(`(${install.toString().replace(/DRAW_EVERY_/g, DRAW_EVERY).replace(/PASS_BY_/g, PASS_BY)})()`);
       await page.evaluate(`window.__secs = ${SECS}`);
       await page.evaluate(() => { __arena.tests.sim.begin(); Game.loading = 0; $('loading').classList.remove('show'); $('fade').classList.remove('show'); });
       here = await page.evaluate(() => ({ id: Game.level.id, name: Game.level.name }));
       step(true, `${here.name} loads (a draft)`);
     }
     await levelWay.install(page);
+    if (process.env.FOE_SENSE_DEAF) await page.evaluate(() => { window.__senseDeaf = true; });
+    await page.addScriptTag({ path: path.join(__dirname, 'foe-sense.js') });   // (pass 457) note 5's three counts
     const fightsHere = await page.evaluate(() => __levelFights()), bossZones = fightsHere.filter(f => f.boss).map(f => f.id), lv = here.id.split('-')[0];
     const bossName = await page.evaluate(() => { const L = Game.level, id = L.story && L.story.boss; return id && ENEMY_BY_ID[id] ? ENEMY_BY_ID[id].name : 'the boss'; });
 
@@ -435,6 +488,19 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
     const res = await page.evaluate(() => ({ open: storyResult.open, r: storyRun.run.result, deaths: __fresh.deaths, t: __fresh.t, cps: __fresh.checkpoints, verbs: __fresh.verbs }));
     note(`freeflow verbs pressed by the bot: ${res.verbs.zip} zips, ${res.verbs.takedown} takedowns`);
     step(res.open, `${bossName} falls, the result: ${res.r ? `rank ${res.r.rank}, ${res.r.time.toFixed(0)} s` : 'none'}; ${res.deaths} deaths; ${res.t.toFixed(0)} s on ${here.name}; checkpoints ${res.cps.join(', ')}`);
+    if (PASS_BY) {   // (pass 457) note 6: every lantern lit on the way, none looked for
+      const ls = await page.evaluate(() => world.bonfires.filter(b => b.lantern).map(b => ({ id: b.id, lit: b.lit || __fresh.checkpoints.includes(b.id), near: __fresh.lanternNear[b.id] || null, post: [+b.x.toFixed(1), +b.z.toFixed(1)] })));
+      const lit = ls.filter(l => l.lit).length;
+      note(`lanterns lit on the way: ${lit} of ${ls.length}`);
+      for (const l of ls) if (!l.lit) note(`  lantern ${l.id} missed: post ${l.post}, nearest the walk came ${l.near ? `${l.near.d} m, at ${l.near.at}` : 'never measured'}`);
+      fs.writeFileSync(path.join(out, `lanterns-${here.id}.json`), JSON.stringify({ lit, of: ls.length, lanterns: ls }, null, 1));
+    }
+    const sense = await page.evaluate(() => window.__sense ? __sense.report() : null);
+    if (sense) {   // (pass 457) note 5: a number per island, driven to none (tools/foe-sense.js)
+      note(`foe sense: ${sense.late} late, ${sense.idle} idle by a struck friend, ${sense.popped} popped in`);
+      for (const k of ['late', 'idle', 'popped']) for (const ev of sense.events[k]) note(`  ${k}: ${JSON.stringify(ev)}`);
+      fs.writeFileSync(path.join(out, `foe-sense-${here.id}.json`), JSON.stringify(sense, null, 1));
+    }
     step(!errors.length, `console clean${errors.length ? ': ' + [...new Set(errors)].join(' | ') : ''}`);
     fs.writeFileSync(path.join(out, 'fresh-play.txt'), [...notes, '', 'fights:', ...fights, '', ...failed.map(f => 'FAIL: ' + f)].join('\n') + '\n');
   } catch (e) { failed.push(e.message.split('\n')[0]); console.log('  FAIL: ' + e.stack); }

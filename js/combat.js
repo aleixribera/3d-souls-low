@@ -83,18 +83,33 @@ class Hitbox {
 // ============================================================================
 // 8. resolveCombat
 // ============================================================================
+// The counter window is the blue sign (pass 453, Batman parity: "the counter window is literally as long as the
+// indicator is visible"). True while e's blow can be countered by its timing alone, the one rule the sign over a foe's
+// head (js/signal-signs.js), a boss's blue weapon glow (Enemy render) and the counter itself (parryTiming) all read: a
+// foe that is no boss from the wind-up's first frame until `hold` s into its strike; a boss from `lead` s before
+// the strike (real seconds: a fast boss's wind-up clock runs quicker) until `grace` s into it. `wide`: Keen Eye.
+function counterOpen(e, wide = 1) {
+  if (!e.attack || !canParryHit(e.attack, e.hitIndex)) return false;
+  const P = CONFIG.parry;
+  if (!e.isBoss()) return e.state === ES.WINDUP || e.state === ES.ACTIVE && e.stateTime < P.hold * wide;
+  if (e.state === ES.WINDUP) return (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate() <= P.lead * wide;
+  return e.state === ES.ACTIVE && e.stateTime <= P.grace * wide;
+}
+const counterWide = p => 1 + (p && p.kit && p.kit.mods && p.kit.mods.parryWindow || 0);   // Keen Eye widens both edges
+
 // Seconds until enemy e's current strike goes active (negative once active) if the player could parry
 // it now, allowing `extra` s of look-ahead; null if the strike is not parryable from here.
 function parryTiming(p, e, extra) {
-  const P = CONFIG.parry, wide = 1 + (p.kit?.mods.parryWindow || 0);   // Keen Eye widens both edges
+  const P = CONFIG.parry, wide = counterWide(p);
   let rem;
   if (!canParryHit(e.attack, e.hitIndex)) return null;   // roll-only, bolts, `noParry` (blockable), a gilt echo or a wall of fire: cannot be parried
   // (pass 408, freeflow) a foe that is no boss: a tapped counter turns his blue sign any time it shows, from any side,
-  // in reach. Only the tap: Iron Stance's and Oath Guard's untimed deflects, and Keen Eye's ring, keep the timed rule below.
-  if (!e.isBoss() && p.deflect > 0) {
+  // in reach. (pass 453) A boss the same while his blue glow shows, in front and in his blow's reach. Iron Stance's and
+  // Oath Guard's untimed deflects, and Keen Eye's ring, look ahead by `extra` on a boss too.
+  if (!e.isBoss()) {
     if (gateBetween(p, e) || Math.hypot(e.x - p.x, e.z - p.z) - e.radius > P.counterRange) return null;
-    if (e.state === ES.WINDUP) return (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate();
-    return e.state === ES.ACTIVE && e.stateTime <= P.grace * wide ? -e.stateTime : null;
+    if (!counterOpen(e, wide)) return null;
+    return e.state === ES.WINDUP ? (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate() : -e.stateTime;
   }
   // In real seconds: a fast boss's wind-up clock runs quicker (Enemy.windupRate), and the lead must not shrink with it
   // (pass 203, PLAN R2: it fell to 0.078 s at fight 40).
@@ -107,6 +122,13 @@ function parryTiming(p, e, extra) {
   const b = e.attack.box;
   if (Math.hypot(e.x - p.x, e.z - p.z) > Math.abs(b.fwd) + b.d / 2 + p.radius + P.reach) return null;
   return rem;
+}
+// The blow the counter key turns now, or null: of every blow p could counter at this moment (parryTiming), the one
+// that lands first.
+function counterTarget(p, enemies) {
+  let target = null, soonest = Infinity;
+  for (const e of enemies) { if (!e.alive()) continue; const t = parryTiming(p, e, 0); if (t !== null && t < soonest) { soonest = t; target = e; } }
+  return target;
 }
 
 // Which blow of an enemy's is under way: its attack's number (online, the server's serial) and the hit within it.
@@ -158,6 +180,30 @@ function blowLanded(hb) {
   if (e.attack && typeof multiplayer !== 'undefined' && multiplayer.active()) multiplayer.landed(e);
 }
 
+// A blow turned: by the counter key (Player.counterPress, instant) or an armed deflect (a bot's hands, Iron Stance, Oath
+// Guard; resolveCombat). The deflect and its counter's opening, its posture, its points and its events.
+function deflectBlow(game, p, target, tapped = false) {
+  const P = CONFIG.parry;
+  const key = blowKey(target);
+  // Iron Stance's own deflect (not blocking or tapping): the Guard key gets nothing from it, or the stance refills itself.
+  const untimed = !tapped && !(p.deflect > 0 && (p.state === PS.BLOCK || p.isFree()));
+  const net = typeof multiplayer !== 'undefined' && multiplayer.active(), db = p.deflectedBlow;
+  const again = !!db && db.enemy === target && db.key === key;   // a stance deflecting the same blow step after step
+  const res = net ? multiplayer.parry(target, untimed) : target.getDeflected();
+  if (!net && res.opened && target.state === ES.PARRIED) target.throwClear(p);   // (pass 453) thrown clear (the server's own: Simulation.parry)
+  // Every deflect builds posture (pass 319; pass 312: a string deflected to its last blow cracks the guard), once a
+  // blow; online the server does (Simulation.parry).
+  if (!net && !again) deflectPosture(target, p, res.last);
+  p.deflected(target, key, res.opened);
+  p.gainCharge(CONFIG.abilities.press.gain.deflect + abilityKeysFor(p.kit, 'parry'), untimed ? 'guard' : null);   // Kindling's too
+  if (untimed && p.perk.stance > 0) events.emit('abilityPerk', { body: p, perk: 'stance/deflect', target });   // Oath Guard's answers are its own
+  game.hitstop = Math.max(game.hitstop, P.hitstop * (res.opened ? 1.3 : 1));
+  events.emit('parry', { target, player: p, opened: res.opened });
+  if (p.perk) abilityParried(p, target);   // Iron Mercy, Ringing Steel, Kindling
+  abilityReport(p, 'parry', { enemy: target });
+  return res.opened;
+}
+
 // Order each step: deflect, then player hitboxes against enemies, then enemy hitboxes against the player.
 // Damage itself lives in Player.takeHit / Enemy.takeHit; effects listen to the events.
 function resolveCombat(game) {
@@ -169,28 +215,7 @@ function resolveCombat(game) {
   };
   // 0. Deflect (the `parry` event and claim keep the old name), before any damage: only the blow that lands first.
   // A deflected blow never lands, and every deflect opens a counter (the last blow of a string also leaves the foe open).
-  if (canDeflectNow(p)) {
-    let target = null, soonest = Infinity;
-    for (const e of live) { const t = parryTiming(p, e, 0); if (t !== null && t < soonest) { soonest = t; target = e; } }
-    if (target) {
-      const key = blowKey(target);
-      // Iron Stance's own deflect (not blocking or tapping): the Guard key gets nothing from it, or the stance refills itself.
-      const untimed = !(p.deflect > 0 && (p.state === PS.BLOCK || p.isFree()));
-      const net = typeof multiplayer !== 'undefined' && multiplayer.active(), db = p.deflectedBlow;
-      const again = !!db && db.enemy === target && db.key === key;   // a stance deflecting the same blow step after step
-      const res = net ? multiplayer.parry(target, untimed) : target.getDeflected();
-      // Every deflect builds posture (pass 319; pass 312: a string deflected to its last blow cracks the guard), once a
-      // blow; online the server does (Simulation.parry).
-      if (!net && !again) deflectPosture(target, p, res.last);
-      p.deflected(target, key, res.opened);
-      p.gainCharge(CONFIG.abilities.press.gain.deflect + abilityKeysFor(p.kit, 'parry'), untimed ? 'guard' : null);   // Kindling's too
-      if (untimed && p.perk.stance > 0) events.emit('abilityPerk', { body: p, perk: 'stance/deflect', target });   // Oath Guard's answers are its own
-      game.hitstop = Math.max(game.hitstop, P.hitstop * (res.opened ? 1.3 : 1));
-      events.emit('parry', { target, player: p, opened: res.opened });
-      if (p.perk) abilityParried(p, target);   // Iron Mercy, Ringing Steel, Kindling
-      abilityReport(p, 'parry', { enemy: target });
-    }
-  }
+  if (canDeflectNow(p)) { const target = counterTarget(p, live); if (target) deflectBlow(game, p, target); }
   // 1. Player hitboxes against enemy bodies.
   const playerHits = p.hitbox ? live.filter(e => !e.invulnerable() && p.hitbox.overlaps(e) && !gateBetween(p, e)) : [];   // a boss between phases: blows pass through
   // 2. Enemy hitboxes against the player's body.
@@ -204,7 +229,10 @@ function resolveCombat(game) {
     p.hitbox.markHit(e);
     const cracks = e.cracks, stunned = e.isBoss() && e.state === ES.STAGGER;   // a boss reeling from a stun: the opening heals (pass 409)
     const res = net ? multiplayer.hit(e, base) : e.takeHit(strike, p);
-    if (!res.blocked) { p.rallyLanded(strike, e, stunned); p.comboLanded(e); }   // rally: landing blows wins back lost health (CONFIG.rally); (pass 420) the combo climbs
+    // rally: landing blows wins back lost health (CONFIG.rally); (pass 420) the combo climbs. (pass 458) The stun only keeps
+    // the combo going: it wins no health back and counts nothing toward the takedown, so it opens a fight and never carries it.
+    if (!res.blocked && strike.stun) p.comboIdle = 0;
+    else if (!res.blocked) { p.rallyLanded(strike, e, stunned); p.comboLanded(e); }
     if (!net) abilityOwlLanded(e, strike, res);
     // Enemy contacts were captured before this hit. A landed counter cancels that blow even in this same step;
     // ordinary simultaneous swings still trade. The server also cancels the string for every teammate.
@@ -217,7 +245,7 @@ function resolveCombat(game) {
     if (strike.calm) events.emit('abilityPerk', { body: p, perk: 'unhurt/empower', target: e });   // Patience
     if (strike.cracked && !res.blocked) events.emit('abilityPerk', { body: p, perk: 'cracked/damage', target: e });   // Opportunist
     if (strike.glint) events.emit('abilityPerk', { body: p, perk: 'glint/spent', target: e });   // Glint (a common's: no camera kick)
-    if (!res.blocked && p.kit !== NO_KIT) {
+    if (!res.blocked && !strike.stun && p.kit !== NO_KIT) {   // (pass 458) the stun feeds no kit: no charge, no perk's heal
       p.gainCharge(pressGain(strike));
       abilityLanded(p, strike);
       if (strike.charge >= 1 && !strike.air) abilityReport(p, 'fullHeavy', { enemy: e });   // Storm King
@@ -302,9 +330,15 @@ function resolveTeamCombat(game) {
 // (pass 268) A body in a move that throws its figure forward past its feet (the player's dash and blows, `bodyAhead`)
 // stands that much further off what is in front of it, so the drawn figures never meet inside each other (the glitch
 // sweep, tools/glitch-sweep.cjs: the player's dash drawn 0.4-1 m into a Torchboy's chest).
+// (pass 499) a foe thrown off balance (parried, staggered, recovering, hurt) draws its figure round its whole body, not
+// only the way it faces: a hound that had turned its back on the player still drew its lean 1.5 m into him, and its sim
+// body let it stand at 0.
+const OFF_BALANCE = [ES.PARRIED, ES.STAGGER, ES.RECOVER, ES.HURT];
 function aheadInto(body, tx, tz, d) {
   const k = body.bodyAhead ? body.bodyAhead() : 0;
-  return k > 0 && d > 1e-4 ? k * Math.max(0, (Math.sin(body.yaw) * tx + Math.cos(body.yaw) * tz) / d) : 0;
+  if (!(k > 0) || !(d > 1e-4)) return 0;
+  if (body.def && OFF_BALANCE.includes(body.state)) return k;
+  return k * Math.max(0, (Math.sin(body.yaw) * tx + Math.cos(body.yaw) * tz) / d);
 }
 // (pass 305, docs/combat-feel-2026-12-04.md) A blow's lean only stops the striker closing: a swing begun in contact slid
 // him back at 2 m/s, a hop at the moment of striking. It holds him where the step began (`px`, `pz`: Player.savePrev),
@@ -315,7 +349,13 @@ function blowLean(a, b, la, r) {
 }
 function separatePair(a, b, shareA) {
   if (b.immovable || (b.def && b.def.rooted) || b.pinned > 0) shareA = 1; else if (a.immovable || (a.def && a.def.rooted) || a.pinned > 0) shareA = 0;   // a rooted phase (pass 50) and a pinned enemy (abilityPin) are not shoved
-  if (!a.alive() || !b.alive() || Math.abs(a.y - b.y) >= Math.min(a.height, b.height)) return;
+  // (pass 453, Batman parity: bodies never overlap) a fallen foe is a corpse that the living give way to: it stays put and
+  // a live body (the player too) is moved clear of it; two corpses are left to lie as they fell.
+  const deadA = !a.alive(), deadB = !b.alive();
+  // (pass 463) a body that is not drawn blocks nobody: a GONE foe, a corpse past its death fade, a culled or buried foe (solidBody)
+  if (!(a.solidBody ? a.solidBody() : true) || !(b.solidBody ? b.solidBody() : true) || (deadA && deadB)) return;
+  if (deadA) { if (shareA === 1) return; shareA = 0; } else if (deadB) { if (shareA === 0) return; shareA = 1; }
+  if (Math.abs(a.y - b.y) >= Math.min(a.height, b.height)) return;
   if (a.phasing) return;   // a flash step passes through (Player.flashMove)
   if ((a.burrowed && a.burrowed()) || (b.burrowed && b.burrowed())) return;   // under the floor (a hit's `burrow`)
   const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), r = (a.bodyRadius ?? a.radius) + (b.bodyRadius ?? b.radius);

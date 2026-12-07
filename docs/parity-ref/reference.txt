@@ -1,0 +1,34 @@
+Reference: the core freeflow combat loop of Batman: Arkham Asylum / City / Knight (described from the games, no footage).
+
+Strike: one button. Each press throws a strike at the thug in the direction the left stick points; with no stick held,
+the nearest/last thug. If the chosen thug is a few metres off, Batman leaps/glides across the gap with the strike
+(the "zip") and the blow lands on the body; the strike animation itself carries him. Mashing is punished: pressing
+too fast or striking air resets the combo. Each landed blow raises the combo counter by one.
+
+Combo: the counter climbs with every strike, counter, stun or evade that keeps rhythm. It breaks if Batman gets hit,
+strikes air, or waits too long (a couple of seconds idle). At a high combo (5 in Asylum, 8 with upgrades) a combo
+takedown/special move unlocks (two buttons at once): one press ends a thug instantly, with a short slow-motion flourish.
+
+Counter: when a thug is about to hit, blue lightning lines flash over his head. While those lines are shown, one press
+of the counter button makes Batman instantly turn and counter that thug, whatever he was doing (mid-strike too); it
+never waits for the current animation. The window is exactly the time the lines are visible (generous, roughly the
+thug's wind-up). Several thugs attacking at once show several signs; one press (or one per thug) counters them all
+in a multi-counter. A counter keeps and raises the combo. A countered thug is knocked back/down and out of the way;
+bodies never overlap. Pressing counter with no sign shows nothing and (in later games) briefly locks out the counter
+to stop spamming.
+
+Unblockable attacks: red lines (or a knife/stun baton) mean the attack cannot be countered: Batman must evade or vault.
+
+Evade and vault: double-tap the jump/dodge button with a direction: Batman rolls/vaults; pointed at a thug he vaults
+over him. Evading keeps the combo. Evading cancels most of his own animation.
+
+Cape stun: a button that swipes the cape; the thug is dazed for a moment and open to a free beatdown. Stun keeps
+the combo. Shielded/armoured thugs need a stun then a flurry (or an aerial attack) to break guard.
+
+Ground takedown: a thug lying on the floor can be finished with a slow ground takedown (vulnerable while doing it).
+
+Health: Batman takes damage from hits; no healing in the fight itself except between fights/XP refills.
+
+Rhythm: the best play is a steady beat of strikes, flowing from thug to thug across the room, interrupted by instant
+counters on blue, evades on red, and a takedown each time the combo fills. A hit taken breaks the combo and costs
+health; thugs attack a few at a time, not all at once, and wait their turn in a ring around Batman.

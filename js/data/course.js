@@ -4,7 +4,7 @@
 // runs them on a level with `course: true` (js/levels/gull-rock.js): one card at a time, and a step goes only when the
 // player has done its move. Redone for freeflow (pass 422, docs/combat-freeflow.md "The tutorial, redone on the built
 // island"): moving and the sidestep, the attack's leap from dummy to dummy, the blue counter, the red dash and jump, both
-// colours mixed as a crowd throws them, rally healing, then the combo's takedown. Each step:
+// colours mixed as a crowd throws them, rally healing, the stun (pass 453), then the combo's takedown. Each step:
 //   lesson       a card of js/data/lessons.js whose title, keys, text and completion it takes, unless it gives its own
 //   title, keys, text()   its own card (keys as a lesson's: action ids, 'move', 'camera')
 //   on(type, d, t, g) / check(g, t)   done on an event, or polled each step (`t`: the step's scratch, as a lesson's,
@@ -73,7 +73,7 @@ const COURSE_STEPS = [
       return n >= 3;
     } },
   // The blue sign: a tapped counter turns the blow and strikes back at once (pass 408).
-  { id: 'counter', title: 'COUNTER', keys: ['counter'], swings: 'blue', text: () => 'When the blue sign shows, tap to counter.',
+  { id: 'counter', title: 'COUNTER', keys: ['counter'], swings: 'blue', text: () => 'When the blue sign shows, tap to counter, even mid-attack.',
     on: (type, d, t, g) => {
       if (type === 'strike' && d.target === g.player && d.attacker && d.attacker.training) t.hint = 'Tap while the blue sign shows';
       return type === 'parry' && courseBy(d, g);
@@ -120,6 +120,10 @@ const COURSE_STEPS = [
       else if (t.flags.grey) { t.flags.grey = false; p.refill(); p.hp = Math.round(p.maxHp * COURSE_WOUND); t.hint = 'Strike before the grey drains'; }
       return false;
     } },
+  // The stun on its own (pass 453: a post-tutorial reader knew E only as the takedown, so the stun that dazes a foe at any
+  // combo, sets off the Powder Monkey's horn and cuts Odo's swing was a guess): the course's thug, dazed once.
+  { id: 'stun', title: 'STUN', keys: ['stun'], foe: true, text: () => 'Stun the thug to daze him, then strike.',
+    on: (type, d) => type === 'foeStunned' && !!d.enemy && !d.enemy.training },
   // The combo's takedown (pass 420: blows landed fill the combo; with it full the stun key takes a foe down, healing a
   // chunk) on the first real foe, a dock thug ashore: he fights back blue and red, so the combo is built as in a crowd.
   // Opens on a wound, so the takedown's heal shows on the bar. Done as his takedown's cuts land (`finisher`).
@@ -133,5 +137,5 @@ const COURSE_STEPS = [
     } },
 ];
 // (pass 362, Aleix: "the ship is not intuitive ... we have to add something that makes the player know it must go there and
-// interact") The course done and its boat's scene over, one last card stays until her helm's chart opens: where to go.
+// interact") The course done (pass 455: no boat scene), one last card stays until her helm's chart opens: where to go.
 const COURSE_SAIL = { id: 'sail', title: 'SET SAIL', keys: ['move'], text: () => 'Board your boat and walk onto her glowing wheel.' };

@@ -1,6 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
+Workers: haiku (via haiku-worker, <100k cap); on Haiku rate/usage limit, wait quietly and never burn Antigravity quota (Aleix, 2026-12-06); `[frontier]` items only when tagged by Aleix
 Skill synced: 4bde8a2
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
@@ -15,6 +16,9 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   Speed (P). A track waits on another only where an item says so.
 - Any track may run several passes at once when their files don't overlap (the brief names its files); no fixed
   number per track (VISION "no fixed limits", 2026-12-05).
+- **Usage stop** (Aleix, 2026-12-06: "This loop pauses at 95% usage, and then it only runs the passes I say"): before
+  starting a pass, read plan usage (`get_usage`); at 95% or more start none of the loop's own, park running ones on
+  `wip/pass-<n>` with a CONTINUE.md, tell Main in one line, and run only passes Aleix asks for.
 - **Bosses** (`Track: Bosses`): each pass owns one boss's files. Blender: `BROWSER_LOCK=<main checkout>/.scratch/blender.lock
   BROWSER_SLOTS=2 node tools/browser-lock.cjs run <n> -- blender -b ...` (two at once on this PC).
 - **Browsers past the PC's two go to the laptop** (why: 132 min of browser-lock waits in one hour, 2026-12-04):
@@ -27,13 +31,16 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): more passes run when their
   files don't overlap; a Speed track (`Track: Speed`) owns load time, stutters and fps,
   measured on the Fedora laptop (`remote-test`), never the look. Browsers past this PC's two go to the laptop.
-- **Music, a pass of its own** (Aleix, 2026-12-05: "make it a separate subagent, don't overload one subagent with the
-  entire island"): once an island's pass lands (a Story level built, or one rebuilt so its mood changed), the loop
-  starts a separate pass, `Track: Music`, never the island's own. It makes that island's own track, and a boss track
-  when the boss deserves one, with `tools/music/make-music.py` (ACE-Step on this PC's GPU, about 3 min a track; a
-  caption drawn from the island's look, boss and mood, added to `tools/music/tracks.json`), names them in
-  `js/data/music.js` (`levels`, `bossLevels`), and proves them with `node tools/music-check.cjs`. Met when
-  `node tests/music-islands.cjs` passes (it fails while a built island the Story reaches has no track of its own).
+- **Music, a pass of its own** (Aleix, 2026-12-05 & 2026-12-06: "make it a separate subagent, don't overload one
+  subagent with the entire island"; "1 individual epic/suspense/calm song for each level, then one more epic and with
+  more rhythm boss music for each boss. Personalized, so 1 music per level, and 1 music per boss"): once an island's
+  pass lands (a Story level built, or one rebuilt so its mood changed), the loop starts a separate pass, `Track: Music`,
+  never the island's own. Every built Story level gets its own personalized exploration/level song (epic, suspenseful,
+  or calm matching that island) AND every boss gets its own personalized, more epic, higher-rhythm boss song — never
+  shared or optional — made with `tools/music/make-music.py` (ACE-Step on this PC's GPU, about 3 min a track; captions
+  drawn from the island's look, boss and mood, added to `tools/music/tracks.json`), named in `js/data/music.js`
+  (`levels`, `bossLevels`), and proved with `node tools/music-check.cjs`. Met when `node tests/music-islands.cjs`
+  passes (enforcing a unique track for every built Story level and every boss).
 - **Island passes** (PLAN S5) follow `docs/story/island-recipe.md`, step by step; a lesson that would save the next
   island goes there (why: Corvel's 60 passes relearned tools, judges and fails, pass 365).
 - **Every brief names its track** (`Track: Story` or `Track: Rush`) and, for a Story pass running beside others,
@@ -97,7 +104,7 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`. New check tools get a li
 
 ## Ship and release
 
-- A release (AGENTS.md "Release") whenever a pass ships something players notice.
+- A release (AGENTS.md "Release") whenever a pass ships something players notice. Whenever the Loop cuts/ships a release (`v<version>`), message Main (`send_message`) with the version number and a 1-2 line plain-English summary of what shipped so Aleix is updated right away (Aleix, 2026-12-06).
 - Don't wait on CI after your push. While main's CI is red two runs running, the hook (`tools/pre-push.cjs`) refuses every
   code push and release tag but the fix, pushed alone with its subject starting `Fix red CI`; the rest waits on
   `wip/pass-<n>` (why: v7.258-v7.260 and v7.272-v7.278 shipped on red and never reached players, coaches 240 and 260).

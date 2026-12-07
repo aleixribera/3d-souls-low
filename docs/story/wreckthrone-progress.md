@@ -99,3 +99,20 @@ alongside, slot in before it on the road when they land (move `fg-door` on, poin
   - Open for the places pass: each deck its own place (a galley's stoves, a hold's open hatch and cargo, a chapel's
     pews, a gundeck's cannon), decks pitched and broken so no two read alike; the fights' bot settles the crowded decks
     slowly because it never finishes the fallen (fine tuning after the freeflow core).
+- **Pass 459, the places (pass 2 of them).** A reader saw the decks as one plank corridor reused. Each wreck now carries
+  the things of what she was, a Blender kit (`tools/blender/wt_places.py`, `js/baked/wreckthrone-places.js`) placed by
+  `harbour.pieces`: the galley's stove and mess tables, the hold's open hatch and cargo, the sickbay's cots, the gun
+  deck's guns, the chapel's altar (a gilt figurehead saint) and pews, the stern castle's lit cabin and wheel, the mast
+  yard's capstan and fallen spars, lanterns up the crown, Aldric's throne (a stern gallery and two mermaid figureheads,
+  his star on top) beside the throne deck's mast, and old hull ribs in the surf. Each deck's wishes fit themselves
+  along her sides, clear of the landings, the lanterns, the crew and the way (a wish that cannot fit stays out); what
+  stands collides through her room's unseen pillars (`tests/wreckthrone-places.cjs`: every deck furnished, no two
+  alike, all clear of the way). A first reader still saw one corridor (the same planks, props far off), so each deck is
+  painted her own (a pale bleached wreck in the surf, a dark hold, a red gun deck, a violet chapel: `ship.deckTint`), a
+  rust canvas awning stands over the galley's tables, the cots and the pews, a derrick over the hold's hatch, and a pair
+  of lanterns flanks each gangplank's landing, a step aboard. The stern castle's cabin moved to her bow end, facing aft:
+  at the stern the camera sat inside it.
+
+
+- Pass 459, verification round (branch haiku/pass-459): `tests/wreckthrone-places.cjs` ok (70 placed, 10 decks furnished,
+  none alike); `wreckthrone-blockout` passes; fresh-play ok (rank A). Frames: `.scratch/p459/f4/wr-*.jpg`.

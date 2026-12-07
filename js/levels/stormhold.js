@@ -78,7 +78,9 @@ const STORMHOLD = (() => {
   // ---- The land under the floors (the sea's shader sees 12 shores at most) ----
   land.push({ outline: grow(SHORE, 2), top: -0.1, kind: 'rock' });
   land.push({ outline: [[-120, 0], [-81, -1.5], [-69, -1.5], [-58, -8], [-46, 12], [-52, 36], [-65, 36.6], [-65, 29], [-77, 29], [-77, 37.4], [-84, 38], [-120, 24]], top: 5.9, kind: 'rock' });   // clear of both stairs (camera-walk: the camera went into the rock on them)   // the point's rock, the lighthouse on its west cliff
-  land.push({ outline: [[-84, -20], [-66, -20], [-66, 4], [-84, 4]], top: -0.1, kind: 'rock' });                          // under the rock stair
+  // under the rock stair: its south edge follows the shore's grown north edge (the two share an edge, never an area; a
+  // full rectangle here overlapped the shore's ground at the same height, the zfight the sweep found, pass 469)
+  land.push({ outline: [[-84, -13.385], [-82.816, -12.174], [-66, -13.975], [-66, 4], [-84, 4]], top: -0.1, kind: 'rock' });
   land.push({ outline: [[-36, 90], [10, 92], [40, 108], [74, 104], [80, 150], [-10, 158], [-38, 140]], top: 1.0, kind: 'rock' });   // the bay's head, under the try-works and the shed
 
   // ---- The village (js/baked/stormhold-places.js, tools/blender/sh_places.py): drawn beside the walks, never on them ----
@@ -169,6 +171,7 @@ const STORMHOLD = (() => {
       sea: { y: -1.2, shallow: 0x3a5a6a, mid: 0x26404e, deep: 0x16283a, foam: 0xd8e2ea, mark: 0xc8d4de, marks: 0.6, centre: [-10, 60], size: 1200, fade: [200, 600] },
       far: 900, land, pieces, pieceColors,
       boats: [[-86, -48, 0.3], [70, 4, 2.6], [84, 18, 1.4]],   // your boat on the shingle; whaleboats at the harbour
+      fires: [[-420, -200, 18, 8]],
       islands: [[-260, 120, 60, 40, 30, 0.6], [240, 60, 50, 46, 26, 0.6], [200, 420, 70, 60, 34, 0.6], [-200, 380, 50, 40, 30, 0.6]],
       // the storm's own sky: low black-blue cloud over the whole bay, never a fair-weather puff
       clouds: [[-120, 62, 200, 200, 0, 0x262a36], [180, 66, 260, 210, 1, 0x2c303c], [-40, 58, 460, 190, 2, 0x22263a], [260, 62, -40, 180, 3, 0x2a2e3a],
@@ -190,10 +193,9 @@ const STORMHOLD = (() => {
       // Agathe's end sails on to the next island in the road (pass 446: Brassdeep, tier 5; Brassdeep's end sails on to Starspire).
       doors: [{ id: 'sh-door', x: -29.5, z: 36, yaw: r3(-PI / 2), to: 'brassdeep', trigger: [-31, -28, 34.4, 37.6] }],
       cutscenes: [
-        // The opening: from your shoulder up to the lighthouse, then across the bay to the flensing deck under the storm.
+        // The opening: from your shoulder up to the lighthouse. (pass 455: one shot, STORY.md "How it is told")
         { id: 'sh-opening', at: 'start', then: { goal: [-75, 1.2, -16] }, shots: [
           { time: 2.8, from: [-86, 3.5, -48], to: [-85, 4, -45], look: [-76, 8, -10], lookTo: [-86, 18, 12], line: 'Stormhold. The storm takes one of you at a time.' },
-          { time: 2.6, from: [-85, 4, -45], to: [-84, 6, -43], look: [-20, 8, 30], lookTo: [-8, 6, 36] },
         ] },
         // Her entrance: off the end of the pier, her on the flensing deck, the hook in both hands.
         { id: 'sh-agathe', trigger: [14, 22, 31, 41], then: { goal: [AGATHE[0], 6, AGATHE[2]] }, shots: [
@@ -205,3 +207,37 @@ const STORMHOLD = (() => {
   };
 })();
 STORY_LEVELS.push(STORMHOLD);
+// (pass 509, R5) Agathe's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under Stormhold's black-blue storm, with the fortress's crenellated
+// walls, a tower, and the lightning beacons on the quays about it. No `story`. Every box and prop sits outside the ring
+// (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const STORMHOLD_BACKDROP = (() => {
+  const C = STORMHOLD.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [], BOLT = 0xbfd8ff;
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the quay either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  for (let x = -20; x <= 20; x += 4) { B.push([x, TOP, -15.6, 1.6, 1.4, 1.6, C.wall]); B.push([x, TOP, 15.6, 1.6, 1.4, 1.6, C.wall]); }   // crenellations on the walls
+  block(0, -17.4, 48, 1.6, C.wall, 4.6); block(0, 17.4, 48, 1.6, C.wall, 4.6);       // the fortress's outer walls, behind the merlons
+  block(-27, -8, 6, 6, C.rock, 12); block(-27, -8, 6.8, 6.8, C.wall, 1.6, 10.4);      // a fortress tower, its battlement cap on top
+  for (const [x, z] of [[-30.2, -10.8], [-23.8, -10.8], [-30.2, -5.2], [-23.8, -5.2]]) B.push([x, 12.0, z, 1.2, 1.2, 1.2, C.wall]);   // merlons on its cap (top at y 12)
+  block(27, 6, 5, 5, C.wall, 7);                                                       // a squat gatehouse on the east sea
+  for (const z of [-10, 10]) {                                                        // lightning beacons on the quays: a column, its glow on top
+    B.push([21.6, TOP, z, 1.0, 9, 1.0, C.beam]); B.push([21.6, TOP + 9, z, 1.8, 0.4, 1.8, C.dark]);
+    B.push([21.6, TOP + 9.4, z, 0.7, 0.7, 0.7, BOLT, true]);
+  }
+  B.push([-21.6, TOP, 0, 1.0, 9, 1.0, C.beam]); B.push([-21.6, TOP + 9, 0, 1.8, 0.4, 1.8, C.dark]); B.push([-21.6, TOP + 9.4, 0, 0.7, 0.7, 0.7, BOLT, true]);
+  P.push({ kind: 'cannon', x: 20.5, z: -6, yaw: -Math.PI / 2 }, { kind: 'crates', x: -20.5, z: 11, yaw: 0.2 },
+    { kind: 'rack', x: -20.5, z: -15, yaw: 0 }, { kind: 'boulders', x: 20.5, z: 13, yaw: 0.8 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const STORMHOLD_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'stormhold-boss-arena', name: 'Stormhold, the storm fortress',
+    description: 'Agathe\'s island: the sea wharf\'s deck and rails in a storm, with the fortress walls and lightning beacons about it.',
+    help: 'The sea wharf\'s deck and rails, with Stormhold\'s crenellated walls, its tower and lightning beacons about it, under a black-blue storm.',
+    atmosphere: STORMHOLD.atmosphere, bonfires: [], dispersed: [], backdrop: STORMHOLD_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(STORMHOLD_BOSS_ARENA);
+}

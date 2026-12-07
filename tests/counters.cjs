@@ -81,4 +81,18 @@ for (const kind of ['parry', 'dodged']) {
     assert.equal(p.hp, riposte ? 120 : 110, riposte ? 'counter cancels same-step enemy damage' : 'ordinary simultaneous hits still trade');
   }
 }
+// (pass 453, Batman parity: a countered foe is thrown clear, bodies never pressed together) A foe that is no boss,
+// countered while pressed against the player, is knocked back until his reeling figure stands clear of the player's
+// body (Enemy.throwClear, from Simulation.parry here and from the counter in the page).
+{
+  sim.start('arena', 'hollow');
+  const G = sim.inspect().Game, e = G.duel || G.enemies[0], R = G.update.constructor('return PLAYER_DEF')().radius;
+  const a = e.def.attacks.find(a => !a.noParry && !a.projectile), pz = e.z + e.radius + R - 0.05;   // bodies touching
+  const stand = () => sim.setPlayers([{ id: 'a', x: e.x, y: e.y, z: pz, hp: 120, state: 'idle' }]);
+  stand(); e.beginAttack(a); sim.tick(dt);
+  assert.ok(sim.parry('a', { enemy: e.netId, serial: e.netAttack, hit: 0 }) && e.state === 'parried', 'countered');
+  for (let i = 0; i < 40; i++) { stand(); sim.tick(dt); }
+  const edge = Math.hypot(e.x - e.x, pz - e.z) - e.radius - R;
+  assert.ok(edge >= e.reelReach() - 0.05, `thrown clear: his reeling figure stands off the player (${edge.toFixed(2)} m, reel ${e.reelReach()})`);
+}
 console.log('Counters: deflects, interruption, heavy rejection, party finishers, duplicate defences and same-step trades passed.');

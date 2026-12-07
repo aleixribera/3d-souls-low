@@ -21,6 +21,7 @@ const place = () => foes.forEach((e, i) => {   // a ring round the player, 2 to 
 });
 let inReach = 0, landed = 0, slid = 0, worstSlide = 0, airs = 0, long = [];
 for (let n = 0; n < 50; n++) {
+  p.x = p.px = 0; p.z = p.pz = 0;   // (pass 453) each press from the arena's middle: a body drifted to a wall cannot zip through it
   place();
   const a = rnd() * Math.PI * 2, mv = { x: Math.sin(a), z: Math.cos(a), has: rnd() > 0.15 };
   const want = p.zipTarget(mv, foes);
@@ -74,3 +75,15 @@ assert.ok(long[2] >= 4, `three zips of 4 m or more (${long.slice(0, 3).map(d => 
   assert.ok(!g('canParryHit')(red, 0), 'a red blow cannot be countered');
 }
 console.log('freeflow-zip: ok');
+// (pass 453, Aleix: "Even if I'm not looking at an enemy, if any enemy is inside my attack range, target it") facing
+// away, pushing away or pushing nothing: a press strikes the one foe in reach behind, never the air.
+for (const [i, mv] of [[0, { x: 0, z: 1, has: true }], [1, { x: 0, z: 0, has: false }], [2, { x: 1, z: 0, has: true }]]) {
+  p.x = p.px = 0; p.z = p.pz = 0; p.yaw = 0; p.setState(PS.IDLE); p.vx = p.vz = 0; p.comboFrom = null;
+  foes.forEach((e, k) => { e.x = 40 + k * 3; e.z = 40; });
+  const back = foes[0]; back.x = 0.4; back.z = -3.5; back.y = p.y;
+  assert.equal(p.zipTarget(mv, foes), back, `case ${i}: the foe behind in reach is the target`);
+  pressed.add('light'); let hit = false;
+  for (let s = 0, started = false; s < 240; s++) { p.update(dt, mv, foes, null); if (p.state === PS.ATTACK) started = true; if (p.hitbox && p.hitbox.overlaps(back)) hit = true; if (started && p.state !== PS.ATTACK) break; }
+  assert.ok(hit, `case ${i}: facing away, the press lands on the foe behind`);
+}
+console.log('facing away: every press landed on the foe behind in reach');

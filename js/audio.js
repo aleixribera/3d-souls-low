@@ -23,6 +23,7 @@ function mulberry32(seed) {
 class AudioManager {
   constructor() {
     this.ctx = null; this.dead = false; this.offline = false;
+    this.made = null; this.soon = false;   // unlockSoon(): the context made ahead of its graph, and its graph on the way
     this.vol = 0.8;                       // the Options setting, 0..1
     this.heat = 0;                        // how loud the last moment was: quiet sounds make room while it is high
     this.mood = 'open';                   // 'open' | 'pause' | 'death': the low-pass on the whole mix
@@ -42,12 +43,28 @@ class AudioManager {
     if (!this.ctx && !this.init()) return;
     if (this.ctx.state === 'suspended' && !this.offline) this.ctx.resume().catch(() => {});
   }
+  // The page's key, click and touch listeners (below): the context is made and resumed in the handler, where every
+  // browser counts the gesture (Safari's only there), and the graph is built in a task of its own just after the next
+  // frame. All in the handler, the first key's frame was the menus' slowest (pass 451, `tools/bench/first-key.cjs` on
+  // the laptop: the context 42-52 ms while the browser opened its audio output, 2-4 once js/music.js's title track had
+  // opened it at load; the graph 3-10 more).
+  unlockSoon() {
+    if (this.ctx || this.dead || this.offline || typeof requestAnimationFrame === 'undefined') { this.unlock(); return; }
+    if (!this.made) {
+      try { this.made = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); }
+      catch (e) { this.dead = true; return; }
+    }
+    if (this.made.state === 'suspended') this.made.resume().catch(() => {});
+    if (this.soon) return;
+    this.soon = true;
+    requestAnimationFrame(() => setTimeout(() => { if (!this.ctx) this.init(); }, 0));
+  }
   // Builds the graph once. A context can be passed in (the tests give an OfflineAudioContext to render sounds).
   init(ctx) {
     if (this.ctx) return true;
     if (this.dead) return false;
     const A = AUDIO;
-    try { this.ctx = ctx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); }
+    try { this.ctx = ctx || this.made || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); }
     catch (e) { this.dead = true; return false; }
     const c = this.ctx, g = () => c.createGain();
     this.offline = typeof OfflineAudioContext !== 'undefined' && c instanceof OfflineAudioContext;
@@ -85,8 +102,9 @@ class AudioManager {
     this.vol = clamp(v, 0, 1);
     if (this.ctx) this.master.gain.setTargetAtTime(this.masterLevel(), this.ctx.currentTime, 0.02);
   }
-  suspend() { if (this.ctx && !this.offline && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); }
-  wake() { if (this.ctx && !this.offline && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); }
+  // `made`: a context unlockSoon made whose graph waits on a frame (a tab hidden in between goes quiet too).
+  suspend() { const c = this.ctx || this.made; if (c && !this.offline && c.state === 'running') c.suspend().catch(() => {}); }
+  wake() { const c = this.ctx || this.made; if (c && !this.offline && c.state === 'suspended') c.resume().catch(() => {}); }
 
   makeNoise(color) {
     const c = this.ctx, n = Math.floor(c.sampleRate * 2), buf = c.createBuffer(1, n, c.sampleRate), d = new Float32Array(n), r = mulberry32(color.length * 7919 + 17);
@@ -665,6 +683,7 @@ function registerAudioListeners() {
   const held = (p, mod) => p && p === Game.player && p.kit && p.kit.mods[mod] > 0;
   on('abilityPicked', d => { if (d.id === 'iron-blood') audio.play('abilityClank', { vel: 0.7, delay: 0.1 }); });
   on('dashReady', d => { if (held(d.body, 'dashRefill')) audio.play('abilityChime', { vel: 0.35 }); });
+  on('lastChance', d => { if (d.body === Game.player) audio.play('abilityUnbrokenHeld', { vel: 1 }); });   // (pass 458) last chance: a boss's killing blow held
   on('rallied', d => { if (held(d.player, 'rally')) audio.play('abilityGulp', { vel: 0.4, delay: 0.02 }); });   // Second Wind
   on('strike', d => { if (!d.blocked && d.strike && d.strike.riposte && held(d.attacker, 'riposte')) audio.play('abilityFrost', { vel: 0.45 }); });
   on('finisher', d => { if (held(d.player, 'finisher')) audio.play('abilityInk', { vel: 0.5 }); });
@@ -681,7 +700,7 @@ function registerAudioListeners() {
     }
   };
   // Browsers start audio only after a key press, click or touch; and a hidden tab goes quiet.
-  for (const type of ['keydown', 'mousedown', 'pointerdown', 'touchstart']) window.addEventListener(type, () => audio.unlock(), { capture: true, passive: true });
+  for (const type of ['keydown', 'mousedown', 'pointerdown', 'touchstart']) window.addEventListener(type, () => audio.unlockSoon(), { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => document.hidden ? audio.suspend() : audio.wake());
   let last = 0;
   const loop = ms => { requestAnimationFrame(loop); const dt = last ? Math.min(0.1, (ms - last) / 1000) : 0; last = ms; try { rainTick(dt); audio.tick(ms); } catch (e) { if (!audio.warned.has('tick')) { audio.warned.add('tick'); console.warn('audio: the watcher failed:', e); } } };

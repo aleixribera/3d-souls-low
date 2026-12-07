@@ -14,11 +14,8 @@ const storyGoal = (() => {
   // A foe awake within `fight` m of the player: the fight is the objective now.
   const fighting = p => Game.enemies.some(e => e.alive() && !e.figure && !e.offstage && !e.in('unaware') && Math.hypot(e.x - p.x, e.z - p.z) < K().fight);
   events.on('cutsceneStart', hide);
-  events.on('cutsceneEnd', d => {
-    if (!d.goal || d.stopped || !glow) { hide(); return; }
-    goal = d.goal; shown = 0;
-    glow.position.set(goal[0], goal[1], goal[2]); glow.visible = true;
-  });
+  const show = g => { if (!glow) return; goal = g; shown = 0; glow.position.set(g[0], g[1], g[2]); glow.visible = true; };
+  events.on('cutsceneEnd', d => { if (!d.goal || d.stopped || !glow) hide(); else show(d.goal); });
   visuals.hooks.stage.push((def, b) => {
     goal = null;
     glow = glowSprite(K().color, K().boost, K().size, 0, null);
@@ -32,5 +29,6 @@ const storyGoal = (() => {
     if (!p || !p.alive() || Math.hypot(p.x - goal[0], p.z - goal[2]) < k.near || (shown > k.least && fighting(p))) { hide(); return; }
     glow.material.opacity = Math.min(1, shown / k.fadeIn) * (k.opacity + Math.sin(vTime.value * k.pulse) * k.breathe);
   });
-  return { get goal() { return goal; }, get shown() { return !!goal && !!glow && glow.visible; } };
+  // (pass 455) `show(goal)`: the same glow with no scene before it (js/story-run.js wayOn, a level won with no closing scene)
+  return { get goal() { return goal; }, get shown() { return !!goal && !!glow && glow.visible; }, show };
 })();

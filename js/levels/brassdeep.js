@@ -201,6 +201,7 @@ const BRASSDEEP = (() => {
       far: 900,
       land, decks, ships, pieces, pieceColors,
       boats: [[-8, -16, 0.2], [24, 6, 1.6], [-30, 160, 2.4], [44, 300, 0.9]],
+      fires: [[-380, -340, 18, 8]],
       islands: [[-260, 200, 60, 40, 30, 0.6], [280, 120, 70, 50, 30, 0.6], [240, 560, 70, 60, 34, 0.65], [-220, 520, 60, 40, 30, 0.6]],
       clouds: [[-120, 90, 200, 180, 0], [180, 100, 300, 200, 1], [-40, 90, 520, 170, 2], [260, 96, 40, 160, 3]],
       colors: { wall: 0x7a7e72, weed: 0x2e6a52, coping: 0xa8a696, rock: 0x5a5e58, rock2: 0x4a4e4a, rock3: 0x6a6e66, grass: 0x5a7a58,
@@ -225,10 +226,9 @@ const BRASSDEEP = (() => {
       // (pass 444) Brassdeep's end sails on to Bellbrawl, tier 5 as it is; Bellbrawl's sails on to Starspire
       doors: [{ id: 'bd-door', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], BELL.c)), to: 'bellbrawl', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1.6, DOOR[1] + 1.6].map(r3) }],
       cutscenes: [
-        // The opening: from your shoulder out over the rafts and the drowned spires to the great crane on the horizon.
+        // The opening: from your shoulder out over the rafts and the drowned spires to the great crane on the horizon. (pass 455: one shot, STORY.md "How it is told")
         { id: 'bd-opening', at: 'start', then: { goal: [WALKS.landing.from[0], 2.2, WALKS.landing.from[1]] }, shots: [
           { time: 2.8, from: [-8, 5, -18], to: [-7, 5.6, -15], look: [4, 3, 20], lookTo: [0, 8, 90], line: 'Brassdeep. Nobody dives alone here.' },
-          { time: 2.6, from: [-7, 5.6, -15], to: [-6, 6.5, -13], look: [-30, 10, 300], lookTo: [BELL.c[0], 14, BELL.c[1]] },
         ] },
         // Their entrance: off the end of the causeway, the two of them on the bell's deck, the hose between them.
         { id: 'bd-sisters', trigger: [BELL_IN[0] - 6, BELL_IN[0] + 6, BELL_IN[1] - 6, BELL_IN[1] + 2].map(r3), then: { goal: [BELL.c[0], BELL.y + 3, BELL.c[1]] }, shots: [
@@ -245,3 +245,36 @@ const BRASSDEEP = (() => {
   };
 })();
 STORY_LEVELS.push(BRASSDEEP);
+// (pass 504, R5) Hale's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under the foundry's pale sky, with a brass-clad quay, smokestacks,
+// boiler tanks and furnace-glow vents about it. No `story`. Every box and prop sits outside the ring (|x| > 18 or
+// |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const BRASSDEEP_BACKDROP = (() => {
+  const C = BRASSDEEP.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the brass-clad quay either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  [[-24, -12, 20], [25, -11, 18], [-25, 9, 17]].forEach(([x, z, h]) => {               // smokestacks, a cap and a band each
+    B.push([x, SEA_Y, z, 1.8, h - SEA_Y, 1.8, C.wall]); B.push([x, h, z, 2.4, 0.6, 2.4, C.dark]); B.push([x, h - 4, z, 2.0, 0.5, 2.0, C.beam]);
+  });
+  [[-21.5, -3, 3.6], [22.5, 3, 3.2]].forEach(([x, z, h]) => {                         // boiler tanks, riveted, their bands
+    B.push([x, SEA_Y, z, 4, h - SEA_Y, 4, C.plank3]); B.push([x, h - 1, z, 4.2, 0.3, 4.2, C.beam]);
+  });
+  [[-23.4, 2, 1.6], [21, -13, 1.4], [-21.5, 13.5, 1.3]].forEach(([x, z, h]) => B.push([x, SEA_Y, z, 1.4, h - SEA_Y, 1.4, C.beam]));   // vent pipes
+  B.push([22, TOP, 0, 1.4, 0.3, 1.4, C.fireGlow, true]); B.push([-23, TOP, -6, 1.2, 0.3, 1.2, C.fireGlow, true]);   // furnace-glow vents in the quay
+  B.push([22, TOP, -14, 1.2, 0.3, 1.2, C.fireGlow, true]);
+  P.push({ kind: 'crane', x: -20.5, z: 8, yaw: Math.PI / 2 }, { kind: 'crates', x: 20.5, z: 11, yaw: 0.3 },
+    { kind: 'cannon', x: 20.5, z: -6, yaw: -Math.PI / 2 }, { kind: 'barrels', x: -20.5, z: -15, yaw: 0 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const BRASSDEEP_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'brassdeep-boss-arena', name: 'Brassdeep, the foundry quay',
+    description: 'Hale\'s island: the sea wharf\'s deck and rails by the foundry, with smokestacks and boiler tanks about it.',
+    help: 'The sea wharf\'s deck and rails, with Brassdeep\'s brass-clad quay, smokestacks and boiler tanks about it, the furnace glowing.',
+    atmosphere: BRASSDEEP.atmosphere, bonfires: [], dispersed: [], backdrop: BRASSDEEP_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(BRASSDEEP_BOSS_ARENA);
+}

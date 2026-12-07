@@ -23,7 +23,7 @@ function registerListeners() {
   events.on('foePounce', d => groundFx.puff(d.enemy.x, d.enemy.z, 10, d.enemy.y, 1));
   events.on('alert', d => spawnBurst({ x: d.enemy.x, y: d.enemy.y + d.enemy.height + 0.3, z: d.enemy.z }, F.alert));
   // (pass 388) a level's noise (js/game-level.js): a faint ring on the ground as wide as it carries
-  events.on('noise', d => groundFx.ring(d.x, d.z, d.r, CONFIG.noise.ring.color, CONFIG.noise.ring.peak, d.y));
+  events.on('noise', d => d.shown !== false && groundFx.ring(d.x, d.z, d.r, CONFIG.noise.ring.color, CONFIG.noise.ring.peak, d.y));
   // (pass 431) a rank's count (js/drill.js): a ring at its drummer's feet each beat, the call's beat wider and gold
   events.on('drillBeat', d => { const R = CONFIG.drill.ring, call = d.count === d.of; groundFx.ring(d.x, d.z, call ? R.call : R.r, call ? R.callColor : R.color, R.peak, d.caller.y); });
   events.on('boltStopped', d => spawnBurst({ x: d.bolt.x, y: d.bolt.y, z: d.bolt.z }, F.bolt));

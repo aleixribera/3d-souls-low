@@ -4,18 +4,16 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 (the 2026-12-04 review's cuts).
 
 ## Story (S4's polish)
+- Found (pass 456): Hook Rock Chain Gang riot sweeps miss in flood/mess; Hunger close reveal clips antlers.
+- Call (pass 456, Aleix's freedom note): Mosshorn's miniboss holds a barricade across the road (the wreck's timbers),
+  against notes 12-13's "no gates": a skippable miniboss was the worse fault. Override: should every island's miniboss bar the way?
 - Cut (pass 385): clean slate's last: Story's four (S6 replaces), `hollow`/`rogue` (~60 tests' foes).
-- Found (pass 401): riot reach stops at a rival's body: wider bodies stop riot blows; Laundry riot v Trusty never landed.
-- Found (pass 337, polish): the Harpooner's red facings smear at the game camera; skins one red-brown in town light.
 - Found (pass 350, fresh play, `docs/scorecard/now/fresh-*.jpg`): a speaker can show as dots in his own scene (beach
   Harpooner, `fresh-21`); Odo talks under dots behind his Harpooner (`fresh-35`, framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
-- Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
-  textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
-- Open (pass 278, 421, 429, camera): Corvel's walk (`camera-walk --level=corvel`) still hides him at the beach wall
-  (24,-60, the walk brushing the wall's slanted end) and a drawn plank at 94,-44; likely a level-corner or walk-path fix.
-  Tight crowds (429, `crowd-camera --only=pinned`): most blows now open in frame; a Hauler at the market corner can
-  still wind up beside the camera before it turns, and a thug at the quay wall strike from right beside it.
-  Street widths: `docs/story/camera.md`.
+- Cut (pass 450): the market-corner Hauler stands between camera and him and winds up beside it (tight blows 2 of 9);
+  a quay-wall thug strikes from beside it (1 of 6). Calm not met: a vault roll on the quay rail cuts the camera 4.6 m
+  (the thin-solid rule in `boomFit`, `docs/camera.md`); zip attacks move it 0.1-0.16 m a step; a boss landing turns it.
+  Corvel's walk: the beach wall (24,-60) is clear, a gangway plank at 94,-44 still hides him once.
 - Found (pass 284, brightness judges): Gull Rock's gold sand is still the brightest thing on screen; small foes at
   mid range low in contrast on the floors; deeper sand read hazy (276), so it needs another route than colour.
 - Found (pass 273, several-foes clip): foes waiting their turn read as standing, the circling hard to see; the last
@@ -56,19 +54,19 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Camera (343): Brann's deck brazier needs a box (`docs/camera.md`).
 - Found (211, 217): spikes no flinch (`loseHp`); kicked barrels pass solids; kit blows no damage credit online.
 
+- Open (pass 453): boss parried/chase figure reach overlap (harrow, kindlingTree); multi-counter; 0.2m corpse attack lean.
+- Call (pass 453, Batman parity, mechanics against Arkham's core set, `docs/combat-freeflow.md`): no ground takedown
+  yet (Arkham's finish on a downed foe); a perfect dodge opens a "counter" on J; dashes run on charges: cut them if
+  the post-tutorial reader can't explain them.
 - Found (2026-12-05, game-feel guides; measure with `tools/feel-compare.cjs` first):
   1. Enemy wind-ups make no sound: `attackStart` reaches only the HUD (`js/hud.js`); swings sound at ACTIVE
      (`js/audio.js` attackPhase). A short rising cue on the wind-up, pitched by size, so new players learn timing by ear.
-  2. Struck bodies barely react, bosses not at all (`js/impact.js` jitter only): a drawing-only squash pop on the rig
-     (about 1.06/0.94 over 0.15 s along the blow), bigger for heavy blows.
-  3. Screen shake is a fresh random offset each frame, the strongest wins (`js/game.js` shake, `js/game-view.js`):
-     trauma (events add, decays) with shake = trauma squared, from summed sines, biased along the blow.
-  4. Light blows pause the whole world (`js/game.js`); guides: shorter, attacker and target only (as `js/lobby-sim.js`).
-  5. Sound ignores slow motion (`js/dodge-moment.js`, `js/kill-moment.js`): drop pitch and close the mix low-pass a
-     little while they run.
-  6. Camera motion is on or off (`js/input.js` cameraMotion): a 0-100 % slider, so new players turn it down, not off.
-  7. Music: the island and boss tracks are in (`js/music.js`); next, a sting on `bossPhase` and a layer that rises
-     with the fight (low health, posture break).
+  2. Struck bodies barely react, bosses not at all (`js/impact.js` jitter only): a drawn squash pop along the blow.
+  3. Screen shake is fresh random offsets, the strongest wins: trauma squared from summed sines, along the blow.
+  4. Light blows pause the whole world: shorter, attacker and target only (as `js/lobby-sim.js`).
+  5. Sound ignores slow motion (`js/dodge-moment.js`, `js/kill-moment.js`): lower pitch, low-pass.
+  6. Camera motion: a slider, not on/off (`js/input.js` cameraMotion).
+  7. Music: a sting on `bossPhase`, a layer that rises with the fight.
 
 ## Menus
 - Deferred (pass 228's design-audit, `docs/design-audit/2026-12-03b.md`): F07 (Tutorial buried in More), F08 (which

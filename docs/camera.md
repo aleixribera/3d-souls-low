@@ -472,3 +472,38 @@ gangway, then W walks up it).
   start (24, -60) still hides him on `camera-walk`: the walk passes a hand's width from the wall's slanted end and the
   boom has to turn half a right angle in about half a second; this pass's changes are fight-only, so the walk's counts
   are the same (hidden 4, cut 2, jump 1). The fix likely sits in the level's corner or the walk's path.
+
+## Pass 450: the whole boss in view, by hand too
+
+- **The bug** (Aleix on v7.309.0, "Boss not visible when playing", `docs/story/aleix-shots/2026-12-05-brann-offscreen.webp`):
+  Brann close in front, his legs on screen, his head and weapon behind the boss bar. Freeflow frames a boss by itself
+  (the lock), and a look by hand (`handLook`: the mouse or the stick) lets that frame go for the rest of the fight. The
+  free camera then framed only the player, and pass 381's framing (`lockTop`: tilt, then pull back) never ran. A tall
+  window (his was 661 x 951) made it worse.
+- **What changed** (`js/game-view.js`): unlocked, the nearest boss fighting him (`frameBoss`) still gets `lockTop`'s
+  tilt and pull-back through the framing springs, weighted by how squarely the view faces him (behind the camera, none).
+  The framing's top is now the higher of `frameTop` and the boss's drawn weapon now (`weaponTop`: each weapon mesh's few
+  farthest bind-pose points carried through its bones), plus `CONFIG.lock.top.weapon` (held toward the camera, a weapon
+  stands nearer than the body the framing measures). Ostrey's, Agathe's, Vesper's and Brann's weapons stood over the bar
+  even locked.
+- **Measured** (`tools/boss-framing.cjs practice level`, every boss, three ranges, desktop, phone and a tall 660 x 950
+  window; `HAND=1` lets the frame go by hand; the weapon now counts, and a fail is any range):
+  by hand 28 of 144 rows clear -> 144; locked 117 -> 144. Brann in Corvel by hand, close, tall window: top -345 px (behind
+  the bar), weapon -615 -> top 105, weapon 105. Frames `docs/scorecard/now/framing-corvel-{desktop,phone,tall}-hand-450.jpg`,
+  before `framing-corvel-tall-hand-before450.jpg`.
+- Review fixes: the free camera's boss is one the lock could take (awake, no closed gate between), and the weapon counts
+  for bosses only.
+- In-page `boss camera: let go by a look of the mouse` fails on the old camera, passes now.
+
+## Pass 450: calm in combat
+
+- **What Aleix saw**: "Camera when on combat still moves crazily sometimes". Two causes: the drawn camera stopped and started at a hit-pause, and it swung off ordinary foes while he attacked or rolled.
+- **Hit-pause**: the camera updates through a hit-pause (`js/game.js`, `js/boss-battle.js`), as it already did online. Before, the render kept lerping from the old place while the camera stood still, so it stopped and started.
+- **Boss only swings it**: in a fight, clearView swings the camera for a boss's body only. An ordinary foe taller than the clear height no longer pushes it off. A wall swings it slower in a fight than when he is free.
+- **Thin things on the boom**: in a fight or on a lock, a solid the boom passes clean through in a short run is ignored, so a crane leg no longer cuts the camera in a step. A post between him and the camera still counts while the camera is in front of it.
+- **Calm measure**: `tools/crowd-camera.cjs` logs the drawn camera per step (view turn, place move, and how each changes from one step to the next) and lists the worst moments with what he was doing. Its bars are judged against the recorded fights, not against a feeling.
+- **Not calm yet**: a vault roll on the quay rail (the boom snaps when a thin solid's run crosses the limit: a 4.6 m cut), zip attacks (the camera follows a lunge at once), and a boss landing. Listed in BACKLOG as `Cut (pass 450)`.
+- **Thin ramp (pass 462)**: the thin-solid rule in boomFit is continuous, not a switch. A run through a solid of `thin` m or less is let be, one of `thin * 1.5` m or more counts in full, and between the two its share eases in. This removes the 4.6 m boom cut at the old threshold. Call: a thin solid's pass-through is ramped, not switched (js/game-view.js boomFit).
+- **Wall-cut follow cap (pass 462)**: only in a frame where the boom is cut by a wall (`hard < 1`), the drawn camera follows at most `cutRate` (9 m/s) toward the new place. Ordinary jumps are not capped. Call: a wall cut moves the drawn camera at most 9 m/s (js/game-view.js placeBoom, CONFIG.camera.boom.cutRate).
+- **Gangway gap (pass 462)**. Call: Corvel's ship (`SHIP.gangGap` in js/levels/corvel.js) cuts her wale and gunwale cap at her local z -3.4..3.4 (the gangway, world z -47..-41), so the trim no longer hides the player at (94.2, 4.9, -44). Opt-in per ship: other boarded ships (Gull Rock's sloop, Frostgate's frigate) keep whole bands. `camera-walk --level=corvel`: 0 hidden, 0 jump, exit 0.
+- **Still open (pass 462)**: `tools/crowd-camera.cjs --seed=777` fails. Unseen blows in tight spots (market wall: cvThug off; market corner: cvHauler late, rogue off/late). "Not calm" moments: 3 m camera jump on a roll at the quay rail (the boom's pivot in `placeBoom`, not a snap: snaps are load and cutscene only), 5 m on the market-wall roll in an earlier run, and per-step move jerk of 0.1 m in zip attacks and hurt. Run-to-run variance is large (the failing rows change between runs). Not yet fixed.

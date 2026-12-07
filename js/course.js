@@ -8,7 +8,7 @@
 // pad or touch), and nothing moves on until the player has done the move. A done step holds its seal for
 // CONFIG.course.done s, then the next shows. In a step that `swings` ('blue', 'red' or 'mixed'), the straw dummy nearest
 // the player within its blow's reach swings that colour at them every CONFIG.course.gap s (the dummies are rooted training foes that swing only when told,
-// js/levels/gull-rock.js). The last step done, the level is won (`levelComplete`: js/story-run.js plays the boat's scene
+// js/levels/gull-rock.js). The last step done, the level is won (`levelComplete`: js/story-run.js turns the camera to her helm (pass 455: no scene)
 // and opens the helm, and the boat sails to Corvel). Then one last card (COURSE_SAIL) says where to go, until her helm is taken.
 //
 // Played alone: online the server owns the dummies, so a party starts past the course (js/story-run.js `together`).

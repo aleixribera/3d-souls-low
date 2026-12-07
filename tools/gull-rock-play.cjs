@@ -70,11 +70,12 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
     }
     step(await page.evaluate(() => __arena.tests.sim.until(() => course.state.over, 2) >= 0), 'every step done: the course is over');
     const end = await page.evaluate(() => {
-      const { sim } = __arena.tests, got = sim.until(() => storyCutscene.active && storyCutscene.id === 'gr-boat', 6) >= 0;
-      sim.until(() => !storyCutscene.active, 8); sim.step(10);
-      return { got, open: storyRun.run.resultSeen };
+      // (pass 455) no scene of the boat: the camera turns to her helm, its glow on it
+      const { sim } = __arena.tests, open = sim.until(() => storyRun.run.resultSeen, 6) >= 0, scene = storyCutscene.active;
+      sim.step(60);
+      return { open, scene, glow: storyGoal.shown };
     });
-    step(end.got && end.open, 'the boat\'s scene plays, the helm opens');
+    step(end.open && !end.scene && end.glow, 'the helm opens, glowing, with no scene');
     await shot('boat');
     const sail = await page.evaluate(() => {
       // along the jetty, up the gangway, aft along the deck to her helm (the jetty's own layout, js/levels/gull-rock.js)

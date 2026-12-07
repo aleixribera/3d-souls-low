@@ -259,7 +259,7 @@ MODEL_DEFS.kindlingTree = {
     id: 'kindlingTree', model: 'kindlingTree', name: 'The Kindling Tree',
     frameTop: 1.55,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'The Ember\'s own root, given limbs, where it began. Rooted in the heartwood, it does not walk to you: its boughs lash, its claw marks the floor to burn a moment later, and far off it goes down into its roots and the floor heaves after you. When the heave stops, get off the swelling. At 60% it catches and tears itself free.',
-    scale: 2.5, bulk: 1.3, radius: 1.0, color: 0x2e221e, weapon: 'none', idle: 'sway',
+    scale: 2.5, bulk: 1.3, radius: 1.0, bodyRadius: 1.6, lean: 1.5, color: 0x2e221e, weapon: 'none', idle: 'sway',   // (pass 489) its boughs reach 2.2-2.4 m past its trunk when it strikes (glitch-sweep `figure past body`; BOUGH.fwd 3.4): the body and the lean (at the validator's caps, 1.6x and 1.5 m) hold the player off while it does. Blows still meet `radius`
     visual: { skin: 0x3a2c28, roughness: 0.85, rim: 0.6 },   // (pass 295) charred black bark: its fire reads against it
     holyLight: { color: 0xff8a2a, core: 0xffd890 },   // its marks: the Ember's red-gold (js/holy.js)
     // hp: kept from v7.65.0 (a skilled player alone beats it in about a minute, tools/bot-fights.cjs BOTS=1 CLEAN=1).

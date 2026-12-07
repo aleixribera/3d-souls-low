@@ -32,7 +32,7 @@
 // prop, or another foe's body drawn whole), and `late` if its striker is off screen or covered at any step of the last
 // LATE s of its wind-up (the tell a player dodges on). A tight blow blind, veiled or late fails.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/crowd-camera.cjs [--clip=412] [--view=844x390] [--seed=777]
-//   [--only=crowd,thugs,circle,tight,pinned,boss] [--cfg=camera.group.tight.down=0.6] (THUG_SECS=<s> for a longer Dock Thugs' fight; CC_DUMP=<file> writes every step)
+//   [--only=crowd,thugs,circle,tight,pinned,boss] [--film=thugs,quay-rail-pinned,market-corner-fight (with --clip)] [--cfg=camera.group.tight.down=0.6] (THUG_SECS=<s> for a longer Dock Thugs' fight; CC_DUMP=<file> writes every step)
 require('../tests/low-priority.cjs');
 const fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
@@ -62,6 +62,8 @@ const TIGHT_CIRCLES = [['quay-wall', 1, 2.2, 2.4, 3, 'cvThug', 'thugTackle'], ['
 const TIGHT_SECS = +process.env.TIGHT_SECS || 20, LATE = 0.25;
 const WAIT = 1, SETTLE = 20;   // s the circler stands at his side first, while the camera settles on the fight (its steps off screen then are not counted); steps run before a phase's first
 const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of the crowd on screen (every foe at once: reported, inFrame)
+// (pass 450) the drawn camera's calm: a step's view turn (deg) and move (m) changing by at most these from the step before
+const CALM = { turn: 0.3, move: 0.03, settle: 60 };   // settle: a phase's first steps, the camera finding the fight just set round him, are not counted
 (async () => {
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ ...(process.platform === 'win32' ? { channel: 'msedge' } : {}), headless: true });
@@ -137,7 +139,8 @@ const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of
             if (!vis) { const dx = e.x - camera.position.x, dz = e.z - camera.position.z; miss.push([+(Math.atan2(dx * fwd.z - dz * fwd.x, dx * fwd.x + dz * fwd.z) * 57.3).toFixed(0), +Math.hypot(e.x - p.x, e.z - p.z).toFixed(1), +Math.hypot(dx, dz).toFixed(1)]); }
             if (e.isBoss()) whole = on(e.x, e.y + (e.frameTop ?? e.height), e.z) && on(p.x, p.y, p.z);
           }
-          r.push({ ph: name, blows, miss, frozen, view: Math.atan2(fwd.x, fwd.z), yaw: c.yaw + (typeof finisherFx !== "undefined" && finisherFx.view ? finisherFx.view.swing || 0 : 0), d: Math.hypot(camera.position.x - p.x, camera.position.z - p.z), foes, seen, whole, cw: c.crowd ? +c.crowd.w.toFixed(2) : 0, lock: !!Game.lock, face: p.yaw, parts: [c.frameV || 0, c.clearV || 0, c.followV || 0, c.recV || 0, c.yawV || 0, finisherFx.view ? finisherFx.view.swing || 0 : 0, p.state, c.fightN, Game.mouseHold, c.tightV || 0, c.tightA || 0].map(x => typeof x === 'number' ? +x.toFixed(4) : x) });
+          const act = [p.zip ? 'zip' : '', p.vault ? 'vault' : '', p.state === PS.EXECUTE ? 'takedown' : '', p.state].filter(Boolean).join(' ');
+          r.push({ ph: name, blows, miss, frozen, cam: [camera.position.x, camera.position.y, camera.position.z].map(x => +x.toFixed(4)), fv: [fwd.x, fwd.y, fwd.z].map(x => +x.toFixed(5)), act, alive: Game.enemies.filter(e => e.alive() && !e.figure).length, view: Math.atan2(fwd.x, fwd.z), yaw: c.yaw + (typeof finisherFx !== "undefined" && finisherFx.view ? finisherFx.view.swing || 0 : 0), d: Math.hypot(camera.position.x - p.x, camera.position.z - p.z), foes, seen, whole, cw: c.crowd ? +c.crowd.w.toFixed(2) : 0, lock: !!Game.lock, face: p.yaw, parts: [c.frameV || 0, c.clearV || 0, c.followV || 0, c.recV || 0, c.yawV || 0, finisherFx.view ? finisherFx.view.swing || 0 : 0, p.state, c.fightN, Game.mouseHold, c.tightV || 0, c.tightA || 0].map(x => typeof x === 'number' ? +x.toFixed(4) : x) });
         }
         return r;
       }, [name, i, per, LATE]));
@@ -148,6 +151,8 @@ const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of
     return rows;
   };
   const film = () => clip ? fs.mkdtempSync(path.join(root, '.scratch', 'crowdclip-')) : null;
+  // (pass 450) --film=<phase>,...: those phases recorded too (thugs, <spot>-fight, <spot>-pinned), for a judge of the calm
+  const filmed = [], films = (flag('film') || '').split(',').filter(Boolean), filmOf = name => clip && films.includes(name) ? (filmed.push([name, film()]), filmed[filmed.length - 1][1]) : null;
   // the crowd: every zone won, the player on the market's open ground, FOES foes in a ring 3-6 m round him
   await reseed();
   await page.evaluate(FOES => {
@@ -191,7 +196,7 @@ const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of
       for (const e of Game.enemies) if (e.alive() && !e.figure) { e.setState(ES.CHASE); let wait = 1; e.step = function (dt) { this.stateTime += dt; this.savePrev(); if ((wait -= dt) <= 0) delete this.step; }; } });
   };
   let thugs = [];
-  if (want('thugs')) { await gang({ x: 58, z: 22, yaw: Math.PI / 2 }, Array(THUGS).fill('cvThug'), true); thugs = await phase('thugs', THUG_SECS * 60, null); }
+  if (want('thugs')) { await gang({ x: 58, z: 22, yaw: Math.PI / 2 }, Array(THUGS).fill('cvThug'), true); thugs = await phase('thugs', THUG_SECS * 60, filmOf('thugs')); }
   // the circler (pass 421: "a foe circling round behind the camera drops out of frame, so the player gets hit by a foe he
   // can't see"): the player stands still facing one foe or a crowd of three; one more walks round him at its own speed from his
   // side to behind him, on a ring of R m, and swings once it gets there. Each way round, at each ring, CIRCLE_SECS s.
@@ -229,11 +234,11 @@ const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of
   // (pass 429) the tight spots: a gang pressing him there while the bot fights, then the circlers between him and the wall
   const tight = [];
   if (want('tight')) {
-    for (const at of TIGHT) { await gang(at, at.foes, false); tight.push({ id: at.id, kind: 'fight', rows: await phase(`tight ${at.id}`, TIGHT_SECS * 60, null, null, clip ? path.join(out, `camera-tight-${at.id}-${clip}.jpg`) : null) }); }
+    for (const at of TIGHT) { await gang(at, at.foes, false); tight.push({ id: at.id, kind: 'fight', rows: await phase(`tight ${at.id}`, TIGHT_SECS * 60, filmOf(`${at.id}-fight`), null, clip ? path.join(out, `camera-tight-${at.id}-${clip}.jpg`) : null) }); }
   }
   if (want('pinned')) {
     for (const at of TIGHT) { const pin = { ...at, ...(at.id === 'market-wall' ? { z: at.pin } : { x: at.pin }) };
-      await gang(pin, at.foes, false, true); tight.push({ id: at.id, kind: 'pinned', rows: await phase(`pinned ${at.id}`, TIGHT_SECS * 60, null, null, clip ? path.join(out, `camera-pinned-${at.id}-${clip}.jpg`) : null) }); }
+      await gang(pin, at.foes, false, true); tight.push({ id: at.id, kind: 'pinned', rows: await phase(`pinned ${at.id}`, TIGHT_SECS * 60, filmOf(`${at.id}-pinned`), null, clip ? path.join(out, `camera-pinned-${at.id}-${clip}.jpg`) : null) }); }
   }
   if (want('tight')) {
     for (const [id, ...c] of TIGHT_CIRCLES) tight.push({ id, kind: `circle ${c[0] > 0 ? '+' : '-'} ${c[4]}`, rows: await circle(TIGHT.find(t => t.id === id), c, id) });
@@ -271,6 +276,23 @@ const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of
     return { id, kind, blows: b.length, blind: b.filter(x => !x.seen).length, veiled: b.filter(x => x.seen && x.veil).length, late: b.filter(x => x.late).length,
       near: +Math.min(...rows.map(r => r.d)).toFixed(2), dist: +mean(rows.map(r => r.d)).toFixed(2), seenShare: +(mean(rows.filter(r => r.foes).map(r => r.seen / r.foes))).toFixed(3), jerk: jerk(rows),
       bad: bad.map(x => `${x.kind} ${x.seen ? x.veil || 'late' : 'off'} d${x.d} cam${x.cd} boom${x.boom}`) }; };
+  // (pass 450, docs/combat-freeflow.md "Calm in combat": "zips, counters, vaults, takedowns, foes crossing or dying never
+  // jerk, spin or swing it") The drawn camera as the player sees it (its feel kicks in), step by step: how far its view
+  // turns (deg) and its place moves (m), and how much each of those changes from one step to the next (a jerk: a turn or a
+  // move that starts or stops at once). The worst moments of each phase, with what he was doing and whether a foe fell.
+  const calmOf = (name, rows) => {
+    const turn = [], move = [];
+    for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; if (!a.fv || !b.fv) { turn.push(0); move.push(0); continue; }
+      const dot = a.fv[0] * b.fv[0] + a.fv[1] * b.fv[1] + a.fv[2] * b.fv[2]; turn.push(deg(Math.acos(Math.min(1, dot)))); move.push(Math.hypot(b.cam[0] - a.cam[0], b.cam[1] - a.cam[1], b.cam[2] - a.cam[2])); }
+    const moments = [];
+    for (let i = Math.max(1, CALM.settle); i < turn.length; i++) moments.push({ i: i + 1, turnJerk: Math.abs(turn[i] - turn[i - 1]), moveJerk: Math.abs(move[i] - move[i - 1]), turn: turn[i], move: move[i] });
+    const p99 = xs => { const v = [...xs].sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * 0.99)] : 0; };
+    const ctx = m => { const r = rows[m.i], q = rows[Math.max(0, m.i - 10)]; return `${name}@${m.i} turn ${m.turn.toFixed(2)} deg jerk ${m.turnJerk.toFixed(2)}, move ${m.move.toFixed(3)} m jerk ${m.moveJerk.toFixed(3)} [${r.act || '-'}]${r.frozen ? ' held' : ''}${q.alive > r.alive ? ' a foe fell' : ''} cam ${r.cam} from ${(rows[m.i - 1] || r).cam} d ${r.d && r.d.toFixed(2)} parts ${JSON.stringify(r.parts)}`; };
+    return { name, steps: rows.length, turnMax: +Math.max(0, ...turn).toFixed(2), turnJerkMax: +Math.max(0, ...moments.map(m => m.turnJerk)).toFixed(3), turnJerkP99: +p99(moments.map(m => m.turnJerk)).toFixed(3),
+      moveJerkMax: +Math.max(0, ...moments.map(m => m.moveJerk)).toFixed(4), moveJerkP99: +p99(moments.map(m => m.moveJerk)).toFixed(4),
+      worst: [...moments].sort((a, b) => b.turnJerk / CALM.turn + b.moveJerk / CALM.move - a.turnJerk / CALM.turn - a.moveJerk / CALM.move).slice(0, 4).map(ctx) };
+  };
+  const calm = [['crowd', crowd], ['thugs', thugs], ['boss', boss], ...tight.map(t => [`${t.id} ${t.kind}`, t.rows])].filter(([, r]) => r.length > 2).map(([n, r]) => calmOf(n, r));
   if (process.env.CC_DUMP) fs.writeFileSync(process.env.CC_DUMP, JSON.stringify({ crowd, thugs, boss, circles, tight }));
   const res = { zoom,
     crowd: { steps: crowd.length, withCrowd: fight.length, foesMean: +mean(fight.map(r => r.foes)).toFixed(1), inFrame: +(fight.filter(r => r.seen === r.foes).length / Math.max(1, fight.length)).toFixed(3),
@@ -279,9 +301,10 @@ const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of
     thugs: { steps: thugs.length, seenShare: +(mean(thugs.filter(r => r.foes).map(r => r.seen / r.foes))).toFixed(3), dist: +mean(thugs.map(r => r.d)).toFixed(2), jerk: jerk(thugs), ...blowsOf(thugs) },
     circle: circled,
     tight: tight.map(tightOf),
+    calm,
     boss: { steps: boss.length, framed: boss.filter(r => r.lock).length, whole: +(boss.filter(r => r.whole).length / Math.max(1, boss.filter(r => r.whole !== null).length)).toFixed(3), dist: +mean(boss.map(r => r.d)).toFixed(2), jerk: jerk(boss) },
   };
-  if (clip) for (const [name, d] of [['crowd', crowdDir], ['boss', bossDir]]) {
+  if (clip) for (const [name, d] of [['crowd', crowdDir], ['boss', bossDir], ...filmed]) {
     if (!d) continue;
     const mp4 = path.join(out, `camera-${name}-${clip}.mp4`), frames = fs.readdirSync(d).sort();
     const enc = c => require('node:child_process').execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(d, 'f%05d.jpg'), '-an', ...c, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4]);
@@ -305,6 +328,7 @@ const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of
   if (!(res.thugs.jerk <= BARS.jerk)) over.push(`a cut in the Dock Thugs' fight: ${res.thugs.jerk} deg in a step`);
   if (res.crowd.locked) over.push(`a foe was locked ${res.crowd.locked} steps`);
   if (boss.length && !(res.boss.framed >= 0.9 * res.boss.steps)) over.push(`boss: framed as a boss only ${res.boss.framed} of ${res.boss.steps} steps`);
+  for (const k of res.calm) if (k.turnJerkMax > CALM.turn || k.moveJerkMax > CALM.move) over.push(`not calm in ${k.name}: ${k.worst[0]}`);
   if (errors.length) console.log('page errors: ' + errors.join(' | '));
   console.log(over.length || errors.length ? `FAIL: ${over.join('; ')}` : 'ok: the crowd framed wide, the boss close and whole, no cut');
   process.exit(over.length || errors.length ? 1 : 0);

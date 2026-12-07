@@ -51,9 +51,14 @@ run('__step(120)');
 assert.equal(run('storyChase.leg'), null, 'the caps leg waits while the cap bridges are still fought');
 run(`__win('mh-caps-a'); __step(1)`);
 assert.equal(run('storyChase.leg && storyChase.leg.id'), 'caps-charge', 'the cap bridges won, the caps leg starts');
-assert.equal(run('storyChase.leg.state'), 'show', 'it shows first and holds: the tell');
+// (pass 456, Aleix: "I thought it was an enemy bug") it never pops in: the ground shakes first, then it leaps in
+assert.equal(run('storyChase.leg.state'), 'arrive', 'the ground shakes before it comes');
+run(`__step(${Math.ceil((K.arrive + K.burstTime) / dt) + 1})`);
+assert.equal(run('storyChase.leg.state'), 'show', 'it bursts in, then shows and holds: the tell');
 run(`__step(${Math.ceil(K.show / dt) + 2})`);
 assert.notEqual(run('storyChase.leg.state'), 'show', 'after its show it comes');
+// (pass 456, Aleix: "Player hides the sword???") the hunt is danger: the cutlass stays drawn through a leg
+assert.ok(!run('Game.player.sheathed'), 'the sword stays in his hand while it hunts him');
 
 // ---- run: back up the shelf toward Hat Hill, at a run ----
 const runAway = `(() => { const p = Game.player, th = Math.atan2(p.x, p.z) * 180 / Math.PI - 6.8 * CONFIG.step / 64 * 180 / Math.PI, [x, z] = __P(th, 63);
@@ -73,6 +78,20 @@ r = run('({ leg: storyChase.leg, habits: storyChase.habits, done: storyChase.don
 assert.deepEqual(r.habits, ['hide'], 'hide: it saw you hide');
 assert.ok(r.done.includes('caps-charge'), 'hide: it gives up and the leg ends');
 assert.equal(r.hits, 0, 'hide: no blow taken');
+
+// ---- (pass 456) it goes by its own choice: a call, then bounds off, fading only once far off, never a pop ----
+run('__fresh()'); run(`__win('mh-caps-a')`);
+const gone = run(`(() => { let called = 0, bounds = 0, fadeAt = null, minFade = 1; const o1 = events.on('chaseCall', () => called++), o2 = events.on('chaseBound', () => bounds++);
+  for (let i = 0; i < 60 * 40 && (storyChase.leg !== null || i === 0); i++) {
+    const L = storyChase.leg, p = Game.player;
+    if (L && L.state === 'leave' && fadeAt === null) { const c = storyChase.__leg(); if (c.fade < 1) fadeAt = Math.hypot(c.x - p.x, c.z - p.z); }
+    if (L && L.state === 'aim') { storyChase.__leave(); }
+    storyChase.step(Game, CONFIG.step);
+  }
+  return { called, bounds, fadeAt }; })()`);
+assert.ok(gone.called >= 1, `it calls as it goes (${JSON.stringify(gone)})`);
+assert.ok(gone.bounds >= 1, `it bounds off, landing by landing (${JSON.stringify(gone)})`);
+assert.ok(gone.fadeAt !== null && gone.fadeAt >= K.goneAt - 0.5, `it fades only once far off (${JSON.stringify(gone)})`);
 
 // ---- stand: caught; roll and jump through the charge ----
 function meet(how) {
@@ -105,7 +124,7 @@ assert.equal(r.hits, 0, `jump: no blow (${JSON.stringify(r)})`);
 assert.deepEqual(r.habits, ['jump'], 'jump: it saw you jump');
 
 // ---- (pass 394) a blow at it glances, once a swing, while it is near; never from afar ----
-const glance = run(`(() => { __fresh(); __win('mh-caps-a'); __step(${Math.ceil(K.show / dt) + 2}); let n = 0; const off = events.on('chaseGlance', () => n++);
+const glance = run(`(() => { __fresh(); __win('mh-caps-a'); __step(${Math.ceil((K.arrive + K.burstTime + K.show) / dt) + 2}); let n = 0; const off = events.on('chaseGlance', () => n++);
   const L = storyChase.leg, p = Game.player, out = {};
   p.hitbox = { a: 1 }; __step(1); out.far = n;
   p.x = L.x + 2; p.z = L.z; p.y = L.y; __step(1); __step(1); out.near = n;

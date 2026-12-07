@@ -32,17 +32,17 @@ const exists = name => fs.existsSync(path.join(testsDir, name + '.cjs'));
 
 // Pure Node tests (no Playwright). security-*/server-* files are picked up as other work adds them.
 // The slowest files first (a machine with no times.json yet, as CI, still starts them first; see the sort below).
-const NODE = ['bot-behavior', 'hushfall-blockout', 'hushfall-noise', 'hushfall-bells', 'aurel-blockout', 'aurel-gilt', 'aurel-foe-figures', 'textures', 'bot', 'boss-pace', 'weekly', 'crates', 'calling', 'revive', 'rush-flow',
-  'arena-wipe', 'network-load', 'lobby-continuity', 'bot-temperament', 'abilities', 'gull-rock-shape',
+const NODE = ['camera-calm', 'shadow-zip-camera', 'shadow-cancel-cadence', 'no-ghost-hitboxes', 'out-of-combat-regen', 'bot-behavior', 'hushfall-blockout', 'hushfall-noise', 'foe-sense', 'hushfall-bells', 'aurel-blockout', 'aurel-gilt', 'aurel-foe-figures', 'music-one-song', 'textures', 'bot', 'boss-pace', 'weekly', 'crates', 'calling', 'revive', 'rush-flow',
+  'arena-wipe', 'network-load', 'lobby-continuity', 'bot-temperament', 'abilities', 'gull-rock-shape', 'shore-field',
   'fair-attacks', 'attack-turns', 'boss-attention', 'summons-two', 'release', 'summons-three', 'net-timing',
-  'multiplayer', 'lobby-host', 'lobby-leader', 'fair-to-player', 'run-shows', 'counters', 'hit-reactions',
+  'multiplayer', 'lobby-host', 'lobby-leader', 'fair-to-player', 'foe-body-separation', 'run-shows', 'counters', 'hit-reactions',
   'foe-armour', 'foe-mechanics', 'startup', 'pose-via', 'body-check', 'boss-pages', 'vesper', 'blade-commons',
   'guard-commons', 'mirror-shard', 'rare-perks', 'rare-triggers', 'rally', 'strike-shapes', 'strike-flashy', 'guard-self',
   'guard-boss', 'summons-one', 'legendaries-one', 'legendaries-two', 'ultimates-one', 'ultimates-two',
   'ultimates-three', 'story-four', 'fight-tally', 'experience', 'deployment',
   'corvel-placement', 'corvel-rail', 'foe-hold-ground', 'foe-moves', 'original-names', 'arena-kit', 'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew',
-  'corvel-foe-figures', 'straw-dummy-mesh', 'oswin-mesh', 'story-foe-might', 'combat-feel', 'mash-answer', 'way-finding', 'hookrock-blockout', 'hookrock-foe-figures', 'hushfall-foe-figures', 'wreckthrone-blockout', 'wreckthrone-foe-figures', 'hushfall-foes', 'mosshorn-foe-figures', 'corvel-kinds',
-  'rock-edge', 'pre-push', 'judge-round', 'counter-target', 'mosshorn-blockout', 'freeflow-zip', 'frostgate-blockout', 'frostgate-foe-figures', 'frostgate-drill', 'confettikey-blockout', 'confettikey-foe-figures', 'confettikey-parade', 'emberisle-blockout', 'emberisle-foe-figures', 'emberisle-heat', 'stormhold-blockout', 'stormhold-foe-figures', 'stormhold-storm', 'guststrait-blockout', 'guststrait-wind', 'guststrait-foe-figures', 'gs-places-mesh', 'starspire-blockout', 'starspire-light', 'starspire-foe-figures', 'brassdeep-blockout', 'brassdeep-foe-figures', 'brassdeep-airline', 'bellbrawl-blockout', 'bellbrawl-ropes', 'bellbrawl-foe-figures'];
+  'corvel-foe-figures', 'straw-dummy-mesh', 'oswin-mesh', 'story-foe-might', 'story-enemy-variety', 'combat-feel', 'mash-answer', 'way-finding', 'story-foreshadowing', 'hookrock-blockout', 'hookrock-foe-figures', 'hushfall-foe-figures', 'wreckthrone-blockout', 'wreckthrone-foe-figures', 'hushfall-foes', 'mosshorn-foe-figures', 'corvel-kinds',
+  'rock-edge', 'pre-push', 'judge-round', 'counter-target', 'dodge-cancel', 'mosshorn-blockout', 'freeflow-zip', 'frostgate-blockout', 'frostgate-foe-figures', 'frostgate-drill', 'confettikey-blockout', 'confettikey-foe-figures', 'confettikey-parade', 'emberisle-blockout', 'emberisle-foe-figures', 'emberisle-kindling-figure', 'emberisle-heat', 'stormhold-blockout', 'stormhold-foe-figures', 'stormhold-storm', 'guststrait-blockout', 'guststrait-wind', 'guststrait-foe-figures', 'gs-places-mesh', 'frostgate-places', 'wreckthrone-places', 'starspire-blockout', 'starspire-light', 'starspire-foe-figures', 'brassdeep-blockout', 'brassdeep-foe-figures', 'brassdeep-airline', 'bellbrawl-blockout', 'bellbrawl-ropes', 'bellbrawl-foe-figures'];
 // The browser group: the in-page suite and the smoke files, the browser tests CI runs (.github/workflows). Every other
 // Playwright file (*-browser.cjs, onboarding) is the extra group: run by name or --group extra, on a machine with a GPU.
 // CI never ran them, and on origin/main at v7.222.0 boss-battle, onboarding, multiplayer, rush-alone and summons-party
@@ -63,7 +63,7 @@ const RETRIES = { 'network-load': 1 };
 const PARTS = { 'bot-behavior': 4, textures: 3 };   // textures in 3: its halves took 20 and 25 s on CI, the group's longest jobs (pass 390)
 // Timing measurements run alone, after everything else, so parallel neighbours cannot slow them.
 const ALONE = new Set(['network-load']);
-const NOT_TESTS = new Set(['run-all', 'browser-adventure', 'browser', 'low-priority', 'level-cost']); // the runner and shared helper modules
+const NOT_TESTS = new Set(['run-all', 'browser-adventure', 'browser', 'low-priority', 'level-cost', 'places-kit']); // the runner and shared helper modules
 // Seconds a whole group may take on the Fedora test laptop before the runner warns (AGENTS.md, Test time budget).
 const BUDGET = { node: 60, browser: 600, all: 600 };
 

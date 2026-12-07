@@ -125,6 +125,7 @@ const HOOKROCK = (() => {
       { rect: [-10, 10, 12, 28], top: 47.9, kind: 'rock' },
       { outline: YARD, top: 51.9, kind: 'rock' },
     ],
+    fires: [[-360, -260, 16, 8]],
     islands: [[-260, -300, 80, 24, 34, 0.4], [320, -220, 60, 18, 28, 0.5], [-300, 200, 70, 20, 30, 0.45]],
     // (pass 419) storm clouds, not fair-weather puffs: the clouds' sixth number is their colour
     clouds: [[-80, 96, -260, 200, 0, 0x6c6a66], [160, 104, -240, 190, 1, 0x74726e], [-240, 92, 40, 180, 2, 0x66645f], [300, 110, 160, 170, 3, 0x74726e], [40, 120, 260, 190, 4, 0x6c6a66]],
@@ -144,7 +145,7 @@ const HOOKROCK = (() => {
     { id: 'gallery-end', at: [76, 32], y: 10, trigger: GALLERY_N, from: [78, 6], way: { x: 75, z: 46, along: 'x', width: 22 } },
     // the miniboss; checkpoint 1 at the top of the Laundry Stair, his gallery behind you
     { id: 'laundry', at: [70, 70], y: 10, trigger: LAUNDRY, from: [75, 46], way: { x: 44, z: 74, along: 'z', width: 16 },
-      lantern: { x: 47, z: 74, yaw: r3(-E) } },
+      lantern: { x: 47, z: 71, yaw: r3(-E) } },   // (pass 457, note 6) 3 m nearer the walk out: it went by 7 m off
     { id: 'mess', at: [2, 80], y: 18, trigger: MESS, from: [28, 74], way: { x: -29, z: 80, along: 'z', width: 30 } },
     { id: 'kitchens', at: [-48, 74], y: 18, trigger: KITCHENS, from: [-29, 80], way: { x: -58, z: 48, along: 'x', width: 16 } },
     { id: 'gale', at: [-64, 12], y: 26, trigger: GALE_N, from: [-58, 30], way: { x: -64, z: -6, along: 'x', width: 30 } },
@@ -221,10 +222,9 @@ const HOOKROCK = (() => {
       // Out of the yard, on to the next island in the road (pass 415: Hushfall, for every player).
       doors: [{ id: 'hr-door', x: 2, z: 54.6, yaw: r3(Math.PI), to: 'hushfall', trigger: [0.6, 3.4, 53.4, 55] }],
       cutscenes: [
-        // His hand drops you into the cell: down the shaft onto you, then up the stack to the lighthouse on the summit.
+        // His hand drops you into the cell: down the shaft onto you. (pass 455: one shot, STORY.md "How it is told")
         { id: 'hr-opening', at: 'start', then: { goal: [44, 1.2, -85] }, shots: [
           { time: 2.4, from: [0, 30, -108], to: [0, 18, -104], look: [0, 0, -100], lookTo: [0, 0.8, -99], line: 'Another one for my collection.' },
-          { time: 2.6, glideIn: 1, from: [-2, 3, -104], to: [-1, 3.4, -102], look: [0, 20, -60], lookTo: [10, 52, 30] },
         ] },
         // His entrance: up the yard stair, him in the rain at the yard's far side.
         { id: 'hr-bertil-in', trigger: YARD_STAIR, cast: 'hr-bertil', then: { at: [0, 30, 52], goal: [BERTIL[0], 56, BERTIL[2]] }, shots: [
@@ -239,3 +239,34 @@ const HOOKROCK = (() => {
   };
 })();
 STORY_LEVELS.push(HOOKROCK);
+// (pass 504, R5) Big Bertil's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js):
+// the sea wharf's deck and rails on ARENA's own bounds, under the storm, with the jagged sea-stacks, a wrecked pirate
+// hull and timber scaffolding about it, and chains and lanterns hung outside the rails. No `story`. Every box and prop
+// sits outside the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const HOOKROCK_BACKDROP = (() => {
+  const C = HOOKROCK.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the broken seawall either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  [[-25, -4, 16, 3], [-28, 9, 11, 3], [25, -7, 14, 3], [27, 8, 18, 3], [-7, -21, 12, 3], [9, -23, 16, 3], [1, 21, 9, 3]]
+    .forEach(([x, z, h, w], i) => { B.push([x, SEA_Y, z, w, h - SEA_Y, w, [C.rock, C.rock2, C.rock3][i % 3]]); B.push([x + 0.6, h - 1.2, z - 0.4, w * 0.55, 1.4, w * 0.55, C.rock2]); });   // jagged stacks, notched
+  const hull = (x, z, len, c) => { B.push([x, SEA_Y, z, len, 2.6, 4, c]); B.push([x + 1.4, 1.3, z, 0.5, 8, 0.5, C.beam]); };
+  hull(8, -20, 14, C.plank2); B.push([8, 1, -20, 0.6, 0.6, 0.6, C.rope]);            // the wreck's hull and its broken mast
+  for (let z = -6; z <= 6; z += 3) B.push([-21.4, 0, z, 0.4, 8, 0.4, C.post]);        // timber scaffolding, a row of poles and a crossbeam
+  B.push([-21.4, 7, 0, 0.35, 0.35, 20, C.beam]);
+  for (const z of [-9, 9]) { B.push([-21.4, 3.6, z, 0.12, 3.4, 0.12, C.rope]); B.push([-21.4, 2.4, z, 0.5, 0.5, 0.5, C.fireGlow, true]); }   // chains hung from the beam, lanterns on them
+  P.push({ kind: 'wreck', x: 20.5, z: 10, yaw: 0.2 }, { kind: 'crane', x: -20.5, z: -12, yaw: Math.PI / 2 },
+    { kind: 'nets', x: 21, z: -12, yaw: 0 }, { kind: 'barrels', x: -21, z: 14, yaw: 0 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const HOOKROCK_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'hookrock-boss-arena', name: 'Hook Rock, the wreck stack',
+    description: 'Big Bertil\'s island: the sea wharf\'s deck and rails in the storm, with the sea-stacks and a wrecked hull about it.',
+    help: 'The sea wharf\'s deck and rails, with Hook Rock\'s sea-stacks, a wrecked pirate hull and timber scaffolding about it, under the storm.',
+    atmosphere: HOOKROCK.atmosphere, bonfires: [], dispersed: [], backdrop: HOOKROCK_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(HOOKROCK_BOSS_ARENA);
+}

@@ -1233,6 +1233,18 @@ const AUDIO = {
       { wave: 'sine', freq: 62, to: 96, glide: 0.9, a: 0.8, d: 0.45, gain: 0.3 },
     ] },
     // The Antlered Hunger learning a move (pass 77): a short hard huff through the skull, and a mark catching like a coal.
+    // (pass 456) The Hunger's call as it bursts in or bounds off: a stag's bellow, a low roar falling into a grunt, its breath.
+    hungerCall: { bus: 'sfx', priority: 3, cooldown: 0.6, max: 1, verb: 0.7, heat: 0.4, jitter: 30, layers: [
+      { wave: 'sawtooth', freq: 140, to: 82, glide: 0.9, filter: { type: 'lowpass', freq: 1100, to: 420 }, a: 0.06, h: 0.35, d: 0.6, gain: 0.3, drive: 2 },
+      { wave: 'square', freq: 70, to: 48, glide: 0.9, filter: { type: 'lowpass', freq: 380 }, a: 0.05, h: 0.3, d: 0.5, gain: 0.18 },
+      { noise: 'pink', filter: { type: 'bandpass', freq: 700, to: 320, q: 0.9 }, a: 0.08, h: 0.3, d: 0.6, gain: 0.35 },
+    ] },
+    // ... and the ground before it comes: a deep rolling rumble with roots and stones knocking in it.
+    hungerQuake: { bus: 'sfx', priority: 3, cooldown: 1, max: 1, verb: 0.5, heat: 0.3, layers: [
+      { noise: 'brown', filter: { type: 'lowpass', freq: 90, to: 160 }, a: 0.4, h: 0.6, d: 0.5, gain: 0.9 },
+      { wave: 'sine', freq: 38, to: 46, a: 0.4, h: 0.6, d: 0.5, gain: 0.4 },
+      { noise: 'pink', filter: { type: 'bandpass', freq: 420, q: 1.4 }, at: 0.5, a: 0.05, d: 0.6, gain: 0.18 },
+    ] },
     hungerLearn: { bus: 'sfx', priority: 2, cooldown: 0.4, max: 1, verb: 0.3, heat: 0.2, layers: [
       { noise: 'pink', filter: { type: 'bandpass', freq: 700, to: 260, q: 1.1 }, glide: 0.25, a: 0.02, d: 0.32, gain: 0.7 },
       { noise: 'brown', filter: { type: 'lowpass', freq: 220 }, a: 0.01, d: 0.28, gain: 0.45 },
