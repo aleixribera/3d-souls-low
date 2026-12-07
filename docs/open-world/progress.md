@@ -1,0 +1,68 @@
+# Open World progress
+
+Goal 1 (the foundation slice, `goal-1.md`) is built on the throwaway branch `ow/goal-1`. It waits for two things from
+Aleix: the frame-time run on the Fedora laptop and a yes or no on the feel.
+
+## What to try in 10 minutes
+
+1. On the title, pick **Open World**. You stand on a small raft at sea. Press **T** by the ship to board.
+2. Hold **W** and steer with A and D. The compass at the top points to the three islands. Sail to **Palmrest**
+   (about 45 s away) and press **T** at its pier to land.
+3. Walk inland to a camp. Fight the crowd: **J** attacks and zips to the next foe, **L** counters on a blue sign,
+   **Space** dodges a red sign (toward a foe it vaults), **E** stuns a shield, and with full Might **F** executes or
+   **G** blasts.
+4. Sail on to **Thornkey** (fog bank, old ruins) and then to **Grimhold**, the fort. Its gate faces the pier. Inside
+   waits the captain, **Skarn Brinetooth**: strong against blows (iron hide), weak to stuns.
+5. Win or lose against Skarn, then meet him again. He remembers the last fight: stronger if he won, scarred and taunting
+   if you won. The memory is in the save.
+6. Things to judge: the zip and counter timing, how fast a crowd falls (about 18 s for the bot), the camera in the fort
+   yard, and whether sailing between islands feels too long or too short.
+
+Frames: [sailing](frames/0-sailing.jpg) ·
+[Palmrest landing](frames/palmrest-landing.jpg), [fight](frames/palmrest-fight.jpg) ·
+[Thornkey landing](frames/thornkey-landing.jpg), [fight](frames/thornkey-fight.jpg) ·
+[Grimhold landing](frames/grimhold-landing.jpg), [fight](frames/grimhold-fight.jpg).
+They come from `node tools/ow-frames.cjs` on software GL, so the look is placeholder: mannequin-like figures and flat
+colours. Goal 1 is about mechanics.
+
+## Done conditions
+
+| # | Condition | State |
+|---|---|---|
+| 1 | Starts from the menu, sail to all three islands, fight on each, clean console | Done. `tests/built-browser.cjs` plays it from the built title. |
+| 2 | A new island is a new seed or recipe file; one change reaches every user | Done. `tests/ow-data.cjs`. |
+| 3 | ow-bench: 300 foes within the step budget, density on all three islands | Done. 0.41 ms a step against 4 ms. |
+| 4 | 60 fps on Normal on the Fedora laptop, 1% lows 57+, loads under 3 s | Needs the laptop: `node tools/perf-bench.cjs --only ow`. Loads are 0.2 to 0.3 s here. |
+| 5 | Typecheck, the Node group and smoke tests green | Done. Node group 155/155. |
+| 6 | This note | Done. |
+
+## Bench numbers (`node tools/bench/ow-bench.cjs`, baseline in `ow-baseline.json`)
+
+- Generation: 0.4 to 0.5 ms an island. A 60-island 16 km sea generates in 13 ms with about 2,000 foe records.
+- Density, longest walk between places: Grimhold 39.6 s, Palmrest 38.4 s, Thornkey 28.7 s (a little denser than the
+  30 to 60 s target, which is fine for a first island).
+- Bot fights, 6 seeds each: crowd 6/6 in 18 s, captain 6/6 in 32 s. A weaker bot: crowd 6/6, captain 3/6.
+- Sim with 300 active foes: 0.41 ms mean, 0.58 ms p95 a step.
+- Page (SwiftShader, not meaningful for fps): 0.5 ms of JS a frame, 35 draw calls, about 133k triangles.
+
+## How it is built
+
+- `src/ow/sim`: the Worker sim, deterministic at a fixed 1/60 s step with no DOM or Three. `world.ts` is the core,
+  `island.ts` generates islands, `foes.ts` builds foes from archetype → region → seed, `captain.ts` holds the memory.
+- `src/ow/data`: every piece of content as JSON, checked by the validator in `sim/data.ts` at load.
+- `src/ow/view`: draws the snapshot. Figures are instanced per part on the shared skeleton, from the pack that
+  `tools/blender/ow_parts.py` and `tools/ow-pack.cjs` bake.
+
+## Salvage review
+
+- `src/sim/combat`: `zipTarget`, the stun rules (`stunLanded`, `stunReel`, `braceStep`) and `MightMeter` are used as
+  they are. They are small, pure and tested.
+- `src/sim/crowd.ts`: its ring slots and the cap of two attackers are kept. The open world sorts slots every 6 steps
+  and keeps only the nearest 6 engaged, so 300 foes stay cheap.
+- The camera rig and island streamer are reused with a terrain and wall check added in the open world's own code.
+
+## Next (goal 2 candidates)
+
+- Feel: tune after Aleix plays it. Crowd fights may be too quick.
+- Look: real figure art, materials and a closer look at the camera in tight yards.
+- More islands, recipes and captains, and the three trees spending points.

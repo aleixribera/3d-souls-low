@@ -31,6 +31,12 @@ are rebuilt into the core.
   - `src/systems/music/`: the music state machine (`director.ts`: one song per level, a miniboss lifts it, the boss
     song only for the active boss fight) and its Web Audio player (`player.ts`: crossfades, the lift's drums).
   - `src/world/`: Open World parts: floating origin, island streaming with hysteresis, spatial grid, instancing.
+  - `src/ow/`: the Open World mode (`open-world.html`, reached from the title; Practice now sits under More).
+    `sim/` is its Worker sim (fixed 1/60 s step, seeded, no DOM or Three; `world.ts` the core, `island.ts` the
+    generator, `foes.ts` archetype → region → seed, `captain.ts` the captain's memory, `bot.ts` the test bot).
+    `data/` holds every piece of content as JSON, checked by the validator in `sim/data.ts` at load: a new island
+    is a new file. `view/` only reads the snapshot. Parts: `tools/blender/ow_parts.py`, baked by `tools/ow-pack.cjs`
+    to `assets/ow/`. Nothing from `src/game/` is imported. Progress: `docs/open-world/progress.md`.
   - `src/legacy/`: the bridges between the old game's `Game` and the new systems.
 - **`src/game/`, the old game as modules** (plain JS, moved from `js/` by `tools/migrate/to-modules.mjs`):
   - each file imports what it uses from the files before it. A name used before its file loads (a cycle), or written
@@ -85,6 +91,10 @@ are rebuilt into the core.
 - Tests (run only what covers your change; CI runs everything on every push to main):
   - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `sim-enemy`, `input-binds`, `open-world`,
     `music-one-song`.
+  - Open World: `ow-data` (validator, a change reaching every user), `ow-sim` (determinism, sailing, captain memory).
+    Headless bench: `node tools/bench/ow-bench.cjs` (generation, density, bot fights, sim ms with 300 foes; under a
+    minute), against `docs/open-world/ow-baseline.json`; `--save` writes it. Page numbers: `tools/perf-bench.cjs
+    --only ow`. Island frames: `node tools/ow-frames.cjs`.
   - `node tests/run-all.cjs <names...>`: several at once; `--group node` for the Node group.
   - `node tests/solo-browser.cjs "<filter>"`: in-page tests by name (`a|b` for either), headless Edge.
   - Engine names in a Node test: `require('../server/headless.cjs').shared()` (or `engineContext()` for a fresh one)
