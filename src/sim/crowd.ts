@@ -92,6 +92,8 @@ export class Crowd<F extends CrowdFoe = CrowdFoe, L extends object = object> {
   ruleLevel: L | null | undefined = undefined;
   turnRules: TurnRules | null = null;
   private readonly host: CrowdHost<F, L>;
+  /** The foes fighting the player this step, by bearing (kept, so a step allocates no list for it). */
+  private readonly ring: F[] = [];
 
   constructor(host: CrowdHost<F, L>) { this.host = host; }
 
@@ -223,17 +225,19 @@ export class Crowd<F extends CrowdFoe = CrowdFoe, L extends object = object> {
 
   /** Evenly spaced places round the player, turned as a whole to sit as close as possible to where the foes stand. */
   spread(p: Facing): void {
-    const ring: { e: F; a: number }[] = [];
+    const ring = this.ring;
+    ring.length = 0;
     for (const e of this.enemies) {
       e.slot = null;
-      if (e.alive() && !e.training && !e.asleep && e.reachable && e.in('fighting') && !(e.paradeS !== undefined && !e.paradeOn)) ring.push({ e, a: Math.atan2(e.x - p.x, e.z - p.z) });
+      if (e.alive() && !e.training && !e.asleep && e.reachable && e.in('fighting') && !(e.paradeS !== undefined && !e.paradeOn)) ring.push(e);
     }
-    ring.sort((a, b) => a.a - b.a);
+    const bearing = (e: F) => Math.atan2(e.x - p.x, e.z - p.z);
+    ring.sort((a, b) => bearing(a) - bearing(b));
     const step = Math.PI * 2 / ring.length;
     let sx = 0, sz = 0;
-    ring.forEach(({ a }, i) => { sx += Math.sin(a - step * i); sz += Math.cos(a - step * i); });
+    for (let i = 0; i < ring.length; i++) { const a = bearing(ring[i]); sx += Math.sin(a - step * i); sz += Math.cos(a - step * i); }
     const base = Math.atan2(sx, sz);
-    ring.forEach(({ e }, i) => { e.slot = base + step * i; });
-    this.assignTurns(p, ring.map(r => r.e));
+    for (let i = 0; i < ring.length; i++) ring[i].slot = base + step * i;
+    this.assignTurns(p, ring);
   }
 }
