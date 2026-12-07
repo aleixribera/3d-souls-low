@@ -1,5 +1,18 @@
 # CONTINUE: figure kit bodies that pass the blind figure judge (pass 461, Track: Bosses, S4b; carries on pass 452)
-Updated 2026-12-07 by pass 511 (Haiku worker, branch haiku/pass-511-s4b-oswin-kings-blade): renders, tuning, export, pack and checks done; blind judges not yet run (Loop). Do not delete this file until they pass.
+Updated 2026-12-07 by pass 511 (Haiku worker, branch haiku/pass-511-s4b-oswin-kings-blade): round 2 done (kit anatomy fixes, boss face/collar/hem fixes, re-rendered, re-exported, re-packed, checks run, blind sheets regenerated); blind judges not yet re-run (Loop). Do not delete this file until they pass.
+
+## Pass 511 round 2 (judges FAILED round 1 on shared kit anatomy; fixes below, judges to re-run)
+- figure_kit.py: neck() slimmer, defined column (r .036/.03 h, SCM cords thinner); torso waist/chest/shoulder-top slimmer;
+  drape() default n 11 depth .016 and hem() n 11 amp .014 (finer, shallower folds); arm forearm swell and biceps/triceps
+  thinner, tapered cone wrist replacing the blob; leg shin tapers to thin ankle, calf thinner; grip_hand: knuckle ellipsoid,
+  slimmer tapering fingers; boot(): pad .005h, slimmer ankle, rounded heel and ball.
+- oswin.py: softer grin (ellipsoid .3/.34/.15, sub .024), smaller dark mouth and teeth row.
+- kings_blade.py: coat hem n 12 amp .05 tear .035 (was amp .08 tear .07); slimmer standing collar (r .1/.086).
+- Renders: `docs/bosses/oswin-511/oswin-{25,90,180}.png`, `docs/bosses/kings-blade-511/kings-blade-{25,90,180}.png`.
+  The bare doll renders (`doll-*.png`) are from round 1, not re-rendered.
+- Exported and packed: oswin.js 50 pieces 13756 tris; kings-blade.js 41 pieces 13672 tris.
+- Checks: oswin-mesh, kings-blade-mesh, kings-blade-reskin, body-check, startup (all exit 0).
+- Blind sheets regenerated: `oswin-25-blind.jpg`, `kings-blade-25-blind.jpg`; game frames regenerated (grandMarch, oathGuard).
 
 ## Pass 511 (renders, tuning, export; judges still to run)
 - Tuning: Oswin's mantle padding tightened (`oswin.py` crow rows, rx*1.06+.03, ry*1.18+.035): it hugged the shoulders

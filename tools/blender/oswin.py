@@ -70,9 +70,9 @@ for sx in (-1, 1):
     sk.add(ellipsoid(H(sx * 0.44, -0.72, -0.42), (0.2 * u, 0.13 * u, 0.15 * u)), 0.12 * u)     # a round cheek, pushed up by the grin
 # the mouth: open in a laugh, a D flat on top and round below, a row of teeth along its top
 mo = Field(hd.g, 'mouth'); mc = H(0, -0.9, -0.6)
-mo.add(ellipsoid(mc, (0.36 * u, 0.4 * u, 0.2 * u))); mo.clip(Prim(lambda x, y, z: z - mc[2], v3((-9, -9, -9)), v3((9, 9, 9))), 0.02 * u)
-sk.merge(mo, 0.03 * u, op='sub')
-dk.add(ellipsoid(mc + v3((0, 0.06 * u, -0.02 * u)), (0.33 * u, 0.2 * u, 0.17 * u)), 0.0)
+mo.add(ellipsoid(mc, (0.3 * u, 0.34 * u, 0.15 * u))); mo.clip(Prim(lambda x, y, z: z - mc[2], v3((-9, -9, -9)), v3((9, 9, 9))), 0.02 * u)   # (pass 511) a smaller, softer grin: the cut was a crude slot
+sk.merge(mo, 0.024 * u, op='sub')
+dk.add(ellipsoid(mc + v3((0, 0.05 * u, -0.02 * u)), (0.27 * u, 0.17 * u, 0.13 * u)), 0.0)
 dk.clip(Prim(lambda x, y, z: z - (mc[2] - 0.005 * u), v3((-9, -9, -9)), v3((9, 9, 9))), 0.01 * u)
 # a curled moustache over the grin and a tuft on the chin (its own field: the mane's clip keeps the face clear)
 ms = Field(hd.g, 'moustache')
@@ -116,7 +116,7 @@ for sx in (-1, 1):
     bw = Field(hd.g, 'brow'); bw.add(chain(pts, [0.035 * u, 0.05 * u, 0.055 * u, 0.05 * u, 0.04 * u, 0.025 * u], 0.01 * u))
     bw.a = np.maximum(bw.a, np.abs(mk.a + np.float32(0.004 * u)) - np.float32(0.02 * u)).astype(np.float32)   # a skin of paint on the mask's face
     dk.merge(bw, 0.0)
-mk.add(rbox(mc + v3((0, 0.0, -0.045 * u)), (0.27 * u, 0.05 * u, 0.05 * u), rad=0.03 * u), 0.0)   # the teeth, a white row along the mouth's top
+mk.add(rbox(mc + v3((0, 0.0, -0.045 * u)), (0.22 * u, 0.04 * u, 0.04 * u), rad=0.03 * u), 0.0)   # (pass 511) a smaller row of teeth   # the teeth, a white row along the mouth's top
 R.put('head', 'skin', surface(sk, 1200, 5, 2))   # (pass 452) the face is what the judges look at first: its triangles come from the sceptre and the mantle
 R.put('head', 'mask', surface(mk, 1000, 5, 2))
 R.put('head', 'paint', surface(pt, 220, 2, 1))

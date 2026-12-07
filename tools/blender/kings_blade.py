@@ -141,7 +141,7 @@ for s_ in (-1, 1): coat.add(sphere(P(s_ * SX * 0.93, 1.5, 0.0), 0.075), 0.06)   
 sk = F('skirt')   # (pass 461) fitted over his hips and legs and widening to the hem (FK.skirt), not a lofted bell
 FK.skirt(B, sk, BELT + 0.06, HEM - 0.06, pad + 0.01 * h, flare=0.13, bridge=0.08)
 FK.drape(sk, BELT - 0.02, HEM, n=10, depth=0.06, seed=0.7, lip=0.01)
-FK.hem(sk, HEM, n=10, amp=0.08, seed=0.7, tear=(6, 0.07))
+FK.hem(sk, HEM, n=12, amp=0.05, seed=0.7, tear=(6, 0.035))   # (pass 511) a cleaner hem: shallower waves, shallower rips (the judges: "thick jagged coat hem")
 coat.merge(sk, 0.06)
 def skirt_open(x, y, z):   # Blender space (z up, front at -y): the skirts part in front below the waist, wider to the hem
     w = 0.02 + 0.09 * np.clip((BELT - z) / (BELT - HEM), 0, 1) ** 0.75
@@ -151,7 +151,7 @@ coat.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - (0.008 + 0.05 * np.clip((0.
 ob = surface(coat, 2300, 3, 1)
 up, down = cut(ob, P(0, BELT, 0), (0, 0, 1))
 R.put('chest', 'coat', up); R.put('spin', 'coat', down)
-col = F('collar'); col.add(cone(P(0, 1.53, -0.015), P(0, 1.7, -0.02), 0.11, 0.095), 0.0); col.sub(cone(P(0, 1.48, -0.015), P(0, 1.74, -0.02), 0.064, 0.064), 0.0)
+col = F('collar'); col.add(cone(P(0, 1.53, -0.015), P(0, 1.7, -0.02), 0.1, 0.086), 0.0); col.sub(cone(P(0, 1.48, -0.015), P(0, 1.74, -0.02), 0.058, 0.058), 0.0)   # (pass 511) a slimmer standing collar, so the neck shows above it
 col.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - 0.03, y + 0.05), P(-0.2, 1.4, 0.4), P(0.2, 1.8, 0.0)), 0.006)
 R.put('chest', 'trim', surface(col, 200))
 # (pass 434) a heavy fur mantle round his shoulders and back, open over the cuirass: the winter fortress, and a broad
