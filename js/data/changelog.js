@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.330.0', title: 'Combat feel, audio cues & Corvel polish', text: 'Enemy wind-ups now carry a rising audio cue, struck bodies react with a directional squash pop, light blows pause only the striker and target so the world stays smooth, slow-motion muffles the combat mix with a boss phase sting, and Corvel pier/causeway z-fighting is cleaned up.' },
   { version: 'v7.329.0', title: 'Confetti Key carnival houses & Aurel camera fix', text: 'Confetti Key now has 130 carnival houses across the island, Aurel\'s camera jump is fixed, and major z-fighting overlaps on both islands are cleared.' },
   { version: 'v7.328.0', title: 'Story abilities & ship-deck lobby', text: 'Beat the Pillager Captain, Antlered Hunger, or Giant Skeleton in Story to earn permanent abilities (Captain\'s Eye, Antler Hunt, Giant\'s Stride); Boss Rush lobby grounded on the ship\'s deck planks; v2 Story saves migrate cleanly.' },
   { version: 'v7.327.0', title: 'All fourteen island arenas in Boss Rush', text: 'Every built Story island\'s boss arena is now live in Boss Rush and Practice (Aurel, Hook Rock, Mosshorn, Brassdeep, Wreck Throne, Bellbrawl, Frostgate, Starspire, and Stormhold join the first five), and stone coping along shaped island cliffs no longer flickers.' },
