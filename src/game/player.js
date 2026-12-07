@@ -245,48 +245,24 @@ class Player {
   item(id) { return this.inventory[id] || { count: 0, max: 0 }; }
   // Rally (pass 409, CONFIG.rally; docs/combat-freeflow.md "Healing, no magic"): health lost shows as a grey part of the
   // bar for `hold` s, then drains; any health gained fills it back first. Every loss is seen, whatever took it.
-  rallyStep(dt) {
-    const R = CONFIG.rally;
-    if (!this.alive()) { this.rally = 0; this.rallyHp = this.hp; return; }
-    const lost = this.rallyHp - this.hp;
-    if (lost > 1e-9) { this.rally += lost; this.rallyHold = R.hold; }
-    else if (this.rallyHold > 0) this.rallyHold -= dt;
-    else if (this.rally > 0) this.rally = Math.max(0, this.rally - this.maxHp * R.drain * dt);
-    this.rally = Math.max(0, Math.min(this.rally, this.hpCap() - this.hp));
-    this.rallyHp = this.hp;
-  }
+  rallyStep(dt) { ArenaSim.rallyStep(this, CONFIG.rally, dt); }   // src/sim/combat/health.ts
   // Natural regeneration (pass 464, CONFIG.player.regen; pass 476: slower, and foes no longer hold it off): after `delay` s
   // with no attack and no damage, health comes back at `rate` of the max a second, up to the ceiling. Attacking is a swing,
   // a jump attack, a parry or a takedown (the Finishing Blow); taking damage is any health lost. A foe that is targeting or
   // chasing the player does not pause it. Dead bodies never regenerate.
-  regenStep(dt) {
-    const R = CONFIG.player.regen;
-    const hurt = this.hp < this.regenHp - 1e-9;
-    const attacking = this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK || this.state === PS.PARRY || this.state === PS.EXECUTE;
-    if (!this.alive() || hurt || attacking) this.regenCalm = 0;
-    else this.regenCalm += dt;
-    if (this.alive() && this.regenCalm >= R.delay && this.hp < this.hpCap()) this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.rate * dt);
-    this.regenHp = this.hp;
+  regenStep(dt) {   // src/sim/combat/health.ts
+    ArenaSim.regenStep(this, CONFIG.player.regen, this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK || this.state === PS.PARRY || this.state === PS.EXECUTE, dt);
   }
   // A blow this body landed on foe `e` (not blocked): it wins back some of the grey part (a counter and a heavy more), and
   // the first one on a boss reeling from a stun (`stunned`: it was in ES.STAGGER as the blow met it) heals a chunk.
-  rallyLanded(strike, e, stunned) {
+  rallyLanded(strike, e, stunned) {   // src/sim/combat/health.ts
     if (!this.alive()) return 0;
-    const R = CONFIG.rally, was = this.hp;
-    const share = (strike.riposte ? R.counter : strike.heavy || strike.charge > 0 ? R.heavy : R.light) * (1 + (this.kit ? this.kit.mods.rally || 0 : 0));   // Second Wind
-    const back = Math.min(this.rally, this.maxHp * share);
-    if (back > 0) { this.hp = Math.min(this.hpCap(), this.hp + back); this.rally -= back; }
-    if (this.rally > 0) this.rallyHold = R.hold;   // (pass 458) the grey holds while blows keep landing
-    // (pass 458) a counter on a boss drains him (Shadow of War's drain): health back past the grey, the reward for reading him
-    if (strike.riposte && e && e.isBoss && e.isBoss() && R.bossCounter > 0) this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.bossCounter);
-    if (stunned && e && e.stunHealed !== e.stuns) {
-      e.stunHealed = e.stuns;
-      this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.opening);
-      events.emit('openingHeal', { player: this, enemy: e });
-    }
-    this.rallyHp += this.hp - was;   // only what was won back: a loss not yet seen this step still turns grey
-    if (this.hp > was) events.emit('rallied', { player: this, amount: this.hp - was });
-    return this.hp - was;
+    const opening = !!(stunned && e && e.stunHealed !== e.stuns);
+    if (opening) e.stunHealed = e.stuns;
+    const won = ArenaSim.rallyLanded(this, CONFIG.rally, strike, this.kit ? this.kit.mods.rally || 0 : 0, !!(e && e.isBoss && e.isBoss()), opening);   // Second Wind's bonus
+    if (opening) events.emit('openingHeal', { player: this, enemy: e });
+    if (won > 0) events.emit('rallied', { player: this, amount: won });
+    return won;
   }
   // A full refill (a lantern): health to the top, nothing left grey.
   refill() { this.hp = this.lastHp = this.rallyHp = this.hpCap(); this.rally = 0; this.rallyHold = 0; this.lastChanceFrom = null; }

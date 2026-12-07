@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, rallyStep, rallyLanded, regenStep } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -115,5 +115,25 @@ const assert = require('node:assert/strict');
   const aim = autoAim(me, [ahead, right], none, { range: 4, cone: 1.75, angleWeight: 1.5 }, open);
   assert.ok(Math.abs(aim) < 1e-9, 'auto-aim: the foe ahead');
   assert.equal(autoAim(me, [behind], none, { range: 4, cone: 1.75, angleWeight: 1.5 }, open), null, 'never behind');
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker and target picks passed.');
+
+  // --- Healing with no magic: a loss turns grey, holds, then drains; landing blows win it back; a quiet spell regenerates.
+  const RT = { hold: 4, drain: 0.1, light: 0.05, heavy: 0.1, counter: 0.2, bossCounter: 0.05, opening: 0.15 };
+  const hero = () => ({ hp: 100, maxHp: 100, rally: 0, rallyHold: 0, rallyHp: 100, regenHp: 100, regenCalm: 0, alive: () => true, hpCap: () => 100 });
+  const h = hero(); h.hp = 60; rallyStep(h, RT, 1 / 60);
+  assert.equal(h.rally, 40, 'a loss turns grey'); assert.equal(h.rallyHold, 4, 'and holds');
+  assert.equal(rallyLanded(h, RT, { riposte: false, heavy: false, charge: 0 }), 5, 'a light wins back its share');
+  assert.equal(h.rally, 35); assert.equal(h.rallyHp, 65, 'what was won is no loss');
+  rallyStep(h, RT, 1 / 60); assert.equal(h.rally, 35, 'a win is not a loss');
+  assert.equal(rallyLanded(h, RT, { riposte: true, heavy: false, charge: 0 }, 0, true), 25, 'a counter on a boss: its share and the drain past the grey');
+  assert.equal(rallyLanded(h, RT, { riposte: false, heavy: true, charge: 0 }, 0.5), 10, 'a heavy with a kit bonus, no higher than the cap');
+  for (let i = 0; i < 4 * 60 + 1; i++) rallyStep(h, RT, 1 / 60);
+  assert.ok(h.rallyHold <= 0, 'the hold runs out');
+  const before = h.rally; rallyStep(h, RT, 1); assert.ok(h.rally < before || before === 0, 'then the grey drains');
+  const k = hero(); k.hp = 90; assert.equal(rallyLanded(k, RT, { riposte: false, heavy: false, charge: 0 }, 0, false, true), 10, 'a stun opening heals, capped');
+  const r = hero(); r.hp = 50; r.regenHp = 50;
+  regenStep(r, { delay: 2, rate: 0.01 }, false, 1); assert.equal(r.hp, 50, 'regeneration waits for calm');
+  regenStep(r, { delay: 2, rate: 0.01 }, false, 1); assert.equal(r.hp, 51, 'then heals slowly');
+  regenStep(r, { delay: 2, rate: 0.01 }, true, 1); assert.equal(r.regenCalm, 0, 'an attack breaks the calm');
+  r.hp = 40; regenStep(r, { delay: 2, rate: 0.01 }, false, 1); assert.equal(r.regenCalm, 0, 'and so does a loss');
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks and healing passed.');
 })().catch(e => { console.error(e); process.exit(1); });

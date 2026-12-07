@@ -11,3 +11,4 @@ export { makeStrike, type Strike, type StrikeAttack, type StrikeTuning } from '.
 export { counterOpen, bossCounterIn, strikeIn, dashOutlasts, type Blow, type CounterTuning } from './combat/counter.ts';
 export { flowPick, flowStarted, type ComboMove, type FlowState, type FlowTuning } from './combat/freeflow.ts';
 export { findFoes, zipTarget, autoAim, angDiff, type Foe, type Seeker, type Candidate, type Reach, type Push, type ZipTuning, type AimTuning } from './combat/targets.ts';
+export { rallyStep, rallyLanded, regenStep, type Healthy, type Rallying, type RallyTuning, type Landed, type Regenerating, type RegenTuning } from './combat/health.ts';
