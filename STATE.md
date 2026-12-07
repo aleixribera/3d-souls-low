@@ -3,10 +3,10 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Shipped v7.311-v7.322: P1, freeflow/camera/dodge-cancel (462+465), soundtrack, no ghost hitboxes (463), Bellbrawl/Stormhold/Starspire polish (466-473), draw 200 m (474), miniboss bar (475), auto-heal (476+480), blue/red signs (477), lantern kneel (478), foreshadowing (479), linear Story + no scorecard (481+481b+484), enemy variety (482), 1 song/level + crossfades (483+487), SoW zip magnet + flank camera (485), Frostgate call wrap + SoW orbit + Ember Isle tree (486+488+489, v7.322.0).
-- On `main` post-v7.322.0: Pass 491 (`storyRun.stop()` fixes `camera-walk` under linear Story, Corvel `CLEAR` PASS + SoW parity PASS by blind judge), Pass 493 (Ember Isle `kindlingTree` & crowd fights 0 overlap verified), Pass 494 (left-lane HUD occlusion cleared + `corvel-play.cjs` updated for linear Story). Cut `v7.323.0` once CI on `58a7cc28` is green!
-- Next: finish `wip/pass-460` (`63ed0ae1`: Confetti Key houses zfight 21->0 + Aurel zfight 16->0 + step 2392 camera jump), Frostgate sweep overlap, S4b bosses (`wip/pass-452`, `wip/pass-461`), and Rush `R5a` (now unlocked by Corvel `CLEAR` + SoW parity PASS!).
-- 460 (places 2): `wip/pass-460` (`63ed0ae1`, `docs/story/CONTINUE-pass-460.md`; 492 fixed sea-dress weed strip 1596 m2 pair + town.js shopFront plinth y=0.4 pairs).
+- Shipped v7.311-v7.324: P1, freeflow/camera/dodge-cancel (462+465), soundtrack, no ghost hitboxes (463), Bellbrawl/Stormhold/Starspire polish (466-473), draw 200 m (474), miniboss bar (475), auto-heal (476+480), blue/red signs (477), lantern kneel (478), foreshadowing (479), linear Story + no scorecard (481+481b+484), enemy variety (482), 1 song/level + crossfades (483+487), SoW zip magnet + flank camera (485), Frostgate call wrap + SoW orbit + Ember Isle tree (486+488+489, v7.322.0), Corvel `CLEAR` + SoW parity PASS + Ember Isle 0 overlap + HUD left-lane clear (491+493+494, v7.323.0), Rush R5a dusk sea-wharf arena (495, 3/3 blind judge PASS, v7.324.0).
+- In flight: Pass 497 (Frostgate sweep overlap), Pass 498 (Hook Rock sweep overlap).
+- Next: Rush R5 (boss island arenas & ship-deck lobby), finish `wip/pass-460` (`3f03cffe`: Confetti Key zfight 21->0 + Aurel zfight 16->0 + step 2392; 3 Haiku attempts parked — rethink with `.scratch/glitch-sweep.json` mesh diagnostics), S4b bosses (`wip/pass-452`, `wip/pass-461`).
+- 460/492/496 (places 2): `wip/pass-460` (`3f03cffe`, `docs/story/CONTINUE-pass-460.md`; 492 fixed sea-dress weed strip 1596 m2 pair + town.js shopFront plinth y=0.4 pairs; 496 tested/reverted 4 depth tweaks).
 - 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
 - 452/461 (S4b figure kit): parked `wip/pass-452` (Oswin 0/3), `wip/pass-461` (unrendered).
 - 443 (Music): met (`music-islands`, `music-one-song`).
@@ -14,7 +14,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 422+430+491+494 (Freeflow tutorial/Corvel): TUTORIAL/VERBS/FUN/CLEAR PASS; Shadow of War parity PASS; HUD left-lane gap fixed (494).
 - Story: S1-S3, S7 met; S4 under way (notes 11-13, 15, judges, popup; UI style 323); S5 recipe/tools/foe moves met (365/366/374).
 - S4b: Antlered Hunger, Bertil, King's Blade, Ostrey (`wip/pass-435`), Hollis (FAIL), Oswin (448). 8 to go.
-- Rush: waits on S4, then R5a. Speed P1: met (v7.311.0).
+- Rush: R5a met (495, 3/3 blind judge PASS, v7.324.0); next R5. Speed P1: met (v7.311.0).
 
 ## Works
 
