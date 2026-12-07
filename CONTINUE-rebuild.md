@@ -95,11 +95,12 @@ Plan, in order (each step leaves main green):
 
 ## Next
 - Combat into `src/sim/combat/`, one rule at a time, each with a Node test (tests/sim-combat.cjs), the src/game
-  player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker, target picks (findEnemies, zipTarget, autoAim), rally + regeneration, body separation.
+  player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker, target picks (findEnemies, zipTarget, autoAim), rally + regeneration, body separation, attack phases + poise (PHASE/POISE now live in src/sim).
   Left: the bind table (src/game/input.js DEFAULT_ACTIONS, gamepad.js chords), stun + flurry, executions (src/game/finisher.js), Might Blast, attack signs.
   Then enemies/bosses as typed instances. Replace `late.X` uses with imports
-  as parts are rebuilt. Keep imported sim names out of module-level code in src/game (tools/body-check.cjs and
-  tools/signal-map.cjs still run those files as plain scripts in a VM, tests/classic.cjs).
+  as parts are rebuilt. tools/body-check.cjs and tools/signal-map.cjs now read the bundled engine; the old tests that still
+  run single files as plain scripts (tests/classic.cjs users: input.js, gamepad.js, config.js, combat.js...) need moving
+  to server/headless.cjs before those files import from src/sim at module level.
 - Showcase and title hitches on the laptop: the 250 ms texture upload in the showcase (pre-upload textures at load).
 - Dead CONFIG keys of the old camera (camera.follow.settle/wall, camera.group.tight, lock.clear) once
   src/game/validate.js no longer checks them.

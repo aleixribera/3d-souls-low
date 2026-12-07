@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, rallyStep, rallyLanded, regenStep, separatePair, separateBodies } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -154,5 +154,21 @@ const assert = require('node:assert/strict');
   assert.ok(Math.hypot(front.x - lunging.x, front.z - lunging.z) >= 1.4 - 1e-9, 'a figure thrown ahead stands further off');
   const held = B(0, 0.6, { def: {}, state: 'executed' }), striker = B(0, 0);
   separateBodies(striker, [held], BT, keep, 0.85, 'executed'); assert.equal(held.z, 0.6, 'a foe held through a Finishing Blow is stepped through');
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing and body separation passed.');
+
+  // --- An attack's phases and poise.
+  const atk = { hits: [{ startup: 0.5, active: 0.1, follow: 0.2 }, { startup: 0.3, active: 0.1 }], recovery: 0.4 };
+  assert.deepEqual(attackTimeline(atk, 0.25), { phase: 'startup', hitIndex: 0, p: 0.5 }, 'half way through the first wind-up');
+  assert.equal(attackTimeline(atk, 0.55).phase, 'active');
+  assert.equal(attackTimeline(atk, 0.7).phase, 'follow');
+  const second = attackTimeline(atk, 0.85); assert.equal(second.hitIndex, 1); assert.equal(second.phase, 'startup');
+  assert.equal(attackTimeline(atk, 1.25).phase, 'recovery'); assert.equal(attackTimeline(atk, 1.25).done, false);
+  assert.equal(attackTimeline(atk, 1.6).done, true, 'over once its recovery is');
+  const pb = { poise: 10, poiseTimer: 0 };
+  assert.equal(applyPoise(pb, 4, false, 10), 'poiseFlinch', 'a blow short of the poise: a flinch');
+  assert.equal(applyPoise(pb, 7, true, 10), 'poiseNone', 'a swing already out is not interrupted');
+  assert.equal(pb.poise, 10, 'its poise refills instead');
+  assert.equal(applyPoise(pb, 12, false, 10), 'poiseStagger', 'poise broken: a stagger');
+  tickPoise(pb, 2, 3, 10); assert.equal(pb.poise, -2, 'refills only after its time');
+  tickPoise(pb, 2, 3, 10); assert.equal(pb.poise, 10, 'then whole');
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise passed.');
 })().catch(e => { console.error(e); process.exit(1); });

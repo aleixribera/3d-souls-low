@@ -7,22 +7,9 @@ import { ANIMS, lookup } from './registries.js';
 import { STEER_PROPS, world } from './world.js';
 import { applyKeyPose } from './attack-anim.js';
 import { late } from './late.js';
-import { findFoes } from '../sim/index.ts';
+import { findFoes, attackTimeline, tickPoise, applyPoise } from '../sim/index.ts';
 // ---- shared character helpers (player and enemies) -----------------------------------------------
-// Where an attack is at time t: { phase, hitIndex, p (0..1 through the phase), done }.
-function attackTimeline(a, t) {
-  for (let i = 0; i < a.hits.length; i++) {
-    const h = a.hits[i];
-    if (t < h.startup) return { phase: PHASE.STARTUP, hitIndex: i, p: t / h.startup };
-    t -= h.startup;
-    if (t < h.active) return { phase: PHASE.ACTIVE, hitIndex: i, p: t / h.active };
-    t -= h.active;
-    const f = h.follow || 0;
-    if (t < f) return { phase: PHASE.FOLLOW, hitIndex: i, p: t / f };
-    t -= f;
-  }
-  return { phase: PHASE.RECOVERY, hitIndex: a.hits.length - 1, p: Math.min(1, t / a.recovery), done: t >= a.recovery };
-}
+// Where an attack is at time t, and poise: src/sim/combat/timeline.ts (attackTimeline, tickPoise, applyPoise).
 // Attack pose for either side; alternate strikes of a combo mirror.
 function poseAttack(rig, attack, phase, p, hitIndex = 0) {
   lookup(ANIMS, attack.anim, 'animation', 'sweep')(rig, phase, p, hitIndex % 2 ? -1 : 1);
@@ -58,15 +45,6 @@ function deathPose(rig, tt, fade) {
   rig.tip.rotation.x = -Math.PI / 2 * ease(tt / 0.9);
   rig.armL.rotation.x = rig.armR.rotation.x = -0.2;
   rig.setOpacity(1 - clamp((tt - 0.7) / (fade - 0.7), 0, 1));
-}
-// Poise: refills after resetTime without being hit.
-function tickPoise(b, dt, resetTime, max) { b.poiseTimer += dt; if (b.poiseTimer > resetTime) b.poise = max; }
-// One rule for both sides: a swing already out is not interrupted (poise refills instead).
-// Returns POISE.STAGGER (poise broken), POISE.FLINCH, or POISE.NONE (committed).
-function applyPoise(b, amount, committed, max) {
-  b.poise -= amount; b.poiseTimer = 0;
-  if (committed) { if (b.poise <= 0) b.poise = max; return POISE.NONE; }
-  return b.poise <= 0 ? POISE.STAGGER : POISE.FLINCH;
 }
 // True if a closed gate stands between two bodies: no seeing, locking or hitting through it.
 // In room-style levels walls, pillars, floors and roofs block the line too (in 3D, eye to eye), but rails don't.
@@ -240,5 +218,5 @@ function approachVel(b, tx, tz, maxDelta) {
   if (d <= maxDelta || d === 0) { b.vx = tx; b.vz = tz; } else { b.vx += dx / d * maxDelta; b.vz += dz / d * maxDelta; }
 }
 
-late.register({ get attackTimeline() { return attackTimeline; }, set attackTimeline(v) { attackTimeline = v; }, get poseAttack() { return poseAttack; }, set poseAttack(v) { poseAttack = v; }, get flinchPose() { return flinchPose; }, set flinchPose(v) { flinchPose = v; }, get stunReelPose() { return stunReelPose; }, set stunReelPose(v) { stunReelPose = v; }, get downPose() { return downPose; }, set downPose(v) { downPose = v; }, get deathPose() { return deathPose; }, set deathPose(v) { deathPose = v; }, get tickPoise() { return tickPoise; }, set tickPoise(v) { tickPoise = v; }, get applyPoise() { return applyPoise; }, set applyPoise(v) { applyPoise = v; }, get EYE() { return EYE; }, get gateBetween() { return gateBetween; }, set gateBetween(v) { gateBetween = v; }, get closedGateBetween() { return closedGateBetween; }, set closedGateBetween(v) { closedGateBetween = v; }, get sightLost() { return sightLost; }, set sightLost(v) { sightLost = v; }, get lineBlocked() { return lineBlocked; }, set lineBlocked(v) { lineBlocked = v; }, get collideSolids() { return collideSolids; }, set collideSolids(v) { collideSolids = v; }, get OB_BODY() { return OB_BODY; }, get OB_BOX() { return OB_BOX; }, get pushOutOfBox() { return pushOutOfBox; }, set pushOutOfBox(v) { pushOutOfBox = v; }, get trackingRange() { return trackingRange; }, set trackingRange(v) { trackingRange = v; }, get findEnemies() { return findEnemies; }, set findEnemies(v) { findEnemies = v; }, get clampToWorld() { return clampToWorld; }, set clampToWorld(v) { clampToWorld = v; }, get integrateBody() { return integrateBody; }, set integrateBody(v) { integrateBody = v; }, get edgeStop() { return edgeStop; }, set edgeStop(v) { edgeStop = v; }, get steerAroundProps() { return steerAroundProps; }, set steerAroundProps(v) { steerAroundProps = v; }, get fallDamage() { return fallDamage; }, set fallDamage(v) { fallDamage = v; }, get approachVel() { return approachVel; }, set approachVel(v) { approachVel = v; } });
+late.register({ get attackTimeline() { return attackTimeline; }, get poseAttack() { return poseAttack; }, set poseAttack(v) { poseAttack = v; }, get flinchPose() { return flinchPose; }, set flinchPose(v) { flinchPose = v; }, get stunReelPose() { return stunReelPose; }, set stunReelPose(v) { stunReelPose = v; }, get downPose() { return downPose; }, set downPose(v) { downPose = v; }, get deathPose() { return deathPose; }, set deathPose(v) { deathPose = v; }, get tickPoise() { return tickPoise; }, get applyPoise() { return applyPoise; }, get EYE() { return EYE; }, get gateBetween() { return gateBetween; }, set gateBetween(v) { gateBetween = v; }, get closedGateBetween() { return closedGateBetween; }, set closedGateBetween(v) { closedGateBetween = v; }, get sightLost() { return sightLost; }, set sightLost(v) { sightLost = v; }, get lineBlocked() { return lineBlocked; }, set lineBlocked(v) { lineBlocked = v; }, get collideSolids() { return collideSolids; }, set collideSolids(v) { collideSolids = v; }, get OB_BODY() { return OB_BODY; }, get OB_BOX() { return OB_BOX; }, get pushOutOfBox() { return pushOutOfBox; }, set pushOutOfBox(v) { pushOutOfBox = v; }, get trackingRange() { return trackingRange; }, set trackingRange(v) { trackingRange = v; }, get findEnemies() { return findEnemies; }, set findEnemies(v) { findEnemies = v; }, get clampToWorld() { return clampToWorld; }, set clampToWorld(v) { clampToWorld = v; }, get integrateBody() { return integrateBody; }, set integrateBody(v) { integrateBody = v; }, get edgeStop() { return edgeStop; }, set edgeStop(v) { edgeStop = v; }, get steerAroundProps() { return steerAroundProps; }, set steerAroundProps(v) { steerAroundProps = v; }, get fallDamage() { return fallDamage; }, set fallDamage(v) { fallDamage = v; }, get approachVel() { return approachVel; }, set approachVel(v) { approachVel = v; } });
 export { attackTimeline, poseAttack, flinchPose, stunReelPose, downPose, deathPose, tickPoise, applyPoise, EYE, gateBetween, closedGateBetween, sightLost, lineBlocked, collideSolids, OB_BODY, OB_BOX, pushOutOfBox, trackingRange, findEnemies, clampToWorld, integrateBody, edgeStop, steerAroundProps, fallDamage, approachVel };

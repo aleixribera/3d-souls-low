@@ -8,15 +8,9 @@
 // The rule: red when no deflect can turn it as a whole (`rollOnly`, `noParry`, a projectile, or every hit one that
 // can't be turned: a hook's pull, a bolt, fire from the ground); blue otherwise. A blue attack with a hit no
 // deflect turns (a bolt mid-string) shows that hit red by itself (canParryHit).
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const fs = require('node:fs'), path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8');
-const files = require('../tests/classic.cjs').engineFiles();
-const V = vm.createContext(vm.constants.DONT_CONTEXTIFY);
-Object.assign(V, { console, performance, THREE: { Vector3: class { constructor() { this.x = this.y = this.z = 0; } } }, THREE_ADDONS: {}, Rig: class { dispose() {} },
-  location: { hash: '' }, window: { addEventListener() {} }, projectiles: { fire() {} }, bindLabel: () => '' });
-for (const f of files) vm.runInContext(require('../tests/classic.cjs').classic(path.join(root, 'src', 'game', f)), V, { filename: f });
-const G = vm.runInContext('({ ENEMY_DEFS, isBossDef, canParryHit })', V);
+const G = require('../server/headless.cjs').shared();   // the engine's names, from the bundled engine
 const hitTurns = (a, i) => { const h = a.hits[i]; return !(h.echo || h.erupt || h.bolt || h.pull || h.prismFire || h.noParry); };
 const propose = a => (a.rollOnly || a.noParry || a.projectile || !a.hits.some((h, i) => hitTurns(a, i))) ? 'red' : 'blue';
 const seen = new Set(), rows = [];

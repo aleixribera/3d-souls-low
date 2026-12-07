@@ -13,3 +13,4 @@ export { flowPick, flowStarted, type ComboMove, type FlowState, type FlowTuning 
 export { findFoes, zipTarget, autoAim, angDiff, type Foe, type Seeker, type Candidate, type Reach, type Push, type ZipTuning, type AimTuning } from './combat/targets.ts';
 export { rallyStep, rallyLanded, regenStep, type Healthy, type Rallying, type RallyTuning, type Landed, type Regenerating, type RegenTuning } from './combat/health.ts';
 export { aheadInto, blowLean, separatePair, separateBodies, type Body, type BodyTuning } from './combat/bodies.ts';
+export { PHASE, POISE, attackTimeline, tickPoise, applyPoise, type Phase, type PoiseResult, type TimedAttack, type TimedHit, type Moment, type Poised } from './combat/timeline.ts';

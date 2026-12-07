@@ -16,22 +16,19 @@
 //   node tools/body-check.cjs [bossId ...]      (default: the bosses through the system, docs/bosses/*.md)
 //   node tools/body-check.cjs --all             every boss with keyed attacks
 // Exit code 0 always; `tests/body-check.cjs` holds the bosses through the system to it.
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
 
+// The engine's names from the bundled engine (server/headless.cjs); which poses each data file adds, from its text
+// (`ATTACK_POSES.<name> = ...`).
 function load() {
-  const html = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8');
-  const files = require('../tests/classic.cjs').engineFiles();
-  const V = vm.createContext(vm.constants.DONT_CONTEXTIFY);
-  Object.assign(V, { console, performance, THREE: { Vector3: class { constructor() { this.x = this.y = this.z = 0; } } }, THREE_ADDONS: {}, Rig: class { dispose() {} },
-    location: { hash: '' }, window: { addEventListener() {} }, projectiles: { fire() {} }, bindLabel: () => '' });
-  const byFile = {};   // data file -> the attack poses it adds
-  const poses = () => { try { return vm.runInContext('Object.keys(ATTACK_POSES)', V); } catch { return []; } };
-  for (const f of files) {
-    const had = new Set(poses()); vm.runInContext(require('../tests/classic.cjs').classic(path.join(root, 'src', 'game', f)), V, { filename: f });
-    byFile['src/game/' + f] = poses().filter(k => !had.has(k));
-  }
-  return { ...vm.runInContext('({ ENEMY_DEFS, ATTACK_POSES, poseAttackKeys, phaseSpan, isBossDef })', V), byFile };
+  const G = require('../server/headless.cjs').shared();
+  const byFile = {};
+  const walk = dir => { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.js')) {
+    byFile[path.relative(root, p).split(path.sep).join('/')] = [...fs.readFileSync(p, 'utf8').matchAll(/\bATTACK_POSES\.(\w+)\s*=(?!=)/g)].map(m => m[1]);
+  } } };
+  walk(path.join(root, 'src', 'game', 'data'));
+  return { ENEMY_DEFS: G.ENEMY_DEFS, ATTACK_POSES: G.ATTACK_POSES, poseAttackKeys: G.poseAttackKeys, phaseSpan: G.phaseSpan, isBossDef: G.isBossDef, byFile };
 }
 
 const BONES = ['tip', 'spin', 'chest', 'armR', 'elbowR'];

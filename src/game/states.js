@@ -1,5 +1,6 @@
 // Moved from js/states.js by tools/migrate/to-modules.mjs.
 import { late } from './late.js';
+import { PHASE, POISE } from '../sim/index.ts';
 // ============================================================================
 // 2b. State names
 // ============================================================================
@@ -21,10 +22,7 @@ const ES = Object.freeze({   // enemy
   PHASE: 'phase', RETREAT: 'retreat', GONE: 'gone',
   EXECUTED: 'executed',   // pass 100: held in stopped time through a Finishing Blow (js/finisher.js): harmless and untouchable until it ends
 });
-// The four phases of every attack: wind-up (STARTUP), strike (ACTIVE, the only phase with a hitbox), follow-through
-// (FOLLOW, the blade carries on past the target) and recovery (back to guard; the only one a roll can cancel).
-const PHASE = Object.freeze({ STARTUP: 'startup', ACTIVE: 'active', FOLLOW: 'follow', RECOVERY: 'recovery' });
-const POISE = Object.freeze({ STAGGER: 'poiseStagger', FLINCH: 'poiseFlinch', NONE: 'poiseNone' });   // results of applyPoise
+// The four phases of every attack and the poise results: src/sim/combat/timeline.ts.
 const PLAYER_GROUPS = {
   free: new Set([PS.IDLE, PS.WALK]),                                     // may start any action
   airborne: new Set([PS.JUMP, PS.FALL]),
