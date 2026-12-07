@@ -47,7 +47,10 @@ side by side, and each should feel like the main event.
   combat and feel to Shadow of War", 2026-12-05 night; 2026-12-06: "I want you to do another full combat and camera
   pass, getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember,
   some established systems might be wrong, and reworking them is fine."; 2026-12-07: "Let's make this game's combat
-  exactly like Middle Earth Shadow of War. Same keybinds, same attacks and special attacks, same mechanics."). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
+  exactly like Middle Earth Shadow of War. Same keybinds, same attacks and special attacks, same mechanics." + "Make the
+  game progressively more similar to Middle Earth Shadow of War with the One Piece world with each pass. Everything, you
+  can change all systems built, but keep the direction we have right now, the world, the levels, but you can change
+  anything you want about the game feel and systems to make it more Middle Earth."). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
   scale with the world, his hat modest (Aleix, on his first play: "the character is too big
   compared to everything else, the pirate hat is too big and obnoxious"), and he carries no shield (Aleix,
   2026-12-05: "Remove the shield from the player, refine its animations"). Every boss gets a new look made for this world (a

@@ -29,8 +29,11 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 ## Now
 
 Done: P, P1, S1-S3, S4a, S4c, S7, R1-R5, S6 (v7.328), Auto-lanterns, Music 1/level+boss + crossfades (v7.321), Linear Story + no scorecard (v7.321), Enemy draw 200 m + Miniboss bar + Slow-drip regen + Boss blue/red signs + Lantern kneel (v7.320), Corvel CLEAR + SoW HUD (v7.323), Windup/squash/hitstop/slowmo audio + Camera slider (v7.330-331).
-**#1 PRIORITY — Exact Middle-earth: Shadow of War combat parity** (Aleix, 2026-12-07: "Let's make this game's combat
-exactly like Middle Earth Shadow of War. Same keybinds, same attacks and special attacks, same mechanics."):
+**#1 PRIORITY — Middle-earth: Shadow of War systems & feel in our pirate world** (Aleix, 2026-12-07: "Let's make this
+game's combat exactly like Middle Earth Shadow of War. Same keybinds, same attacks and special attacks, same mechanics."
++ "Make the game progressively more similar to Middle Earth Shadow of War with the One Piece world with each pass.
+Everything, you can change all systems built, but keep the direction we have right now, the world, the levels, but you
+can change anything you want about the game feel and systems to make it more Middle Earth."):
 1. **Keybinds & Might meter:** exact SoW PC + controller keybinds (`LMB` strike, `RMB` counter, `Space` dodge/vault/run,
    `E` stun, `F` Execution, `G` AoE Might Blast, `Shift+LMB` Ground Execution; keep `J`/`L` KB aliases) + visible Might
    bar built by hits/counters/dodges and spent on `F` or `G` (replacing old combo-only takedown lock).
@@ -39,6 +42,9 @@ exactly like Middle Earth Shadow of War. Same keybinds, same attacks and special
    downed foes; timed Perfect/Fatal Counter & multi-counter on `RMB`; vault-over stun/flank on `Space`.
 3. **Tutorial, HUD & balance:** update tutorial island, controls panel, and HUD prompts to teach exact SoW keybinds and
    specials; verify `story-curve`, `rush-curve`, `input-schemes-browser`, and multiplayer Boss Rush stay clean.
+4. **Progressive Shadow of War feel every pass (keep world & built levels, freely rework any system):** traversal/parkour
+   fluidity (sprint-vault, drop-strikes, ledge flow), enemy combat reactions (knockdowns, stagger, fear/break on brutal
+   executions, captain/miniboss intros & weaknesses), weapon/hit weight, camera flow, HUD & audio polish.
 **Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
 at once as far as files and machines allow: places, foes, boss model (S4b), music, scenes, door.
 
