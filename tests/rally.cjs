@@ -18,7 +18,7 @@ const near = (a, b, what, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps * Math
 // No flask: none in the inventory, no key for one, no item at all.
 assert.equal(PLAYER_DEF.inventory.length, 0, 'no flask in the inventory');
 assert.equal(Object.keys(g('ITEMS')).length, 0, 'no item to use');
-assert.ok(!/flask:/.test(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/game/input.js'), 'utf8')), 'no flask key: E is free');
+assert.ok(!/flask:/.test(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/systems/input/binds.ts'), 'utf8')), 'no flask key: E is free');
 
 // Rally: a blow's loss turns grey, held `hold` s, then drains; landing blows win it back, never past it.
 {
