@@ -927,32 +927,15 @@ class Enemy {
   // Close in at full speed to its hold distance; once more than `holdBand` closer, back off (slower) all the way to
   // it; and circle toward its place around the player (`slot`), still facing the player. A boss with no place circles
   // anyway, one way then the other, and moves at its pace (CONFIG.bossMove). Returns the wanted velocity [x, z].
-  holdVelocity(player, dist, dt = CONFIG.step) {
-    const A = CONFIG.ai, want = this.holdDistance();
-    const ground = this.holdsGround(dist);   // (pass 364) pressed: it stands, and answers with its blows and guard
-    if (dist < want - A.holdBand && !ground) this.backingOff = true; else if (dist >= want || ground) this.backingOff = false;
-    const a = Math.atan2(this.x - player.x, this.z - player.z);   // bearing from the player
-    const rx = Math.sin(a), rz = Math.cos(a), ux = Math.cos(a), uz = -Math.sin(a);   // outward and around (+angle)
-    const out = dist > want ? -Math.min(1, (dist - want) * 1.2) : this.backingOff ? clamp((want - dist) * 1.2, 0, 1) * A.holdSpeedMul : 0;
-    let along = this.slot === null ? 0 : clamp(angDiff(this.slot, a) * dist * 0.6, -1, 1) * A.holdSpeedMul;
-    const boss = this.isBoss(), M = CONFIG.bossMove;
-    if (boss && !late.crowd.enemies.some(o => o !== this && o.slot !== null) && !this.stepIn && Math.abs(dist - want) < A.holdBand + 1) {   // a boss holding alone circles its player
-      if ((this.circleLeft -= dt) <= 0) { this.circleDir = -this.circleDir; this.circleLeft = rand(M.circle.flip[0], M.circle.flip[1]); }
-      along = this.circleDir * M.circle.speed;
-    }
-    // (pass 488) a waiting foe in a turn-taking group drifts round its place, so it reads as waiting, not as stuck.
-    if (!boss && this.orbitsWhileWaiting(dist, want)) {
-      if ((this.orbitLeft = (this.orbitLeft ?? 0) - dt) <= 0) { this.orbitDir = -(this.orbitDir || 1); this.orbitLeft = rand(A.orbit.flip[0], A.orbit.flip[1]); }
-      along += (this.orbitDir || 1) * A.orbit.speed;
-    }
-    let vx = rx * out + ux * along, vz = rz * out + uz * along;
-    if (!boss) { const [sx, sz] = this.spacingSteer(ux, uz); vx += sx; vz += sz; }
-    const l = Math.hypot(vx, vz);
-    if (l < 0.1) return [0, 0];   // in place: stand and watch
-    // A boss: at its pace (moveRate), running in from afar, quicker while it takes its distance after a dash.
-    const mul = !boss ? 1 : this.moveRate() * (dist > want + M.close.beyond ? M.close.mul : 1) * (this.respace > 0 ? M.respace.mul : 1);
-    const sp = this.def.speed * mul / Math.max(1, l);
-    return [vx * sp, vz * sp];
+  holdVelocity(player, dist, dt = CONFIG.step) {   // src/sim/enemy/spacing.ts
+    const W = this.holdWorld || (this.holdWorld = {
+      want: 0, ground: false, boss: false, dist: 0,
+      alone: () => !late.crowd.enemies.some(o => o !== this && o.slot !== null),
+      orbits: () => this.orbitsWhileWaiting(W.dist, W.want),
+      steer: (ux, uz) => this.spacingSteer(ux, uz), moveRate: () => this.moveRate(), rand: () => Math.random(),
+    });
+    W.want = this.holdDistance(); W.ground = this.holdsGround(dist); W.boss = this.isBoss(); W.dist = dist;
+    return Spacing.holdVelocity(this, player, dist, dt, CONFIG.ai, CONFIG.bossMove, W, this.holdOut || (this.holdOut = [0, 0]));
   }
   // Waiting its turn in a turn-taking group, holding its distance and place (CONFIG.ai.orbit): not a boss, not stepping in,
   // not backing off, not the turn's holder nor mid-attack. Story rules only (crowd.rules); Boss Rush keeps its balance.

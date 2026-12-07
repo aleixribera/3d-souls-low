@@ -155,11 +155,30 @@ const assert = require('node:assert/strict');
     assert.equal(A.mashed({ mash: 3, chainTime: 0.2 }, M, true), false, 'a boss takes more');
     assert.equal(A.mashed({ mash: 3, chainTime: 0.9 }, M, false), false, 'a gap ends the run');
   }
+  // --- Moving while holding: close in, back off past the band, circle to its place; a lone boss circles.
+  {
+    const A = { holdBand: 1, holdSpeedMul: 0.6, orbit: { speed: 0.3, flip: [1, 2] } };
+    const M = { circle: { speed: 0.45, flip: [1.6, 3.2] }, close: { beyond: 3, mul: 1.5 }, respace: { mul: 1.4 } };
+    const W = (o = {}) => ({ want: 4, ground: false, boss: false, alone: () => true, orbits: () => false, steer: () => [0, 0], moveRate: () => 1, rand: () => 0.5, ...o });
+    const mover = (x, z, o = {}) => ({ x, z, slot: null, circleLeft: 1, circleDir: 1, def: { speed: 5 }, ...o });
+    const P = { x: 0, z: 0 }, out = [0, 0];
+    SP.holdVelocity(mover(0, 8), P, 8, 1 / 60, A, M, W(), out); assert.ok(out[1] < 0 && Math.abs(out[0]) < 1e-9, 'too far: straight in');
+    assert.ok(Math.abs(Math.hypot(...out) - 5) < 1e-9, 'at full speed');
+    const close = mover(0, 2); SP.holdVelocity(close, P, 2, 1 / 60, A, M, W(), out);
+    assert.equal(close.backingOff, true); assert.ok(out[1] > 0, 'too close: backs off');
+    const held = mover(0, 2); SP.holdVelocity(held, P, 2, 1 / 60, A, M, W({ ground: true }), out);
+    assert.deepEqual(out, [0, 0], 'holding its ground: it stands');
+    SP.holdVelocity(mover(0, 4), P, 4, 1 / 60, A, M, W(), out); assert.deepEqual(out, [0, 0], 'at its distance: stands and watches');
+    SP.holdVelocity(mover(0, 4, { slot: Math.PI / 2 }), P, 4, 1 / 60, A, M, W(), out); assert.ok(out[0] > 0, 'circles toward its place');
+    const boss = mover(0, 4, { circleLeft: 0.001 }); SP.holdVelocity(boss, P, 4, 1 / 60, A, M, W({ boss: true }), out);
+    assert.equal(boss.circleDir, -1, 'a lone boss flips its circling'); assert.ok(Math.abs(boss.circleLeft - 2.4) < 1e-9, 'for a while drawn from the flip range');
+    assert.ok(out[0] < 0, 'and circles the other way');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding passed.');
 })().catch(e => { console.error(e); process.exit(1); });

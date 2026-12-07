@@ -90,3 +90,80 @@ export function spacingSteer(self: Spacer, others: Iterable<SpacedOther>, S: Spa
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Moving while it holds: close in at full speed to its hold distance; once more than `holdBand` closer, back off (slower)
+// all the way to it; circle toward its place round the player (`slot`), still facing the player. A boss with no place
+// circles anyway, one way then the other, at its pace. A waiting foe in a turn-taking group drifts round its place, so it
+// reads as waiting, not stuck.
+
+export interface HoldMoveTuning {
+  holdBand: number;
+  holdSpeedMul: number;
+  orbit: { speed: number; flip: [number, number] };
+}
+
+export interface BossMoveTuning {
+  circle: { speed: number; flip: [number, number] };
+  close: { beyond: number; mul: number };
+  respace: { mul: number };
+}
+
+export interface HoldMover {
+  x: number; z: number;
+  slot: number | null;
+  backingOff?: boolean;
+  stepIn?: boolean;
+  circleLeft: number; circleDir: number;
+  orbitLeft?: number; orbitDir?: number;
+  respace?: number;
+  def: { speed: number };
+}
+
+/** What moving asks of the world, each asked only when the old rules asked it. */
+export interface HoldWorld {
+  /** The distance it holds (holdDistance) and whether it holds its ground now (holdsGround). */
+  want: number;
+  ground: boolean;
+  boss: boolean;
+  /** A boss: no other foe has a place round the player. */
+  alone(): boolean;
+  /** Waiting its turn, holding its place (asked after `backingOff` is updated). */
+  orbits(): boolean;
+  /** The fan-out steer, in units of its speed. */
+  steer(ux: number, uz: number): [number, number];
+  /** A boss's pace. */
+  moveRate(): number;
+  rand(): number;
+}
+
+const angleOff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** The velocity it wants while holding, written into `out` [x, z]. */
+export function holdVelocity(e: HoldMover, player: { x: number; z: number }, dist: number, dt: number,
+  A: HoldMoveTuning, M: BossMoveTuning, W: HoldWorld, out: [number, number]): [number, number] {
+  const want = W.want;
+  if (dist < want - A.holdBand && !W.ground) e.backingOff = true; else if (dist >= want || W.ground) e.backingOff = false;
+  const a = Math.atan2(e.x - player.x, e.z - player.z);   // bearing from the player
+  const rx = Math.sin(a), rz = Math.cos(a), ux = Math.cos(a), uz = -Math.sin(a);   // outward and around (+angle)
+  const go = dist > want ? -Math.min(1, (dist - want) * 1.2) : e.backingOff ? clamp((want - dist) * 1.2, 0, 1) * A.holdSpeedMul : 0;
+  let along = e.slot === null ? 0 : clamp(angleOff(e.slot, a) * dist * 0.6, -1, 1) * A.holdSpeedMul;
+  const boss = W.boss;
+  if (boss && W.alone() && !e.stepIn && Math.abs(dist - want) < A.holdBand + 1) {
+    if ((e.circleLeft -= dt) <= 0) { e.circleDir = -e.circleDir; e.circleLeft = M.circle.flip[0] + W.rand() * (M.circle.flip[1] - M.circle.flip[0]); }
+    along = e.circleDir * M.circle.speed;
+  }
+  if (!boss && W.orbits()) {
+    if ((e.orbitLeft = (e.orbitLeft ?? 0) - dt) <= 0) { e.orbitDir = -(e.orbitDir || 1); e.orbitLeft = A.orbit.flip[0] + W.rand() * (A.orbit.flip[1] - A.orbit.flip[0]); }
+    along += (e.orbitDir || 1) * A.orbit.speed;
+  }
+  let vx = rx * go + ux * along, vz = rz * go + uz * along;
+  if (!boss) { const s = W.steer(ux, uz); vx += s[0]; vz += s[1]; }
+  const l = Math.hypot(vx, vz);
+  if (l < 0.1) { out[0] = 0; out[1] = 0; return out; }   // in place: stand and watch
+  const mul = !boss ? 1 : W.moveRate() * (dist > want + M.close.beyond ? M.close.mul : 1) * ((e.respace ?? 0) > 0 ? M.respace.mul : 1);
+  const sp = e.def.speed * mul / Math.max(1, l);
+  out[0] = vx * sp; out[1] = vz * sp;
+  return out;
+}
