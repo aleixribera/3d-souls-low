@@ -96,6 +96,23 @@ How to use this file (for any agent or person):
 - Blockout tests: both ok (aurel 44 foes / 149 houses; confettikey 62 foes / 132 houses).
 - Not done: Confetti Key frames (docs/islands/confettikey/places), test:node, fresh-play, rebake beyond the no-op check.
 
+## Pass 510 (Haiku worker, 2026-12-07): measured, partly fixed
+- Fixed: `tools/bake-houses.cjs` failed for both islands (`AUREL_BACKDROP` redeclared: the engine context had already
+  loaded aurel.js). The level source now runs inside a function scope. Commit e6eb592f. Output unchanged: both
+  `--check` current; `tests/aurel-blockout.cjs`, `tests/confettikey-blockout.cjs`, `tests/startup.cjs` pass.
+- Aurel sweep (`glitch-sweep.cjs zfight walk --level=aurel`): zfight 16, walk clean. Leads: timber vs plaster at house
+  sides y 6-18 (see above), 5a5650 roof pairs at y 8.22.
+- Confetti Key sweep: zfight 21, walk blocked 3 (same as before). Camera walk: 0 jumps.
+- Aurel camera walk, step 2391 (48.5,3,194; the walk shows it at 2391-2392): one jump, jerk 0.061, turn 0.07, boom 1
+  with no blocker (`by` empty). So it is not a wall hit. The trace (`--trace=2388,2393`) shows the camera's speed
+  across the walk dropping as its boom eases (boomS 0.81 -> 0.67) while the player passes the west end of a mint
+  rim wall piece: x 50..60, z 193.3..197.5, y 3..11 (a room-edge solid, from terrain.js, not a literal in aurel.js).
+  The jump is at the moment the camera's speed change crosses the threshold. Not yet fixed: the cause is probably that
+  rim end (a corner the camera ray swings past), but a geometry edit there is unverified. Next: find which place
+  edge yields that solid (mint rim at its south-east, y 3) and try ending it before x 50 or turning the rim into the
+  mint-bazaar mouth, then re-walk 2380-2400 and the full walk.
+- Not done: all z-fight pairs (Aurel 16, Confetti Key 21), frames re-capture, fresh-play, test:node, story-curve.
+
 ## How to run and measure
 - Bake: `node tools/bake-houses.cjs confettikey` / `aurel` (after any layout or place change); `--check` in tests.
 - Frames: `node tools/browser-lock.cjs run <n> -- node tools/frames.cjs docs/islands/confettikey/places/shots.json --out <dir>`.
