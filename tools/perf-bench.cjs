@@ -1,7 +1,7 @@
 'use strict';
 // The performance benchmark (docs/perf/README.md): the same scripted path through the game every run, on a real GPU,
 // writing one small JSON. Not a test: it passes or fails nothing, it measures.
-//   node tools/perf-bench.cjs [--label NAME] [--out DIR] [--only load,transitions,play,shots] [--quality normal]
+//   node tools/perf-bench.cjs [--label NAME] [--out DIR] [--only load,transitions,play,shots|ow] [--quality normal]
 //                             [--size 1920x1080] [--trace] [--software]
 // Run it on the Fedora laptop: remote-test --pull .scratch/perf -- node tools/perf-bench.cjs --label baseline
 //
@@ -12,6 +12,10 @@
 //                loading screen's build, the time to playable, and the hitches in the first seconds after it lifts.
 //   play         real-time play, every frame timed: the title (the hub), a big area walked with the camera swept,
 //                and the showcase (three Boss Rush bosses with abilities and ultimates, a seeded, scripted fight).
+//   ow           the Open World (open-world.html, src/ow): cold loads to the first drawn frame of the sea, each island's
+//                build, then 30 s sailing (boarded at the start, held forward: islands stream in on the way) and 30 s of
+//                the biggest fight (Grimhold's fort, the captain and his garrison, plus a crowd of 24, the test bot
+//                playing), every frame timed. Goal 1's bar: 60 fps on Normal, 1% lows 57+, every load under 3 s.
 //   shots        fixed scenes on a hand-stepped clock and a seeded random, the same camera every run, for before/after
 //                screenshots that prove nothing looks worse.
 // The page is served by the game's own server (server/index.cjs: gzip, cache headers), as the home server serves it.
@@ -507,7 +511,7 @@ async function toTitle(page) {
 
 async function main() {
   const { app, url } = await startServer();
-  const browser = await chromium.launch({ headless: !headed, args: LAUNCH_ARGS });
+  const browser = await chromium.launch({ headless: !headed, args: LAUNCH_ARGS, executablePath: process.env.ARENA_CHROMIUM || undefined });   // ARENA_CHROMIUM: a browser other than Playwright's own
   const result = { label, when: new Date().toISOString(), quality, size: [W, H], software, headed, gpu: null, chromium: browser.version(),
     load: {}, transitions: {}, play: {}, errors: [] };
   const save = () => fs.writeFileSync(path.join(outDir, label + '.json'), JSON.stringify(result, null, 1));
@@ -779,6 +783,10 @@ async function main() {
     // twice), Gull Rock and Corvel each chosen and played from their start (30 s walked and fought through), Corvel's
     // Captain fought, and a Boss Rush fight alone. Loads are from the choice to control (the loading screen's wait).
     // Frames over 25 ms are P1's stutters; the 1% low is the slowest 1% of frames' average rate.
+    if (only.has('ow')) {
+      result.ow = await openWorld(browser, url.replace('combat-arena-3d.html?lazy', 'open-world.html?fresh'), result);
+      save();
+    }
     if (only.has('tour')) {
       const TOUR = result.tour = { loads: {}, screens: {} };
       // Its own server: the gauntlet's lobby still holds its bots, and the tour's page must lead a lobby of its own.
@@ -1113,6 +1121,72 @@ async function visualCheck(browser, q) {
   return out;
 }
 
+// ---- the Open World (--only ow) -----------------------------------------------------------------------------------------
+// Frame stats from a list of frame times (ms): the average rate, the 1% low (the slowest 1% of frames' average rate), the
+// slowest frame and the hitches over 33 ms per minute.
+function owStats(ms) {
+  const s = [...ms].sort((a, b) => b - a), sum = ms.reduce((a, x) => a + x, 0), n1 = Math.max(1, Math.floor(ms.length / 100));
+  const slow = s.slice(0, n1).reduce((a, x) => a + x, 0) / n1;
+  return { frames: ms.length, avgFps: +(1000 / (sum / ms.length)).toFixed(1), low1: +(1000 / slow).toFixed(1), max: +s[0].toFixed(1),
+    p99: +s[Math.floor(ms.length / 100)].toFixed(1), hitch33PerMin: +(ms.filter(x => x > 33).length / (sum / 60000)).toFixed(1) };
+}
+async function openWorld(browser, url, result) {
+  const out = { loads: [], islandBuildMs: {}, floor: null, sailing: null, fight: null, pass: null };
+  // The machine's floor in the same run (docs/speed.md): a page that only clears a full-screen WebGL canvas, 30 s. The
+  // laptop's blank page alone has a 1% low of 43-53, so P1's target is 57 or the floor's, if lower, as for the tour.
+  {
+    const B = await newPage(browser);
+    await B.page.goto(url.replace(/open-world\.html.*/, 'healthz')).catch(() => {});
+    const dt = await B.page.evaluate(async () => {
+      document.body.innerHTML = ''; document.body.style.margin = '0';
+      const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block'; document.body.appendChild(c);
+      const gl = c.getContext('webgl2'); const dt = []; let last = 0; const t0 = performance.now();
+      await new Promise(r => { const f = now => { if (last) dt.push(now - last); last = now; gl.clearColor(0.1, 0.1, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (now - t0 > 30000) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      return dt;
+    });
+    out.floor = owStats(dt);
+    await B.context.close();
+  }
+  for (let i = 0; i < 3; i++) {
+    const P = await newPage(browser);
+    await P.page.goto(url, { waitUntil: 'commit' });
+    await P.page.waitForFunction(() => window.__ow && window.__ow.ready, null, { timeout: 60000, polling: 50 });
+    out.loads.push(await P.page.evaluate(() => window.__ow.readyAt));
+    if (i < 2) { result.errors.push(...P.errors); await P.context.close(); continue; }
+    const page = P.page;
+    const record = async (secs, setup) => {
+      await page.evaluate(() => window.__ow.resetFrames());
+      if (setup) await setup();
+      await page.waitForTimeout(secs * 1000);
+      const st = owStats(await page.evaluate(() => window.__ow.frames.slice()));
+      // the long frames, with what the page did around them (js and render ms of the frame before, an island building)
+      st.long = await page.evaluate(() => window.__ow.long.slice(0, 20));
+      return st;
+    };
+    // sailing: board at the start and hold forward (the camera faces the ship, the bow toward the islands)
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('KeyT');
+    await page.waitForTimeout(500);
+    await page.keyboard.down('KeyW');
+    out.sailing = await record(30);
+    await page.keyboard.up('KeyW');
+    // the biggest fight: the fort, its captain and garrison, and a crowd on top, the test bot playing
+    await page.evaluate(() => { window.__ow.teleport('grimhold', 'fort'); });
+    await page.waitForTimeout(1500);
+    out.fight = await record(30, () => page.evaluate(() => { window.__ow.crowd(24); window.__ow.bot(true); }));
+    out.fight.foes = await page.evaluate(() => window.__ow.foes);
+    out.islandBuildMs = await page.evaluate(() => window.__ow.islandLoadMs);
+    out.longestSlice = +(await page.evaluate(() => window.__ow.longestSlice)).toFixed(1);
+    result.errors.push(...P.errors);
+    await P.context.close();
+  }
+  const slowestLoad = Math.max(...out.loads, ...Object.values(out.islandBuildMs));
+  const low = Math.min(57, out.floor.low1);
+  out.pass = { lowTarget: low, loadsUnder3s: slowestLoad < 3000, sailing60: out.sailing.avgFps >= 59 && out.sailing.low1 >= low, fight60: out.fight.avgFps >= 59 && out.fight.low1 >= low };
+  console.log(`ow: floor (blank WebGL page) 1% low ${out.floor.low1}, target ${low}; loads ${out.loads.join(', ')} ms; islands ${JSON.stringify(out.islandBuildMs)}; sailing ${out.sailing.avgFps} fps (1% ${out.sailing.low1}); fight ${out.fight.avgFps} fps (1% ${out.fight.low1}, ${out.fight.foes} foes)`);
+  return out;
+}
+
 // The headline numbers, the ones the table in docs/perf/results.md keeps.
 function summary(r) {
   const med = list => { if (!list || !list.length) return null; const out = {}; for (const k of Object.keys(list[0])) { const v = list.map(x => x[k]).filter(x => typeof x === 'number').sort((a, b) => a - b); out[k] = v.length ? v[Math.floor(v.length / 2)] : null; } return out; };
@@ -1124,6 +1198,7 @@ function summary(r) {
     transitions: Object.fromEntries(Object.entries(r.transitions).map(([k, v]) => [k, v.after ? { build: v.buildMs, playable: v.playableMs, programs: v.programs, after: pick(v.after) } : v])),
     play: Object.fromEntries(Object.entries(r.play).map(([k, v]) => [k, pick(v)])),
     gauntlet: r.gauntlet && Object.fromEntries(Object.entries(r.gauntlet).map(([k, v]) => [k, v && v.frames ? { ...pick(v), frames: v.frames, p99: v.p99, over33: v.over33, over17: v.over17 } : v])),
+    ow: r.ow && { floor: r.ow.floor, loads: r.ow.loads, islands: r.ow.islandBuildMs, longestSlice: r.ow.longestSlice, sailing: r.ow.sailing, fight: r.ow.fight, pass: r.ow.pass },
     display: r.display,
     visual: r.visual && { pass: r.visual.pass, shots: r.visual.shots.map(v => v.shot + ' ' + v.mean + '/' + v.worst + (v.pass ? '' : ' FAIL')) },
     errors: r.errors.length ? r.errors.slice(0, 5) : undefined,

@@ -35,7 +35,9 @@ are rebuilt into the core.
     Three; `world.ts` the core, `island.ts` the generator, `foes.ts` archetype → region → seed, `captain.ts` the
     captain's memory, `bot.ts` the test bot, `worker.ts` the Worker host). `data/` holds every piece of content as
     JSON, checked by the validator in `sim/data.ts` at load: a new island is a new file. Nothing from `src/game/` is
-    imported. The mode's page and view are on `ow/goal-1` until Aleix's yes on the feel.
+    imported. `view/` only reads the snapshot; the page is `open-world.html`, reached from the title (Practice now
+    sits under More). Parts: `tools/blender/ow_parts.py`, baked by `tools/ow-pack.cjs` to `assets/ow/`. Islands build
+    in 3 ms pieces between frames. Progress: `docs/open-world/progress.md`.
   - `src/legacy/`: the bridges between the old game's `Game` and the new systems.
 - **`src/game/`, the old game as modules** (plain JS, moved from `js/` by `tools/migrate/to-modules.mjs`):
   - each file imports what it uses from the files before it. A name used before its file loads (a cycle), or written
@@ -92,7 +94,9 @@ are rebuilt into the core.
     `music-one-song`.
   - Open World: `ow-data` (validator, a change reaching every user), `ow-sim` (determinism, sailing, captain memory).
     Headless bench: `node tools/bench/ow-bench.cjs` (generation, density, bot fights, sim ms with 300 foes; under a
-    minute), against `docs/open-world/ow-baseline.json`; `--save` writes it.
+    minute), against `docs/open-world/ow-baseline.json`; `--save` writes it. Page numbers on the laptop:
+    `tools/perf-headed.sh --only ow` (the blank WebGL page's 1% low in the same run is the floor). Island frames:
+    `node tools/ow-frames.cjs`.
   - `node tests/run-all.cjs <names...>`: several at once; `--group node` for the Node group.
   - `node tests/solo-browser.cjs "<filter>"`: in-page tests by name (`a|b` for either), headless Edge.
   - Engine names in a Node test: `require('../server/headless.cjs').shared()` (or `engineContext()` for a fresh one)

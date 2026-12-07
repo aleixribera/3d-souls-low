@@ -28,10 +28,10 @@ const server = http.createServer((req, res) => {
     await page.goto(`http://127.0.0.1:${server.address().port}/combat-arena-3d.html#dev`);
     await page.waitForFunction(() => window.__arenaReady && window.__arena.tests, { timeout: 120000 });
     assert.deepEqual(obsoleteRequests, [], 'fullscreen adds no separate startup request');
-    await page.getByRole('button', { name: 'Practice', exact: true }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => !!document.fullscreenElement), false, 'the first click never enters fullscreen');
-    assert.equal(await page.evaluate(() => Game.screen), 'practice', 'one click opens Practice');
+    assert.equal(await page.evaluate(() => Game.screen), 'more', 'one click opens More (Practice leads it)');
     await page.evaluate(() => Game.showMenu('main'));
         await page.getByRole('button', { name: 'More', exact: true }).click();   // Options lives under the title's More (PLAN S2b)
         await page.getByRole('button', { name: 'Options', exact: true }).click();
