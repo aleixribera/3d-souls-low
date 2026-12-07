@@ -238,3 +238,37 @@ const BELLBRAWL = (() => {
   };
 })();
 STORY_LEVELS.push(BELLBRAWL);
+// (pass 509, R5) Ringer's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, in the tournament harbour's paper-lantern dusk, with a bell tower,
+// moored junks with their masts, and the ring's lanterns on posts about it. No `story`. Every box and prop sits outside
+// the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const BELLBRAWL_BACKDROP = (() => {
+  const C = BELLBRAWL.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  const column = (x, z, top, c) => B.push([x, SEA_Y, z, 1.0, top - SEA_Y, 1.0, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the quay either side of the harbour
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  for (let x = -20; x <= 20; x += 8) { column(x, -15.6, 4.6, C.post); column(x, 15.6, 4.6, C.post); B.push([x, 4.6, -15.6, 0.5, 0.5, 0.5, C.fireGlow, true]); B.push([x, 4.6, 15.6, 0.5, 0.5, 0.5, C.fireGlow, true]); }   // lantern posts
+  block(-24, -11, 5, 5, C.wall, 14.6); block(-24, -11, 6.4, 6.4, C.dark, 3, 13);        // the bell tower: its shaft (up to y 13), then the belfry
+  B.push([-24, 14.2, -11, 2, 1.6, 2, C.post]); B.push([-24, 16, -11, 2.6, 0.4, 2.6, C.rope]);  // the great bell and its yoke
+  for (const [x, z] of [[-26.2, -13.2], [-21.8, -13.2], [-26.2, -8.8], [-21.8, -8.8]]) column(x, z, 16.4, C.beam);   // the belfry's corner posts
+  block(-27, 6, 4, 9, C.boat, 1.2); block(-27, 6, 3.2, 8, C.boatSeat, 0.4, -0.4);          // a junk's hull and its deck
+  B.push([-27, -0.4, 6, 0.3, 9.6, 0.3, C.beam]); B.push([-27, 4.6, 6, 0.9, 3.2, 0.2, C.rope]);   // its mast and a sail
+  block(27, -6, 4, 9, C.boat, 1.2); B.push([27, -0.4, -6, 0.3, 9.6, 0.3, C.beam]);        // a second junk, moored off the quay
+  B.push([27, 4.6, -6, 0.2, 3.2, 0.9, C.plank3]);
+  block(24, 12, 3, 6, C.boat, 1.0);                                                       // a sampan by the far quay
+  P.push({ kind: 'barrels', x: -20.5, z: -15, yaw: 0 }, { kind: 'crates', x: 20.5, z: 11, yaw: 0.3 },
+    { kind: 'cart', x: -20.5, z: 8, yaw: Math.PI / 2 }, { kind: 'rack', x: 20.5, z: -10, yaw: -Math.PI / 2 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const BELLBRAWL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'bellbrawl-boss-arena', name: 'Bellbrawl, the ring harbour',
+    description: 'Ringer\'s island: the sea wharf\'s deck and rails in the tournament harbour, with a bell tower and moored junks about it.',
+    help: 'The sea wharf\'s deck and rails, with Bellbrawl\'s bell tower, moored junks and paper lanterns about it, at dusk.',
+    atmosphere: BELLBRAWL.atmosphere, bonfires: [], dispersed: [], backdrop: BELLBRAWL_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(BELLBRAWL_BOSS_ARENA);
+}

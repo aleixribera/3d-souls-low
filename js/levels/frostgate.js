@@ -310,3 +310,35 @@ const FROSTGATE = (() => {
   };
 })();
 STORY_LEVELS.push(FROSTGATE);
+// (pass 509, R5) Kings Blade's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under Frostgate's pale ice sky, with the icy bastion's walls, its
+// battlemented quay, ice towers and icicles about it. No `story`. Every box and prop sits outside the ring (|x| > 18 or
+// |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const FROSTGATE_BACKDROP = (() => {
+  const C = FROSTGATE.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  const icicle = (x, z, top, c) => B.push([x, SEA_Y, z, 0.6, top - SEA_Y, 0.6, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the ice quay either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  for (let x = -20; x <= 20; x += 4) { B.push([x, TOP, -15.6, 1.6, 1.6, 1.6, C.coping]); B.push([x, TOP, 15.6, 1.6, 1.6, 1.6, C.coping]); }   // battlements along both walls
+  block(-27, -8, 6, 8, C.rock, 9); block(-27, -8, 4.4, 6, C.islandTop, 3, 7.4);           // the bastion's ice tower and its keep, on the tower's top
+  block(-27, 8, 5, 5, C.rock2, 5); B.push([-27, 3.4, 8, 3.2, 1.0, 3.2, C.islandTop]);     // a smaller tower, its cap of snow on its top
+  block(27, 0, 6, 9, C.rock3, 1.6);                                                        // the frozen court's raised floor (its top at y 0)
+  B.push([27, 0, 0, 3.0, 1.2, 3.0, C.islandTop]);                                         // a snowdrift heaped on it
+  for (const [x, z, top] of [[-22.5, -3, 8], [-31, -12, 11], [-22, 14, 7], [30, -11, 6], [31, 11, 9]]) icicle(x, z, top, C.rock3);   // icicles on the ice
+  B.push([-19.4, TOP + 1.6, -15.6, 0.5, 0.5, 0.5, C.fireGlow, true]); B.push([19.4, TOP + 1.6, 15.6, 0.5, 0.5, 0.5, C.fireGlow, true]);   // brazier lamps on the battlements
+  P.push({ kind: 'barrels', x: 20.5, z: -11, yaw: 0 }, { kind: 'nets', x: -20.5, z: 11, yaw: Math.PI / 2 },
+    { kind: 'boulders', x: 20.5, z: 10, yaw: 0.4 }, { kind: 'cart', x: -20.5, z: -10, yaw: -Math.PI / 2 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const FROSTGATE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'frostgate-boss-arena', name: 'Frostgate, the ice bastion',
+    description: 'Kings Blade\'s island: the sea wharf\'s deck and rails under the ice, with the bastion\'s walls and towers about it.',
+    help: 'The sea wharf\'s deck and rails, with Frostgate\'s battlemented ice quay, ice towers and icicles about it, under a pale sky.',
+    atmosphere: FROSTGATE.atmosphere, bonfires: [], dispersed: [], backdrop: FROSTGATE_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(FROSTGATE_BOSS_ARENA);
+}

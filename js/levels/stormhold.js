@@ -207,3 +207,37 @@ const STORMHOLD = (() => {
   };
 })();
 STORY_LEVELS.push(STORMHOLD);
+// (pass 509, R5) Agathe's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under Stormhold's black-blue storm, with the fortress's crenellated
+// walls, a tower, and the lightning beacons on the quays about it. No `story`. Every box and prop sits outside the ring
+// (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const STORMHOLD_BACKDROP = (() => {
+  const C = STORMHOLD.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [], BOLT = 0xbfd8ff;
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the quay either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  for (let x = -20; x <= 20; x += 4) { B.push([x, TOP, -15.6, 1.6, 1.4, 1.6, C.wall]); B.push([x, TOP, 15.6, 1.6, 1.4, 1.6, C.wall]); }   // crenellations on the walls
+  block(0, -17.4, 48, 1.6, C.wall, 4.6); block(0, 17.4, 48, 1.6, C.wall, 4.6);       // the fortress's outer walls, behind the merlons
+  block(-27, -8, 6, 6, C.rock, 12); block(-27, -8, 6.8, 6.8, C.wall, 1.6, 10.4);      // a fortress tower, its battlement cap on top
+  for (const [x, z] of [[-30.2, -10.8], [-23.8, -10.8], [-30.2, -5.2], [-23.8, -5.2]]) B.push([x, 12.0, z, 1.2, 1.2, 1.2, C.wall]);   // merlons on its cap (top at y 12)
+  block(27, 6, 5, 5, C.wall, 7);                                                       // a squat gatehouse on the east sea
+  for (const z of [-10, 10]) {                                                        // lightning beacons on the quays: a column, its glow on top
+    B.push([21.6, TOP, z, 1.0, 9, 1.0, C.beam]); B.push([21.6, TOP + 9, z, 1.8, 0.4, 1.8, C.dark]);
+    B.push([21.6, TOP + 9.4, z, 0.7, 0.7, 0.7, BOLT, true]);
+  }
+  B.push([-21.6, TOP, 0, 1.0, 9, 1.0, C.beam]); B.push([-21.6, TOP + 9, 0, 1.8, 0.4, 1.8, C.dark]); B.push([-21.6, TOP + 9.4, 0, 0.7, 0.7, 0.7, BOLT, true]);
+  P.push({ kind: 'cannon', x: 20.5, z: -6, yaw: -Math.PI / 2 }, { kind: 'crates', x: -20.5, z: 11, yaw: 0.2 },
+    { kind: 'rack', x: -20.5, z: -15, yaw: 0 }, { kind: 'boulders', x: 20.5, z: 13, yaw: 0.8 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const STORMHOLD_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'stormhold-boss-arena', name: 'Stormhold, the storm fortress',
+    description: 'Agathe\'s island: the sea wharf\'s deck and rails in a storm, with the fortress walls and lightning beacons about it.',
+    help: 'The sea wharf\'s deck and rails, with Stormhold\'s crenellated walls, its tower and lightning beacons about it, under a black-blue storm.',
+    atmosphere: STORMHOLD.atmosphere, bonfires: [], dispersed: [], backdrop: STORMHOLD_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(STORMHOLD_BOSS_ARENA);
+}

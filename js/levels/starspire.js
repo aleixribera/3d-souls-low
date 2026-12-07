@@ -222,3 +222,37 @@ const STARSPIRE = (() => {
   };
 })();
 STORY_LEVELS.push(STARSPIRE);
+// (pass 509, R5) Vesper's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under Starspire's dark sky, with the spire's dark tower, a row of
+// obelisks with star-lamps on their tips, and an observatory dome about it. No `story`. Every box and prop sits outside
+// the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const STARSPIRE_BACKDROP = (() => {
+  const C = STARSPIRE.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [], STAR = 0xb8e0ff;
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the coping quay either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  for (const z of [-9, 0, 9]) {                                                       // obelisks on the east quay, each with a star-lamp on its tip
+    B.push([21.6, TOP, z, 1.6, 12, 1.6, C.islandTop]); B.push([21.6, TOP + 12, z, 0.8, 1.2, 0.8, C.coping]);
+    B.push([21.6, TOP + 13.4, z, 0.5, 0.5, 0.5, STAR, true]);
+  }
+  block(-27, 0, 9, 9, C.wall, 6);                                                     // the observatory's drum, on the sea
+  block(-27, 0, 7, 7, C.islandTop, 2, 4.4);                                           // its dome's base
+  B.push([-27, 6.4, 0, 4.2, 1.2, 4.2, C.islandTop]); B.push([-27, 7.6, 0, 1.6, 1.2, 1.6, C.dark]);   // the dome and its cupola
+  B.push([-27, 8.8, 0, 0.5, 0.5, 0.5, STAR, true]);                                  // a star-lamp on the cupola
+  block(27, 0, 6, 6, C.dark, 14);                                                     // the dark spire, its tower on the east quay's far side
+  block(27, 0, 4, 4, C.rock2, 2, 12.4); B.push([27, 14.4, 0, 1.4, 1.6, 1.4, C.dark]); B.push([27, 16, 0, 0.5, 0.5, 0.5, STAR, true]);
+  P.push({ kind: 'boulders', x: -20.5, z: -11, yaw: 0.6 }, { kind: 'crates', x: -20.5, z: 11, yaw: 0.2 },
+    { kind: 'cart', x: 20.5, z: 11, yaw: -Math.PI / 2 });
+  return { boxes: B, props: P };
+})();
+// The sea wharf is ARENA (js/levels/arena.js), loaded before this file in the page; a test that loads this file alone
+// has no ARENA, so its boss arena is left out there.
+if (typeof ARENA !== "undefined") {
+  const STARSPIRE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+    ...arena, id: 'starspire-boss-arena', name: 'Starspire, the dark observatory',
+    description: 'Vesper\'s island: the sea wharf\'s deck and rails under a starless sky, with obelisks and a dark spire about it.',
+    help: 'The sea wharf\'s deck and rails, with Starspire\'s obelisks, observatory dome and dark spire about it, lit by star-lamps.',
+    atmosphere: STARSPIRE.atmosphere, bonfires: [], dispersed: [], backdrop: STARSPIRE_BACKDROP,
+  }))(ARENA);
+  STORY_LEVELS.push(STARSPIRE_BOSS_ARENA);
+}
