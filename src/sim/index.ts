@@ -16,4 +16,5 @@ export { aheadInto, blowLean, separatePair, separateBodies, type Body, type Body
 export { PHASE, POISE, attackTimeline, tickPoise, applyPoise, type Phase, type PoiseResult, type TimedAttack, type TimedHit, type Moment, type Poised } from './combat/timeline.ts';
 export { braceStep, stunBraced, stunOnlyChecks, stunLanded, stunReel, burstCatches, type StunTuning, type StunDef, type Stunnable, type StunOutcome, type BurstFoe } from './combat/stun.ts';
 export { crackable, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, type FinisherTuning, type Guarded } from './combat/finisher.ts';
+export { canParryAttack, canParryHit, signOf, type SignAttack, type Signer } from './combat/signs.ts';
 export { Crowd, type CrowdFoe, type CrowdHost, type CrowdTuning, type TurnRules, type Facing } from './crowd.ts';

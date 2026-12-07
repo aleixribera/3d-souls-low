@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -225,5 +225,25 @@ const assert = require('node:assert/strict');
     assert.equal(finisherCut({ hp: 50, training: true }, 80, true), false, 'a dummy never falls');
     const o = { hp: 50 }; finisherCut(o, 10, false); assert.equal(o.hp, 50, 'online the server owns the bar');
   }
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow passed.');
+  {
+    // --- Signs: blue exactly while a counter turns the blow, red while nothing does.
+    const T = { lead: 0.3, hold: 0.1, grace: 0.12 };
+    const blue = { signal: 'blue', hits: [{ startup: 0.6, active: 0.2 }, { startup: 0.3, active: 0.2, erupt: true }] };
+    const red = { signal: 'red', hits: [{ startup: 0.6, active: 0.2 }] };
+    assert.equal(canParryAttack(blue), true); assert.equal(canParryAttack(red), false, 'red: no counter turns it');
+    assert.equal(canParryAttack({ hits: [], projectile: {} }), false, 'nor a projectile'); assert.equal(canParryAttack(null), false);
+    assert.equal(canParryHit(blue, 0), true); assert.equal(canParryHit(blue, 1), false, "an eruption can't be countered");
+    const foe = (attack, state, stateTime, o = {}) => ({ attack, state, stateTime, hitIndex: 0, alive: () => true, isBoss: () => false, windupRate: () => 1, def: {}, ...o });
+    assert.equal(signOf(foe(blue, 'windup', 0), T), 'blue', 'blue from the first frame of the wind-up');
+    assert.equal(signOf(foe(blue, 'active', 0.05), T), 'blue');
+    assert.equal(signOf(foe(blue, 'active', 0.15), T), null, 'gone past the hold');
+    assert.equal(signOf(foe(blue, 'active', 0.15), T, 2), 'blue', 'Keen Eye widens it');
+    assert.equal(signOf(foe(red, 'windup', 0.2), T), 'red'); assert.equal(signOf(foe(red, 'active', 0.15), T), null);
+    assert.equal(signOf(foe(blue, 'chase', 0), T), null, 'no blow, no sign');
+    assert.equal(signOf(foe(blue, 'windup', 0, { training: true }), T), null, 'a dummy shows none');
+    assert.equal(signOf(foe(blue, 'windup', 0, { training: true, def: { signs: true } }), T), 'blue', 'unless it opts in');
+    assert.equal(signOf(foe(blue, 'windup', 0, { isBoss: () => true }), T), null, 'a boss: not until its lead');
+    assert.equal(signOf(foe(blue, 'windup', 0.4, { isBoss: () => true }), T), 'blue');
+  }
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs passed.');
 })().catch(e => { console.error(e); process.exit(1); });

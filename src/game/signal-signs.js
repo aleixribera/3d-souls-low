@@ -1,10 +1,11 @@
 // Moved from js/signal-signs.js by tools/migrate/to-modules.mjs.
 import * as THREE from 'three';
-import { canParryHit, clamp, overheadY } from './helpers.js';
+import { clamp, overheadY } from './helpers.js';
 import { CONFIG } from './config.js';
 import { ES } from './states.js';
 import { scene } from './scene.js';
-import { counterOpen, counterWide } from './combat.js';
+import { counterWide } from './combat.js';
+import { signOf as simSignOf } from '../sim/index.ts';
 import { VIS, reducedMotion } from './visuals.js';
 import { Game } from './game.js';
 import { late } from './late.js';
@@ -45,13 +46,9 @@ const signalSigns = (() => {
       s.visible = false; s.renderOrder = 12; scene.add(s); pool.push(s);
     }
   }
-  // The colour a foe shows now, or null: 'blue' or 'red' while it winds up a blow or the blow is out.
-  function signOf(e) {
-    if (!e.alive() || e.npc || e.training && !e.def.signs || !e.attack || e.asleep) return null;
-    // (pass 453) blue exactly while the counter key turns it (counterOpen, the one rule); red over the same span
-    if (canParryHit(e.attack, e.hitIndex)) return counterOpen(e, counterWide(Game.player)) ? 'blue' : null;
-    return e.state === ES.WINDUP || e.state === ES.ACTIVE && e.stateTime < CONFIG.parry.hold ? 'red' : null;
-  }
+  // The colour a foe shows now, or null (src/sim/combat/signs.ts): blue exactly while the counter key turns it
+  // (counterOpen, the one rule), red over the same span.
+  const signOf = e => simSignOf(e, CONFIG.parry, counterWide(Game.player));
   function render(game) {
     make();
     let used = 0;
