@@ -387,7 +387,7 @@ async function main(): Promise<void> {
     const prompt = S[23];
     hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : prompt === 4 ? 'T  Recruit him  ·  or strike him down' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
-    grass.update(px, pz, !sailing && isl ? islands.built.get(isl.id) ?? null : null, time);
+    grass.update(px, pz, !sailing && isl && islands.streamer.state(isl.id) === 'ready' ? islands.built.get(isl.id) ?? null : null, time);
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     hud.set('ow-where', isl ? (sailing ? 'At sea' : isl.name) : '');
     hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);
