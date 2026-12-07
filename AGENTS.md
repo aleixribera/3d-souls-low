@@ -9,7 +9,7 @@ streamed sea, scaffolded in `src/world`).
 
 ## Architecture
 
-The game is mid-way through a rebuild (`CONTINUE-rebuild.md` while it lasts): every file is an ES module under `src/`.
+Every file is an ES module under `src/`.
 The new core is typed TypeScript; the old game's code, moved as it was, lives in `src/game/` and shrinks as its parts
 are rebuilt into the core.
 

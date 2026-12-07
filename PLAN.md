@@ -1,30 +1,15 @@
 # Plan
 
-The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12-03. The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`.
+The order of work under `VISION.md`, from Aleix's grillings on 2026-12-03 and his notes since.
 
-## How the work runs (Aleix, 2026-12-03)
+## Standing goals (Aleix, 2026-12-03)
 
-- **Three tracks side by side:** Boss Rush (R), Story (S) and Speed (P), each taking its own items in order. Passes
-  run at once as many as make sense on separate files, sharing the browser slots; the Fedora laptop
-  is open for testing. A track waits on another only where an item says so.
-- **Usage stop** (Aleix, 2026-12-06: "This loop pauses at 95% usage, and then it only runs the passes I say, for
-  example small fixes"): at 95% of the plan's usage the loop starts no pass of its own; only ones Aleix asks for.
-- **Fast passes & short tests:** 1 test + 1 frame while working; judges/readers/1x plays once per item at the end;
-  scripted plays at `ARENA_FAST`; CI < 8 min, node group < 60 s, any check < 2 min. Never wait on CI (red CI goes first).
-- **Nothing waits on Aleix:** "if I find something I will tell you". Taste picks are the judges', each with a
-  `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
-  READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
 - **A more organic world:** any outline/angle; winding routes; props break up square places; boss arenas sized to each
   boss, camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
 - **Weapons behave** (Aleix): a weapon check on every new or changed figure at the game
   camera: grip, swing angle, the hit where the weapon is.
 - **The story is a starting point** ("allow it to deviate"), its island list a draft (VISION).
-- **No stop point:** a track out of items tells Main, which runs the review at once; the next pass takes the plan it writes.
-- **Judges:** Feel and look in play are Aleix's, on a few before/after screenshots (except camera: videos). Stills
-  judges check only what stills can (text, readability, figure vs reference) and fail only what a player notices at game
-  camera. Each judge check gets 3 fresh judges (2 of 3), max 2 re-checks on named gaps, then ship & backlog the rest.
-  Once per finished item, one fresh reader names the worst thing. Full review panel (Main): 19 fixed frames beside
-  **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**.
+- **Feel and look in play are Aleix's** to judge, as he plays.
 
 ## Now
 
@@ -51,7 +36,7 @@ can change anything you want about the game feel and systems to make it more Mid
    downed foes; timed Perfect/Fatal Counter & multi-counter on `RMB`; vault-over stun/flank on `Space`.
 3. **Tutorial, HUD & balance:** update tutorial island, controls panel, and HUD prompts to teach exact SoW keybinds and
    specials; verify `story-curve`, `rush-curve`, `input-schemes-browser`, and multiplayer Boss Rush stay clean.
-4. **Progressive Shadow of War feel every pass (keep world & built levels, freely rework any system):** traversal/parkour
+4. **Progressive Shadow of War feel (keep world & built levels, freely rework any system):** traversal/parkour
    fluidity (sprint-vault, drop-strikes, ledge flow), enemy combat reactions (knockdowns, stagger, fear/break on brutal
    executions, captain/miniboss intros & weaknesses), weapon/hit weight, camera flow, HUD & audio polish.
 **Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
@@ -67,11 +52,9 @@ notes (`docs/story/aleix-play-2026-12-05.md`); Rush gets the same, balance held 
   takedown unprompted in Corvel's first crowd;
 - `tools/story-curve.cjs` in band: the Captain's stats untouched, a new player wins in a few tries, the climb smooth; no
   flasks, lanterns before the boss and mid-level; 60 fps on Normal on the laptop;
-- then the popup on Aleix's PC that stays until he closes it ("Corvel is ready: freeflow"), raised outside the app's
-  sandbox by a one-off scheduled task (as `../rl-maps/tools/install_shortcut.ps1`), and a push to his phone.
 
-**S4p. Polish, never idle** (Aleix, 2026-12-05): after S4's popup, free slots polish Corvel, encounters, transitions,
-and menus, worst first by a fresh reader, each fix with its check.
+**S4p. Polish** (Aleix, 2026-12-05): after S4, polish Corvel, encounters, transitions and menus, worst first, each
+fix with its check.
 
 **S4b. The other 13 bosses' new models** (9 to go; each before its island), past the old simple sheet (Aleix, 2026-12-05: "the bosses underwent a rework"), in Blender, through every
 attack, the weapon check, big; its attacks show its island, a moveset of its own (no re-skin rule, 2026-12-05); bot numbers refit; Rush takes each.
@@ -83,7 +66,7 @@ model. Each island's plan, before building, names its one big idea, changing how
 Mosshorn a chase, the stag hunting you and learning; Hook Rock a riot to turn on both sides;
 Hushfall a silence where noise draws foes. No two islands share it. A fresh reader given every earlier island's frames fails it if it reads as a reskin or the idea doesn't change play. Its foes each fight their own
 way; personalized 1-per-level + 1-per-boss music lands with it (VISION, enforced by `tests/music-islands.cjs`); through
-S4's check; then a push to Aleix's phone (he never gates). Boss tries rise island by island.
+S4's check. Boss tries rise island by island.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 
@@ -93,15 +76,15 @@ S4's check; then a push to Aleix's phone (he never gates). Boss tries rise islan
 frames). Until a boss's island lands, every Rush and Practice
 fight is on one interim arena in the picked look, darkened as Aleix asked (2026-12-04, VISION "Bright"): a deck or a
 wharf from S3's kit, not a box, sized for the biggest boss. Check: `node tools/scorecard-frames.cjs` fights for three
-bosses there; three judges, 2 of 3, on "does the boss read against this arena, and is it the look in look.jpg";
+bosses there; the boss reads against this arena, in the look of look.jpg;
 `rush-curve` unchanged; a fight alone and online (two browsers).
 
 **R5. The world reaches Rush.** As S4, S4b and S5 ship, Rush gets each boss's new model and its island arena,
 mechanics included, alone and online; Gemini's arena; the lobby on your ship's deck (S2b). Check per boss: a Rush
 fight in its arena alone and online, frames, the weapon check.
 
-**R6. The playtest, then the freeze** (after the last new boss reaches Rush). Fresh readers play 3 Rush runs as a skilled
-player and 2 as a newcomer; a second round fixes what they show.
+**R6. The playtest, then the freeze** (after the last new boss reaches Rush). Rush runs played as a skilled player and
+as a newcomer; a second round fixes what they show.
 
 ### Speed track
 
@@ -119,14 +102,13 @@ logged in `docs/speed.md`: every load under 3 s, no frame over 25 ms across menu
   fight when it fires. Card odds 3% legendary; crates 70/25/5; starter set 6/4/2.
 - **Windows stay** (dash 0.3 s, deflect about 0.35 s).
 
-## Scorecard rows
+## Quality bar
 
-What a 5 means (`SCORECARD.md`); judged as "Judges" says:
-- **Boss:** a judge can't tell our boss frames from a reference game's on readability and spectacle.
-- **Feel:** Aleix's, as he plays (anime action, sharp poses, weight on hits, counters landing clean); no judge scores it.
+- **Boss:** our boss frames hold up beside a reference game's on readability and spectacle.
+- **Feel:** Aleix's, as he plays (anime action, sharp poses, weight on hits, counters landing clean).
 - **Look:** islands and pirates in Aleix's picked look, consistent across player, boss and island in one frame.
-- **Levels:** a fresh reader plays a level and wants another go for the rank.
+- **Levels:** a player finishes a level and wants another go.
 - **Speed:** P1's check met on the Fedora laptop: locked 60 fps, no stutter, fast loads, the whole game.
-- **Crates:** a crate opening a judge would watch twice.
+- **Crates:** a crate opening worth watching twice.
 - **Menus:** the title, Story menu, loadout panel and lobby pass the design-audit rule book at desktop and phone
   width, and show the game as it is today.

@@ -1,7 +1,6 @@
 # Feedback
 
-Aleix's bug reports, complaints and ideas for the iterate loop, newest last. Each entry: date, what, and the pass that
-took it (once taken).
+Aleix's bug reports, complaints and ideas, newest last. Each entry: date and what.
 
 - 2026-11-13, complaint (bots): Make the bots smarter. Not perfect dodging every time: better spacing, and waiting for
   the enemy to finish its attacks before going in. Right now bots keep walking straight into an attack combo and end up

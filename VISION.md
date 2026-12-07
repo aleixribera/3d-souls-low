@@ -1,26 +1,25 @@
 # Vision
 
-What Combat Arena 3D is, in Aleix's words. This file wins over everything else in the folder. Main edits it
-only with Aleix's OK.
+What Combat Arena 3D is, in Aleix's words. This file wins over everything else in the folder; it changes only with Aleix's OK.
 
 ## What binds
 
 - Aleix's words are the truth: this file, his feedback in `.claude/feedback.md`, and his answers recorded in
-  `PLAN.md`. Everything else agents wrote (`AGENTS.md`, the story file, docs, notes, earlier passes' code) is a draft,
+  `PLAN.md`. Everything else agents wrote (`AGENTS.md`, the story file, docs, notes, earlier code) is a draft,
   not a rule. When his words disagree, the newest wins; this file is kept current, so an older feedback entry it has
   replaced no longer binds (on 2026-12-05 he asked for every assumption to be vetted, keeping only the essential).
 - **Hard rule: no fixed limits.** Counts, sizes and recipes (foes per fight or per island, checkpoints, foe kinds,
-  tries, timings, reused attacks) are guides, never caps or quotas: the loop sizes each to what the island, fight or
+  tries, timings, reused attacks) are guides, never caps or quotas: whoever builds it sizes each to what the island, fight or
   boss needs and says why in a `Call:` line. Only the goals bind. Why: in the 2026-12-05 vetting Aleix turned every
   fixed limit into freedom (foe growth a trend, lanterns as many as needed, no re-skin rule), then: "Do you notice a
-  trend in those answers? Make it a hard rule." A pass that meets a number in a doc treats it as a starting point.
+  trend in those answers? Make it a hard rule." A number met in a doc is a starting point.
 - Agents may change key parts of the game from the ground up (enemies, bosses, levels, systems) as long as the result
   follows this vision.
 - An agent has full authority over whatever it works on: enemy and boss balance, numbers, timing windows, attack
   frequency, anything. Weak foundations get fixed or rebuilt, never built on.
-- Ideas and plans from Aleix and Main are references, not orders (Aleix, 2026-12-05: "Everything we write are
+- Ideas and plans from Aleix are references, not orders (Aleix, 2026-12-05: "Everything we write are
   references, the loop then chooses what's best in each case always, changes our ideas and preplanning, etc, changes
-  enemies, bosses if it needs to, dynamics, new mechanics"). The loop picks what is best each time and says why in a
+  enemies, bosses if it needs to, dynamics, new mechanics"). Whoever builds picks what is best each time and says why in a
   `Call:` line. A new mechanic is welcome; one that reaches shared systems (combat, camera, the player) is proved on
   every built level and in Boss Rush before it ships ("these can affect other levels so we should be a bit careful").
   The rules in this file still hold.
@@ -73,7 +72,7 @@ side by side, and each should feel like the main event.
   Islands tend to grow: later islands usually have more foes in all (Aleix, 2026-12-05: "each island gets bigger than
   the last in terms of total enemies"), a trend, not a rule: an island whose idea wants fewer may have fewer, with a
   `Call:` line (Aleix, 2026-12-05 vetting). The number of foe kinds has no link to that count: it falls out of each island's
-  design, is the loop's pick and changes while the island is built ("Clear distinction: More enemies, correct. NOT
+  design, is the builder's pick and changes while the island is built ("Clear distinction: More enemies, correct. NOT
   MORE ENEMY TYPES ... the 12th island might have 7873425 enemies, and only 2 enemy types, and the first island
   might have 3 enemies with 3 enemy types, that's fine"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
   - The same player combat as Boss Rush.
