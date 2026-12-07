@@ -112,11 +112,22 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     }
     // After the view was turned by hand (mouse or stick), run diagonally: the camera holds its yaw for the rest time
     // (CONFIG.mouse.holdTime), then the automatic follow brings it round behind the run, each frame a small step.
+    // The foes stand far off meanwhile, then come back: with one in view the fight's framing turned the camera part of
+    // the way back to him, so the ease measured anywhere from 0.1 to 0.5 rad from run to run (CI runs 47896679374, and
+    // the laptop on 46f9a805), and this checks the rest and the follow, not the framing (tests/camera-rig.cjs has that).
     async function restsAndEasesBack(scheme, turn) {
+      await page.evaluate(() => {
+        window.__away = Game.enemies.filter(f => f.alive()).map(f => ({ f, x: f.x, z: f.z, y: f.y }));
+        window.__pin = window.__away.map(s => ({ ...s, x: s.x + 300, z: s.z + 300 }));
+      });
       await turn(); await reset();
       await page.keyboard.down('KeyW'); await page.keyboard.down('KeyD');
       await gameWait(4);
       await page.keyboard.up('KeyW'); await page.keyboard.up('KeyD');
+      await page.evaluate(() => {
+        for (const s of window.__away) { s.f.x = s.f.px = s.x; s.f.z = s.f.pz = s.z; s.f.y = s.y; }
+        window.__pin = null; window.__away = null;
+      });
       const r = await page.evaluate(() => window.__rec.yaws);
       const t0 = r[0][0], hold = r.find(y => y[2] <= 0), start = r[0][1];
       const held = r[0][2] > 1 && r.filter(y => y[2] > 0.05).every(y => Math.abs(y[1] - start) < 0.02);
