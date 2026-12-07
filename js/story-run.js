@@ -84,7 +84,7 @@ const storyRun = (() => {
     try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
     // (pass 409) A version 2 save (checkpoints, before the lanterns) carries on: its checkpoint is its one lantern lit if it
     // is one now (the zone ids stayed), else check() sends it to the level's start, its won rooms kept.
-    if (parsed && typeof parsed === 'object' && parsed.v === 2 && S().saveVersion === 3) {
+    if (parsed && typeof parsed === 'object' && parsed.v === 2 && S().saveVersion >= 3) {
       parsed.lit = typeof parsed.checkpoint === 'string' ? [parsed.checkpoint] : []; parsed.v = 3;
     }
     // (pass 513) A version 3 save (before the Story abilities) carries on with none won.
