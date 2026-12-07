@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
   const R = await import('../src/sim/rush.ts');
   const SP = await import('../src/sim/enemy/spacing.ts');
   const GD = await import('../src/sim/enemy/guard.ts');
+  const PH = await import('../src/sim/enemy/phases.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -174,11 +175,24 @@ const assert = require('node:assert/strict');
     assert.equal(boss.circleDir, -1, 'a lone boss flips its circling'); assert.ok(Math.abs(boss.circleLeft - 2.4) < 1e-9, 'for a while drawn from the flip range');
     assert.ok(out[0] < 0, 'and circles the other way');
   }
+  // --- Bars: a phase's def, the health share, a blow's share and cap, a loss.
+  {
+    const a1 = { id: 'a' }, a2 = { id: 'b' };
+    const base = { hp: 1000, poise: 50, attacks: [a1, a2], phases: { one: { hp: 800 }, two: { hp: 600, attacks: ['b'], poise: 90 } } };
+    const two = PH.phaseDef(base, 'two', 1);
+    assert.equal(two.hp, 600); assert.equal(two.poise, 90); assert.deepEqual(two.attacks, [a2], 'its attacks by id'); assert.equal(two.phaseId, 'two');
+    assert.equal(PH.phaseDef(base, 'one', 0.5).hp, 400, 'at its share'); assert.equal(PH.phaseDef(base, 'one', 1).attacks, base.attacks);
+    assert.equal(PH.sharedBar(base, 'two', 0.5), 300); assert.equal(PH.sharedBar(base, undefined, 0.5), 500, 'no phases: the base bar');
+    assert.equal(PH.keptHealth(50, 100, 200), 100, 'kept in proportion'); assert.equal(PH.keptHealth(100, 100, 50), 50);
+    assert.equal(PH.blowDamage(10, 1.5, Infinity), 15); assert.equal(PH.blowDamage(10, 1.5, 12), 12, 'capped');
+    assert.equal(PH.afterLoss(10, 30, false), 0); assert.equal(PH.afterLoss(10, 30, true), 1, 'only the Finishing Blow fells it');
+    assert.equal(PH.afterLoss(0.5, 30, true), 0.5);
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases passed.');
 })().catch(e => { console.error(e); process.exit(1); });

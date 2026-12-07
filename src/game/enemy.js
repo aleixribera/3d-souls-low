@@ -14,6 +14,7 @@ import * as FoeAttacks from '../sim/enemy/attacks.ts';
 import * as Rush from '../sim/rush.ts';
 import * as Spacing from '../sim/enemy/spacing.ts';
 import * as Guard from '../sim/enemy/guard.ts';
+import * as Phases from '../sim/enemy/phases.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -220,10 +221,8 @@ class Enemy {
   // A phase's definition: the base def with the phase's own fields over it (name, hp, cooldown, speed...) and its
   // attacks picked by id. Everything that reads `this.def` (AI, HUD, timings) sees the phase.
   enterPhase(i) {
-    const base = this.baseDef, P = base.phases[this.phaseIds[i]];
     this.phase = i;
-    this.def = { ...base, ...P, attacks: P.attacks ? P.attacks.map(id => base.attacks.find(a => a.id === id)) : base.attacks, phaseId: this.phaseIds[i] };
-    if (this.health !== 1) this.def.hp = Math.round(this.def.hp * this.health);
+    this.def = Phases.phaseDef(this.baseDef, this.phaseIds[i], this.health);   // src/sim/enemy/phases.ts
     this.hp = this.def.hp; this.poise = this.def.poise; this.resonance = 0; this.clearWounds();   // a new phase rings from silence, unwounded
     this.ranged = this.def.attacks.some(a => a.projectile);
     this.attackReach = reachOf(this.def.attacks);
@@ -234,8 +233,8 @@ class Enemy {
     const k = share > 0 ? share : 1, was = this.def.hp, B = this.baseDef;
     if (k === this.health) return;
     if (this.def === B) this.def = { ...B };   // a def without phases is shared: scale a copy
-    this.health = k; this.def.hp = Math.round(((this.phaseIds && B.phases[this.def.phaseId].hp) ?? B.hp) * k);
-    this.hp = Math.min(this.def.hp, this.hp * this.def.hp / was);
+    this.health = k; this.def.hp = Phases.sharedBar(B, this.phaseIds ? this.def.phaseId : undefined, k);
+    this.hp = Phases.keptHealth(this.hp, was, this.def.hp);
   }
   // Its strength on a chapter of Story's road (roadMight, js/game-level.js; null: as written): its pace times `pace`,
   // its bars at `health` of its own, its blows, bolts and fires at `damage` of theirs.
@@ -251,7 +250,7 @@ class Enemy {
     }
   }
   // A blow's damage from this enemy: its own times its share, at most its cap (setMight).
-  blow(damage) { return Math.min(damage * this.damageMul, this.blowCap); }
+  blow(damage) { return Phases.blowDamage(damage, this.damageMul, this.blowCap); }
   // A boss: a def with phases (isBossDef), or any `boss` placement. The one rule for the Finishing Blow (a boss's result
   // waits for the end of it), checkpoints and saves (a beaten boss stays beaten).
   // (pass 268, opt-in `lean`, js/combat.js separatePair) m his drawn figure reaches past his body in his run at a foe, a
@@ -896,7 +895,7 @@ class Enemy {
   }
   // Health lost to a blow, a fall or a fire. A def's `onlyFinisher` (pass 279, level 0's sparring partner: Aleix's note 17,
   // the Finishing Blow practised once) holds at 1 hp: only the Finishing Blow (js/finisher.js) empties the bar.
-  loseHp(n) { this.hp = Math.max(this.def.onlyFinisher ? Math.min(this.hp, 1) : 0, this.hp - n); }
+  loseHp(n) { this.hp = Phases.afterLoss(this.hp, n, !!this.def.onlyFinisher); }
   die() { this.hitbox = null; this.seams.length = 0; this.erupting = null; this.prisms.length = 0; this.prismBeams = null; this.fires.length = 0; this.setState(ES.DEAD); }
   // After moving: death in a pit, or damage from a hard landing (same rule as the player).
   checkFall() {

@@ -3,23 +3,14 @@
 // AUDIT_ROOT may point to an unchanged checkout for a before/after comparison.
 const fs = require('node:fs');
 const path = require('node:path');
-const http = require('node:http');
 const { chromium } = require('./browser.cjs');
 const root = path.resolve(process.env.AUDIT_ROOT || path.join(__dirname, '..'));
 const output = path.resolve(process.argv[2] || '.scratch/high-quality');
 const variants = (process.argv[3] || 'bare,normal,no-reflections,base-geometry,fire,full-warmup').split(',');
 const scenes = ['gull-rock', 'test-town', 'corvel', 'hale', 'tree-ablaze'];
 fs.mkdirSync(output, { recursive: true });
-const server = http.createServer((req, res) => {
-  if (req.url === '/favicon.ico') return res.writeHead(204).end();
-  const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
-  if (!file.startsWith(root + path.sep)) return res.writeHead(403).end();
-  fs.readFile(file, (error, data) => {
-    if (error) return res.writeHead(404).end();
-    res.setHeader('Content-Type', file.endsWith('.js') ? 'text/javascript' : file.endsWith('.html') ? 'text/html' : 'text/plain');
-    res.end(data);
-  });
-});
+// The page as the players' dev server serves it (Vite, src/main.ts), from AUDIT_ROOT's checkout when given.
+const app = require(path.join(root, 'server/index.cjs')).createServer({ dev: true }), server = app.server;
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -142,4 +133,4 @@ const server = http.createServer((req, res) => {
     }
   } finally { await browser.close(); }
   if (errors.length) throw new Error(JSON.stringify(errors));
-})().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => server.close());
+})().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => app.close ? app.close() : server.close());
