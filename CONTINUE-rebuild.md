@@ -1,5 +1,5 @@
 # CONTINUE: rebuild 3d-souls-low on Vite + TypeScript + Three r187 (3 modes: Story, Boss Rush, Open World)
-Updated 2026-12-07 (late) by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-07 (evening) by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -49,15 +49,26 @@ AGENTS.md rewritten; main releasable.
   bridged by `src/legacy/camera-bridge.ts`. No screen shake; js/camera-feel.js and the old camera code deleted.
   Tests: `node tests/camera-rig.cjs`, in-page "amera|Keys|Gull|boss" all green.
 
+- Pushed to main: 2d396744 (stages 1-3 + src/sim with Might), 6b9b402d (World hints test fix).
+- Docker image built and served on the laptop (podman via remote-test): page, main bundle, /healthz 200; /js/ 404.
+- Open World scaffold: `src/world` (floating origin, island streaming with hysteresis, spatial grid, instance batch),
+  `node tests/open-world.cjs`.
+- AGENTS.md rewritten for the new architecture.
+- Laptop perf (Normal, 1920x1080, `.scratch/perf/rebuild-stage3.json`): cold load to first frame 1.5-2.3 s
+  (3.1-3.4 s throttled), big area 60 fps (1% low 58.8), title 58.4 avg with hitches, showcase 59.5 avg with one
+  250 ms texture-upload hitch.
+
 ## Next
-- Commit + push stages 1-3 (CI green). Then:
-- Stage 4: combat core in TS (exact Shadow of War binds and mechanics, shared by page and server).
-- Lazy binary streaming of `js/baked/*` (now inside the 18 MB legacy bundle).
-- Stage 5: Open World scaffold. Stage 6: Docker check (CI container workflow or podman on the laptop), perf on the
-  Fedora laptop (`remote-test`), play checks, AGENTS.md rewrite, release (`node tools/release.cjs`).
-- Dead CONFIG keys of the old camera (camera.follow.settle/wall, camera.group.tight, lock.clear) can go once
-  js/validate.js no longer checks them.
-- Remove the comparison worktree: `git worktree remove .scratch/old`.
+- Combat into `src/sim/combat/`, one rule at a time, each with a Node test, legacy player/enemy calling it (Might is
+  done): the bind table (js/input.js DEFAULT_ACTIONS, js/gamepad.js chords), counter windows (instant / perfect /
+  multi), freeflow zip target pick (Player.flowPick, autoAim), stun + flurry, executions, Might Blast, attack signs.
+- Stream `js/baked/*` as binary files fetched when a level needs them (they are most of the 9 MB first load; the
+  throttled load is the one over 3 s).
+- Showcase and title hitches on the laptop: the 250 ms texture upload in the showcase (pre-upload textures at load).
+- Open World mode itself: a sea scene on `src/world` (ship, islands streamed from the Story's island list), a menu entry.
+- Dead CONFIG keys of the old camera (camera.follow.settle/wall, camera.group.tight, lock.clear) once js/validate.js
+  no longer checks them. Remove the comparison worktree: `git worktree remove .scratch/old`.
+- Release (`node tools/release.cjs`) once CI is green on main.
 
 ## How to run and measure
 - `npm run dev` (Vite), `npm run build`, `npm run typecheck`, `npm run serve` (lobby + game).
