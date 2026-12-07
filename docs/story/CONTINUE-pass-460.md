@@ -102,3 +102,18 @@ How to use this file (for any agent or person):
 - Sweeps: `node tools/glitch-sweep.cjs walk zfight --level=<id> --no-shots` (pairs with triangles in .scratch/glitch-sweep.json);
   `ARENA_VIEW=small node tools/camera-walk.cjs --level=<id>`.
 - Tests: `node tests/confettikey-blockout.cjs`, `node tests/aurel-blockout.cjs`.
+
+## Pass 496 (Haiku worker, 2026-12-07): findings, not fixed
+- Tried sinking four timber/plaster backs into the wall in js/town.js (shopFront corner posts depth 0.22 at gr+0.05,
+  desertFront screen depth 0.8 and sill depth 0.26, buildHouse door-frame posts depth 0.26). Result: Aurel zfight
+  16 -> 17 (the 7.84 m2 corner-post pair at 37.8,6,155.5 went; new pairs appeared at 0e0b0a/timber -2.84,7.65,28.86 and
+  -15.63,7.65,24.49 and 8a8072/6a4a2a 72.0,3.4,165.9). Confetti Key zfight 21 -> 23 (buildHouse is shared with it).
+  Reverted: no net gain, so the edits are not committed.
+- Confetti Key sweep now (current, reverted tree): 23 pairs; largest #ffffff/#ffffff 40.6 m2 at -23.03,0.92,-10.83;
+  2e1a3a/e8c050 28.7 m2 at 33.96,7,5; 6a6470/e8c8d0 4.9 m2 at -26.02,1.9,4; 2e1a3a/8a8072 4.3 m2 at 34.29,1,-3.
+  (Measured on the edited tree; the revert itself was not re-swept.)
+- Aurel sweep (edited tree): 17 pairs. Lead pairs: 5a3a24/e4d0b0 66.41,11,183.26 (6.6 m2); 6a4a2a/e0c89c 98.2,14,248.06.
+- Blockout tests on the edited tree: both ok (aurel 44 foes / 149 houses; confettikey 62 foes / 132 houses).
+- Not done: camera step 2392, frames re-capture, bake after layout change, test:node, fresh-play.
+- Next idea: the 0e0b0a dark pieces at x=-2.84 and x=-15.6 (y 6-7.8) meet timber on the same plane; check which
+  piece's back is at gr. Do the shared buildHouse door frame only for Aurel (desert look) to avoid Confetti Key.
