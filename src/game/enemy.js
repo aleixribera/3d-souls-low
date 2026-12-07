@@ -1054,13 +1054,9 @@ class Enemy {
       hb.near.x = this.x; hb.near.y = this.y + 1; hb.near.z = this.z;
       return hb;
     }
-    const strike = late.makeStrike(this.attack);
-    if (hit.damage) strike.damage = hit.damage;
-    strike.damage = this.blow(strike.damage);
-    if (hit.pull) { strike.pull = hit.pull; strike.rollOnly = true; }   // pass 63: the hook drags you in to this far from him (Player.takeHit); no guard holds it
-    if (hit.hook) { strike.hook = hit.hook; strike.hookBy = this; }   // pass 327: a harpoon line that reels you in (Player.hookStep); a dash cuts it, a deflect or guard turns it
-    if (hit.seize) { strike.seize = hit.seize; strike.seizeBy = this; strike.seizeAttack = this.attack.id; strike.rollOnly = true; }   // pass 72: a hand that closes on you (Player.seize); no guard holds it
-    if (!this.attack.projectile && !canParryHit(this.attack, this.hitIndex)) strike.rollOnly = true;   // pass 96: a blow no deflect turns (a blue wind-up), no guard holds either
+    // The hit's own damage at its share, a hook's pull (pass 63), a harpoon line (pass 327), a seizing hand (pass 72), no
+    // guard holding a blow no counter turns (pass 96): src/sim/enemy/attacks.ts
+    const strike = FoeAttacks.hitStrike(late.makeStrike(this.attack), this.attack, hit, canParryHit(this.attack, this.hitIndex), n => this.blow(n), this);
     if (hit.bolt) {   // the storm strikes where its mark lay; a mark never seen strikes nothing
       const B = this.bolt;
       if (!B || B.key !== this.attackNo * 64 + this.hitIndex) return null;

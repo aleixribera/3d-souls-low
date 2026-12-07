@@ -286,11 +286,21 @@ const assert = require('node:assert/strict');
     assert.equal(ST.burrowSpeed(0.2, 1, { lock: 0.5, speed: 4 }, 5, 2), 4); assert.equal(ST.burrowSpeed(0.6, 1, { lock: 0.5, speed: 4 }, 5, 2), 0, 'locked');
     assert.equal(ST.burrowSpeed(0.2, 1, { lock: 0.5, speed: 4 }, 1.5, 2), 0, 'beside the player: still');
   }
+  // --- A hit's strike: its own damage at the foe's share, pulls, lines, hands, unguardable blows.
+  {
+    const by = {}, half = n => n / 2;
+    const s1 = A.hitStrike({ damage: 10 }, { id: 'jab' }, { damage: 30 }, true, half, by); assert.equal(s1.damage, 15); assert.equal(s1.rollOnly, undefined);
+    const s2 = A.hitStrike({ damage: 10 }, { id: 'hook' }, { pull: 2, hook: { reel: 1 } }, true, half, by);
+    assert.equal(s2.rollOnly, true, 'a pull: no guard holds it'); assert.equal(s2.hookBy, by);
+    const s3 = A.hitStrike({ damage: 10 }, { id: 'grab' }, { seize: {} }, true, half, by); assert.equal(s3.seizeAttack, 'grab'); assert.equal(s3.seizeBy, by);
+    assert.equal(A.hitStrike({ damage: 10 }, { id: 'red' }, {}, false, half, by).rollOnly, true, 'a blow no counter turns');
+    assert.equal(A.hitStrike({ damage: 10 }, { id: 'shot', projectile: {} }, {}, false, half, by).rollOnly, undefined, 'a shot keeps its own rule');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow, state timers and wind-up moves passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow, state timers and wind-up moves, the hit strike passed.');
 })().catch(e => { console.error(e); process.exit(1); });

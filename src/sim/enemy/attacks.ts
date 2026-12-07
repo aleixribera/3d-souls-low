@@ -217,3 +217,18 @@ export function quickestReaching<A extends ChoiceAttack & { hits: { startup: num
 export function mashed(e: { mash?: number; chainTime: number }, M: { hits: number; foeHits: number; gap: number }, boss: boolean): boolean {
   return (e.mash || 0) >= (boss ? M.hits : M.foeHits) && e.chainTime <= M.gap;
 }
+
+/** What a foe's hit carries on top of its attack's strike, written into `strike`: the hit's own damage at the foe's share
+ *  (`blow`), a hook's pull, a harpoon line, a seizing hand, and no guard holding a blow no counter turns. `by`: the foe
+ *  (the line and the hand know whose they are). */
+export function hitStrike<S extends { damage: number; rollOnly?: boolean; pull?: unknown; hook?: unknown; hookBy?: unknown; seize?: unknown; seizeBy?: unknown; seizeAttack?: string }>(
+  strike: S, a: { id?: string; projectile?: unknown }, hit: { damage?: number; pull?: unknown; hook?: unknown; seize?: unknown },
+  counterable: boolean, blow: (damage: number) => number, by: unknown): S {
+  if (hit.damage) strike.damage = hit.damage;
+  strike.damage = blow(strike.damage);
+  if (hit.pull) { strike.pull = hit.pull; strike.rollOnly = true; }   // the hook drags you in; no guard holds it
+  if (hit.hook) { strike.hook = hit.hook; strike.hookBy = by; }   // a harpoon line: a dash cuts it, a deflect or guard turns it
+  if (hit.seize) { strike.seize = hit.seize; strike.seizeBy = by; strike.seizeAttack = a.id; strike.rollOnly = true; }   // a closing hand; no guard holds it
+  if (!a.projectile && !counterable) strike.rollOnly = true;   // a blow no counter turns: no guard holds it either
+  return strike;
+}
