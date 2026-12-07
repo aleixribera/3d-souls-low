@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.332.0', title: 'The rebuild', text: 'The game now runs on a new engine core: faster loading, a steadier camera, and foes and combat rebuilt underneath. Everything should play as before; tell us if anything feels off.' },
   { version: 'v7.331.0', title: 'Camera slider, Hook Rock storm & combo polish', text: 'Camera motion is now a 0-100% slider in Options; Hook Rock now has storm rain, lightning, and clean stair edges; combo hits scale stronger with your streak, the kick lands higher, finisher 4 has a distinct overhead double-spin, and the phone Takedown label is easier to read.' },
   { version: 'v7.330.0', title: 'Combat feel, audio cues & Corvel polish', text: 'Enemy wind-ups now carry a rising audio cue, struck bodies react with a directional squash pop, light blows pause only the striker and target so the world stays smooth, slow-motion muffles the combat mix with a boss phase sting, and Corvel pier/causeway z-fighting is cleaned up.' },
   { version: 'v7.329.0', title: 'Confetti Key carnival houses & Aurel camera fix', text: 'Confetti Key now has 130 carnival houses across the island, Aurel\'s camera jump is fixed, and major z-fighting overlaps on both islands are cleared.' },
