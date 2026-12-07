@@ -1,4 +1,3 @@
-// @ts-nocheck -- being typed (CONTINUE-rebuild.md); remove once the file checks clean
 // Moved from js/player.js by tools/migrate/to-modules.mjs.
 import * as ArenaSim from '../sim/index.ts';
 import { BODY_HEIGHT, angDiff, clamp, inRect, isInFront, lerp, turnToward } from './helpers.js';
@@ -8,10 +7,21 @@ import { STORY_ABILITY_BY_ID } from './data/abilities.js';
 import { PROP_KINDS } from './data/props.js';
 import { ES, PHASE, PLAYER_GROUPS, PS } from './states.js';
 import { events } from './events.js';
+// @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
 import { world } from './world.js';
 import { EASE, attackEndPose, emitAttackEvents, phaseSpan } from './attack-anim.js';
 import { approachVel, attackTimeline, clampToWorld, closedGateBetween, fallDamage, findEnemies, gateBetween, integrateBody } from './character.js';
 import { late } from './late.js';
+import type { Rig } from './rig.js';
+import type {
+  Blink, Buffered, Climb, ClimbSpot, Controls, Dive, Held, Hooked, Incoming, Inventory, Item, Kit, Move, PerkState, PlayerAttack,
+  PlayerDef, PlayerFoe, PressSlot, Rewind, Seize, Spot, StoryAbility, StruckBy, Trail, TrailPlace, Zip,
+} from './player-types.ts';
+
+/** A player state's name (PS). */
+type PlayerState = typeof PS[keyof typeof PS];
+/** A state group's name (PLAYER_GROUPS). */
+type PlayerGroup = keyof typeof PLAYER_GROUPS;
 // ============================================================================
 // 5. Player
 // ============================================================================
@@ -19,22 +29,22 @@ import { late } from './late.js';
 // Counterstep's probe of the spot behind a foe (Player.flashBehind): one body, reused.
 const FLASH_PROBE = { x: 0, y: 0, z: 0, px: 0, pz: 0, radius: 0.5, height: 1.8, grounded: true };
 const DIVE_AT = { x: 0, z: 0 }, DIVE_FROM = { x: 0, z: 0 };   // Phoenix Dive's points, reused (diveStep)
-const diveEase = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const makeInventory = list => Object.fromEntries(list.map(it => [it.item, { count: it.count, max: it.max }]));
+const diveEase = (x: number) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const makeInventory = (list: PlayerDef['inventory']): Inventory => Object.fromEntries(list.map(it => [it.item, { count: it.count, max: it.max }]));
 // Vanishing Step ends on these: an attack begun or a drink.
-const VANISH_ENDS = new Set([PS.ATTACK, PS.JUMP_ATTACK, PS.USE_ITEM]);
-const RUN_KEEPS = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL, PS.CLIMB]);   // (pass 454) a vault keeps the run   // states the run survives (setState, pass 326)
+const VANISH_ENDS: ReadonlySet<string> = new Set([PS.ATTACK, PS.JUMP_ATTACK, PS.USE_ITEM]);
+const RUN_KEEPS: ReadonlySet<string> = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL, PS.CLIMB]);   // (pass 454) a vault keeps the run   // states the run survives (setState, pass 326)
 
 // How far a body's combo has climbed toward its flashiest, 0 to 1 (pass 420's marks and blade, pass 428's moves): full at a
 // couple of takedowns' worth of blows. Drawing reads it; the fight never does.
-function comboFlow(p) { return Math.min(1, ((p && p.combo) || 0) / (2.5 * CONFIG.combo.takedown)); }
+function comboFlow(p: { combo?: number } | null | undefined) { return Math.min(1, ((p && p.combo) || 0) / (2.5 * CONFIG.combo.takedown)); }
 
 // The states the counter key cuts short at once (Player.counterPress): free, mid-blow, mid-dash, landing, a bot's guard.
-const COUNTER_FROM = new Set([PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK]);
+const COUNTER_FROM: ReadonlySet<string> = new Set([PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK]);
 // Story's permanent abilities held by these ids (pass 513): the STORY_ABILITIES entries, in the order given, each once.
 // Unknown or repeated ids are dropped. Pure: the save's list and the game's both read through it.
-function storyAbilitiesOf(ids) {
-  const out = [];
+function storyAbilitiesOf(ids: unknown): StoryAbility[] {
+  const out: StoryAbility[] = [];
   if (!Array.isArray(ids)) return out;
   for (const id of ids) {
     const b = typeof id === 'string' && Object.hasOwn(STORY_ABILITY_BY_ID, id) ? STORY_ABILITY_BY_ID[id] : null;
@@ -43,7 +53,98 @@ function storyAbilitiesOf(ids) {
   return out;
 }
 class Player {
-  constructor(def, x, z, yaw, y = 0) {
+  // The fields, declared only (`declare`: no field is defined by the class body; the constructor and the methods set them).
+  declare def: PlayerDef;
+  /** Where presses come from: the keyboard/pad (late.input), or a bot's hands, set before the body steps where there is no input. */
+  declare ctl: Controls;
+  declare rig: Rig;
+  declare radius: number; declare height: number; declare maxHp: number;
+  declare inventory: Inventory;
+  declare x: number; declare y: number; declare z: number; declare yaw: number;
+  declare vx: number; declare vy: number; declare vz: number; declare kx: number; declare kz: number;
+  declare grounded: boolean; declare peak: number; declare fallHeight: number; declare inPit: boolean;
+  /** Where the body stood the step before (savePrev). */
+  declare px: number; declare py: number; declare pz: number; declare pyaw: number;
+  declare hp: number;
+  declare tint: number; declare flash: number; declare brace: number; declare walkPhase: number;
+  declare reboundK: number; declare rebounded: boolean;
+  /** (pass 438, drawing only) where in the swing the blade met a guard. */
+  declare reboundAt?: number | null;
+  declare root: number; declare rootKind: string | null; declare rootT: number;
+  declare riposte: number; declare flashDist: number; declare phasing: boolean;
+  declare dashes: number;
+  declare deflect: number; declare deflectLock: number;
+  declare deflectedBlow: { enemy: PlayerFoe; key: number } | null;
+  declare state: PlayerState; declare stateTime: number;
+  /** s down on the ground (a bell's toll), drawing only. */
+  declare downFor?: number;
+  declare attack: PlayerAttack | null;
+  declare payload: ArenaSim.Strike | null;
+  declare hitbox: ArenaSim.Hitbox | null;
+  declare stunTime: number;
+  declare usingItem: Item | null;
+  declare activeAt: number; declare landTime: number; declare landHit: boolean;
+  declare attackT: number; declare chargeT: number;
+  /** 0 not yet, 1 holding, 2 released (or none). */
+  declare charge: number;
+  /** Set at every blow's start (beginAttack): whether its hitbox met anyone, and whether it missed. */
+  declare blowTouched: boolean; declare whiffed: boolean;
+  /** The run's speed carried into a blow (beginAttack). */
+  declare carry?: number;
+  declare lungeTuning?: ArenaSim.LungeTuning;
+  declare buffer: Buffered | null;
+  declare comboFrom: PlayerAttack | null; declare comboTimer: number;
+  /** The key pose a chained blow starts from (drawing). */
+  declare chainPose?: ReturnType<typeof attackEndPose>;
+  /** A running Finishing Blow's state: src/game/finisher.js owns its shape. */
+  declare exec: unknown;
+  declare execGrace: number;
+  declare doomTime: number; declare doomDrain: number;
+  declare kit: Kit;
+  declare perk: PerkState;
+  /** Settles this body's powers at once (a server bot's own); unset, abilityReport finds who does. */
+  declare onAbility: ((when: string, ctx: unknown) => void) | null;
+  declare lastHp: number; declare lowReported: boolean;
+  declare huntArmed?: boolean;
+  declare storyHeld?: StoryAbility[];
+  /** Charge spent by a press, given back if the server refuses it (pressRefused). */
+  declare pressSpent?: Record<string, number>;
+  declare blink: Blink | null; declare breathLow: boolean;
+  declare dive: Dive | null; declare diveGrace: number;
+  declare trail: Trail | null; declare rewind: Rewind | null;
+  declare climb?: Climb | null;
+  /** s pushed into something a context move may clear (climbCheck). */
+  declare pressT: number;
+  declare rally: number; declare rallyHold: number; declare rallyHp: number;
+  declare regenCalm: number; declare regenHp: number;
+  declare lastChanceFrom: PlayerFoe | null;
+  declare combo: number; declare comboIdle: number; declare comboSpent: number; declare flowSince: number;
+  declare flowLast: string[]; declare flowSeed: number;
+  declare mightMeter: ArenaSim.MightMeter;
+  /** The run (src/sim/player/move.ts Runner) and the plant-and-pivot. */
+  declare runK?: number; declare runLeft?: number; declare stillFor?: number; declare pivot?: number;
+  declare dropped?: boolean;
+  declare zip?: Zip | null;
+  declare autoCounter?: PlayerFoe | null;
+  declare counterFoe?: PlayerFoe | null;
+  declare vault?: { e: PlayerFoe; d: number } | null;
+  declare dashNo?: number; declare dashFromX?: number; declare dashFromZ?: number;
+  declare held?: Held | null;
+  declare hooked?: Hooked | null;
+  /** How big the last flinch looks (drawing). */
+  declare hitK?: number;
+  /** Reused outs of the defence's rules (src/sim/combat/defence.ts). */
+  declare takenOut?: ArenaSim.Taken; declare flooredOut?: ArenaSim.Floored;
+  /** A lobby's id for a body that is someone's (unset: this browser's own player). */
+  declare id?: string;
+  /** Vanishing Step's time left on a teammate's body (src/game/net-view.js). */
+  declare vanishLeft?: number;
+  /** The figure's body radius, where it differs from the feet's. */
+  declare bodyRadius?: number;
+  /** How the body looks each frame (src/game/player-pose.js installs it). */
+  declare pose: (tt: number, ctx: unknown) => void;
+
+  constructor(def: PlayerDef, x: number, z: number, yaw: number, y = 0) {
     this.def = def;
     this.ctl = typeof late.input !== 'undefined' ? late.input : null;   // where presses come from: the keyboard/pad, or a bot's hands (js/bot.js)
     this.rig = new late.Rig(def.look);
@@ -95,18 +196,18 @@ class Player {
   }
   // Story's permanent abilities (pass 513, STORY_ABILITIES): their `mods` added to this body's kit. Story only (Game.spawnPlayer
   // and js/story-run.js call it); a body takes them once, so a second call is a no-op. Health is not touched.
-  grantStoryAbilities(ids) {
+  grantStoryAbilities(ids: readonly string[] | null | undefined) {
     if (this.storyHeld || !ids || !ids.length) return;
     const held = storyAbilitiesOf(ids);
     if (!held.length) return;
     this.storyHeld = held;
     const mods = { ...this.kit.mods };
-    for (const b of held) for (const k in b.mods) mods[k] = (mods[k] || 0) + b.mods[k];
+    for (const b of held) for (const k in b.mods) mods[k] = (mods[k] || 0) + b.mods[k]!;
     this.kit = Object.freeze({ ...this.kit, mods: Object.freeze(mods) });
   }
   // Boss Rush's abilities (ABILITIES): the kit of the ids held (one per pick, repeated by upgrades), with the health
   // it gives, full. Called once, on a fresh body.
-  grantAbilities(ids) {
+  grantAbilities(ids: readonly string[]) {
     this.kit = late.abilityKit(ids);
     this.huntArmed = !!this.kit.perks['fightStart/freeDash'];   // Hunter's Pace: waits for this body's first move
     const S = this.def.stats, m = this.kit.mods;
@@ -117,10 +218,10 @@ class Player {
       ? { list: Array.from({ length: R.slots }, () => ({ x: 0, y: 0, z: 0, yaw: 0, hp: 0, safe: false })), i: 0, n: 0, acc: 0 } : null;
   }
   // Hourglass's place `k` steps back (1: the newest).
-  trailAt(k) { const T = this.trail; return T.list[(T.i - k + T.list.length * 2) % T.list.length]; }
+  trailAt(k: number): TrailPlace { const T = this.trail!; return T.list[(T.i - k + T.list.length * 2) % T.list.length]; }
   // A place every CONFIG.abilities.rewind.every s: where it stands, faces and its health; safe only on the ground, free.
-  trailStep(dt) {
-    const T = this.trail, R = CONFIG.abilities.rewind;
+  trailStep(dt: number) {
+    const T = this.trail!, R = CONFIG.abilities.rewind;
     if ((T.acc += dt) < R.every) return;
     T.acc -= R.every;
     const q = T.list[T.i];
@@ -131,7 +232,7 @@ class Player {
   // Hourglass: back along its own way to where it stood `time` s ago (the nearest safe place to then, toward now), over
   // CONFIG.abilities.rewind.glide s, untouchable; there its health is the greater of now and then. Returns where it goes
   // ({ x, y, z }), or null with nothing to go back to (the press is spent all the same).
-  startRewind(time) {
+  startRewind(time: number) {
     this.climb = null;   // (pass 454) a power's move takes the body from a vault or a climb
     const T = this.trail, R = CONFIG.abilities.rewind;
     if (!T || !this.alive() || this.state === PS.HELD || this.state === PS.EXECUTE) return null;
@@ -145,8 +246,8 @@ class Player {
     return { x: to.x, y: to.y, z: to.z };
   }
   // One step of the glide: along the kept places, eased; at its end, there, its health set and the trail begun afresh.
-  rewindStep(dt) {
-    const W = this.rewind;
+  rewindStep(dt: number) {
+    const W = this.rewind!;
     W.t = Math.min(W.time, W.t + dt);
     const k = W.t / W.time, f = k * k * (3 - 2 * k) * W.k, j = Math.min(W.k - 1, Math.floor(f)), u = f - j;
     const a = j === 0 ? null : this.trailAt(j), b = this.trailAt(j + 1);
@@ -157,11 +258,11 @@ class Player {
     const to = this.trailAt(W.k), was = this.hp;
     this.x = to.x; this.y = to.y; this.z = to.z; this.yaw = to.yaw; this.grounded = true; this.peak = this.y; this.fallHeight = 0;
     this.hp = Math.max(this.hp, Math.min(W.hp, this.hpCap()));
-    this.rewind = null; this.trail.n = 0; this.trail.acc = 0;
+    this.rewind = null; this.trail!.n = 0; this.trail!.acc = 0;
     events.emit('abilityPerk', { body: this, perk: 'rewind/end', healed: this.hp - was, at: { x: this.x, y: this.y, z: this.z } });
   }
   // Ash Husk: a step back as it is pressed, away from `e` (else from its facing), CONFIG.abilities.husk.step m (a knock).
-  huskStep(e) {
+  huskStep(e: Spot | null) {
     const k = CONFIG.abilities.husk.step * CONFIG.player.knockFriction;
     let dx = -Math.sin(this.yaw), dz = -Math.cos(this.yaw);
     if (e) { const l = Math.hypot(this.x - e.x, this.z - e.z); if (l > 1e-3) { dx = (this.x - e.x) / l; dz = (this.z - e.z) / l; } }
@@ -175,7 +276,7 @@ class Player {
   // An item used this many times as fast (none since pass 409; Quick Draught sped the flask).
   drinkRate() { return 1; }
   alive() { return this.state !== PS.DEAD; }
-  in(group) { return PLAYER_GROUPS[group].has(this.state); }
+  in(group: PlayerGroup) { return (PLAYER_GROUPS[group] as ReadonlySet<string>).has(this.state); }
   isFree() { return this.in('free'); }
   isAttacking() { return this.in('attacking'); }
   // (pass 268, js/combat.js separatePair) m the drawn figure reaches ahead of the feet in this move: the dash's long lean, a blow's step in.
@@ -187,16 +288,16 @@ class Player {
   leanShoves() { return this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK; }
   // (pass 282) rad of gait phase per m travelled: a step as long as the legs' swing reaches (CONFIG.player.gait), so the
   // feet stay planted at any speed (it was a fixed 2.6 rad/m, the feet skating at a run).
-  static gaitRate(speed) { return Math.PI / (2 * CONFIG.player.gait.leg * Math.sin(Player.gaitSwing(speed))); }
+  static gaitRate(speed: number) { return Math.PI / (2 * CONFIG.player.gait.leg * Math.sin(Player.gaitSwing(speed))); }
   // (pass 305) rad the legs swing at this speed: more with speed, and a run's longer stride on top (CONFIG.player.gait).
-  static gaitSwing(speed) {
+  static gaitSwing(speed: number) {
     const C = CONFIG.player, G = C.gait, run = clamp((speed - C.walkSpeed) / (C.run.speed - C.walkSpeed), 0, 1);
     return Math.min(G.max, G.swing + G.perSpeed * speed + G.runSwing * run);
   }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
   // The feet's pace on a full push now: walk, run, or between while the run builds or eases (CONFIG.player.run, pass 326).
   runSpeed() { return ArenaSim.runSpeed(this.runK, CONFIG.player.walkSpeed, CONFIG.player.run); }   // src/sim/player/move.ts
-  setState(s) {
+  setState(s: PlayerState) {
     if (s !== PS.FALL) this.dropped = false;
     if (this.perk && this.perk.vanish > 0 && VANISH_ENDS.has(s)) { this.perk.vanish = 0; events.emit('abilityPerk', { body: this, perk: 'vanish/end' }); }   // Vanishing Step: an attack or a drink ends it
     if (!RUN_KEEPS.has(s)) this.runLeft = this.runK = this.stillFor = 0;   // a flinch, a blow, a drink or a death ends the run; a dash or a jump carries it (pass 326)
@@ -206,19 +307,19 @@ class Player {
   }
   // (pass 391) A bell's toll (js/game-level.js bells): down on the ground `t` s, no damage. Not while untouchable (a
   // dash's i-frames), in the air, dead, held or in a Finishing Blow. True when it took.
-  knockDown(t) {
+  knockDown(t: number) {
     if (!this.alive() || this.invulnerable() || !this.grounded || this.state === PS.HELD || this.state === PS.EXECUTE) return false;
     this.hitbox = null; this.usingItem = null; this.stunTime = t; this.setState(PS.STAGGER); this.downFor = t;
     events.emit('knockedDown', { body: this, time: t });
     return true;
   }
   // Vanishing Step's untouchable, unseen time: the owner's perk clock, else a teammate's pose (`vanishLeft`).
-  vanished() { return (this.perk ? this.perk.vanish : 0) > 0 || this.vanishLeft > 0; }
+  vanished() { return (this.perk ? this.perk.vanish : 0) > 0 || this.vanishLeft! > 0; }
   // Unbroken: the least health this body keeps now (0: none).
   floorHp() { return this.perk && this.perk.undying > 0 && this.alive() ? CONFIG.abilities.undying.floor : 0; }
   // Health lost to anything but a blow (a burn, a drain, a hazard, a grip, a hard landing): Unbroken holds it at its floor.
-  loseHp(n) { this.hp = Math.max(Math.min(this.hp, this.floorHp()), this.hp - n); }
-  attackPhase() { return attackTimeline(this.attack, this.attackT).phase; }
+  loseHp(n: number) { this.hp = Math.max(Math.min(this.hp, this.floorHp()), this.hp - n); }
+  attackPhase() { return attackTimeline(this.attack!, this.attackT).phase; }
   // Rolling (its i-frames), or executing and just after (every source: blows, bolts, shockwaves).
   // The health ceiling: the maximum, less Destined Death's cut while it lasts (CONFIG.bossPowers.destined).
   hpCap() {
@@ -238,25 +339,25 @@ class Player {
   // a heavy blow still staggers it (takeHit). The lights stay quick and breakable.
   isCommitted() {
     if (this.state === PS.ATTACK) {
-      const tl = attackTimeline(this.attack, this.attackT), a = this.attack;
+      const tl = attackTimeline(this.attack!, this.attackT), a = this.attack!;
       return tl.phase === PHASE.ACTIVE || (tl.phase === PHASE.STARTUP && (a.feel === 'heavy' || !!a.charge) && (this.charge === 1 || tl.p >= CONFIG.player.commit.armour));
     }
     return this.state === PS.JUMP_ATTACK && !!this.hitbox;
   }
-  item(id) { return this.inventory[id] || { count: 0, max: 0 }; }
+  item(id: string) { return this.inventory[id] || { count: 0, max: 0 }; }
   // Rally (pass 409, CONFIG.rally; docs/combat-freeflow.md "Healing, no magic"): health lost shows as a grey part of the
   // bar for `hold` s, then drains; any health gained fills it back first. Every loss is seen, whatever took it.
-  rallyStep(dt) { ArenaSim.rallyStep(this, CONFIG.rally, dt); }   // src/sim/combat/health.ts
+  rallyStep(dt: number) { ArenaSim.rallyStep(this, CONFIG.rally, dt); }   // src/sim/combat/health.ts
   // Natural regeneration (pass 464, CONFIG.player.regen; pass 476: slower, and foes no longer hold it off): after `delay` s
   // with no attack and no damage, health comes back at `rate` of the max a second, up to the ceiling. Attacking is a swing,
   // a jump attack, a parry or a takedown (the Finishing Blow); taking damage is any health lost. A foe that is targeting or
   // chasing the player does not pause it. Dead bodies never regenerate.
-  regenStep(dt) {   // src/sim/combat/health.ts
+  regenStep(dt: number) {   // src/sim/combat/health.ts
     ArenaSim.regenStep(this, CONFIG.player.regen, this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK || this.state === PS.PARRY || this.state === PS.EXECUTE, dt);
   }
   // A blow this body landed on foe `e` (not blocked): it wins back some of the grey part (a counter and a heavy more), and
   // the first one on a boss reeling from a stun (`stunned`: it was in ES.STAGGER as the blow met it) heals a chunk.
-  rallyLanded(strike, e, stunned) {   // src/sim/combat/health.ts
+  rallyLanded(strike: ArenaSim.Landed, e: PlayerFoe | null, stunned: boolean) {   // src/sim/combat/health.ts
     if (!this.alive()) return 0;
     const opening = !!(stunned && e && e.stunHealed !== e.stuns);
     if (opening) e.stunHealed = e.stuns;
@@ -267,17 +368,17 @@ class Player {
   }
   // A full refill (a lantern): health to the top, nothing left grey.
   refill() { this.hp = this.lastHp = this.rallyHp = this.hpCap(); this.rally = 0; this.rallyHold = 0; this.lastChanceFrom = null; }
-  refillItems() { for (const [id, it] of Object.entries(this.inventory)) if (ITEMS[id].refillOnRest) it.count = it.max; }
+  refillItems() { for (const [id, it] of Object.entries(this.inventory)) if ((ITEMS as Record<string, Item>)[id].refillOnRest) it.count = it.max; }
   // ---- The combo (pass 420, docs/combat-freeflow.md "Combo"; CONFIG.combo) ----------------------------------------------
   // A blow of this body's landed on a foe (resolveCombat; not turned by a guard): the count climbs, on any foe.
-  comboLanded(e) {
+  comboLanded(e: PlayerFoe) {
     if (!this.alive()) return;
     this.combo++; this.comboIdle = 0;
     this.gainMight(CONFIG.might.strike);
     events.emit('combo', { player: this, n: this.combo, enemy: e, ready: this.takedownReady() });
   }
   // The combo is lost: a blow taken (`hit`), nothing landed for CONFIG.combo.keep s (`time`), a death or a rest.
-  breakCombo(why) {
+  breakCombo(why: string) {
     if (this.combo > 0) events.emit('comboBreak', { player: this, n: this.combo, why });
     this.combo = 0; this.comboIdle = 0; this.comboSpent = 0; this.flowSince = 0; this.flowLast.length = 0;
   }
@@ -288,21 +389,21 @@ class Player {
   // once `decayWait` s pass with no gain. A full meter is spent whole on the Execution (F) or the Might Blast (G).
   // The meter itself is the simulation's (src/sim/combat/might.ts); `might` and `mightIdle` read and write it.
   get might() { return this.mightMeter.value; }
-  set might(v) { this.mightMeter.value = v; }
+  set might(v: number) { this.mightMeter.value = v; }
   get mightIdle() { return this.mightMeter.idle; }
-  set mightIdle(v) { this.mightMeter.idle = v; }
+  set mightIdle(v: number) { this.mightMeter.idle = v; }
   mightFull() { return this.mightMeter.full; }
-  gainMight(n) {
+  gainMight(n: number) {
     if (!this.alive()) return;
     const g = this.mightMeter.gain(n);
     if (!g) return;
     events.emit('might', { player: this, n: g.value });
     if (g.filled) events.emit('mightFull', { player: this });
   }
-  mightStep(dt) { this.mightMeter.step(dt); }
+  mightStep(dt: number) { this.mightMeter.step(dt); }
   // The Might Blast (G, full Might): a shockwave round the body that stuns every foe in `blastRadius` m, and spends the meter.
   // Online the blast is local only for now (the server does not check it yet).
-  mightBlast(enemies) {
+  mightBlast(enemies: readonly PlayerFoe[]) {
     if (!this.alive() || !this.mightMeter.spend()) return false;
     const M = CONFIG.might;
     events.emit('mightBlast', { player: this });
@@ -314,7 +415,7 @@ class Player {
     return true;
   }
   // A step of the combo's clock: it holds through a blow under way or a takedown, then breaks after `keep` s with none landed.
-  comboStep(dt) {
+  comboStep(dt: number) {
     if (!(this.combo > 0)) return;
     this.comboIdle += dt;
     if (this.comboIdle > CONFIG.combo.keep && this.state !== PS.ATTACK && this.state !== PS.EXECUTE) this.breakCombo('time');
@@ -322,18 +423,18 @@ class Player {
   // The next strike of the combo (CONFIG.combo; each attack's `combo`): the moves its count has opened, the far ones when
   // the zip is long, never the one just thrown; every `finisherEvery` plain strikes a finisher comes in by itself, the
   // flashiest the count allows more often than not. Picked by the body's own seed, so the same play picks the same moves.
-  flowPick(dist) { return ArenaSim.flowPick(this, Object.values(this.def.moveset.attacks), CONFIG.combo, dist); }   // src/sim/combat/freeflow.ts
+  flowPick(dist: number) { return ArenaSim.flowPick(this, Object.values(this.def.moveset.attacks), CONFIG.combo, dist); }   // src/sim/combat/freeflow.ts
   // A strike the combo picked has started: it counts toward the next finisher (a finisher starts the count again).
-  flowStarted(a) { ArenaSim.flowStarted(this, a); }
+  flowStarted(a: PlayerAttack) { ArenaSim.flowStarted(this, a); }
   // The foe the stun key's takedown goes to, with the combo ready (the zip's pick: the pushed direction, else the nearest),
   // or null. Never a foe already held, untouchable, or one no blow can hurt (a dummy).
-  takedownTarget(mv, enemies) {
+  takedownTarget(mv: Move, enemies: readonly PlayerFoe[]) {
     if (!this.takedownReady()) return null;   // (the first eligible one: a dummy nearer than the foe is passed over)
     return this.zipTarget(mv, enemies, e => e.alive() && !e.training && !e.invulnerable() && e.state !== ES.EXECUTED);
   }
   // (pass 438) Whether the stun key would be the takedown now, with any push: the combo ready and a foe it can take within
   // the zip's reach (a full combo with none at hand is the plain stun). The HUD names the takedown only then. Allocates nothing.
-  takedownInReach(enemies) {
+  takedownInReach(enemies: readonly PlayerFoe[]) {
     if (!this.takedownReady()) return false;
     const Z = CONFIG.player.zip;
     for (const e of enemies || []) {
@@ -344,7 +445,7 @@ class Player {
   }
   // The takedown (pass 420): the Finishing Blow on `e` (js/finisher.js), a crowd foe downed by it; it spends the combo's
   // count toward the next. Online the server checks the claim and grants it (Simulation.takedown).
-  takedown(e) {
+  takedown(e: PlayerFoe) {
     this.comboSpent = this.combo; this.mightMeter.reset(); this.buffer = null;
     events.emit('takedown', { player: this, enemy: e });
     if (typeof late.multiplayer !== 'undefined' && late.multiplayer.active()) { late.multiplayer.takedown(e); return; }
@@ -361,7 +462,7 @@ class Player {
     return buffered || this.ctl.consume('roll');
   }
   // Seconds until `action` (roll or a ground attack) could come out of the current state; Infinity if it cannot.
-  untilAllowed(action) {
+  untilAllowed(action: string) {
     const C = CONFIG.player, t = this.stateTime;
     switch (this.state) {
       case PS.ATTACK: {
@@ -374,7 +475,7 @@ class Player {
         return this.attackT < r0 ? (r0 - this.attackT) * (this.attackPhase() === PHASE.FOLLOW ? mul : 1) + r * K.cancelFrom * mul : Math.max(0, r0 + r * K.cancelFrom - this.attackT) * mul;
       }
       case PS.ROLL: return C.rollTime - t;
-      case PS.LAND: return action === 'roll' ? Math.max(0, this.attack.air.impactTime - t) : this.landTime - t;
+      case PS.LAND: return action === 'roll' ? Math.max(0, this.attack!.air!.impactTime - t) : this.landTime - t;
       case PS.HURT: case PS.STAGGER: return this.stunTime - t;
       case PS.USE_ITEM: return !this.usingItem ? 0 : (this.usingItem.useTime - t * this.drinkRate()) / this.drinkRate();
       default: return Infinity;
@@ -387,7 +488,7 @@ class Player {
   // out at that point, at a cost (bailCost). Never while a heavy's charge is held.
   cancellable() {
     if (this.state !== PS.ATTACK || this.charge === 1) return false;
-    const K = CONFIG.player.commit, tl = attackTimeline(this.attack, this.attackT);
+    const K = CONFIG.player.commit, tl = attackTimeline(this.attack!, this.attackT);
     if (tl.phase === PHASE.STARTUP) return K.feint >= 1 || tl.hitIndex === 0 && tl.p < K.feint;
     if (tl.phase === PHASE.FOLLOW) return !!K.follow;   // (pass 453) Arkham's evade: the follow-through gives way too
     if (tl.phase === PHASE.ACTIVE) return !!K.active;   // (pass 465) the strike's own frames: a dodge or a deflect answers at once too
@@ -396,7 +497,7 @@ class Player {
   // A deflect press (block, or the old parry action a bot's hands still press): armed for CONFIG.parry.arm s, unless a
   // press that deflected nothing came within `spamLock` s before it. Returns true if a press was taken.
   pressDeflect() {
-    const pressed = this.ctl.consume('block') | this.ctl.consume('parry');
+    const pressed = (this.ctl.consume('block') as unknown as number) | (this.ctl.consume('parry') as unknown as number);   // both consumed, whichever was pressed
     if (!pressed) return false;
     this.armDeflect();
     return true;
@@ -413,7 +514,7 @@ class Player {
   // the same counter strike.
   // A person's press with no sign showing does nothing (the sign is the whole window); a bot's hands still arm a
   // deflect (pressDeflect). True when the counter took this step.
-  counterPress(mv, enemies) {
+  counterPress(mv: Move, enemies: readonly PlayerFoe[]) {
     if (!this.ctl || !this.ctl.peek || !(this.ctl.peek('block') || this.ctl.peek('parry')) || !this.alive() || !COUNTER_FROM.has(this.state) || this.blink || this.rewind || this.dive) return false;
     const person = typeof late.input !== 'undefined' && this.ctl === late.input;
     if (!person && !this.isFree() && this.state !== PS.BLOCK) return false;   // a bot's hands keep their old reach (the balance tools' players)
@@ -432,16 +533,16 @@ class Player {
   }
   // A blow bailed out of into a dash or a deflect (pass 308, CONFIG.player.commit.bailCost): the string is lost, an open
   // counter with it, and a dash spends `bailCost` of a charge on top. Desperate defence always works, at that cost.
-  bail(dash) {
+  bail(dash: boolean) {
     this.comboFrom = null; this.closeCounter();
     if (dash) this.dashes = Math.max(0, this.dashes - CONFIG.player.commit.bailCost);
   }
   // The clang (pass 316, CONFIG.player.rebound): this blow met a guard (a shield, a mashed foe's turn, a counter stance)
   // and the blade bounces off `from`. The swing ends into its recovery at once and the string is lost (no chain out of
   // it), the body is pushed back. The recovery is free as ever: a dash or a deflect pressed or queued comes out now.
-  rebound(from) {
+  rebound(from: Spot | null) {
     if (this.state !== PS.ATTACK || this.charge === 1 || this.rebounded) return;
-    const R = CONFIG.player.rebound, a = this.attack;
+    const R = CONFIG.player.rebound, a = this.attack!;
     let r0 = 0; for (const h of a.hits) r0 += h.startup + h.active + (h.follow || 0);
     this.reboundAt = this.attackT < r0 ? this.attackT : null;   // (pass 438, drawing only) where in the swing the blade met the guard (js/player-pose.js); none when it comes late (online, past the blow)
     this.attackT = Math.max(this.attackT, r0); this.hitbox = null;
@@ -454,7 +555,7 @@ class Player {
     }
   }
   // The deflect worked (resolveCombat): the lock clears, so the next blow of a string can be deflected too.
-  deflected(enemy, key, opened) {
+  deflected(enemy: PlayerFoe, key: number, opened: boolean) {
     this.deflect = 0; this.deflectLock = 0; this.flash = 1;
     this.deflectedBlow = { enemy, key };
     if (opened) this.openCounter(CONFIG.parry.riposteTime, 'deflect', enemy);
@@ -463,7 +564,7 @@ class Player {
   // A counter opens (pass 95): after a perfect dodge or a deflect that left the foe open, the next blow within `time` s is
   // the counter. A window opened fresh is announced once (`counterOpen`: its sound, slow beat, marks and key hint);
   // one opened again while open only runs longer. Breaker makes it longer (kit.mods.counterWindow, pass 100).
-  openCounter(time, from, foe) {
+  openCounter(time: number, from: string, foe: PlayerFoe | null) {
     const was = this.riposte;
     this.riposte = Math.max(this.riposte, time * (1 + (this.kit.mods.counterWindow || 0)));
     if (foe) this.counterFoe = foe;   // the counter turns on the foe it answers, whatever the lock (Aleix's bug, pass 305)
@@ -489,12 +590,12 @@ class Player {
       if (wait <= C.bufferWindow) this.buffer = { action, time: wait + C.bufferGrace };
     }
     // A deflect pressed in a blow too (pass 308): kept for the cancel point, as a dash is.
-    if (this.state === PS.ATTACK && !this.cancellable() && (this.ctl.consume('block') | this.ctl.consume('parry'))) {
+    if (this.state === PS.ATTACK && !this.cancellable() && ((this.ctl.consume('block') as unknown as number) | (this.ctl.consume('parry') as unknown as number))) {
       const wait = this.untilAllowed('roll');
       if (wait <= C.bufferWindow) this.buffer = { action: 'block', time: wait + C.bufferGrace };
     }
   }
-  startRoll(mv) {
+  startRoll(mv: Move) {
     this.buffer = null;
     if (mv.has) this.yaw = Math.atan2(mv.x, mv.z);
     if (this.freeDash()) { /* free */ }
@@ -515,10 +616,11 @@ class Player {
   // Counterstep (`dodge/flashBehind`): from the perfect dodge of `e`'s blow, a step round its body to `gap` m behind
   // it (CONFIG.abilities.flashBehind), in `time` s along an arc round it, untouchable, then facing its back. No step
   // (false) when `e` is out of `range`, or the spot behind is a wall, a drop or out of the arena: the plain counter.
-  flashBehind(e) {
+  flashBehind(e: PlayerFoe) {
     const F = CONFIG.abilities.flashBehind, H = CONFIG.height, r0 = Math.hypot(this.x - e.x, this.z - e.z);
     if (!e.alive() || r0 - (e.radius || 0) > F.range) return false;
     const back = (e.yaw || 0) + Math.PI, r1 = (e.bodyRadius ?? e.radius ?? 0.6) + F.gap + this.radius;   // (pass 268) his body's edge: past it, never inside (a pop out)
+    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     const tx = e.x + Math.sin(back) * r1, tz = e.z + Math.cos(back) * r1, floor = world.groundAt(tx, tz, this.y);
     if (!(floor >= this.y - H.stepDown && floor <= this.y + H.stepUp)) return false;
     const probe = FLASH_PROBE; probe.x = probe.px = tx; probe.z = probe.pz = tz; probe.y = floor; probe.radius = this.radius; probe.height = this.height; probe.grounded = true;
@@ -531,8 +633,8 @@ class Player {
     return true;
   }
   // One step of the flash step: along the arc, facing the foe's centre; at its end the dash is over and the counter waits.
-  blinkStep(dt) {
-    const B = this.blink;
+  blinkStep(dt: number) {
+    const B = this.blink!;
     B.t = Math.min(B.time, B.t + dt);
     const k = B.t / B.time, s = k * k * (3 - 2 * k), a = B.a0 + B.turn * s, r = lerp(B.r0, B.r1, s);
     this.x = B.cx + Math.sin(a) * r; this.z = B.cz + Math.cos(a) * r; this.vx = this.vz = this.kx = this.kz = 0;
@@ -544,22 +646,22 @@ class Player {
   // straight line through its middle from `past` m beyond its edge to as far beyond the other side, turned 120 degrees
   // from the last, dipping to its chest halfway, a `gap` between; then down where the last ended in `land`. Untouchable
   // all the way and `grace` s after.
-  diveStart(e, v) {
+  diveStart(e: PlayerFoe, v: PressSlot['v']) {
     this.climb = null;   // (pass 454) a power's move takes the body from a vault or a climb
     const P = CONFIG.abilities.phoenix;
-    this.dive = { foe: e, cx: e.x, cz: e.z, a0: Math.atan2(e.x - this.x, e.z - this.z), r: (e.radius || 1) + P.past, n: Math.max(1, v.strikes | 0),
+    this.dive = { foe: e, cx: e.x, cz: e.z, a0: Math.atan2(e.x - this.x, e.z - this.z), r: (e.radius || 1) + P.past, n: Math.max(1, v.strikes! | 0),
       x0: this.x, z0: this.z, y0: this.y, t: 0, lx: this.x, lz: this.z };
     this.vx = this.vz = this.kx = this.kz = this.vy = 0; this.hitbox = null; this.root = 0; this.hooked = null;
     if (this.state !== PS.IDLE) this.setState(PS.IDLE);
   }
   // The point dive `k` is `f` of the way along (heading a0 + k * 120 degrees, through the boss's middle), into `out`.
-  diveAt(D, k, f, out) {
+  diveAt(D: Dive, k: number, f: number, out: { x: number; z: number }) {
     const a = D.a0 + k * Math.PI * 2 / 3, s = (f * 2 - 1) * D.r;
     out.x = D.cx + Math.sin(a) * s; out.z = D.cz + Math.cos(a) * s;
     return out;
   }
-  diveStep(dt) {
-    const D = this.dive, P = CONFIG.abilities.phoenix, top = D.y0 + P.rise, o = DIVE_AT, ease = diveEase;
+  diveStep(dt: number) {
+    const D = this.dive!, P = CONFIG.abilities.phoenix, top = D.y0 + P.rise, o = DIVE_AT, ease = diveEase;
     D.t += dt;
     if (D.foe.alive()) { D.cx = D.foe.x; D.cz = D.foe.z; }   // the boss's middle, where it is now
     const t0 = P.burst + P.up, each = P.dive + P.gap, end = t0 + D.n * P.dive + (D.n - 1) * P.gap;
@@ -577,6 +679,7 @@ class Player {
       }
     } else {   // the landing where the last dive ended
       this.diveAt(D, D.n - 1, 1, o);
+      // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
       const f = Math.min(1, (D.t - end) / P.land), floor = world.groundAt(o.x, o.z, D.y0);
       y = lerp(top, Number.isFinite(floor) ? floor : D.y0, f * f);
       if (f >= 1) {
@@ -592,7 +695,7 @@ class Player {
   }
   // A dash that went past an enemy (Spark Step's `dashPast`, js/abilities.js dashPastOf): told once, as it ends.
   // Every dash, with its path (Thunder God Step's `dash`): the enemies it crossed are found where they are owned.
-  dashEnded(enemies) {
+  dashEnded(enemies: readonly PlayerFoe[]) {
     if (this.dashFromX === undefined) return;
     const from = { x: this.dashFromX, z: this.dashFromZ }, to = { x: this.x, z: this.z };
     if (this.kit.whens.has('dash')) late.abilityReport(this, 'dash', { from, to, x: this.x, y: this.y, z: this.z });
@@ -601,13 +704,13 @@ class Player {
     if (e) late.abilityReport(this, 'dashPast', { enemy: e, from, to, x: this.x, y: this.y, z: this.z });
   }
   // A jump off the ground with an enemy close by (Dust Devil's `jump`).
-  tookOff(enemies) {
+  tookOff(enemies: readonly PlayerFoe[]) {
     if (!this.kit.whens.has('jump')) return;
     const e = late.enemyNear(enemies || [], this.x, this.y, this.z, CONFIG.abilities.commons.whirlRadius);
     if (e) late.abilityReport(this, 'jump', { enemy: e, x: this.x, y: this.y, z: this.z });
   }
   // Dash charges come back one at a time (Light Step: faster).
-  refillDashes(dt) {
+  refillDashes(dt: number) {
     const C = CONFIG.player;
     if (!(this.dashes < C.dashCharges)) return;
     const was = this.dashes, more = this.kit.mods.dashRefill || 0;
@@ -616,15 +719,15 @@ class Player {
     if (more > 0 && Math.floor(this.dashes) > Math.floor(was)) events.emit('dashReady', { body: this });
   }
   // Heading toward the best nearby enemy in the direction the player means to swing, or null.
-  autoAim(mv, enemies) { return ArenaSim.autoAim(this, enemies, mv, CONFIG.player.autoTarget, gateBetween); }   // src/sim/combat/targets.ts
+  autoAim(mv: Move, enemies: readonly PlayerFoe[]) { return ArenaSim.autoAim(this, enemies, mv, CONFIG.player.autoTarget, gateBetween); }   // src/sim/combat/targets.ts
   // The foe a ground blow zips to (CONFIG.player.zip; pass 408, freeflow's "the direction picks the target"), or null.
   // (pass 453) every foe in reach is a target; (pass 485, Shadow of War's magnet) a held direction reaches a little further.
-  zipTarget(mv, enemies, ok = null) { return ArenaSim.zipTarget(this, enemies || [], mv, CONFIG.player.zip, gateBetween, ok); }   // `ok`: only foes it passes (the takedown's)
+  zipTarget(mv: Move, enemies: readonly PlayerFoe[], ok: ((e: PlayerFoe) => boolean) | null = null) { return ArenaSim.zipTarget(this, enemies || [], mv, CONFIG.player.zip, gateBetween, ok); }   // `ok`: only foes it passes (the takedown's)
   // Where the zip stops: `gap` m off the foe's body, or where the blade's box centres if that is further.
-  zipStand(a, e) { return Math.max((e.bodyRadius ?? e.radius) + (e.reelOut ? e.reelOut() : 0) + (this.bodyRadius ?? this.radius) + CONFIG.player.zip.gap,   // (pass 453) a reeling foe's figure thrown back: stop short of it
+  zipStand(a: PlayerAttack, e: PlayerFoe) { return Math.max((e.bodyRadius ?? e.radius) + (e.reelOut ? e.reelOut() : 0) + (this.bodyRadius ?? this.radius) + CONFIG.player.zip.gap,   // (pass 453) a reeling foe's figure thrown back: stop short of it
     Math.min(a.box.fwd, a.box.fwd + a.box.d / 2 + e.radius - 0.3)); }
   // Shared by ground and jump attacks: aim and the riposte bonus. Attacks cost nothing.
-  beginAttack(a, mv, face, enemies) {
+  beginAttack(a: PlayerAttack, mv: Move, face: number | null, enemies: readonly PlayerFoe[]) {
     // A counter goes to the foe whose blow opened it (a deflect, a perfect dodge), not to the lock's target or the facing
     // (Aleix: "The deflect/parry counter should go to the enemy that you countered"); the lock stays where it was.
     const cf = this.counterFoe;
@@ -641,7 +744,7 @@ class Player {
     this.carry = clamp(this.vx * Math.sin(this.yaw) + this.vz * Math.cos(this.yaw), 0, CONFIG.player.walkSpeed);
     this.payload = late.makeStrike(a, this.riposte > 0 && a.id === this.def.moveset.counter.light, 0);
     if (a.charge && this.perk.bastion > 0) {   // Bastion: a blocked blow readied this heavy, fully charged at once
-      this.perk.bastion = 0; this.chargeT = a.charge.hold; this.charge = 2; this.payload = late.makeStrike(a, this.payload.riposte, 1);
+      this.perk.bastion = 0; this.chargeT = a.charge.hold; this.charge = 2; this.payload = late.makeStrike(a, this.payload!.riposte, 1);
       events.emit('chargeFull', { actor: this, attack: a }); events.emit('abilityPerk', { body: this, perk: 'block/charge' });
     }
     this.riposte = 0; this.counterFoe = null;
@@ -667,7 +770,7 @@ class Player {
   // The attack an input starts: with a riposte open (a perfect dodge, an opening deflect), the counter; else the
   // follow-up of a combo still running (or just ended), else the opener.
   // (pass 420) The attack key in freeflow: the combo picks each strike (flowPick) from the distance to the foe it zips to.
-  nextAttack(action, mv = null, enemies = null) {
+  nextAttack(action: string, mv: Move | null = null, enemies: readonly PlayerFoe[] | null = null) {
     const M = this.def.moveset, from = this.comboFrom;
     if (this.riposte > 0 && M.counter && M.counter[action]) return M.attacks[M.counter[action]];
     if (action === 'light' && M.attacks[M.ground.light].combo) {
@@ -678,15 +781,15 @@ class Player {
   }
   // An attack key pressed (or kept in the buffer) now: the stun key with the combo ready is the takedown; else the blow it
   // picks. True when a blow started here (a takedown online waits for the server's grant).
-  pressAttack(action, mv, face, enemies) {
+  pressAttack(action: string, mv: Move, face: number | null, enemies: readonly PlayerFoe[]) {
     this.startAttack(this.nextAttack(action, mv, enemies), mv, face, enemies);
     return true;
   }
   // The flash step's motion: across the active phase at the one speed that covers flashDist, passing through bodies
   // (`phasing`: no body push); then out of it at no more than `exit` m/s, a skid to a stop through the follow-through.
   // The whole attack stops at a ledge (update's integrateBody).
-  flashMove(F, tl, fx, fz, dt) {
-    const a = this.attack;
+  flashMove(F: NonNullable<PlayerAttack['flashStep']>, tl: ArenaSim.Moment, fx: number, fz: number, dt: number) {
+    const a = this.attack!;
     if (tl.phase === PHASE.ACTIVE) {
       const sp = this.flashDist / a.hits[0].active;
       this.vx = fx * sp; this.vz = fz * sp; this.phasing = sp > 0;   // (pass 453) a step of none passes through no one
@@ -696,7 +799,7 @@ class Player {
       if (tl.phase === PHASE.FOLLOW) approachVel(this, 0, 0, F.brake * dt);
     }
   }
-  startAttack(a, mv, face, enemies) {
+  startAttack(a: PlayerAttack, mv: Move, face: number | null, enemies: readonly PlayerFoe[]) {
     const cf = this.riposte > 0 && this.counterFoe && this.counterFoe.alive() ? this.counterFoe : null;   // a counter zips to the foe it answers
     this.beginAttack(a, mv, face, enemies); this.setState(PS.ATTACK);
     // The zip (pass 408): a ground blow carries the body into the foe it picks; a counter into the foe it answers (its
@@ -708,13 +811,14 @@ class Player {
     // no boss strikes where the zip brings it, no flash step past his flank through his reeling figure
     if (cf && !cf.isBoss() && a.flashStep) this.flashDist = 0;
     this.zip = ze ? { e: ze, t: 0, arrived: false, from: Math.hypot(ze.x - this.x, ze.z - this.z) } : null;
-    if (ze) { this.yaw = Math.atan2(ze.x - this.x, ze.z - this.z); events.emit('zip', { player: this, enemy: ze, dist: this.zip.from }); }
+    if (ze) { this.yaw = Math.atan2(ze.x - this.x, ze.z - this.z); events.emit('zip', { player: this, enemy: ze, dist: this.zip!.from }); }
     this.buffer = null; this.comboFrom = null; this.chainPose = null;
     this.flowStarted(a);
   }
   // The zip's motion (CONFIG.player.zip): straight at the foe, turned to him, fast enough to meet him as the blow comes
   // out (at most `speed`); arrived, it follows him through the wind-up, then holds its ground: no slide past him.
-  zipMove(a, Z, tl, dt) {
+  // @ts-expect-error TS6133: `dt` is unused here, kept as every move step's last argument
+  zipMove(a: PlayerAttack, Z: Zip, tl: ArenaSim.Moment, dt: number) {
     const S = CONFIG.player.zip, e = Z.e, dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) || 1e-6;
     const need = d - this.zipStand(a, e);
     if (this.charge !== 1) this.yaw = Math.atan2(dx, dz);
@@ -728,14 +832,14 @@ class Player {
   // Freeflow has no block (pass 408, docs/combat-freeflow.md "Inputs": "L only counters"): the tap arms the counter and
   // the body stays free; nothing holds a guard up. PS.BLOCK stays for a bot's hands (their guard is the server's).
   startGuard() { this.hitbox = null; this.buffer = null; this.comboFrom = null; this.chainPose = null; this.setState(this.ctl === (typeof late.input !== 'undefined' ? late.input : null) ? PS.IDLE : PS.BLOCK); }
-  useItem(id) {
+  useItem(id: string) {
     this.inventory[id].count--;
-    this.usingItem = ITEMS[id];
+    this.usingItem = (ITEMS as Record<string, Item>)[id];
     this.setState(PS.USE_ITEM);
     events.emit('itemUsed', { item: id, player: this });
   }
   // Free on the ground: start the first action whose input is pressed. Returns true if one started.
-  tryGroundAction(mv, face, enemies) {
+  tryGroundAction(mv: Move, face: number | null, enemies: readonly PlayerFoe[]) {
     const C = CONFIG.player, M = this.def.moveset;
     // (pass 408, freeflow's counter) a foe's blue blow turned: the counter strike goes to him with no second press
     const ac = this.autoCounter; this.autoCounter = null;
@@ -746,7 +850,7 @@ class Player {
     for (const action of Object.keys(M.ground)) {
       if (queued === action || this.ctl.consume(action)) { this.pressAttack(action, mv, face, enemies); return true; }
     }
-    for (const [id, item] of Object.entries(ITEMS)) {
+    for (const [id, item] of Object.entries(ITEMS as Record<string, Item>)) {
       if (this.item(id).count > 0 && this.ctl.consume(item.action)) { this.useItem(id); return true; }
     }
     // Shadow of War's keys (pass 531): F Execution and Shift+J ground execution spend a full Might on the foe in reach;
@@ -764,36 +868,42 @@ class Player {
   // walk on is climbed onto (its terrain's floors, never a wall's or a prop's top), and nothing a level holds the player
   // with (`lets`, `noClimb`) is crossed.
   // The top of the highest solid standing at (x, z) across this body's height band, or -Infinity.
-  solidTopAt(x, z, lo = this.y + CONFIG.height.stepUp, hi = this.y + this.height) {
+  solidTopAt(x: number, z: number, lo = this.y + CONFIG.height.stepUp, hi = this.y + this.height) {
     let top = -Infinity;
+    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     for (const s of world.solids) {
       const t = s.bodyTop ?? s.y1;
       if (t <= lo || s.y0 >= hi || x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
       if (s.ob) { const o = s.ob, ex = x - o.cx, ez = z - o.cz; if (Math.abs(ex * o.c + ez * o.s) > o.hx || Math.abs(-ex * o.s + ez * o.c) > o.hz) continue; }
-      top = Math.max(top, s.lets || s.noClimb || (s.prop && PROP_KINDS[s.prop.kind] && PROP_KINDS[s.prop.kind].noClimb) ? Infinity : t);
+      top = Math.max(top, s.lets || s.noClimb || (s.prop && (PROP_KINDS as Record<string, { noClimb?: boolean }>)[s.prop.kind] && (PROP_KINDS as Record<string, { noClimb?: boolean }>)[s.prop.kind].noClimb) ? Infinity : t);
     }
     return top;
   }
   // A body stands at (x, f, z) untouched by any wall or gate, and no closed gate or wall lies between here and there.
-  standsAt(x, f, z) {
+  standsAt(x: number, f: number, z: number) {
     const P = FLASH_PROBE; P.x = P.px = x; P.z = P.pz = z; P.y = f; P.radius = this.radius; P.height = this.height; P.grounded = true;
     clampToWorld(P);
+    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     return Math.hypot(P.x - x, P.z - z) < 0.05 && !closedGateBetween(this, P) && world.ceilingAt(x, z, f) > f + this.height;
   }
   // What pushing along (ux, uz) runs into: { kind: 'vault' | 'climb', x, y, z, top } or null.
-  climbProbe(ux, uz) {
+  climbProbe(ux: number, uz: number): ClimbSpot | null {
     const K = CONFIG.player.climb, H = CONFIG.height, r = this.radius, y = this.y;
     const ax = this.x + ux * (r + 0.15), az = this.z + uz * (r + 0.15);
+    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     const top = this.solidTopAt(ax, az), ground = world.groundAt(ax, az, y + K.climbMax + 0.05), ledge = Math.max(top, ground);
     if (!(ledge - y > H.stepUp && ledge - y <= K.climbMax)) return null;
     const o = r * 0.7;   // square on to it, both shoulders: not a corner clipped
     if (top >= ground && top - y <= K.vaultMax && this.solidTopAt(ax + uz * o, az - ux * o) === top && this.solidTopAt(ax - uz * o, az + ux * o) === top) {   // low cover: over it, to our own floor beyond
       for (let d = r + 0.25; d <= r + 0.15 + K.depth; d += 0.1) {
         const cx = this.x + ux * d, cz = this.z + uz * d;
+        // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
         if (this.solidTopAt(cx, cz, top + 0.05, top + this.height) > -Infinity || world.ceilingAt(cx, cz, y) <= top + this.height * 0.6) break;   // something over it (a stall's awning): no room to pass
         if (this.solidTopAt(cx, cz) > -Infinity) continue;   // still over it
+        // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
         const lx = this.x + ux * (d + r + 0.1), lz = this.z + uz * (d + r + 0.1), f = world.groundAt(lx, lz, y + H.stepUp);
         // (no higher floor there: the face of a raised floor is no cover to vault into)
+        // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
         if (Number.isFinite(f) && Math.abs(f - y) <= H.stepDown && world.groundAt(lx, lz, top + 0.05) <= f + 0.05 && this.solidTopAt(lx, lz) === -Infinity && this.standsAt(lx, f, lz)
           && this.standsAt(lx + ux * r * 2, f, lz + uz * r * 2))   // room to land running, not boxed in behind it
           return { kind: 'vault', x: lx, y: f, z: lz, top };
@@ -801,14 +911,17 @@ class Player {
       }
     }
     if (ground < top || !Number.isFinite(ground)) return null;   // a wall's top or a prop's: not built to stand on
+    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     const mx = this.x + ux * (r * 2 + 0.25), mz = this.z + uz * (r * 2 + 0.25), f = world.groundAt(mx, mz, ledge + 0.05);
     if (Math.abs(f - ledge) < 0.1 && this.standsAt(mx, f, mz) && this.solidTopAt(ax, az, f + 0.05, f + this.height) === -Infinity
+      // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
       && world.ceilingAt(this.x, this.z, y) > f + this.height && world.ceilingAt(ax, az, f) > f + this.height) return { kind: 'climb', x: mx, y: f, z: mz, top: f };   // (review) the head clears any ceiling all the way up
     return null;
   }
   // Run into it: a free body pushing into something for `dwell` s that a context move clears starts that move.
-  climbCheck(dt, mv) {
+  climbCheck(dt: number, mv: Move) {
     const K = CONFIG.player.climb, want = Math.hypot(this.vx, this.vz) * dt;
+    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     const blocked = mv.has && this.grounded && this.state === PS.WALK && world.solids && want > 1e-4 && Math.hypot(this.x - this.px, this.z - this.pz) < want * 0.5;
     this.pressT = blocked ? (this.pressT || 0) + dt : 0;
     if (this.pressT < K.dwell) return;
@@ -822,13 +935,13 @@ class Player {
     events.emit('climb', { player: this, kind: C.kind, x: C.x, y: C.y, z: C.z });
   }
   // One step of a vault or a climb: the body follows its path (set outright: walls and bodies never turn it), then runs or walks on.
-  climbStep(dt) {
-    const Cl = this.climb, K = CONFIG.player.climb;
+  climbStep(dt: number) {
+    const Cl = this.climb!, K = CONFIG.player.climb;
     if (this.state === PS.CLIMB && Math.hypot(this.x - Cl.lx, this.z - Cl.lz) > 0.5) this.setState(PS.IDLE);   // (review) placed elsewhere mid-move (a scene's `then.at`), not a brush with a body: the move ends where it was put
     if (this.state !== PS.CLIMB) { this.climb = null; this.grounded = false; this.peak = this.y; this.fallHeight = 0; clampToWorld(this); return; }   // knocked out of it: falls from here (review: not from an old peak)
     Cl.t = Math.min(Cl.time, Cl.t + dt);
     const u = Cl.t / Cl.time;
-    let f, y;
+    let f: number, y: number;
     if (Cl.kind === 'vault') {   // straight over at the run's pace, the hips arcing over the top
       f = u; y = lerp(Cl.y0, Cl.y, u) + Math.max(0, Cl.top + K.clear - Math.max(Cl.y0, Cl.y)) * Math.sin(Math.PI * u) * 0.9;
     } else {   // the pull up to the lip, then the step on over it
@@ -846,7 +959,7 @@ class Player {
     }
     { const sp = Math.hypot(this.vx, this.vz); this.walkPhase += sp * dt * Player.gaitRate(sp); }
   }
-  update(dt, mv, enemies, lock) {
+  update(dt: number, mv: Move, enemies: readonly PlayerFoe[], lock: PlayerFoe | null) {
     const C = CONFIG.player, M = this.def.moveset;
     this.stateTime += dt; this.phasing = false;
     this.tint = Math.max(0, this.tint - dt / CONFIG.fx.tintTime);
@@ -897,7 +1010,7 @@ class Player {
         // `quick` s; its press stays live, so a charge back within the input buffer still dashes (review, pass 282). A
         // lighter push or a fight eases back down over `ease` s; a gap in the input under `gap` s (a key swapped, a stick
         // through its centre) keeps it. Speed: walk + (run - walk) x smoothstep(runK).
-        if (mv.has && !this.canRoll() && ((this.buffer && this.buffer.action === 'roll') || this.ctl.peek('roll'))) this.runLeft = C.run.hold;
+        if (mv.has && !this.canRoll() && ((this.buffer && this.buffer.action === 'roll') || this.ctl.peek!('roll'))) this.runLeft = C.run.hold;
         if (this.tryGroundAction(mv, face, enemies)) break;
         const dashHeld = mv.has && this.ctl.isHeld('roll');
         let calm = false;   // out of a fight: no lock, no awake foe within run.calm m
@@ -947,7 +1060,7 @@ class Player {
       case PS.JUMP_ATTACK: {
         // Momentum carries; steering is weaker than a normal jump.
         if (mv.has) approachVel(this, mv.x * C.walkSpeed, mv.z * C.walkSpeed, C.airControl * C.jumpAttackAirControl * dt);
-        const a = this.attack;
+        const a = this.attack!;
         if (!this.hitbox && this.stateTime >= a.hits[0].startup && this.vy <= 0) {
           this.hitbox = new late.Hitbox(this, a.box, this.payload); this.activeAt = this.stateTime;
           events.emit('attackPhase', { actor: this, attack: a, phase: PHASE.ACTIVE, hitIndex: 0 });   // driving down: the swing sound
@@ -957,7 +1070,7 @@ class Player {
       case PS.LAND: {
         // Committed landing: no block, parry or attack until it ends. Once the impact is over and the
         // feet are down, it can be rolled out of (like a ground attack's recovery).
-        const a = this.attack, air = a.air;
+        const a = this.attack!, air = a.air!;
         approachVel(this, 0, 0, C.decel * dt);
         if (this.hitbox && this.hitbox.hit.size > 0 && !this.landHit) {   // connected: hop and recover a bit sooner
           this.landHit = true; this.vy = air.hop; this.landTime = a.recovery * air.hitRecoveryMul;
@@ -979,14 +1092,14 @@ class Player {
         break;
       }
       case PS.ATTACK: {
-        const a = this.attack, t0 = this.attackT, ch = a.charge;
+        const a = this.attack!, t0 = this.attackT, ch = a.charge;
         // Heavy charge: held at `at` of the wind-up for up to `hold` s while the button stays down; released, it
         // carries on, harder by how long it was held.
         if (ch && this.charge === 1) {
           if (this.ctl.isHeld(ch.action) && this.chargeT < ch.hold) {
             this.chargeT = Math.min(ch.hold, this.chargeT + dt * (1 + this.kit.mods.chargeSpeed));   // Swift Charge
             if (this.chargeT >= ch.hold) events.emit('chargeFull', { actor: this, attack: a });
-          } else { this.charge = 2; this.payload = late.makeStrike(a, this.payload.riposte, this.chargeT / ch.hold); }
+          } else { this.charge = 2; this.payload = late.makeStrike(a, this.payload!.riposte, this.chargeT / ch.hold); }
         }
         const Z = this.zip && this.zip.e.alive() ? this.zip : this.zip ? (this.zip = null, this.vx = this.vz = 0, null) : null;   // its foe fell mid-zip: stop there
         if (Z) Z.t += dt;
@@ -1043,7 +1156,7 @@ class Player {
       }
       case PS.USE_ITEM: {
         // Drunk on the move (pass 85): walking at drinkSpeedMul, turning as on foot; a landed blow ends it (takeHit).
-        const I = this.usingItem, rate = this.drinkRate(), ds = C.walkSpeed * C.drinkSpeedMul;   // Quick Draught: the whole drink runs faster
+        const I = this.usingItem!, rate = this.drinkRate(), ds = C.walkSpeed * C.drinkSpeedMul;   // Quick Draught: the whole drink runs faster
         if (mv.has && face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);
         approachVel(this, mv.x * ds, mv.z * ds, (mv.has ? C.accel : C.decel) * dt);
         if (I.heal) this.hp = Math.min(this.hpCap(), this.hp + ArenaSim.drinkHeal(this.stateTime, dt, rate, I));   // heal spread over [healStart, healStart + healDuration]
@@ -1069,21 +1182,21 @@ class Player {
     // Locked on: keep facing the target, except while committed to a roll or a swing already released.
     const released = (this.state === PS.ATTACK && this.attackPhase() !== PHASE.STARTUP) || (this.state === PS.JUMP_ATTACK && this.hitbox);
     if (face !== null && !this.in('noLockFacing') && !released)
-      this.yaw = turnToward(this.yaw, Math.atan2(lock.x - this.x, lock.z - this.z), (this.state === PS.ATTACK ? C.attackSteer : CONFIG.lock.turnRate) * dt);
+      this.yaw = turnToward(this.yaw, Math.atan2(lock!.x - this.x, lock!.z - this.z), (this.state === PS.ATTACK ? C.attackSteer : CONFIG.lock.turnRate) * dt);
 
     if (this.hooked) this.hookStep(dt);
-    integrateBody(this, dt, C.knockFriction, this.state === PS.EXECUTE || (this.state === PS.ATTACK && (!!this.attack.flashStep || !!this.zip)));   // a Finishing Blow, a flash step or a zip never slides off a ledge
+    integrateBody(this, dt, C.knockFriction, this.state === PS.EXECUTE || (this.state === PS.ATTACK && (!!this.attack!.flashStep || !!this.zip)));   // a Finishing Blow, a flash step or a zip never slides off a ledge
     if (!this.grounded && this.in('falls')) this.setState(PS.FALL);   // walked (or was knocked) off an edge
     if (this.grounded && this.in('airborne') && this.stateTime > 0) this.setState(PS.IDLE);
     this.climbCheck(dt, mv);
     if (this.grounded && this.state === PS.JUMP_ATTACK && this.stateTime > 0) {
       // Touchdown: a swing still in wind-up strikes on impact; the hitbox lingers for impactTime.
-      const a = this.attack;
+      const a = this.attack!;
       if (!this.hitbox) this.hitbox = new late.Hitbox(this, a.box, this.payload);
       this.landHit = false; this.landTime = a.recovery;
       this.vx *= C.landKeep; this.vz *= C.landKeep;
       this.setState(PS.LAND);
-      events.emit('land', { player: this, x: this.x, y: this.y, z: this.z, fx: a.air.fx });
+      events.emit('land', { player: this, x: this.x, y: this.y, z: this.z, fx: a.air!.fx });
       late.abilityReport(this, 'land', { x: this.x, y: this.y, z: this.z, action: Object.keys(M.air).find(k => M.air[k] === a.id) });   // Meteor Fall
     }
     this.checkFall();
@@ -1091,7 +1204,7 @@ class Player {
   }
   // Still Water: standing in a pool heals (the best one; anyone's, a teammate's at its shared rate). The browser's own
   // player runs its realm's pool clocks; the server runs its own (js/lobby-sim.js).
-  poolStep(dt) {
+  poolStep(dt: number) {
     if (typeof late.Game !== 'undefined' && this === late.Game.player && !this.id) { late.abilityPools.tick(dt); late.abilityDomes.tick(dt); }   // Moon Dome's domes too
     if (!late.abilityPools.list.length || !this.alive()) return;
     const rate = late.abilityPools.rate(this, this.id || 'self');
@@ -1099,7 +1212,7 @@ class Player {
   }
   // A step of the kit's perks: health lost wakes Vengeance and resets the calm and the streak, the clocks run, and a
   // body this low first reports it (Blood Moon).
-  abilityStep(dt) {
+  abilityStep(dt: number) {
     const st = this.perk;
     const hurt = this.hp < this.lastHp - 1e-9, P = this.kit.perks;
     if (hurt) late.abilityHurt(this.kit, st, this);
@@ -1117,7 +1230,7 @@ class Player {
     const veil = P['low/veil'];   // Ash Veil: once a fight, this low
     if (veil && st.veil === 0 && this.hp <= this.maxHp * veil.below) { st.veil = 1; events.emit('abilityPerk', { body: this, perk: 'low/veil' }); }
     if (this.huntArmed && this.state !== PS.IDLE) {   // Hunter's Pace: the fight begins as this body first moves or acts
-      this.huntArmed = false; st.hunt = P['fightStart/freeDash'].time;
+      this.huntArmed = false; st.hunt = P['fightStart/freeDash']!.time;
       events.emit('abilityPerk', { body: this, perk: 'fightStart/freeDash' });
     }
     if (!this.lowReported && this.alive()) for (const pw of this.kit.powers) {
@@ -1127,7 +1240,7 @@ class Player {
   // The number keys (pass 87, ABILITY_KEYS): a key's ability fires when its key is pressed with its charge full, in
   // any state but held or executing. A power needing an enemy keeps its charge while none is in reach. Pressed early,
   // the key only says so (`abilityNotReady`, the HUD's slot).
-  pressAbilities(enemies, lock) {
+  pressAbilities(enemies: readonly PlayerFoe[], lock: PlayerFoe | null) {
     for (let n = 0; n < late.ABILITY_KEYS.length; n++) {
       if (!this.ctl.consume(late.ABILITY_ACTIONS[n])) continue;
       const key = late.ABILITY_KEYS[n], slot = this.kit.pressed[key];
@@ -1150,23 +1263,23 @@ class Player {
         late.abilityReport(this, 'press', { key, enemy: e, over });
         if (slot.then === 'husk') this.huskStep(e);   // Ash Husk: its husk is left where it stood
         if (slot.then === 'phoenix') this.diveStart(e, slot.v);   // Phoenix Dive: this body becomes the bird
-        if (slot.then === 'oathShield') this.perk.oath = slot.v.time;   // Oath Guard: this body deflects from any side (online too: the browser owns its defence)
+        if (slot.then === 'oathShield') this.perk.oath = slot.v.time!;   // Oath Guard: this body deflects from any side (online too: the browser owns its defence)
       } else { late.abilityPressPerk(this, slot, over, this.id || 'self'); late.abilityReport(this, 'press', { key, over }); }   // a Guard's press arms Echoing Blade too
     }
   }
   // Online, the server refused this body's press of `key` (no enemy in its reach by its own view): nothing came of it,
   // so the charge it spent comes back on top of what the key gained since (pass 203, PLAN R2). Not a power that acted
   // in this browser already (PRESS_HERE): pressed again at once, its own side would be free (pass 209).
-  pressRefused(key) {
+  pressRefused(key: string) {
     const slot = this.kit.pressed[key], spent = this.pressSpent && this.pressSpent[key];
-    if (!slot || !slot.power || late.PRESS_HERE.has(slot.then) || !(spent > 0)) return;
-    this.pressSpent[key] = 0;
+    if (!slot || !slot.power || late.PRESS_HERE.has(slot.then) || !(spent! > 0)) return;
+    this.pressSpent![key] = 0;
     const most = this.kit.perks['ready/overcharge'] ? 1 + CONFIG.abilities.overcharge.most : 1;
-    this.perk.charge[key] = Math.min(slot.v.charge * most, this.perk.charge[key] + spent);
+    this.perk.charge[key] = Math.min(slot.v.charge * most, this.perk.charge[key] + spent!);
   }
   // Points toward the number keys (CONFIG.abilities.press.gain): a landed blow's, a deflect's, a dodge's, a Finishing Blow's.
   // `skip`: a key that gets nothing (an untimed deflect in Iron Stance: the Guard key).
-  gainCharge(n, skip = null) {
+  gainCharge(n: number, skip: string | null = null) {
     if (this.kit === late.NO_KIT) return;
     const P = this.kit.perks['ready/overcharge'], st = this.perk;
     let was = 0;   // Overcharge: the fifths past full before, to hear each new one
@@ -1180,8 +1293,9 @@ class Player {
   // Hazard floors (v7.0, a level's `hazards`: the Haligtree's scarlet rot): standing in one, on its floor, costs `dps`
   // health a second; untouchable frames (a Finishing Blow, a roll's i-frames) keep it off. `timers` (a Map per body) paces
   // the `hazard` tick event. Returns true if it killed this body (`hazardDeath` then).
-  standInHazards(dt, timers) {
+  standInHazards(dt: number, timers: Map<unknown, number>) {
     let died = false;
+    // @ts-expect-error TS7005: world.js's `let world = null` reads as an implicit any until world.js is typed
     for (const h of world.hazards) {
       const on = this.alive() && this.grounded && !this.invulnerable() && inRect(h.rect, this.x, this.z) && Math.abs(this.y - h.y) < CONFIG.height.stepUp;
       let timer = on ? (timers.get(h) || 0) + dt : 0;
@@ -1214,7 +1328,7 @@ class Player {
   }
 
   // Destined Death (v5.8): the health ceiling stays cut while it lasts, and the drain runs out over `drainTime`.
-  updateDoom(dt) {
+  updateDoom(dt: number) {
     const D = CONFIG.bossPowers.destined;
     this.doomTime = Math.max(0, this.doomTime - dt);
     if (!this.alive()) return;
@@ -1230,7 +1344,7 @@ class Player {
   // s. Every strike, roll or parry pressed in his grip wins back `escape` s. The grip breaks too when he stops the attack
   // that holds you (a parry, a Finishing Blow, a phase, his death): a friend can free you. Out of it, you are flung
   // `throw` m/s away from him and fall.
-  seize(by, S, attackId) {
+  seize(by: PlayerFoe, S: Seize, attackId: string | undefined) {
     if (this.exec) late.finisher.abandon(this);
     const yaw = by.yaw, s = Math.sin(yaw), c = Math.cos(yaw), dx = this.x - by.x, dz = this.z - by.z;
     // Where you were caught, in his frame: the carry starts there.
@@ -1240,7 +1354,7 @@ class Player {
     events.emit('seized', { body: this, enemy: by });
   }
   // The hold, one step: carried, burned and struggling; out of it once the time is up or his attack ends.
-  updateHeld(dt) {
+  updateHeld(dt: number) {
     const H = this.held;
     if (!H) { this.setState(PS.FALL); return; }   // a body told it is held with no grip on it (a stale frame)
     const by = H.by, S = H.S;
@@ -1260,13 +1374,13 @@ class Player {
   }
   // Kept in the world as if moved there from his body: his hand never carries you through a closed gate or a wall
   // (the world's clamp decides the side of a gate from where you were).
-  clampFrom(by) {
+  clampFrom(by: Spot) {
     const ox = this.px, oz = this.pz; this.px = by.x; this.pz = by.z;
     clampToWorld(this);
     this.px = ox; this.pz = oz;
   }
   // Out of a grip, falling from where he held you: `thrown` (he let go himself) flung away from him, else only dropped.
-  releaseHold(thrown) {
+  releaseHold(thrown: boolean | null | undefined) {
     const H = this.held; this.held = null;
     if (!H) return;
     const dx = this.x - H.by.x, dz = this.z - H.by.z, d = Math.hypot(dx, dz) || 1, t = thrown ? H.S.throw : 0;
@@ -1282,7 +1396,7 @@ class Player {
   // marked `heavy` (its wind-up shows it, Enemy.drawWindup) staggers, mid-swing too.
   // `by` (an enemy's blow: js/combat.js, js/projectiles.js): { enemy, shot (a bolt), area (a blast, a wall of fire, a
   // storm's bolt) }, for the Guards that answer the one who struck: Mirror Ward and Waiting Blade.
-  takeHit(strike, from, by = null) {
+  takeHit(strike: Incoming, from: Spot, by: StruckBy | null = null) {
     const B = CONFIG.block, C = CONFIG.player;
     this.hitK = clamp(strike.damage / CONFIG.fx.flinchRef, 0.5, 1.6);   // how big the flinch looks
     const dx = this.x - from.x, dz = this.z - from.z, d = Math.hypot(dx, dz) || 1;
@@ -1290,13 +1404,13 @@ class Player {
     const st = this.perk, P = this.kit.perks;
     const drinking = this.state === PS.USE_ITEM;
     const foe = by && by.enemy && typeof by.enemy.alive === 'function' && by.enemy.alive() ? by.enemy : null;
-    if (st.ward > 0 && foe && !by.shot && damage > 0 && isInFront(this, from.x, from.z)) {   // Mirror Ward: the pane takes it whole, a grab too
+    if (st.ward > 0 && foe && !by!.shot && damage > 0 && isInFront(this, from.x, from.z)) {   // Mirror Ward: the pane takes it whole, a grab too
       st.ward = 0; this.brace = 1;
       events.emit('abilityPerk', { body: this, perk: 'ward/bounce', target: foe, at: { x: from.x, y: from.y ?? this.y, z: from.z } });
       late.abilityReport(this, 'ward', { enemy: foe, damage: strike.damage });
       return { blocked: false, warded: true };
     }
-    if (st.wait > 0 && this.root > 0 && this.rootKind === 'wait' && foe && !by.shot && !by.area && !strike.seize && !strike.pull && damage > 0) {   // Waiting Blade
+    if (st.wait > 0 && this.root > 0 && this.rootKind === 'wait' && foe && !by!.shot && !by!.area && !strike.seize && !strike.pull && damage > 0) {   // Waiting Blade
       st.wait = 0; this.root = 0;
       events.emit('abilityPerk', { body: this, perk: 'wait/answer', target: foe });
       late.abilityReport(this, 'answer', { enemy: foe });
@@ -1311,7 +1425,7 @@ class Player {
     }
     // Ash Veil takes this blow's edge, once (a guard's chip doesn't spend it); Grit; the guard; Iron Root: less from it, and
     // nothing moves the body (src/sim/combat/defence.ts)
-    const cut = ArenaSim.guardCut(damage, knock, blocked, !!(strike.seize || strike.pull), st, { veil: P['low/veil'], ironSkin: P['hurt/ironSkin'] }, B, this.takenOut || (this.takenOut = {}));
+    const cut = ArenaSim.guardCut(damage, knock, blocked, !!(strike.seize || strike.pull), st, { veil: P['low/veil'], ironSkin: P['hurt/ironSkin'] }, B, this.takenOut || (this.takenOut = {} as ArenaSim.Taken));
     if (cut.veiled) events.emit('abilityPerk', { body: this, perk: 'veil/spent' });
     if (cut.gritted) events.emit('abilityPerk', { body: this, perk: 'ironSkin/glance' });
     if (!blocked) this.closeCounter();   // the counter (a dodge's or a deflect's) is lost to any blow that lands
@@ -1321,7 +1435,7 @@ class Player {
     // boss's killing blow, once a boss, leaves a sliver and the blow's health grey, the body down on a knee and untouchable
     // a moment: landing blows wins it back (rally). A grip's death stays its own.
     const lastFrom = !!(foe && foe.isBoss && foe.isBoss() && this.lastChanceFrom !== foe && this.state !== PS.HELD);
-    const fl = ArenaSim.floorBlow(damage, blocked, this.hp, this.maxHp, this.floorHp(), lastFrom, CONFIG.rally.lastChance, this.flooredOut || (this.flooredOut = {}));
+    const fl = ArenaSim.floorBlow(damage, blocked, this.hp, this.maxHp, this.floorHp(), lastFrom, CONFIG.rally.lastChance, this.flooredOut || (this.flooredOut = {} as ArenaSim.Floored));
     const saved = fl.saved, last = fl.last;
     damage = fl.damage;
     if (last) this.lastChanceFrom = foe;
@@ -1391,8 +1505,8 @@ class Player {
   // A harpoon line (pass 327, a hit's `hook`; the Harpooner): for `time` s you are hauled toward him at `speed` m/s, your
   // own steps held to a fraction of their pace, until you are `stop` m from him. A dash cuts it (startRoll); it goes slack if he
   // reels, is parried or falls. Your own body, so online it runs on your client, as your movement does.
-  hookStep(dt) {
-    const H = this.hooked, e = H.by, dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) || 1;
+  hookStep(dt: number) {
+    const H = this.hooked!, e = H.by, dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) || 1;
     H.left -= dt;
     const slack = !e.alive() || e.state === ES.STAGGER || e.state === ES.PARRIED || e.state === ES.HURT || e.state === ES.EXECUTED || !late.Game.enemies.includes(e);
     if (H.left <= 0 || d <= H.stop || slack || this.state === PS.HELD || this.state === PS.DEAD || this.state === PS.ROLL) {
@@ -1404,5 +1518,6 @@ class Player {
   // pose(tt, ctx): how the body looks each frame, drawing only, lives in js/player-pose.js (track A, PLAN.md item 3c).
 }
 
+// @ts-expect-error TS2630: the register's setters write the module's own function names (src/game/late.js), as every moved file's do
 late.register({ get FLASH_PROBE() { return FLASH_PROBE; }, get DIVE_AT() { return DIVE_AT; }, get DIVE_FROM() { return DIVE_FROM; }, get diveEase() { return diveEase; }, get makeInventory() { return makeInventory; }, get VANISH_ENDS() { return VANISH_ENDS; }, get RUN_KEEPS() { return RUN_KEEPS; }, get comboFlow() { return comboFlow; }, set comboFlow(v) { comboFlow = v; }, get COUNTER_FROM() { return COUNTER_FROM; }, get storyAbilitiesOf() { return storyAbilitiesOf; }, set storyAbilitiesOf(v) { storyAbilitiesOf = v; }, get Player() { return Player; } });
 export { FLASH_PROBE, DIVE_AT, DIVE_FROM, diveEase, makeInventory, VANISH_ENDS, RUN_KEEPS, comboFlow, COUNTER_FROM, storyAbilitiesOf, Player };
