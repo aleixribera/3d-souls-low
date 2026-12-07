@@ -13,7 +13,10 @@ import { heightAt, wallPush } from './sim/island.ts';
 import { levelOf } from './sim/progress.ts';
 import { loadPack } from './view/pack.ts';
 import { Figures, ACT, type Look } from './view/figures.ts';
-import { Islands, makeSea } from './view/islands.ts';
+import { Islands, makeSea, makeSky } from './view/islands.ts';
+import { Grass } from './view/grass.ts';
+import { Sparks } from './view/sparks.ts';
+import { Sfx } from './view/sfx.ts';
 import { Controls } from './view/input.ts';
 import { Hud } from './view/hud.ts';
 import { CameraRig, type CamBody } from '../systems/camera/rig.ts';
@@ -39,12 +42,23 @@ async function main(): Promise<void> {
   const quality = params.get('quality') || 'normal';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', powerPreference: 'high-performance' });
   renderer.setPixelRatio(quality === 'high' ? Math.min(2, devicePixelRatio) : 1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  // sun shadows round the player on Normal and High (one 2048 map that follows the player)
+  const shadows = quality !== 'low';
+  if (shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; }
   const scene = new THREE.Scene();
-  const sky = new THREE.Color(0x9cc8dc);
-  scene.background = sky;
-  scene.fog = new THREE.Fog(sky, 120, 1400);
-  scene.add(new THREE.HemisphereLight(0xdfefff, 0x5a6a50, 1.6));
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-0.5, 1, 0.35); scene.add(sun);
+  const haze = new THREE.Color(0xc9dde3);
+  scene.fog = new THREE.Fog(haze, 160, 1500);
+  scene.add(makeSky(haze));
+  scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x6b5a3a, 1.25));
+  const sun = new THREE.DirectionalLight(0xffe2b8, 3.0);
+  const SUN = new THREE.Vector3(-0.55, 0.75, 0.38).normalize();
+  if (shadows) {
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    const c = sun.shadow.camera; c.left = c.bottom = -45; c.right = c.top = 45; c.near = 1; c.far = 260;
+    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+  }
+  scene.add(sun, sun.target);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 4000);
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
@@ -52,13 +66,37 @@ async function main(): Promise<void> {
   const figures = new Figures(scene, geoms, d);
   const islands = new Islands(scene, geoms, d);
   const sea = makeSea(); scene.add(sea.mesh);
+  const grass = new Grass(); scene.add(grass.mesh);
+  const sparks = new Sparks(); scene.add(sparks.mesh);
+  const sfx = new Sfx();
+  // where each foe stood in the last snapshot (for a hit's sparks), its hit flash, and the hitstop (a held frame on a
+  // heavy blow: the sim's clock stops for that long, so the blow lands with weight)
+  const slotX = new Float32Array(d.tuning.world.maxActive + 1), slotY = new Float32Array(slotX.length), slotZ = new Float32Array(slotX.length);
+  const flash = new Float32Array(slotX.length);
+  let playerFlash = 0, stopUntil = 0;
+  const HITSTOP: Record<string, number> = { strike: 0, flurry: 0.02, counter: 0.06, execute: 0.11, ground: 0.09, blast: 0.09, glance: 0.03 };
+  const SPARK: Record<string, [number, number, number]> = { strike: [0xffb060, 10, 5], flurry: [0xffd080, 6, 4], counter: [0x6fc4ff, 16, 7], execute: [0xff4030, 28, 8], ground: [0xff5a40, 20, 6], blast: [0xffe0a0, 8, 9], glance: [0xffffff, 8, 6] };
+  const near = (slot: number) => { const dx = slotX[slot] - camera.position.x, dz = slotZ[slot] - camera.position.z; return Math.max(0, 1 - Math.hypot(dx, dz) / 60); };
   islands.warm(renderer, camera);
   const propMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const hull = new THREE.Mesh(geoms.get('ship-hull')!, propMat), sail = new THREE.Mesh(geoms.get('ship-sail')!, propMat);
+  hull.castShadow = sail.castShadow = true;
   const ship = new THREE.Group(); ship.add(hull); sail.position.set(0, 7.4, 0.8); ship.add(sail); scene.add(ship);
   const projMesh = new THREE.InstancedMesh(geoms.get('projectile')!, propMat, 32); projMesh.count = 0; projMesh.frustumCulled = false; scene.add(projMesh);
   // the signs over heads: blue (counter) and red (dodge); the captain's is larger
-  const signMat = [new THREE.SpriteMaterial({ color: 0x3fa9ff, depthTest: false, fog: false }), new THREE.SpriteMaterial({ color: 0xff3a2a, depthTest: false, fog: false })];
+  // the signs: a glowing blue lozenge (counter it) and a red spike (dodge it), drawn once to small textures
+  const signTex = (rgb: string, spike: boolean) => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d')!, glow = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+    glow.addColorStop(0, `rgba(${rgb},0.9)`); glow.addColorStop(0.45, `rgba(${rgb},0.35)`); glow.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
+    g.beginPath();
+    if (spike) { g.moveTo(32, 6); g.lineTo(42, 40); g.lineTo(32, 58); g.lineTo(22, 40); } else { g.moveTo(32, 12); g.lineTo(46, 32); g.lineTo(32, 52); g.lineTo(18, 32); }
+    g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = `rgb(${rgb})`; g.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const signMat = [new THREE.SpriteMaterial({ map: signTex('80,180,255', false), depthTest: false, fog: false, toneMapped: false, transparent: true }),
+    new THREE.SpriteMaterial({ map: signTex('255,70,40', true), depthTest: false, fog: false, toneMapped: false, transparent: true })];
   const signs: THREE.Sprite[] = [];
   for (let i = 0; i < 24; i++) { const s = new THREE.Sprite(signMat[0]); s.scale.set(0.35, 0.35, 1); s.visible = false; s.renderOrder = 10; scene.add(s); signs.push(s); }
   const targetRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }));
@@ -66,14 +104,14 @@ async function main(): Promise<void> {
 
   // the player's look: the same skeleton and parts as every foe
   const playerBuild: FoeBuild = { archetype: 'player', region: '', seed: 0, parts: { body: 'body-lean', outfit: 'outfit-coat', armour: 'armour-none', weapon: 'weapon-cutlass' },
-    traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x2c3e66, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, guardFront: false, ignoresTurns: false, keepAway: 0 };
+    traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x2c3e66, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 0, guardFront: false, ignoresTurns: false, keepAway: 0 };
   const playerLook = figures.look(playerBuild);
   const looks: (Look | null)[] = [], builds: (FoeBuild | null)[] = [], captainSlot: boolean[] = [];
   const phase = new Float32Array(d.tuning.world.maxActive + 1);
 
   const controls = new Controls(canvas);
   const hud = new Hud();
-  const rig = new CameraRig({ distance: 6.2 });
+  const rig = new CameraRig({ distance: 4.6, crowdWide: 1.6, crowdPull: 0.35, maxPull: 3.5 });
   const camBodies: CamBody[] = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, radius: 0.5, height: 1.8 }));
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
@@ -89,8 +127,22 @@ async function main(): Promise<void> {
     switch (e.type) {
       case 'build': builds[e.slot] = e.build; looks[e.slot] = figures.look(e.build, e.captain ? 0.6 : 1); captainSlot[e.slot] = !!e.captain; break;
       case 'free': builds[e.slot] = null; looks[e.slot] = null; captainSlot[e.slot] = false; break;
-      case 'captain': hud.captain(e); break;
+      case 'captain': hud.captain(e); sfx.play('roar'); break;
+      case 'hit': {
+        const [c, n, sp] = SPARK[e.kind] || SPARK.strike, L = near(e.slot);
+        sparks.burst(slotX[e.slot], slotY[e.slot] + 1.2, slotZ[e.slot], c, n, sp);
+        flash[e.slot] = e.kind === 'glance' ? 0.3 : 1;
+        stopUntil = Math.max(stopUntil, performance.now() + (HITSTOP[e.kind] || 0) * 1000);
+        sfx.play(e.kind === 'glance' ? 'glance' : e.kind === 'counter' ? 'counter' : e.kind === 'execute' || e.kind === 'ground' ? 'execute' : e.kind === 'blast' ? 'blast' : e.kind === 'flurry' ? 'hit' : 'heavy', L);
+        break;
+      }
+      case 'kill': sfx.play('kill', near(e.slot)); stopUntil = Math.max(stopUntil, performance.now() + 40); break;
+      case 'hurt': playerFlash = 1; sfx.play('hurt'); break;
+      case 'stun': if (e.outcome === 'reel' || e.outcome === 'down') { sfx.play('stun', near(e.slot)); sparks.burst(slotX[e.slot], slotY[e.slot] + 1.7, slotZ[e.slot], 0xfff3a0, 10, 3); } break;
+      case 'deflect': sfx.play('counter', 0.7); break;
+      case 'vault': sfx.play('whoosh'); break;
       case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
+      case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
       case 'level': hud.banner(`Level ${e.level}`, 'Skill points come with goal 3'); break;
@@ -122,7 +174,7 @@ async function main(): Promise<void> {
   document.getElementById('ow-resume')!.addEventListener('click', () => controls.onPause!());
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
-  let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0;
+  let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0, lastPst = -1;
   const v3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), e3 = new THREE.Euler();
   const frames = ow.frames as number[];
   const long: { ms: number; js: number; render: number; building: boolean; sailing: boolean }[] = [];
@@ -153,7 +205,8 @@ async function main(): Promise<void> {
     // a long frame, with what the page was doing before it (perf-bench reports these)
     if (dt > 0.018 && long.length < 200) long.push({ ms: Math.round(dt * 1000), js: +((ow.jsMs as number) || 0).toFixed(1), render: +((ow.renderMs as number) || 0).toFixed(1), building: islands.building, sailing: !!ow.sailing });
     const input = controls.read(dt);
-    worker.postMessage({ type: 'frame', dt: controls.paused ? 0 : dt, input, buf: spare }, spare ? [spare] : []);
+    const held = now < stopUntil;   // hitstop: the sim's clock waits (the press carries to the next step)
+    worker.postMessage({ type: 'frame', dt: controls.paused || held ? 0 : dt, input, buf: spare }, spare ? [spare] : []);
     spare = null;
     if (!snap) return;
     const S = snap, px = S[1], py = S[2], pz = S[3], pyaw = S[4], pst = S[5], pt = S[6];
@@ -168,6 +221,8 @@ async function main(): Promise<void> {
       const k = HEAD + i * FOE_STRIDE, slot = S[k], L = looks[slot], b = builds[slot];
       if (!L || !b) continue;
       const x = S[k + 1], y = S[k + 2], z = S[k + 3];
+      slotX[slot] = x; slotY[slot] = y; slotZ[slot] = z;
+      if (flash[slot] > 0) flash[slot] = Math.max(0, flash[slot] - dt * 7);
       if (Math.abs(x - px) > 140 || Math.abs(z - pz) > 140) continue;
       const st = S[k + 5], t = S[k + 6], sp = S[k + 9];
       phase[slot] += sp * dt * 1.7;
@@ -184,13 +239,13 @@ async function main(): Promise<void> {
         case FS.DOWN: act = ACT.DOWN; p = t; break;
         case FS.DEAD: act = ACT.DEAD; p = t; break;
       }
-      figures.draw(L, x, y, z, S[k + 4], act, p, phase[slot], st === FS.CIRCLE ? sp : sp, slot);
+      figures.draw(L, x, y, z, S[k + 4], act, p, phase[slot], st === FS.CIRCLE ? sp : sp, slot, flash[slot]);
       const sign = S[k + 8];
       if (sign !== SIGN.NONE && nSign < signs.length) {
         figures.boneWorld('head', v3);
         const s = signs[nSign++];
         s.material = signMat[sign === SIGN.RED ? 1 : 0]; s.position.set(v3.x, v3.y + 0.55, v3.z); s.visible = true;
-        const big = captainSlot[slot] ? 0.6 : 0.38; s.scale.set(big, big, 1);
+        const big = captainSlot[slot] ? 0.75 : 0.55; s.scale.set(big, big, 1);
       }
       const flags = S[k + 10];
       if (flags & 1 && st !== FS.DEAD && nFight < camBodies.length && Math.hypot(x - px, z - pz) < 14) {
@@ -214,6 +269,8 @@ async function main(): Promise<void> {
       case PS.FREE: case PS.ZIP: act = ACT.RUN; break;
       case PS.STRIKE: if (pt < T.strike.hitAt) { act = ACT.WINDUP; p = pt / T.strike.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.strike.hitAt) / 0.12); } break;
       case PS.COUNTER: case PS.WHIFF: case PS.STUN: act = ACT.STRIKE; p = Math.min(1, pt / 0.15); break;
+      case PS.FLURRY: if (pt < T.flurry.hitAt) { act = ACT.WINDUP; p = pt / T.flurry.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.flurry.hitAt) / 0.08); } break;
+      case PS.GROUND: act = ACT.EXECUTE; p = pt / T.ground.time; break;
       case PS.DODGE: act = ACT.DODGE; p = pt / T.player.dodge.time; break;
       case PS.VAULT: act = ACT.VAULT; p = pt / T.player.vault.time; break;
       case PS.EXECUTE: act = ACT.EXECUTE; p = pt / T.execute.time; break;
@@ -231,7 +288,15 @@ async function main(): Promise<void> {
     if (sailing) {
       const hx = sx - Math.sin(syaw) * 4.2, hz = sz - Math.cos(syaw) * 4.2;
       figures.draw(playerLook, hx, 2.3 + bob, hz, syaw, act, p, 0, 0, 0);
-    } else figures.draw(playerLook, px, py, pz, pyaw, act, p, phase[phase.length - 1], pspeed, S[10]);
+    } else figures.draw(playerLook, px, py, pz, pyaw, act, p, phase[phase.length - 1], pspeed, S[10], playerFlash * 0.6);
+    if (playerFlash > 0) playerFlash = Math.max(0, playerFlash - dt * 5);
+    // the player's own sounds: a swing as a blow starts, a whoosh for a dodge
+    if (pst !== lastPst) {
+      if (pst === PS.STRIKE || pst === PS.FLURRY || pst === PS.GROUND || pst === PS.EXECUTE) sfx.play('swing');
+      else if (pst === PS.DODGE) sfx.play('whoosh', 0.7);
+      lastPst = pst;
+    }
+    sparks.update(dt);
     figures.end();
 
     // thrown spears
@@ -252,21 +317,26 @@ async function main(): Promise<void> {
     const shot = rig.update({
       dt, snap: first, yaw: controls.yaw, pitch: controls.pitch, sinceHand: controls.sinceHand, aspect: camera.aspect,
       player: { x: sailing ? sx : px, y: sailing ? 1.5 : py, z: sailing ? sz : pz, radius: 0.45, height: 1.8, vx: sailing ? Math.sin(syaw) * S[14] : Math.sin(pyaw) * pspeed, vz: sailing ? Math.cos(syaw) * S[14] : Math.cos(pyaw) * pspeed, grounded: true, alive: pst !== PS.DEAD, facing: sailing ? syaw : pyaw },
-      fighting, focus: capFocus ? focus : null, boomFit, distance: sailing ? 22 : 6.2,
+      fighting, focus: capFocus ? focus : null, boomFit, distance: sailing ? 20 : 4.6,
     });
     first = false;
     controls.yaw = shot.yaw;
     camera.position.set(shot.x, Math.max(shot.y, groundAt(shot.x, shot.z) + 0.4, 0.6), shot.z); camera.lookAt(shot.lx, shot.ly, shot.lz);
     if (Math.abs(camera.fov - shot.fov) > 0.01) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
     sea.update(camera.position.x, camera.position.z, time);
+    // the sun's shadow box follows the player, snapped to its texels so shadow edges do not crawl
+    { const fx = sailing ? S[11] : px, fz = sailing ? S[12] : pz, snapTo = 90 / 2048, sx = Math.round(fx / snapTo) * snapTo, sz = Math.round(fz / snapTo) * snapTo;
+      sun.target.position.set(sx, 0, sz); sun.position.set(sx + SUN.x * 150, SUN.y * 150, sz + SUN.z * 150); }
 
     // the HUD
     const hp = S[7], maxHp = S[8], might = S[9], combo = S[10], level = S[15];
     hud.width('ow-hp-fill', hp / maxHp); hud.width('ow-might-fill', might); hud.show('ow-might', might >= 0.999);
-    hud.set('ow-combo', combo >= 2 ? `${combo} hits` : ''); hud.set('ow-level', `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
+    hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ' · Execution (F)' : ''}` : ''); hud.set('ow-level', `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
     const prompt = S[23];
     hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
+    grass.update(px, pz, !sailing && isl ? islands.built.get(isl.id) ?? null : null, time);
+    if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     hud.set('ow-where', isl ? (sailing ? 'At sea' : isl.name) : '');
     hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);
     compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz);

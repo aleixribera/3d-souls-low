@@ -40,6 +40,8 @@ export interface Trait {
   fleeBelow?: number;
   /** Flees once this many or fewer friends stand with it. */
   fleeWhenAlone?: number;
+  /** How readily it is terrified (an Execution, a Might Blast, its captain falling): 0 never, 1 as most. */
+  fearMul?: number;
   guardFront?: boolean;
   ignoresTurns?: boolean;
   /** Keeps this many metres away. */
@@ -89,7 +91,7 @@ export interface Power {
 export interface CaptainDef {
   id: string; name: string; archetype: string; region: string; seed: number; level: number; hpMul: number;
   strength: string; weakness: string; weapon?: string;
-  lines: { first: string; won: string; scarred: string; fled: string; stronger: string };
+  lines: { first: string; won: string; scarred: string; fled: string; stronger: string; enraged?: string };
 }
 
 export interface TreeNode { id: string; cost: number; unlocks: Record<string, unknown>; after: string[] }
@@ -103,12 +105,16 @@ export interface Progression {
 
 /** The fight and travel numbers (tuning.json). Loosely typed: each system reads its own block. */
 export interface Tuning {
-  player: { hp: number; run: number; walk: number; turn: number; radius: number; dodge: { time: number; speed: number; iframes: number; cooldown: number }; vault: { range: number; time: number }; regen: { wait: number; rate: number }; hurtGrace: number };
+  player: { hp: number; run: number; walk: number; turn: number; radius: number; dodge: { time: number; speed: number; iframes: number; cooldown: number }; vault: { range: number; time: number; guardOff: number }; regen: { wait: number; rate: number }; hurtGrace: number };
   strike: { range: number; reach: number; time: number; hitAt: number; damage: number; zipSpeed: number; comboWindow: number; angleWeight: number; finisherEvery: number; far: number };
   counter: { hold: number; lead: number; grace: number; damage: number; time: number; window: number; stagger: number };
   stun: { time: number; brace: number; range: number; cooldown: number };
   might: { max: number; decayWait: number; decay: number; perHit: number; perCounter: number; perDodge: number; perTaken: number; comboBonusEvery: number };
-  execute: { range: number; time: number };
+  execute: { range: number; time: number; combo: number; captainShare: number; comboCaptainMul: number };
+  flurry: { time: number; hitAt: number; damage: number; hits: number };
+  ground: { time: number; reach: number; captainShare: number };
+  fear: { radius: number; execute: number; blast: number; captain: number; time: [number, number] };
+  enrage: { below: number; attackRate: number; damage: number };
   blast: { range: number; knockdown: number; damage: number };
   crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
   foe: { sight: number; leash: number; turn: number; stagger: number; knockdown: number; cooldown: [number, number]; projectileSpeed: number };
@@ -184,7 +190,16 @@ const range = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0]) &&
 const colour = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** Every reference resolves, every number is a number, every pool can be drawn from. */
+const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
+
 export function validate(d: OwData, errs: string[]): void {
+  // tuning: every block the sim reads is there, and every leaf is a number
+  const leaves = (v: unknown, at: string): void => {
+    if (Array.isArray(v)) v.forEach((x, i) => leaves(x, `${at}[${i}]`));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) leaves(x, `${at}.${k}`);
+    else if (!num(v)) errs.push(`tuning ${at}: not a number`);
+  };
+  for (const k of TUNING_BLOCKS) if (!d.tuning || !d.tuning[k]) errs.push(`tuning: no ${k} block`); else leaves(d.tuning[k], k);
   const bones = new Set<string>();
   for (const b of d.skeleton.bones || []) {
     if (b.parent !== null && !bones.has(b.parent)) errs.push(`skeleton: ${b.id}'s parent ${b.parent} is not listed before it`);
@@ -218,6 +233,7 @@ export function validate(d: OwData, errs: string[]): void {
     for (const p of t.needs || []) if (!d.parts.has(p)) errs.push(`trait ${t.id}: needs unknown part ${p}`);
     if (t.needsMoveset && !d.movesets.has(t.needsMoveset)) errs.push(`trait ${t.id}: needs unknown moveset ${t.needsMoveset}`);
     for (const k of ['hpMul', 'speedMul', 'attackRateMul', 'scaleMul'] as const) if (t[k] !== undefined && !pos(t[k])) errs.push(`trait ${t.id}: ${k} must be > 0`);
+    if (t.fearMul !== undefined && !(num(t.fearMul) && t.fearMul >= 0)) errs.push(`trait ${t.id}: fearMul must be >= 0`);
   }
   const slotsOk = (where: string, slots: Partial<Record<Slot, Weights>>) => {
     for (const s of Object.keys(slots) as Slot[]) {

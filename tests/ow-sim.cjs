@@ -93,5 +93,30 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     const c = meet(save2);
     assert.equal(c.greet.mood, 'scarred', 'he comes back scarred, and says so');
   }
+  // Shadow of War's moves (goal 2): a stun opens a flurry that keeps the foe reeling; a foe that is down dies to a
+  // ground execution; a combo of `execute.combo` hits readies an Execution without Might; an Execution terrifies cowards.
+  {
+    const w = new World(d, { seed: 3 }), I = w.island('palmrest');
+    w.teleport('palmrest', I.x, I.z);
+    const [e, coward] = w.spawnCrowd(2, 'palmrest', 4, 3);
+    const T = d.tuning, at = (f, k = 1.6) => { w.p.x = f.x - k; w.p.z = f.z; w.p.yaw = Math.PI / 2; };
+    const press = (b, n = 40) => { w.tick({ mx: 1, mz: 0, press: b, hold: 0 }); const ev = []; for (let i = 0; i < n; i++) { ev.push(...w.events); w.events.length = 0; w.tick(idle); } ev.push(...w.events); w.events.length = 0; return ev; };
+    for (const f of [e, coward]) { f.maxHp = f.hp = 500; f.b = { ...f.b, guardFront: false, fearMul: 1 }; }
+    coward.b = { ...coward.b, fearMul: 100 };
+    coward.x = e.x; coward.z = e.z + 3;
+    at(e); e.stunBrace = 0; press(BTN.stun, 22);
+    assert.equal(e.st, FS.STUN, 'a stun sets him reeling');
+    const flurry = []; for (let i = 0; i < T.flurry.hits; i++) { at(e); flurry.push(...press(BTN.attack, 16).filter(v => v.type === 'hit' && v.kind === 'flurry')); }
+    assert.equal(flurry.length, T.flurry.hits, 'attacking a stunned foe is a flurry, one blow a press');
+    assert.notEqual(e.st, FS.STUN, 'the flurry\'s last blow knocks him clear');
+    e.st = FS.DOWN; e.t = 0; e.stunFor = 3; at(e, 1.2);
+    assert.ok(press(BTN.attack, 50).some(v => v.type === 'hit' && v.kind === 'ground') && e.st === FS.DEAD, 'a foe that is down dies to a ground execution');
+    w.p.combo = T.execute.combo; w.p.comboSpent = 0; w.p.sinceLanded = 0;
+    assert.ok(w.executeReady() && !w.might.full, 'a long combo readies an Execution without Might');
+    const [v] = w.spawnCrowd(1, 'palmrest', 9, 3); v.maxHp = v.hp = 500; v.x = coward.x + 2; v.z = coward.z; coward.alert = v.alert = true; coward.st = FS.CIRCLE; coward.scared = 0;
+    at(v); const ev = press(BTN.execute, 60);
+    assert.ok(ev.some(x => x.type === 'hit' && x.kind === 'execute') && v.st === FS.DEAD, 'the Execution kills');
+    assert.ok(ev.some(x => x.type === 'fear' && x.slot === coward.slot), 'and terrifies the coward beside him');
+  }
   console.log('ow-sim: ok');
 })().catch(e => { console.error(e); process.exit(1); });

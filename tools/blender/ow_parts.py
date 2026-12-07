@@ -79,20 +79,33 @@ def M(at, rot, scale):
 
 
 # ---- the body: one set of limbs shared by every body, torsos per build -------------------------------------------------
-Piece('body.hips').box((0.32, 0.2, 0.18), (0, 0, -0.02), WHITE).done()
-Piece('body.head').ball(0.13, (0, 0, 0.13), WHITE, (0.95, 1.0, 1.1)).box((0.07, 0.05, 0.05), (0, -0.12, 0.1), SKIN_SHADE).done()   # head and nose
-Piece('body.arm').cyl(0.06, 0.05, 0.3, (0, 0, -0.3), WHITE).ball(0.065, (0, 0, 0), WHITE).done()
-Piece('body.fore').cyl(0.05, 0.04, 0.26, (0, 0, -0.27), WHITE).ball(0.05, (0, 0, -0.29), SKIN_SHADE).done()
-Piece('body.thigh').cyl(0.085, 0.065, 0.44, (0, 0, -0.44), WHITE).done()
-Piece('body.shin').cyl(0.06, 0.05, 0.4, (0, 0, -0.42), WHITE).box((0.1, 0.18, 0.06), (0, -0.04, -0.45), LEATHER).done()   # shin and boot
-Piece('body-lean.torso').box((0.36, 0.2, 0.34), (0, 0, -0.12), WHITE, taper=(1.12, 1.05)).box((0.12, 0.1, 0.08), (0, 0, 0.08), WHITE).done()
-Piece('body-stocky.torso').box((0.44, 0.27, 0.36), (0, 0, -0.12), WHITE, taper=(1.15, 1.08)).ball(0.2, (0, -0.02, -0.2), WHITE, (1.1, 0.9, 0.8)).done()
+# Stylised, chunky proportions (2026-12-07, Aleix: "terrible"; the first bodies were thin mannequins): broad shoulders,
+# thick forearms and fists, heavy boots, a big head with a jaw and a brow, so a figure reads at fighting distance.
+HAIR = (0.16, 0.11, 0.07); TROUSERS = (0.3, 0.26, 0.22)
+Piece('body.hips').box((0.36, 0.24, 0.2), (0, 0, -0.02), WHITE, taper=(1.05, 1)).box((0.38, 0.26, 0.06), (0, 0, 0.06), LEATHER).box((0.08, 0.04, 0.06), (0, -0.13, 0.06), BRASS).done()   # hips, belt, buckle
+Piece('body.head').ball(0.15, (0, 0, 0.15), WHITE, (0.92, 1.0, 1.08), seg=12, rings=8) \
+    .box((0.17, 0.12, 0.09), (0, -0.04, 0.04), WHITE, taper=(0.75, 1)) \
+    .box((0.21, 0.05, 0.035), (0, -0.12, 0.2), SKIN_SHADE) \
+    .box((0.05, 0.06, 0.07), (0, -0.15, 0.13), SKIN_SHADE, taper=(0.7, 1)) \
+    .ball(0.035, (0.14, 0, 0.14), WHITE).ball(0.035, (-0.14, 0, 0.14), WHITE) \
+    .ball(0.155, (0, 0.025, 0.2), HAIR, (0.95, 0.98, 0.85), seg=12, rings=6).done()   # head, jaw, brow, nose, ears, hair
+Piece('body.arm').ball(0.095, (0, 0, -0.01), WHITE, (1.05, 1, 1), seg=10).cyl(0.065, 0.08, 0.3, (0, 0, -0.3), WHITE, seg=10).done()
+Piece('body.fore').cyl(0.05, 0.07, 0.25, (0, 0, -0.25), WHITE, seg=10).box((0.09, 0.11, 0.1), (0, -0.005, -0.28), SKIN_SHADE) \
+    .cyl(0.06, 0.074, 0.12, (0, 0, -0.24), LEATHER, seg=10).done()   # forearm, fist, bracer
+Piece('body.thigh').cyl(0.085, 0.115, 0.44, (0, 0, -0.44), TROUSERS, seg=10).done()
+Piece('body.shin').cyl(0.065, 0.08, 0.3, (0, 0, -0.3), TROUSERS, seg=10).cyl(0.08, 0.085, 0.16, (0, 0, -0.44), LEATHER, seg=10) \
+    .box((0.13, 0.25, 0.08), (0, -0.05, -0.42), LEATHER, taper=(0.9, 1)).done()   # shin, boot, foot
+Piece('body-lean.torso').box((0.42, 0.24, 0.36), (0, 0, -0.14), WHITE, taper=(1.22, 1.1)).ball(0.13, (0.09, -0.07, -0.08), WHITE, (1.0, 0.6, 0.75)) \
+    .ball(0.13, (-0.09, -0.07, -0.08), WHITE, (1.0, 0.6, 0.75)).cyl(0.07, 0.065, 0.2, (0, 0, 0.02), WHITE, seg=10).done()   # chest, pecs, neck
+Piece('body-stocky.torso').box((0.5, 0.3, 0.38), (0, 0, -0.14), WHITE, taper=(1.2, 1.1)).ball(0.22, (0, -0.03, -0.22), WHITE, (1.15, 0.95, 0.8)) \
+    .cyl(0.085, 0.075, 0.2, (0, 0, 0.02), WHITE, seg=10).done()
 
 # ---- outfits (white: the region's colour) ---------------------------------------------------------------------------
-Piece('outfit-tunic').box((0.4, 0.24, 0.55), (0, 0, 0.0), CLOTH, taper=(0.92, 0.95)).box((0.42, 0.25, 0.06), (0, 0, -0.08), LEATHER).done()
-Piece('outfit-coat').box((0.42, 0.26, 0.62), (0, 0, 0.02), CLOTH, taper=(0.9, 0.95)).box((0.46, 0.28, 0.42), (0, 0.01, -0.42), CLOTH, taper=(0.9, 0.9)) \
+Piece('outfit.sleeve').cyl(0.085, 0.1, 0.22, (0, 0, -0.22), CLOTH, seg=10).done()
+Piece('outfit-tunic').box((0.46, 0.28, 0.55), (0, 0, 0.0), CLOTH, taper=(0.92, 0.95)).box((0.42, 0.25, 0.06), (0, 0, -0.08), LEATHER).done()
+Piece('outfit-coat').box((0.48, 0.3, 0.62), (0, 0, 0.02), CLOTH, taper=(0.9, 0.95)).box((0.52, 0.32, 0.42), (0, 0.01, -0.42), CLOTH, taper=(0.9, 0.9)) \
     .box((0.06, 0.02, 0.5), (0, -0.14, 0.0), BRASS).done()
-Piece('outfit-vest').box((0.4, 0.24, 0.3), (0, 0, -0.1), CLOTH, taper=(1.1, 1.05)).box((0.02, 0.02, 0.28), (0.06, -0.13, -0.1), LEATHER).done()
+Piece('outfit-vest').box((0.46, 0.28, 0.3), (0, 0, -0.1), CLOTH, taper=(1.1, 1.05)).box((0.02, 0.02, 0.28), (0.06, -0.13, -0.1), LEATHER).done()
 Piece('outfit-sash').box((0.36, 0.23, 0.08), (0, 0, 0.04), CLOTH).box((0.07, 0.03, 0.3), (0.12, -0.12, -0.12), CLOTH, rot=(0.15, 0, 0.2)).done()
 
 # ---- armour (its own colours) -----------------------------------------------------------------------------------------
@@ -127,7 +140,7 @@ Piece('prop-rock').ball(1.0, (0, 0, 0.3), STONE, (1.4, 1.1, 0.75), seg=7, rings=
 camp = Piece('poi-camp')
 for k in range(3):   # tents round a fire
     a = k / 3 * math.tau + 0.4
-    camp.box((2.2, 2.6, 1.8), (math.sin(a) * 4.5, math.cos(a) * 4.5, 0.9), CLOTH, rot=(0, 0, -a), taper=(0.05, 1))
+    camp.box((1.7, 2.1, 1.35), (math.sin(a) * 4.2, math.cos(a) * 4.2, 0.67), (0.66, 0.56, 0.4), rot=(0, 0, -a), taper=(0.05, 1))
 camp.cyl(0.6, 0.6, 0.2, (0, 0, 0), STONE, seg=8).cyl(0.35, 0.0, 0.7, (0, 0, 0.15), EMBER, seg=6).box((1.5, 0.12, 0.12), (0, 0, 0.25), DARK_WOOD, rot=(0, 0, 0.8))
 camp.cyl(0.07, 0.07, 3.2, (2.5, -2.5, 0), WOOD).box((0.9, 0.03, 0.6), (2.95, -2.5, 2.8), (0.7, 0.15, 0.12)).done()   # a banner
 chest = Piece('poi-chest').box((0.9, 0.6, 0.5), (0, 0, 0.25), WOOD).box((0.92, 0.62, 0.22), (0, 0, 0.6), DARK_WOOD, taper=(1, 0.75)) \

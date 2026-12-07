@@ -51,6 +51,12 @@ export class Bot {
     }
     for (const e of this.handled) if (e instanceof Foe ? e.st !== FS.WINDUP && e.st !== FS.ACTIVE : !(e as { live: boolean }).live) this.handled.delete(e);
     if (p.st !== PS.FREE && p.st !== PS.STRIKE) return I;
+    // a combo long enough for an Execution: spend it on the toughest foe in reach
+    if (!w.might.full && w.executeReady()) {
+      let big: Foe | null = null;
+      for (const e of w.active) if (e.alive() && e.alert && e.st !== FS.FLEE && Math.hypot(e.x - p.x, e.z - p.z) < T.execute.range && (!big || e.hp > big.hp)) big = e;
+      if (big) { this.aim(I, p, big); I.press = BTN.execute; return I; }
+    }
     if (w.might.full) {
       const cap = w.active.find(e => e.captain && e.alive() && e.alert && Math.hypot(e.x - p.x, e.z - p.z) < T.execute.range);
       if (cap) { this.aim(I, p, cap); I.press = BTN.execute; return I; }
@@ -65,8 +71,11 @@ export class Bot {
       // a guard that turns blows: stun it open, or vault it
       const facing = Math.abs(Math.atan2(Math.sin(Math.atan2(p.x - near.x, p.z - near.z) - near.yaw), Math.cos(Math.atan2(p.x - near.x, p.z - near.z) - near.yaw))) < 1.1;
       if (near.b.guardFront && facing && near.st !== FS.STUN && near.st !== FS.DOWN && nd < T.stun.range) {
-        I.press = p.stunCd <= 0 && near.stunBrace <= 0 ? BTN.stun : BTN.dodge; return I;
+        // half the time over him (his back is open after), else a stun and a flurry
+        I.press = p.stunCd <= 0 && near.stunBrace <= 0 && this.rng.next() < 0.5 ? BTN.stun : BTN.dodge; return I;
       }
+      // now and then a stun on a lone foe in front, for a flurry
+      if (p.stunCd <= 0 && near.stunBrace <= 0 && nd < T.stun.range && near.st === FS.CIRCLE && !near.captain && this.rng.next() < 0.1) { I.press = BTN.stun; return I; }
       if (near.rules?.stunKnocksDown && p.stunCd <= 0 && near.stunBrace <= 0 && nd < T.stun.range && near.st !== FS.DOWN) { I.press = BTN.stun; return I; }
       if (nd < T.strike.range) { I.press = BTN.attack; this.wait = this.rng.int(1, 4); }
       return I;

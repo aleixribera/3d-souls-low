@@ -67,13 +67,18 @@ const SEA_KM = 16;
 
   // ---- fights ---------------------------------------------------------------------------------------------------------
   const fight = (setup, done, limit, skill = 0.85) => {
-    const rows = [];
+    const rows = [], moves = {};
     for (let k = 0; k < TRIALS; k++) {
       const w = new World(d, { seed: 77 + k * 131 }), bot = new Bot(5 + k * 17, skill);
       const foesOf = setup(w, k);
       let steps = 0, won = false;
       for (; steps < limit * 60; steps++) {
         w.tick(bot.think(w));
+        // what the fight used: every move of Shadow of War's set should show up in a skilled fight
+        for (const ev of w.events) {
+          const k = ev.type === 'hit' ? ev.kind : ev.type === 'stun' ? (ev.outcome === 'reel' || ev.outcome === 'down' ? 'stun' : '') : ['perfect', 'deflect', 'fear', 'vault', 'enraged'].includes(ev.type) ? ev.type : '';
+          if (k) moves[k] = (moves[k] || 0) + 1;
+        }
         w.events.length = 0;
         if (w.p.st === PS.DEAD) break;
         if (done(w, foesOf)) { won = true; break; }
@@ -82,15 +87,16 @@ const SEA_KM = 16;
     }
     const wins = rows.filter(r => r.won);
     return { trials: rows.length, wins: wins.length, winRate: +(wins.length / rows.length).toFixed(2),
-      time: wins.length ? +(wins.reduce((s, r) => s + r.time, 0) / wins.length).toFixed(1) : null, hpLeft: wins.length ? Math.round(wins.reduce((s, r) => s + r.hp, 0) / wins.length) : 0 };
+      time: wins.length ? +(wins.reduce((s, r) => s + r.time, 0) / wins.length).toFixed(1) : null, hpLeft: wins.length ? Math.round(wins.reduce((s, r) => s + r.hp, 0) / wins.length) : 0,
+      moves: Object.fromEntries(Object.keys(moves).sort().map(k => [k, +(moves[k] / rows.length).toFixed(1)])) };
   };
-  const crowdSetup = w => {
+  const crowdOf = n => w => {
     // an open spot well away from the island's camps, so the fight is the 16 alone
     const I = w.island('palmrest'), spot = I.pois.filter(p => p.kind !== 'camp' && p.kind !== 'dock')
       .find(p => I.pois.every(c => c.kind !== 'camp' || Math.hypot(c.x - p.x, c.z - p.z) > w.d.tuning.world.activateAt * 0.4));
     w.teleport('palmrest', spot.x, spot.z);
-    return w.spawnCrowd(16, 'palmrest', 3);
-  }, crowdDone = (w, list) => list.every(e => !e.live || e.st === FS.DEAD || e.st === FS.FLEE || !e.alert);
+    return w.spawnCrowd(n, 'palmrest', 3);
+  }, crowdDone = (w, list) => list.every(e => !e.live || e.st === FS.DEAD || (e.st === FS.FLEE && !(e.scared > 0)) || !e.alert);
   const captainSetup = w => {
     const I = w.island('grimhold'), fort = I.pois.find(p => p.kind === 'fort');
     w.teleport('grimhold', fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);   // in the yard, by the gate
@@ -100,9 +106,10 @@ const SEA_KM = 16;
     return cap;
   }, captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
   // the skilled bot (85% of counters and dodges right) and a new player's (50%)
-  out.fights.crowd = fight(crowdSetup, crowdDone, 300);
+  out.fights.crowd = fight(crowdOf(16), crowdDone, 300);
+  out.fights.horde = fight(crowdOf(40), crowdDone, 400);
   out.fights.captain = fight(captainSetup, captainDone, 300);
-  out.fights.crowdNovice = fight(crowdSetup, crowdDone, 300, 0.5);
+  out.fights.crowdNovice = fight(crowdOf(16), crowdDone, 300, 0.5);
   out.fights.captainNovice = fight(captainSetup, captainDone, 300, 0.5);
 
   // ---- sim cost ------------------------------------------------------------------------------------------------------
@@ -132,6 +139,10 @@ const SEA_KM = 16;
   out.checks.density = Object.values(out.density).every(g => g.maxGap <= 60);
   out.checks.densityNotes = Object.entries(out.density).filter(([, g]) => g.maxGap < 30).map(([id, g]) => `${id}: denser than the target (${g.maxGap} s)`);
   out.checks.fights = out.fights.crowd.wins > 0 && out.fights.captain.wins > 0;
+  // combat parity (goal 2): a skilled crowd fight uses every move at least once on average
+  const PARITY = ['strike', 'counter', 'perfect', 'vault', 'stun', 'flurry', 'execute', 'ground', 'blast', 'fear'];
+  out.checks.parityMissing = PARITY.filter(k => !((out.fights.crowd.moves[k] || 0) + (out.fights.horde.moves[k] || 0) >= 1));
+  out.checks.parity = !out.checks.parityMissing.length;
   out.seconds = Math.round((Date.now() - t0) / 1000);
 
   const file = path.resolve(root, opt('out', '.scratch/ow-bench.json'));
@@ -144,8 +155,8 @@ const SEA_KM = 16;
   for (const [id, g] of Object.entries(out.generation)) if (g.ms !== undefined && id !== 'bigSea') console.log(`  generate ${id.padEnd(10)} ${String(g.ms).padStart(6)} ms${vs(g.ms, base?.generation?.[id]?.ms)}  r ${g.radius} m, ${g.foes} foes, ${g.pois} places, ${(g.modifiers || []).join(', ') || 'no modifiers'}`);
   console.log(`  sea: ${out.generation.sea.islandsPerKm2} islands/km2, ${out.generation.sea.foesPerKm2} foes/km2; big sea: ${out.generation.bigSea.islands} islands in ${out.generation.bigSea.ms} ms${vs(0, base?.generation?.bigSea?.ms)}, ${out.generation.bigSea.records} records`);
   for (const [id, g] of Object.entries(out.density)) console.log(`  density  ${id.padEnd(10)} most ${g.maxGap} s${vs(0, base?.density?.[id]?.maxGap)}, mean ${g.meanGap} s over ${g.legs} legs`);
-  for (const [id, f] of Object.entries(out.fights)) console.log(`  fight    ${id.padEnd(10)} wins ${f.wins}/${f.trials}${vs(0, base?.fights?.[id] && base.fights[id].wins + '/' + base.fights[id].trials)}, time ${f.time} s${vs(0, base?.fights?.[id]?.time)}, hp left ${f.hpLeft}`);
+  for (const [id, f] of Object.entries(out.fights)) console.log(`  fight    ${id.padEnd(10)} wins ${f.wins}/${f.trials}${vs(0, base?.fights?.[id] && base.fights[id].wins + '/' + base.fights[id].trials)}, time ${f.time} s${vs(0, base?.fights?.[id]?.time)}, hp left ${f.hpLeft}; ${Object.entries(f.moves).map(([k, v]) => k + ' ' + v).join(', ')}`);
   console.log(`  sim      ${out.sim.foes} foes: mean ${out.sim.meanMs} ms${vs(0, base?.sim?.meanMs)}, p95 ${out.sim.p95Ms} ms, max ${out.sim.maxMs} ms (budget ${STEP_BUDGET} ms)`);
-  console.log(`  checks   sim300 ${out.checks.sim300 ? 'ok' : 'FAIL'}, density ${out.checks.density ? 'ok' : 'FAIL'}, fights ${out.checks.fights ? 'ok' : 'FAIL'}${out.checks.densityNotes.length ? '; ' + out.checks.densityNotes.join('; ') : ''}`);
-  process.exit(out.checks.sim300 && out.checks.density && out.checks.fights ? 0 : 1);
+  console.log(`  checks   sim300 ${out.checks.sim300 ? 'ok' : 'FAIL'}, density ${out.checks.density ? 'ok' : 'FAIL'}, fights ${out.checks.fights ? 'ok' : 'FAIL'}, parity ${out.checks.parity ? 'ok' : 'missing ' + out.checks.parityMissing.join(' ')}${out.checks.densityNotes.length ? '; ' + out.checks.densityNotes.join('; ') : ''}`);
+  process.exit(out.checks.sim300 && out.checks.density && out.checks.fights && out.checks.parity ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
