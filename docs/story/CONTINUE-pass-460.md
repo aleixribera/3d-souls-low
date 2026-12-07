@@ -79,6 +79,23 @@ How to use this file (for any agent or person):
 - Verified: `node tests/aurel-blockout.cjs` ok; `node tests/confettikey-blockout.cjs` ok; `npm run test:node` 126/126
   (node group over its 60 s budget: 2m08s, see .scratch/test-logs/summary.txt).
 
+## Pass 492 later (2026-12-07, Haiku worker): verified state
+- js/sea-dress.js shapedLand: weed strip offset 0.04 -> 0.06, coping top at y1 - 0.10. Confetti Key sweep: the
+  #ffffff/#ffffff pair at 290,-4.2,104 (1596 m2) is gone; a new #ffffff/#ffffff pair appears at -23.03,0.92,-10.83
+  (40.6 m2, 54 tris): the coping top (y1 + 0.02 = 0.92) on a second wall top at the same height. Open: which two wall
+  tops overlap there (likely two land outlines at top 0.9). Pairs total 21 (was 22).
+- js/town.js shopFront plinth: offset gr+0.07 -> gr+0.075, so its back (gr+0.005) no longer shares the posts' back
+  (gr). Aurel sweep: the 8a8072/6a4a2a and 8a8072/5a3a24 pairs at y 0.4 (-3.68,0.4,47.5 and -25.28,0.4,61.02) are gone;
+  two 8a8072 pairs at y 3.4 (67.53,3.4,160.54 and 59.53,3.4,192.99) are listed. Aurel total still 16.
+- Aurel pairs now: 6a4a2a/e0c890 37.8,6,155.5; 5a3a24/e4d0b0 66.4,11,183.3; 5a3a24/d8c8a8 -19.2,6,126.6; 6a4a2a/d8c8a8
+  -9.9,6,153.5; 6a4a2a/e0c89c 98.2,14,248.1; 6a4a2a/c8b490 28.8,6,183.8; the rest are timber vs plaster at y 14 and
+  18, roof 5a5650 at y 8.22 (-28.3,41.6; -30.8,56.7), and 5a3a24/f0e4d0 at 62.9,13.8,250.2. These are vertical planes
+  (x or z constant) at house sides: upper framing against plaster, not the shop fronts.
+- Aurel camera walk step 2392: still a jump (jerk 0.061, turn 0.07). Extending the mint-bazaar street `in: 6` changed
+  nothing (reverted). The cause is not the street mouth; check the walls and house eaves around 48.5,3,194.
+- Blockout tests: both ok (aurel 44 foes / 149 houses; confettikey 62 foes / 132 houses).
+- Not done: Confetti Key frames (docs/islands/confettikey/places), test:node, fresh-play, rebake beyond the no-op check.
+
 ## How to run and measure
 - Bake: `node tools/bake-houses.cjs confettikey` / `aurel` (after any layout or place change); `--check` in tests.
 - Frames: `node tools/browser-lock.cjs run <n> -- node tools/frames.cjs docs/islands/confettikey/places/shots.json --out <dir>`.

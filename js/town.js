@@ -653,7 +653,7 @@ function flatRoof(G, H, M, r, eaves, rnd) {
 function shopFront(G, S, sf, top, shop, M, windowMat, rnd, g0 = 0.03) {
   const gr = g0 + Math.floor(rnd() * 5) * 0.012, h = top - sf, n = Math.max(1, Math.floor(S.len / 3.1)), bay = S.len / n, door = Math.floor(rnd() * n);
   sideBox(G, S, S.len, h, 0.05, shop.ground, (S.a0 + S.a1) / 2, sf + h / 2, gr + 0.02);
-  sideBox(G, S, S.len + 0.08, 0.4, 0.14, M.stone, (S.a0 + S.a1) / 2, sf + 0.2, gr + 0.07);
+  sideBox(G, S, S.len + 0.08, 0.4, 0.14, M.stone, (S.a0 + S.a1) / 2, sf + 0.2, gr + 0.075);   // (its back at gr + 0.005: the posts' backs stand at gr)
   for (const a of [S.a0 + 0.1, S.a1 - 0.1]) sideBox(G, S, 0.2, h, 0.16, M.timber, a, sf + h / 2, gr + 0.08);
   for (let i = 0; i < n; i++) {
     const a = S.a0 + (i + 0.5) * bay;

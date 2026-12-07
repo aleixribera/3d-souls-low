@@ -228,8 +228,10 @@ void main() {
       for (let i = 0; i < n; i++) {
         const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], len = Math.hypot(bx - ax, bz - az), ry = -Math.atan2(bz - az, bx - ax);
         const [ox, oz] = area > 0 ? [(bz - az) / len, -(bx - ax) / len] : [-(bz - az) / len, (bx - ax) / len];
-        parts.push({ geo: box((ax + bx) / 2 + ox * 0.04, seaY + 0.25, (az + bz) / 2 + oz * 0.04, len, 0.7, 0.08, ry), tint: H.colors.weed });
-        parts.push({ geo: box((ax + bx) / 2 + ox * 0.08, y1 - 0.12, (az + bz) / 2 + oz * 0.08, len + 0.3, 0.24, 0.5, ry), tint: H.colors.coping });
+        // (the weed strip sits 2 cm off the wall's face, its inner face on the face made coplanar before; the coping's top
+        // stands a hair over the cap's, not on it)
+        parts.push({ geo: box((ax + bx) / 2 + ox * 0.06, seaY + 0.25, (az + bz) / 2 + oz * 0.06, len, 0.7, 0.08, ry), tint: H.colors.weed });
+        parts.push({ geo: box((ax + bx) / 2 + ox * 0.08, y1 - 0.10, (az + bz) / 2 + oz * 0.08, len + 0.3, 0.24, 0.5, ry), tint: H.colors.coping });
       }
     }
   }
