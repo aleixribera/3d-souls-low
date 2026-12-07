@@ -1,5 +1,5 @@
 # CONTINUE: rebuild 3d-souls-low on Vite + TypeScript + Three r187 (3 modes: Story, Boss Rush, Open World)
-Updated 2026-12-07 19:50 by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-07 21:10 by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -98,6 +98,15 @@ Plan, in order (each step leaves main green):
   player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker, target picks (findEnemies, zipTarget, autoAim), rally + regeneration, body separation, attack phases + poise (PHASE/POISE now live in src/sim), the crowd as a typed instance (src/sim/crowd.ts), the bind table (src/systems/input/binds.ts), the Might Blast's and the Execution's reach, the stun
   (stun.ts), the Finishing Blow's rules (finisher.ts), the attack signs and parry rules (signs.ts).
   Left in combat: the abilities' flurry and other powers (src/game/abilities.js) stay legacy until enemies are typed.
+  Enemies, slice by slice into src/sim/enemy/ (tests/sim-enemy.cjs): done: attack chances, reach, the pick, area shapes
+  (attacks.ts), Boss Rush pace/par/bar shares (src/sim/rush.ts), holding distance, holding ground, the fan-out steer
+  (spacing.ts), the attack choice and reactions (attacks.ts). Next: holdVelocity, punish/break-off, the guard
+  (armoured, guarding, shieldTurns), phases, then the Enemy class itself as a typed instance.
+  Guard for every slice: `node tools/sim-replay-hash.cjs` here and on the commit before (git worktree add <dir> <commit>,
+  link node_modules into it with mklink /J) must print the same hash.
+- Pushing: main's CI is red two runs back (pre-push refuses non-fix pushes). The fix commits are pushed (d65c196c,
+  8ac1dccd) but GitHub Actions had an outage on 2026-12-07 evening and no run started. When a CI run on 8ac1dccd (or
+  later) is green, push the local commits: `git push origin HEAD:main`.
   Then enemies/bosses as typed instances. Replace `late.X` uses with imports
   as parts are rebuilt. tools/body-check.cjs and tools/signal-map.cjs now read the bundled engine; the old tests that still
   run single files as plain scripts (tests/classic.cjs users: input.js, gamepad.js, config.js, combat.js...) need moving
