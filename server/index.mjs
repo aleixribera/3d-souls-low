@@ -111,7 +111,7 @@ function createServer(options = {}) {
     if (pathname === '/favicon.ico') { res.writeHead(204).end(); return; }
     if (dev) { devServe(req, res, pathname, false).catch(e => { console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }); return; }
     // Serve only the built page and its assets, never source control, server code, homelab files or the replays.
-    if (!['/combat-arena-3d.html', '/alone.html', '/index.html'].includes(pathname) && !pathname.startsWith('/assets/')) { res.writeHead(404).end(); return; }
+    if (!['/combat-arena-3d.html', '/alone.html', '/open-world.html', '/index.html'].includes(pathname) && !pathname.startsWith('/assets/')) { res.writeHead(404).end(); return; }
     serveFile(req, res, pathname, query);
   });
   // One static file from the game's folder (this port's allow-list above; the replay door's in server/replays.cjs).

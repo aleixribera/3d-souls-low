@@ -10,7 +10,8 @@
 //   density     per island, the most and mean seconds of walking at a run between places worth stopping for, along
 //               the generated paths. Check: the most is at most 60 s (the target is 30 to 60; under 30 is noted).
 //   fights      the test bot (src/ow/sim/bot.ts) in a crowd fight (16 foes of Palmrest's kinds) and the captain fight
-//               (Grimhold's fort: the captain and his garrison), TRIALS seeds each: wins and fight time.
+//               (Grimhold's fort: the captain and his garrison), TRIALS seeds each: wins and fight time; a skilled
+//               bot and a new player's (its counters and dodges right 85% and 50% of the time).
 //   sim         ms per sim step with 300 active foes all fighting the bot (the worst case: a brawl of all of them),
 //               mean, p95 and max over 900 steps. Check: the mean and p95 within the step budget.
 const fs = require('node:fs'), path = require('node:path');
@@ -65,10 +66,10 @@ const SEA_KM = 16;
   }
 
   // ---- fights ---------------------------------------------------------------------------------------------------------
-  const fight = (setup, done, limit) => {
+  const fight = (setup, done, limit, skill = 0.85) => {
     const rows = [];
     for (let k = 0; k < TRIALS; k++) {
-      const w = new World(d, { seed: 77 + k * 131 }), bot = new Bot(5 + k * 17);
+      const w = new World(d, { seed: 77 + k * 131 }), bot = new Bot(5 + k * 17, skill);
       const foesOf = setup(w, k);
       let steps = 0, won = false;
       for (; steps < limit * 60; steps++) {
@@ -83,21 +84,26 @@ const SEA_KM = 16;
     return { trials: rows.length, wins: wins.length, winRate: +(wins.length / rows.length).toFixed(2),
       time: wins.length ? +(wins.reduce((s, r) => s + r.time, 0) / wins.length).toFixed(1) : null, hpLeft: wins.length ? Math.round(wins.reduce((s, r) => s + r.hp, 0) / wins.length) : 0 };
   };
-  out.fights.crowd = fight(w => {
+  const crowdSetup = w => {
     // an open spot well away from the island's camps, so the fight is the 16 alone
     const I = w.island('palmrest'), spot = I.pois.filter(p => p.kind !== 'camp' && p.kind !== 'dock')
       .find(p => I.pois.every(c => c.kind !== 'camp' || Math.hypot(c.x - p.x, c.z - p.z) > w.d.tuning.world.activateAt * 0.4));
     w.teleport('palmrest', spot.x, spot.z);
     return w.spawnCrowd(16, 'palmrest', 3);
-  }, (w, list) => list.every(e => !e.live || e.st === FS.DEAD || e.st === FS.FLEE || !e.alert), 300);
-  out.fights.captain = fight(w => {
+  }, crowdDone = (w, list) => list.every(e => !e.live || e.st === FS.DEAD || e.st === FS.FLEE || !e.alert);
+  const captainSetup = w => {
     const I = w.island('grimhold'), fort = I.pois.find(p => p.kind === 'fort');
-    w.teleport('grimhold', fort.x + 14, fort.z);
+    w.teleport('grimhold', fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);   // in the yard, by the gate
     for (let i = 0; i < 20; i++) w.tick({ mx: 0, mz: 0, press: 0, hold: 0 });
     const cap = w.active.filter(e => e.captain);
     if (!cap.length) throw new Error('the captain did not wake at the fort');
     return cap;
-  }, (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD), 300);
+  }, captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
+  // the skilled bot (85% of counters and dodges right) and a new player's (50%)
+  out.fights.crowd = fight(crowdSetup, crowdDone, 300);
+  out.fights.captain = fight(captainSetup, captainDone, 300);
+  out.fights.crowdNovice = fight(crowdSetup, crowdDone, 300, 0.5);
+  out.fights.captainNovice = fight(captainSetup, captainDone, 300, 0.5);
 
   // ---- sim cost ------------------------------------------------------------------------------------------------------
   {

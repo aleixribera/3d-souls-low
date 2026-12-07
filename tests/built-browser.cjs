@@ -3,7 +3,9 @@
 // game's modules one by one, the build bundles them into shared chunks, and only this sees the difference (the build of
 // 1855081e lost the Story's levels: a shared chunk ran before the levels pushed themselves, vite.config.mts).
 //   - the page boots to the title in the players' order (`?lazy`) with no error on its console;
-//   - Boss Rush alone's frame (alone.html) builds its simulation.
+//   - Boss Rush alone's frame (alone.html) builds its simulation;
+//   - the title's Open World opens its page (open-world.html, src/ow), which boots clean; the player lands on each
+//     island and fights there (the test bot playing).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,7 +13,8 @@ const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
 if (!fs.existsSync(path.join(__dirname, '..', 'dist', 'combat-arena-3d.html'))) { console.error('built-browser: run `npm run build` first'); process.exit(1); }
-const KNOWN = [/^Model "lancerOfAsh" has \d+ triangles/];   // warnings the game prints on purpose
+const KNOWN = [/^Model "lancerOfAsh" has \d+ triangles/,   // warnings the game prints on purpose
+  /GL Driver Message \(OpenGL, Performance, .*\): GPU stall due to ReadPixels/];   // software GL's own note on the browser's frame capture, not the game's
 
 (async () => {
   const app = createServer({ replayDir: null });
@@ -37,7 +40,19 @@ const KNOWN = [/^Model "lancerOfAsh" has \d+ triangles/];   // warnings the game
     assert.equal(await frame.evaluate(() => { window.host.start('arena', 'hollow'); return window.host.inspect().Game.enemies.length > 0; }), true,
       'Boss Rush alone\'s frame starts a fight');
     assert.deepEqual(frameErrors, [], 'no errors in the alone frame');
-    console.log('built-browser: the built page boots clean in the players\' order; the alone frame builds its simulation');
+
+    // The Open World, from the title
+    await page.evaluate(() => { Game.showMenu('main'); Game.menuItems.find(i => i.name === 'Open World').go(); });
+    await page.waitForFunction(() => window.__ow && window.__ow.ready, null, { timeout: 60000 });
+    assert.ok(await page.evaluate(() => window.__ow.loadMs) < 3000, 'the open world loads in under 3 s');
+    for (const [id, poi] of [['palmrest', 'camp'], ['thornkey', 'camp'], ['grimhold', 'fort']]) {
+      const before = await page.evaluate(() => window.__ow.tally.hit || 0);
+      await page.evaluate(([id, poi]) => { window.__ow.teleport(id, poi); window.__ow.bot(true); }, [id, poi]);
+      await page.waitForFunction(([id, n]) => window.__ow.island === id && (window.__ow.tally.hit || 0) > n + 3, [id, before], { timeout: 30000 });
+      await page.evaluate(() => window.__ow.bot(false));
+    }
+    assert.deepEqual(errors, [], 'a clean console in the open world');
+    console.log('built-browser: the built page boots clean in the players\' order; the alone frame builds its simulation; the open world opens from the title and fights on all three islands');
   } finally {
     await browser.close(); app.server.close();
   }

@@ -30,7 +30,12 @@ export interface Island {
   props: Prop[];
   dock: { x: number; z: number; yaw: number };
   captain?: string;
+  /** A fort's walled yard: centre, wall radius, the gate's bearing (atan2(dx, dz) from the centre) and the yard's level. */
+  fort?: { x: number; z: number; r: number; gate: number; h: number };
 }
+
+/** The fort's walls: radius (m) and the gate's half-width as an angle (tools/blender/ow_parts.py's poi-fort). */
+export const FORT_R = 15, FORT_GATE = 0.27;
 
 const TAU = Math.PI * 2;
 const PLACEHOLDER_R = 14;
@@ -64,11 +69,51 @@ export function heightAt(I: Island, x: number, z: number): number {
   if (I.placeholder) return r <= I.radius ? 0.4 : -3;
   const c = coastAt(I, Math.atan2(dx, dz)), s = r / c;
   if (s >= 1) return -0.4 - (s - 1) * 30;
+  const F = I.fort;
+  if (F) {
+    const fd = Math.hypot(x - F.x, z - F.z);
+    if (fd < F.r + 10) { const w = Math.min(1, (F.r + 10 - fd) / 6), k = w * w * (3 - 2 * w); return land(I, x, z, s, c) * (1 - k) + F.h * k; }
+  }
+  return land(I, x, z, s, c);
+}
+
+function land(I: Island, x: number, z: number, s: number, c: number): number {
   // a beach about 14 m wide whatever the island's size, then the land rises toward the middle with rolling bumps
   const beach = 1 - 14 / c;
   if (s > beach) return 0.6 - (s - beach) / (1 - beach);
   const inland = Math.min(1, (beach - s) / 0.75), rise = inland * inland * (3 - 2 * inland), b = bump(I, x, z);
   return 0.6 + rise * (I.height * (0.8 + 0.2 * b) + b * 1.5);
+}
+
+/** A body of radius `rad` at (x, z) pushed out of the island's walls (the fort's ring, all but its gate): writes the
+ *  pushed position into `out`. Returns whether it was pushed. */
+export function wallPush(I: Island, x: number, z: number, rad: number, out: { x: number; z: number }): boolean {
+  out.x = x; out.z = z;
+  const F = I.fort;
+  if (!F) return false;
+  const dx = x - F.x, dz = z - F.z, d = Math.hypot(dx, dz), half = 0.8 + rad;
+  if (Math.abs(d - F.r) >= half || d < 1e-6) return false;
+  const a = Math.atan2(dx, dz), off = Math.atan2(Math.sin(a - F.gate), Math.cos(a - F.gate));
+  if (Math.abs(off) < FORT_GATE) return false;
+  const to = d < F.r ? F.r - half : F.r + half;
+  out.x = F.x + dx / d * to; out.z = F.z + dz / d * to;
+  return true;
+}
+
+/** The way from (ax, az) toward (bx, bz) round the island's walls: the point to head for now, written into `out` (the
+ *  gate when the two are on either side of the fort's wall, else the goal itself). */
+export function route(I: Island, ax: number, az: number, bx: number, bz: number, out: { x: number; z: number }): void {
+  out.x = bx; out.z = bz;
+  const F = I.fort;
+  if (!F) return;
+  const da = Math.hypot(ax - F.x, az - F.z), db = Math.hypot(bx - F.x, bz - F.z);
+  if ((da < F.r) === (db < F.r)) return;
+  const gx = F.x + Math.sin(F.gate) * F.r, gz = F.z + Math.cos(F.gate) * F.r;
+  if (Math.hypot(ax - gx, az - gz) < 2.5) return;   // in the gateway: straight on
+  // the gate's near side first, then through
+  const side = da < F.r ? -3 : 3;
+  out.x = F.x + Math.sin(F.gate) * (F.r + side); out.z = F.z + Math.cos(F.gate) * (F.r + side);
+  if (Math.hypot(ax - out.x, az - out.z) < 1.5) { out.x = gx; out.z = gz; }
 }
 
 /** Whether (x, z) is land a body can stand on (inside the coast). */
@@ -122,7 +167,12 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
     }
     return null;
   };
-  if (R.fort) add('fort', def.x + place.range(-20, 20), def.z + place.range(-20, 20), true);
+  if (R.fort) {
+    const f = add('fort', def.x + place.range(-20, 20), def.z + place.range(-20, 20), true);
+    // a level yard, its gate toward the dock (the way the player comes)
+    const dock = I.pois[0];
+    I.fort = { x: f.x, z: f.z, r: FORT_R, gate: Math.atan2(dock.x - f.x, dock.z - f.z), h: heightAt(I, f.x, f.z) };
+  }
   const camps = Math.max(1, Math.round(R.campsPerKm2 * area * mul('camps')));
   const chests = Math.round(R.chestsPerKm2 * area * mul('chests'));
   const marks = Math.round(R.landmarksPerKm2 * area * mul('landmarks'));
@@ -162,7 +212,7 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
   }
   const fort = P.find(p => p.kind === 'fort');
   if (fort) {
-    crew(999, fort.x, fort.z, R.campSize[1] + 4 + campSize, 12);
+    crew(999, fort.x, fort.z, R.campSize[1] + 1 + campSize, 11);
     if (def.captain) {
       const C = d.captains.get(def.captain)!;
       I.foes.push({ id: `${def.id}:captain:${C.id}`, island: def.id, archetype: C.archetype, region: C.region, seed: C.seed, x: fort.x, z: fort.z + 3, camp: 999, captain: C.id });
@@ -175,10 +225,14 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
     const a = pr.next() * TAU, s = Math.sqrt(pr.range(0.01, 0.86 * 0.86)), c = coastAt(I, a);
     const x = def.x + Math.sin(a) * s * c, z = def.z + Math.cos(a) * s * c;
     const yaw = pr.next() * TAU, sc = pr.range(0.8, 1.3);
-    if (P.some(p => Math.hypot(p.x - x, p.z - z) < 9)) continue;
+    if (P.some(p => Math.hypot(p.x - x, p.z - z) < (p.kind === 'fort' ? FORT_R + 9 : 9))) continue;
     I.props.push({ kind: i < trees ? R.look.tree : 'prop-rock', x, z, yaw, s: sc });
   }
-  for (const p of P) if (p.kind !== 'dock') I.props.push({ kind: 'poi-' + p.kind, x: p.x, z: p.z, yaw: pr.next() * TAU, s: 1 });
+  for (const p of P) if (p.kind !== 'dock') {
+    const yaw = pr.next() * TAU;
+    // the fort's model has its gate on its local -z: turned so the gate faces the dock
+    I.props.push({ kind: 'poi-' + p.kind, x: p.x, z: p.z, yaw: p.kind === 'fort' && I.fort ? I.fort.gate + Math.PI : yaw, s: 1 });
+  }
   return I;
 }
 

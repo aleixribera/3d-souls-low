@@ -4,12 +4,14 @@
 import { loadData } from './data.ts';
 import { World, DT, type Input, type Save } from './world.ts';
 import { FILES } from '../data/files.ts';
+import { Bot } from './bot.ts';
 
 type In = { type: 'init'; seed: number; save: Save | null; start?: string }
   | { type: 'frame'; dt: number; input: Input; buf: ArrayBuffer | null }
-  | { type: 'teleport'; island: string; poi?: string };
+  | { type: 'teleport'; island: string; poi?: string }
+  | { type: 'bot'; on: boolean } | { type: 'crowd'; n: number };
 
-let world: World | null = null, acc = 0;
+let world: World | null = null, acc = 0, bot: Bot | null = null;
 const spare: ArrayBuffer[] = [];
 const input: Input = { mx: 0, mz: 0, press: 0, hold: 0 };
 
@@ -29,6 +31,9 @@ self.onmessage = (ev: MessageEvent<In>) => {
     world.teleport(m.island, q.x + (m.poi ? 12 : 0), q.z);
     return;
   }
+  // the bench's hooks: the test bot plays instead of the keys; a crowd woken round the player
+  if (m.type === 'bot') { bot = m.on ? new Bot(7) : null; return; }
+  if (m.type === 'crowd') { const I = world.p.island!; world.spawnCrowd(m.n, I.placeholder ? world.islands.find(i => !i.placeholder)!.id : I.id, 21); return; }
   if (m.buf) spare.push(m.buf);
   input.mx = m.input.mx; input.mz = m.input.mz; input.hold = m.input.hold;
   let press = m.input.press | carry; carry = 0;
@@ -36,7 +41,7 @@ self.onmessage = (ev: MessageEvent<In>) => {
   let steps = 0;
   while (acc >= DT - 1e-6) {
     acc -= DT; input.press = press; press = 0;   // a press counts once, on the first step
-    world.tick(input); steps++;
+    world.tick(bot ? bot.think(world) : input); steps++;
   }
   carry = press;   // no step this frame: the press waits for the next
   post(steps);

@@ -5,6 +5,7 @@
 // Simulation code: no DOM, no Three.
 import { Rng } from './rng.ts';
 import { World, Foe, BTN, FS, PS, SIGN, type Input } from './world.ts';
+import { route } from './island.ts';
 
 export class Bot {
   private readonly rng: Rng;
@@ -12,6 +13,7 @@ export class Bot {
   private wait = 0;
   private handled = new Set<object>();
   readonly input: Input = { mx: 0, mz: 0, press: 0, hold: 0 };
+  private readonly way = { x: 0, z: 0 };
   /** `skill`: 0..1, the share of counters and dodges it gets right. */
   constructor(seed: number, skill = 0.85) { this.rng = new Rng(seed); this.skill = skill; }
 
@@ -57,6 +59,9 @@ export class Bot {
     }
     if (near) {
       this.aim(I, p, near);
+      // a wall between: round by the gate first
+      route(p.island!, p.x, p.z, near.x, near.z, this.way);
+      if (this.way.x !== near.x || this.way.z !== near.z) { const dx = this.way.x - p.x, dz = this.way.z - p.z, d = Math.hypot(dx, dz) || 1; I.mx = dx / d; I.mz = dz / d; return I; }
       // a guard that turns blows: stun it open, or vault it
       const facing = Math.abs(Math.atan2(Math.sin(Math.atan2(p.x - near.x, p.z - near.z) - near.yaw), Math.cos(Math.atan2(p.x - near.x, p.z - near.z) - near.yaw))) < 1.1;
       if (near.b.guardFront && facing && near.st !== FS.STUN && near.st !== FS.DOWN && nd < T.stun.range) {

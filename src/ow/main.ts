@@ -9,7 +9,7 @@ import { FILES } from './data/files.ts';
 import { loadData } from './sim/data.ts';
 import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
 import type { FoeBuild } from './sim/foes.ts';
-import { heightAt } from './sim/island.ts';
+import { heightAt, wallPush } from './sim/island.ts';
 import { levelOf } from './sim/progress.ts';
 import { loadPack } from './view/pack.ts';
 import { Figures, ACT, type Look } from './view/figures.ts';
@@ -81,7 +81,10 @@ async function main(): Promise<void> {
   // ---- the Worker ----------------------------------------------------------------------------------------------------
   const worker = new Worker(new URL('./sim/worker.ts', import.meta.url), { type: 'module' });
   let snap: Float32Array | null = null, spare: ArrayBuffer | null = null, ready = false;
+  const tally: Record<string, number> = {};
+  ow.tally = tally;
   const onEvent = (e: WorldEvent) => {
+    tally[e.type] = (tally[e.type] || 0) + 1;
     switch (e.type) {
       case 'build': builds[e.slot] = e.build; looks[e.slot] = figures.look(e.build, e.captain ? 0.6 : 1); captainSlot[e.slot] = !!e.captain; break;
       case 'free': builds[e.slot] = null; looks[e.slot] = null; captainSlot[e.slot] = false; break;
@@ -124,9 +127,15 @@ async function main(): Promise<void> {
   const boomFit = (x: number, y: number, z: number, ox: number, oy: number, oz: number) => {
     for (let i = 1; i <= 6; i++) {
       const f = i / 6, px = x + ox * f, py = y + oy * f, pz = z + oz * f;
-      if (py < groundAt(px, pz) + 0.5) return (i - 1) / 6;
+      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz)) return (i - 1) / 6;
     }
     return 1;
+  };
+  // the fort's walls stop the camera's boom as the ground does (wallPush with no radius: inside the wall's thickness)
+  const wallTmp = { x: 0, z: 0 };
+  const inWall = (x: number, y: number, z: number) => {
+    for (const I of islands.built.values()) if (I.fort && Math.abs(I.fort.x - x) < 40 && Math.abs(I.fort.z - z) < 40 && y < I.fort.h + 5 && wallPush(I, x, z, 0.4, wallTmp)) return true;
+    return false;
   };
   const groundAt = (x: number, z: number) => {
     let best = -3;
@@ -136,6 +145,7 @@ async function main(): Promise<void> {
 
   const frame = (now: number) => {
     requestAnimationFrame(frame);
+    const start = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
     if (frames.length < 20000) frames.push(dt * 1000);
     const input = controls.read(dt);
@@ -255,8 +265,10 @@ async function main(): Promise<void> {
     compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz);
     hud.tick(dt);
 
+    const js = performance.now() - start;
     renderer.render(scene, camera);
-    if (!ow.ready && ready) { ow.ready = true; ow.loadMs = Math.round(performance.now() - t0); document.getElementById('ow-loading')!.classList.add('gone'); }
+    ow.jsMs = js; ow.renderMs = performance.now() - start - js; ow.calls = renderer.info.render.calls; ow.tris = renderer.info.render.triangles;
+    if (!ow.ready && ready) { ow.ready = true; ow.loadMs = Math.round(performance.now() - t0); ow.readyAt = Math.round(performance.now()); document.getElementById('ow-loading')!.classList.add('gone'); }
     ow.state = pst; ow.x = px; ow.z = pz; ow.island = isl?.id; ow.sailing = sailing; ow.hp = hp; ow.foes = foes; ow.level = level; ow.xp = levelOf(d.progression, save?.xp ?? 0);
   };
 
@@ -278,6 +290,8 @@ async function main(): Promise<void> {
   ow.teleport = (id: string, poi?: string) => worker.postMessage({ type: 'teleport', island: id, poi });
   ow.islandLoadMs = islands.loadMs;
   ow.resetFrames = () => { frames.length = 0; };
+  ow.bot = (on: boolean) => worker.postMessage({ type: 'bot', on });
+  ow.crowd = (n: number) => worker.postMessage({ type: 'crowd', n });
   requestAnimationFrame(frame);
 }
 

@@ -37,12 +37,12 @@ const { createServer } = require('../server/index.cjs');
     await page.keyboard.press('Shift+Tab');
     assert.equal((await selection()).selected, await page.evaluate(() => Game.menuButtons.length - 1), 'backward Tab wraps');
     // Hovering a mode explains nothing under it (Aleix: "Why is there a subtext there though?"); one click starts it.
-    const practiceRow = page.getByRole('button', { name: 'Practice', exact: true });
-    await practiceRow.hover({ position: { x: 40, y: 10 } }); await practiceRow.hover({ position: { x: 44, y: 12 } });
-    assert.equal(await page.evaluate(() => Game.menuItems[Game.selected].name), 'Practice', 'pointing at a mode chooses it');
-    assert.equal(await page.locator('#menuDesc').textContent(), '', 'hovering Practice shows no explaining line');
-    await practiceRow.click();
-    assert.equal(await page.evaluate(() => Game.screen), 'practice', 'one click on a mode starts it');
+    const moreRow = page.getByRole('button', { name: 'More', exact: true });
+    await moreRow.hover({ position: { x: 40, y: 10 } }); await moreRow.hover({ position: { x: 44, y: 12 } });
+    assert.equal(await page.evaluate(() => Game.menuItems[Game.selected].name), 'More', 'pointing at a mode chooses it');
+    assert.equal(await page.locator('#menuDesc').textContent(), '', 'hovering More shows no explaining line');
+    await moreRow.click();
+    assert.equal(await page.evaluate(() => Game.screen), 'more', 'one click on a row opens it');
     await page.evaluate(() => Game.showMenu('main'));
     // Options: categories on the left, the chosen one's settings beside them, each with its control.
     await page.evaluate(() => { Game.optionsFrom = 'main'; Game.optionsCategory = 'game'; Game.showMenu('options'); });

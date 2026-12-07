@@ -8,7 +8,7 @@
 // foes, built from its archetype, region variant and seed. Far records cost nothing per step.
 import { Rng, derive } from './rng.ts';
 import type { OwData, Moveset, AttackDef, CaptainDef } from './data.ts';
-import { generateIsland, heightAt, onLand, coastAt, density, type Island, type FoeRecord } from './island.ts';
+import { generateIsland, heightAt, onLand, coastAt, density, wallPush, route, type Island, type FoeRecord } from './island.ts';
 import { buildFoe, type FoeBuild } from './foes.ts';
 import { levelOf, rollGear, type GearItem, type TreePoints } from './progress.ts';
 import { freshMemory, greeting, remember, captainRules, captainHp, type CaptainMemory, type CaptainRules, type Outcome } from './captain.ts';
@@ -330,6 +330,8 @@ export class World {
       if (p.t > 3) this.respawn();
       return;
     }
+    // a counter or a dodge cuts any blow short (Shadow of War's freeflow: the counter always comes first)
+    if (p.queued & (BTN.counter | BTN.dodge) && (p.st === PS.ZIP || p.st === PS.STRIKE || p.st === PS.GLANCE || p.st === PS.STUN)) { p.st = PS.FREE; p.vx = p.vz = 0; }
     const busy = p.st !== PS.FREE;
     if (busy) this.playerMove(input);
     if (p.st === PS.FREE && p.queued) { const b = p.queued; p.queued = 0; p.queuedT = 0; this.act(b, has); }
@@ -352,8 +354,10 @@ export class World {
       nx = I.x + Math.sin(a) * Math.min(c, Math.hypot(nx - I.x, nz - I.z));
       nz = I.z + Math.cos(a) * Math.min(c, Math.hypot(nx - I.x, nz - I.z));
     }
+    if (wallPush(I, nx, nz, this.d.tuning.player.radius, this.tmp)) { nx = this.tmp.x; nz = this.tmp.z; }
     p.x = nx; p.z = nz; p.y = heightAt(I, p.x, p.z);
   }
+  private readonly tmp = { x: 0, z: 0 };
 
   /** A button pressed while free. */
   private act(b: number, has: boolean): void {
@@ -761,8 +765,9 @@ export class World {
     switch (e.st) {
       case FS.IDLE: return;
       case FS.HOME: {
-        const hx = e.rec!.x - e.x, hz = e.rec!.z - e.z, hd = Math.hypot(hx, hz);
-        if (hd < 1) { e.st = FS.IDLE; e.t = 0; break; }
+        route(e.island, e.x, e.z, e.rec!.x, e.rec!.z, this.tmp);
+        const hx = this.tmp.x - e.x, hz = this.tmp.z - e.z, hd = Math.hypot(hx, hz);
+        if (Math.hypot(e.rec!.x - e.x, e.rec!.z - e.z) < 1) { e.st = FS.IDLE; e.t = 0; break; }
         mvx = hx / hd; mvz = hz / hd; sp = e.b.speed * 0.6;
         break;
       }
@@ -776,8 +781,8 @@ export class World {
         // a coward runs once hurt or left alone
         if (e.b.fleeBelow > 0 && (e.hp < e.maxHp * e.b.fleeBelow || this.friendsNear(e) <= e.b.fleeWhenAlone)) { e.st = FS.FLEE; e.t = 0; break; }
         // to its place on the ring round the player
-        const tx = p.x - Math.sin(e.ang) * e.ring, tz = p.z - Math.cos(e.ang) * e.ring;
-        const gx = tx - e.x, gz = tz - e.z, gd = Math.hypot(gx, gz);
+        route(e.island, e.x, e.z, p.x - Math.sin(e.ang) * e.ring, p.z - Math.cos(e.ang) * e.ring, this.tmp);
+        const gx = this.tmp.x - e.x, gz = this.tmp.z - e.z, gd = Math.hypot(gx, gz);
         if (gd > 0.4) { mvx = gx / gd; mvz = gz / gd; sp = Math.min(e.b.speed * (gd > 6 ? 1 : T.crowd.slotSpeed), gd / DT); }
         const reach = e.moves.range + e.radius;
         const ranged = e.b.keepAway > 0;
@@ -827,6 +832,7 @@ export class World {
     if (sp > 0) {
       let nx = e.x + e.vx * DT, nz = e.z + e.vz * DT;
       if (!onLand(e.island, nx, nz, 1.2)) { nx = e.x; nz = e.z; }
+      if (wallPush(e.island, nx, nz, e.radius, this.tmp)) { nx = this.tmp.x; nz = this.tmp.z; }
       e.x = nx; e.z = nz; e.y = heightAt(e.island, e.x, e.z);
     }
   }

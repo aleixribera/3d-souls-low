@@ -1,20 +1,20 @@
 {
   "at": "2026-12-07",
-  "loadMs": 1.46,
+  "loadMs": 1.17,
   "generation": {
     "grimhold": {
-      "ms": 0.63,
+      "ms": 0.49,
       "radius": 270,
-      "foes": 37,
+      "foes": 34,
       "pois": 10,
       "props": 85,
       "modifiers": [
         "war-drums"
       ],
-      "foesPerLandKm2": 162
+      "foesPerLandKm2": 148
     },
     "palmrest": {
-      "ms": 0.77,
+      "ms": 0.49,
       "radius": 379,
       "foes": 29,
       "pois": 17,
@@ -36,7 +36,7 @@
       "foesPerLandKm2": 0
     },
     "thornkey": {
-      "ms": 0.35,
+      "ms": 0.37,
       "radius": 330,
       "foes": 24,
       "pois": 13,
@@ -52,14 +52,14 @@
       "km2": 256,
       "islands": 4,
       "islandsPerKm2": 0.016,
-      "foesPerKm2": 0.35,
+      "foesPerKm2": 0.34,
       "landKm2": 1.022
     },
     "bigSea": {
       "islands": 60,
-      "ms": 16,
-      "worstIslandMs": 1.2,
-      "records": 2072
+      "ms": 13,
+      "worstIslandMs": 0.61,
+      "records": 1982
     }
   },
   "density": {
@@ -84,24 +84,38 @@
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 17.7,
-      "hpLeft": 69
+      "time": 18,
+      "hpLeft": 102
     },
     "captain": {
       "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 32,
+      "hpLeft": 108
+    },
+    "crowdNovice": {
+      "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 18,
+      "hpLeft": 69
+    },
+    "captainNovice": {
+      "trials": 6,
       "wins": 3,
       "winRate": 0.5,
-      "time": 42.7,
-      "hpLeft": 15
+      "time": 27.6,
+      "hpLeft": 45
     }
   },
   "sim": {
     "foes": 300,
-    "active": 314,
-    "alive": 313,
-    "meanMs": 0.406,
-    "p95Ms": 0.565,
-    "maxMs": 4.181,
+    "active": 312,
+    "alive": 312,
+    "meanMs": 0.409,
+    "p95Ms": 0.578,
+    "maxMs": 5.263,
     "budgetMs": 4
   },
   "checks": {
