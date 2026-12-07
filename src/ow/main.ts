@@ -10,7 +10,7 @@ import { loadData } from './sim/data.ts';
 import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
 import type { FoeBuild } from './sim/foes.ts';
 import { heightAt, wallPush } from './sim/island.ts';
-import { levelOf } from './sim/progress.ts';
+import { levelOf, pointsLeft, cannotLearn } from './sim/progress.ts';
 import { loadPack } from './view/pack.ts';
 import { Figures, ACT, type Look } from './view/figures.ts';
 import { Islands, makeSea, makeSky } from './view/islands.ts';
@@ -145,7 +145,8 @@ async function main(): Promise<void> {
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
-      case 'level': hud.banner(`Level ${e.level}`, 'Skill points come with goal 3'); break;
+      case 'level': hud.banner(`Level ${e.level}`, 'A skill point to spend (Esc)'); break;
+      case 'learned': { const n = d.progression.trees.flatMap(t => t.nodes).find(x => x.id === e.id); hud.toast(`Learned: ${n?.name ?? e.id}`); queueMicrotask(drawSkills); break; }
       case 'xp': hud.toast(`+${e.amount} xp  ${e.why}`); break;
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
       case 'died': hud.banner('You fell', 'Back to the last landing'); break;
@@ -172,6 +173,29 @@ async function main(): Promise<void> {
     if (controls.paused) document.exitPointerLock?.();
   };
   document.getElementById('ow-resume')!.addEventListener('click', () => controls.onPause!());
+  // the skill trees: one column a tree, a node a button; learned in gold, learnable in blue
+  const treesEl = document.getElementById('ow-trees')!, pointsEl = document.getElementById('ow-points')!;
+  const drawSkills = () => {
+    const sv = save || freshSave(), P = d.progression, left = pointsLeft(P, sv.xp, sv.trees);
+    pointsEl.textContent = left > 0 ? `${left} skill point${left > 1 ? 's' : ''} to spend` : 'Skill points come with each level';
+    treesEl.replaceChildren(...P.trees.map(tree => {
+      const col = document.createElement('div'); col.className = 'ow-tree';
+      const h = document.createElement('h3'); h.textContent = tree.name; const p = document.createElement('p'); p.textContent = tree.desc;
+      col.append(h, p);
+      for (const n of tree.nodes) {
+        const why = cannotLearn(P, sv.xp, sv.trees, n.id), b = document.createElement('button');
+        b.className = 'ow-node ' + (why === 'learned' ? 'have' : why ? 'no' : 'can');
+        const name = document.createElement('b'); name.textContent = `${n.name} (${n.cost})`;
+        const desc = document.createElement('span'); desc.textContent = n.desc + (why && why !== 'learned' ? ` · ${why}` : '');
+        b.append(name, desc);
+        if (!why) b.addEventListener('click', () => worker.postMessage({ type: 'learn', id: n.id }));
+        col.append(b);
+      }
+      return col;
+    }));
+  };
+  const onPauseWas = controls.onPause;
+  controls.onPause = () => { onPauseWas(); if (controls.paused) drawSkills(); };
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
   let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0, lastPst = -1;

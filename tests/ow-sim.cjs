@@ -118,5 +118,17 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     assert.ok(ev.some(x => x.type === 'hit' && x.kind === 'execute') && v.st === FS.DEAD, 'the Execution kills');
     assert.ok(ev.some(x => x.type === 'fear' && x.slot === coward.slot), 'and terrifies the coward beside him');
   }
+  // Skills (goal 3): a level's point buys a node; its effect changes this player's tuning, never the data's; a node
+  // waits for the ones before it.
+  {
+    const w = new World(d, { seed: 2 });
+    assert.equal(w.learn('long-flurry'), false, 'no points at level 1');
+    w.save.xp = 1e4;
+    assert.equal(w.learn('swift-finisher'), false, 'a node waits for the ones before it');
+    assert.ok(w.learn('long-flurry') && w.learn('iron-will'), 'points buy nodes');
+    assert.equal(w.T.flurry.hits, d.tuning.flurry.hits + 3, 'Long flurry adds three blows');
+    assert.equal(w.p.maxHp, d.tuning.player.hp + 40, 'Iron will adds health at once');
+    assert.equal(new World(d, { seed: 2, save: w.save }).T.flurry.hits, d.tuning.flurry.hits + 3, 'and the save keeps it');
+  }
   console.log('ow-sim: ok');
 })().catch(e => { console.error(e); process.exit(1); });

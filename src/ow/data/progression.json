@@ -1,23 +1,274 @@
 {
-  "note": "Progression hooks for goal 1: experience and a level. The trees and gear shapes are here so goal 3 fills them in without changing their shape.",
-  "xp": { "base": 100, "growth": 1.35, "maxLevel": 60 },
-  "rewards": { "kill": 10, "captain": 150, "captainRepeat": 60, "discover": 40, "chest": 25, "landmark": 15 },
+  "note": "Progression: experience and levels, the three skill trees (each level gives a point; a node's effect changes the fight's tuning for this player), gear made of parts with rarities and perks. Change a node here and every save that learned it gets the new effect.",
+  "xp": {
+    "base": 100,
+    "growth": 1.35,
+    "maxLevel": 60
+  },
+  "rewards": {
+    "kill": 10,
+    "captain": 150,
+    "captainRepeat": 60,
+    "discover": 40,
+    "chest": 25,
+    "landmark": 15
+  },
   "trees": [
-    { "id": "combat", "name": "Combat", "desc": "Counters, executions, combo moves.", "nodes": [
-      { "id": "combat-root", "cost": 1, "unlocks": { "move": "counter-throw" }, "after": [] } ] },
-    { "id": "will", "name": "Will", "desc": "Might, special moves, crowd control.", "nodes": [
-      { "id": "will-root", "cost": 1, "unlocks": { "stat": "mightGain", "by": 0.1 }, "after": [] } ] },
-    { "id": "sea", "name": "Sea and traversal", "desc": "Sailing, climbing, vaulting.", "nodes": [
-      { "id": "sea-root", "cost": 1, "unlocks": { "stat": "shipSpeed", "by": 0.1 }, "after": [] } ] }
+    {
+      "id": "combat",
+      "name": "Combat",
+      "desc": "Counters, executions, combo moves.",
+      "nodes": [
+        {
+          "id": "brutal-counter",
+          "name": "Brutal counter",
+          "desc": "Counters hit half again as hard.",
+          "cost": 1,
+          "after": [],
+          "effect": {
+            "mul": {
+              "counter.damage": 1.5
+            }
+          }
+        },
+        {
+          "id": "long-flurry",
+          "name": "Long flurry",
+          "desc": "A flurry runs three blows longer.",
+          "cost": 1,
+          "after": [],
+          "effect": {
+            "add": {
+              "flurry.hits": 3
+            }
+          }
+        },
+        {
+          "id": "quick-execution",
+          "name": "Quick execution",
+          "desc": "A combo readies an Execution two hits sooner.",
+          "cost": 2,
+          "after": [
+            "brutal-counter"
+          ],
+          "effect": {
+            "add": {
+              "execute.combo": -2
+            }
+          }
+        },
+        {
+          "id": "swift-finisher",
+          "name": "Swift finisher",
+          "desc": "Ground executions take half the time.",
+          "cost": 1,
+          "after": [
+            "long-flurry"
+          ],
+          "effect": {
+            "mul": {
+              "ground.time": 0.55
+            }
+          }
+        },
+        {
+          "id": "heavy-hand",
+          "name": "Heavy hand",
+          "desc": "Strikes hit a quarter harder.",
+          "cost": 2,
+          "after": [
+            "quick-execution"
+          ],
+          "effect": {
+            "mul": {
+              "strike.damage": 1.25
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "will",
+      "name": "Will",
+      "desc": "Might, special moves, crowd control.",
+      "nodes": [
+        {
+          "id": "might-surge",
+          "name": "Might surge",
+          "desc": "Each blow fills a third more Might.",
+          "cost": 1,
+          "after": [],
+          "effect": {
+            "mul": {
+              "might.perHit": 1.33
+            }
+          }
+        },
+        {
+          "id": "iron-will",
+          "name": "Iron will",
+          "desc": "More health.",
+          "cost": 1,
+          "after": [],
+          "effect": {
+            "add": {
+              "player.hp": 40
+            }
+          }
+        },
+        {
+          "id": "dread",
+          "name": "Dread",
+          "desc": "Executions and Blasts terrify half again as often.",
+          "cost": 2,
+          "after": [
+            "might-surge"
+          ],
+          "effect": {
+            "mul": {
+              "fear.execute": 1.5,
+              "fear.blast": 1.5,
+              "fear.captain": 1.2
+            }
+          }
+        },
+        {
+          "id": "wide-blast",
+          "name": "Wide blast",
+          "desc": "Might Blast reaches two metres further.",
+          "cost": 1,
+          "after": [
+            "might-surge"
+          ],
+          "effect": {
+            "add": {
+              "blast.range": 2
+            }
+          }
+        },
+        {
+          "id": "second-wind",
+          "name": "Second wind",
+          "desc": "Health comes back twice as fast out of a fight.",
+          "cost": 1,
+          "after": [
+            "iron-will"
+          ],
+          "effect": {
+            "mul": {
+              "player.regen.rate": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sea",
+      "name": "Sea and traversal",
+      "desc": "Sailing, climbing, vaulting.",
+      "nodes": [
+        {
+          "id": "swift-hull",
+          "name": "Swift hull",
+          "desc": "The ship sails 15% faster.",
+          "cost": 1,
+          "after": [],
+          "effect": {
+            "mul": {
+              "ship.speed": 1.15
+            }
+          }
+        },
+        {
+          "id": "light-feet",
+          "name": "Light feet",
+          "desc": "Dodge again sooner.",
+          "cost": 1,
+          "after": [],
+          "effect": {
+            "mul": {
+              "player.dodge.cooldown": 0.5
+            }
+          }
+        },
+        {
+          "id": "long-vault",
+          "name": "Long vault",
+          "desc": "Vault over foes from further away.",
+          "cost": 1,
+          "after": [
+            "light-feet"
+          ],
+          "effect": {
+            "add": {
+              "player.vault.range": 1.2
+            }
+          }
+        },
+        {
+          "id": "sea-legs",
+          "name": "Sea legs",
+          "desc": "Run 10% faster.",
+          "cost": 1,
+          "after": [
+            "light-feet"
+          ],
+          "effect": {
+            "mul": {
+              "player.run": 1.1
+            }
+          }
+        },
+        {
+          "id": "full-sail",
+          "name": "Full sail",
+          "desc": "The ship turns and gathers speed faster.",
+          "cost": 2,
+          "after": [
+            "swift-hull"
+          ],
+          "effect": {
+            "mul": {
+              "ship.turn": 1.3,
+              "ship.accel": 1.5
+            }
+          }
+        }
+      ]
+    }
   ],
   "rarities": [
-    { "id": "common", "perks": 0, "weight": 70 },
-    { "id": "fine", "perks": 1, "weight": 22 },
-    { "id": "epic", "perks": 2, "weight": 7 },
-    { "id": "legendary", "perks": 3, "weight": 1 }
+    {
+      "id": "common",
+      "perks": 0,
+      "weight": 70
+    },
+    {
+      "id": "fine",
+      "perks": 1,
+      "weight": 22
+    },
+    {
+      "id": "epic",
+      "perks": 2,
+      "weight": 7
+    },
+    {
+      "id": "legendary",
+      "perks": 3,
+      "weight": 1
+    }
   ],
   "perks": [
-    { "id": "keen", "desc": "Counter window a little longer.", "counterWide": 1.15 },
-    { "id": "heavy-hand", "desc": "Blows hit a little harder.", "damage": 1.1 }
+    {
+      "id": "keen",
+      "desc": "Counter window a little longer.",
+      "counterWide": 1.15
+    },
+    {
+      "id": "heavy-hand",
+      "desc": "Blows hit a little harder.",
+      "damage": 1.1
+    }
   ]
 }

@@ -94,7 +94,9 @@ export interface CaptainDef {
   lines: { first: string; won: string; scarred: string; fled: string; stronger: string; enraged?: string };
 }
 
-export interface TreeNode { id: string; cost: number; unlocks: Record<string, unknown>; after: string[] }
+/** A skill: learned with points (one a level), after the nodes it needs. Its effect changes the player's tuning:
+ *  `mul` multiplies and `add` adds to the numbers at the given paths (as `counter.damage`). */
+export interface TreeNode { id: string; name: string; desc: string; cost: number; after: string[]; effect: { mul?: Record<string, number>; add?: Record<string, number> } }
 export interface Progression {
   xp: { base: number; growth: number; maxLevel: number };
   rewards: Record<'kill' | 'captain' | 'captainRepeat' | 'discover' | 'chest' | 'landmark', number>;
@@ -302,4 +304,10 @@ export function validate(d: OwData, errs: string[]): void {
   for (const t of P?.trees || []) for (const n of t.nodes) { if (nodes.has(n.id)) errs.push(`progression: node ${n.id} twice`); nodes.add(n.id); }
   for (const t of P?.trees || []) for (const n of t.nodes) for (const a of n.after) if (!nodes.has(a)) errs.push(`progression: ${n.id} after unknown ${a}`);
   if ((P?.trees || []).length !== 3) errs.push('progression: three trees (combat, will, sea)');
+  // every effect names a number the tuning has
+  const at = (path: string) => path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), d.tuning);
+  for (const t of P?.trees || []) for (const n of t.nodes) for (const [kind, m] of Object.entries(n.effect || {})) for (const [path, v] of Object.entries(m || {})) {
+    if (!num(at(path))) errs.push(`progression: ${n.id} ${kind}s ${path}, which tuning.json does not have`);
+    if (!num(v)) errs.push(`progression: ${n.id} ${kind} ${path}: not a number`);
+  }
 }
