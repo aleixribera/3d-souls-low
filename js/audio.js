@@ -493,6 +493,11 @@ const ABILITY_COMMON_SOUNDS = {
     thorns: ['abilitySpark', 0.8, 0.5], burnHits: ['abilityFlare', 1.1, 0.5], shards: ['abilitySpark', 0.7, 0.4], reflect: ['abilityMirror', 1, 0.7] },
   strike: { lateCut: ['cutOpen', 1.3, 0.45], afterimage: ['abilityEcho', 1.2, 0.55], burnHits: ['abilitySizzle', 1.25, 0.4], shards: ['cutOpen', 0.8, 0.55], reflect: ['hitFlesh', 1.1, 0.6] },
 };
+// The wind-up cue's tuning (pass 521): the existing `alert` sound, pitched up for red (an unparryable blow) and down for
+// blue; `gap` is the least time between two cues from one foe.
+const WINDUP = { sound: 'alert', gap: 0.4, blue: { pitch: 1.05, vel: 0.5 }, red: { pitch: 1.4, vel: 0.85 } };
+const windupAt = new WeakMap();
+
 function registerAudioListeners() {
   // Sound is never allowed to break the game: a listener that throws is reported once and skipped.
   const on = (type, fn) => events.on(type, d => { try { fn(d); } catch (e) { if (!audio.warned.has(type)) { audio.warned.add(type); console.warn(`audio: the "${type}" sound failed:`, e); } } });
@@ -549,10 +554,22 @@ function registerAudioListeners() {
   on('hookCut', d => audio.play('abilityBlade', { pos: d.body === Game.player ? null : chest(d.body), vel: 0.9, pitch: 1.3 }));
   on('rally', d => { audio.play('abilityRoar', { pos: chest(d.enemy), vel: 0.9, pitch: 1.15 * big(d.enemy) }); for (const k of d.crew) audio.play('abilityEmpower', { pos: chest(k), vel: 0.55, delay: 0.12 }); });
   on('shoutBroken', d => audio.play('glassShatter', { pos: chest(d.enemy), vel: 0.7, pitch: 0.8 }));
+  // The wind-up (pass 521): a foe's blow is heard as it is raised, not only as it lands. Red (no counter turns it) rings
+  // higher and harder than blue; a bigger body sounds lower. One cue per foe per WINDUP.gap s, and the sound's own
+  // cooldown and voice cap keep a crowd from clipping. The roll-only wind-up has its own cue (`perilous`), so it is skipped.
+  const windupCue = (e, a) => {
+    if (!e || !a || a.rollOnly) return;
+    const now = performance.now() / 1000, last = windupAt.get(e);
+    if (last !== undefined && now - last < WINDUP.gap) return;
+    windupAt.set(e, now);
+    const red = a.signal === 'red', tone = red ? WINDUP.red : WINDUP.blue;
+    audio.play(WINDUP.sound, { pos: chest(e), vel: tone.vel, pitch: tone.pitch * big(e) });
+  };
   on('attackStart', d => {
     const w = d.attack && d.attack.when;
     if (w === 'braced') audio.play('abilityClank', { pos: chest(d.enemy), vel: 0.9, pitch: 0.7 * big(d.enemy) });
     else if (w === 'rally') audio.play('abilityChallenge', { pos: chest(d.enemy), vel: 0.8, pitch: big(d.enemy) });
+    else windupCue(d.enemy, d.attack);
   });
   on('prismPlant', d => audio.play('prismPlant', { pos: d.at || chest(d.enemy), vel: 0.7 }));
   on('prismShatter', d => audio.play('prismShatter', { pos: chest(d.enemy), vel: 0.85 }));
