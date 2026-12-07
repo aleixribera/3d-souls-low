@@ -49,7 +49,9 @@ AGENTS.md rewritten; main releasable.
   bridged by `src/legacy/camera-bridge.ts`. No screen shake; js/camera-feel.js and the old camera code deleted.
   Tests: `node tests/camera-rig.cjs`, in-page "amera|Keys|Gull|boss" all green.
 
-- Pushed to main: 2d396744 (stages 1-3 + src/sim with Might), 6b9b402d (World hints test fix).
+- Pushed to main: 2d396744 (stages 1-3 + src/sim with Might), 6b9b402d (World hints fix), 37d81ba2 (src/world,
+  AGENTS.md), 2c77b72d (CI fixes; camera looks ahead along its swing for walls; a lock turns the view behind the player).
+- Online Boss Rush checked in real browsers (tests/multiplayer-browser.cjs, all its parts passed).
 - Docker image built and served on the laptop (podman via remote-test): page, main bundle, /healthz 200; /js/ 404.
 - Open World scaffold: `src/world` (floating origin, island streaming with hysteresis, spatial grid, instance batch),
   `node tests/open-world.cjs`.
@@ -67,7 +69,8 @@ AGENTS.md rewritten; main releasable.
 - Showcase and title hitches on the laptop: the 250 ms texture upload in the showcase (pre-upload textures at load).
 - Open World mode itself: a sea scene on `src/world` (ship, islands streamed from the Story's island list), a menu entry.
 - Dead CONFIG keys of the old camera (camera.follow.settle/wall, camera.group.tight, lock.clear) once js/validate.js
-  no longer checks them. Remove the comparison worktree: `git worktree remove .scratch/old`.
+  no longer checks them.
+- Confirm CI is green on main for 2c77b72d (it was red before this work since pass 531).
 - Release (`node tools/release.cjs`) once CI is green on main.
 
 ## How to run and measure

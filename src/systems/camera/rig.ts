@@ -260,7 +260,7 @@ export class CameraRig {
     // swing is about to meet pulls the boom in smoothly beforehand instead of cutting it when it arrives.
     let ahead = fit;
     {
-      const turning = this.turnS.x + (f.sinceHand === 0 ? (yaw - this.lastYaw) / Math.max(dt, 1e-3) : 0), pc = pitch + craneNow;
+      const turning = this.turnS.x + (f.sinceHand === 0 && !snap ? angDiff(yaw, this.lastYaw) / Math.max(dt, 1e-3) : 0), pc = pitch + craneNow;
       const probe = (off: number) => { const d1 = dirAt(yaw + off, pc); ahead = Math.min(ahead, f.boomFit(lx, ly, lz, d1.x * len, d1.y * len, d1.z * len)); };
       probe(T.probeSide); probe(-T.probeSide);
       // along the sweep the turn will make, at a few points (a wall's edge between two of them is still caught)
