@@ -13,6 +13,7 @@ const assert = require('node:assert/strict');
   const AP = await import('../src/sim/enemy/approach.ts');
   const SG = await import('../src/sim/enemy/sight.ts');
   const HT = await import('../src/sim/enemy/hit.ts');
+  const ST = await import('../src/sim/enemy/states.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -267,11 +268,29 @@ const assert = require('node:assert/strict');
     assert.equal(HT.hitReaction('poiseFlinch', 0, true, false, false, true), 'chase', 'no flinch time: an unaware one turns to fight');
     assert.equal(HT.hitReaction('poiseNone', 0.3, true, false, false, false), null);
   }
+  // --- State timers and the wind-up's moves.
+  {
+    const def = { flinchTime: 0.4, staggerTime: 1, parriedTime: 1.2 };
+    assert.equal(ST.hurtOver({ stateTime: 0.5, def }), true); assert.equal(ST.hurtOver({ stateTime: 0.5, flinchFor: 0.8, def }), false, "a heavy blow's longer flinch");
+    assert.equal(ST.staggerOver({ stateTime: 0.5, stunFor: 0.4, def }), true, "a stun's reel"); assert.equal(ST.staggerOver({ stateTime: 0, riseDue: true, def }), true);
+    assert.equal(ST.parriedOver({ stateTime: 1, parriedFor: 0.9, def }), true); assert.equal(ST.parriedOver({ stateTime: 1, parriedFor: null, def }), false, 'its def length');
+    assert.equal(ST.phaseBar(0, 2, 100), 0, 'kneels empty'); assert.equal(ST.phaseBar(2, 2, 100), 100, 'whole at the end'); assert.ok(ST.phaseBar(1.2, 2, 100) > 0);
+    const h = { stateTime: 0.3, holdLeft: null }, H = { at: 0.5, chance: 1, time: [0.4, 0.6] };
+    ST.windupHold(h, 0.5, H, 0.1, () => 0); assert.ok(Math.abs(h.holdLeft - 0.3) < 1e-9, 'the freeze drawn once, at its point'); assert.equal(h.stateTime, 0.25, 'the clock held there');
+    const n = { stateTime: 0.3, holdLeft: null }; ST.windupHold(n, 0.5, { ...H, chance: 0 }, 0.1, () => 0.5); assert.equal(n.holdLeft, 0, 'its roll lost: no freeze');
+    const box = { fwd: 1, d: 2 }; assert.equal(ST.strikeReaches(box, 1.9, 0.4), true); assert.equal(ST.strikeReaches(box, 2, 0.4), false);
+    const o = [0, 0]; ST.strideVelocity(0, { speed: 3, side: 1 }, false, o); assert.deepEqual(o, [1, 3], 'forward and drifting left');
+    ST.strideVelocity(0, { speed: 3, side: 0 }, true, o); assert.deepEqual(o, [0, 0], 'stops once the strike reaches');
+    ST.blinkVelocity(0, 10, { dist: 2 }, 0.5, o); assert.deepEqual(o, [0, 16], 'rushes to its spot before the player');
+    ST.blinkVelocity(0, 10, { dist: 2, back: 3 }, 0.5, o); assert.deepEqual([o[0] + 0, o[1]], [0, -6], 'or away');
+    assert.equal(ST.burrowSpeed(0.2, 1, { lock: 0.5, speed: 4 }, 5, 2), 4); assert.equal(ST.burrowSpeed(0.6, 1, { lock: 0.5, speed: 4 }, 5, 2), 0, 'locked');
+    assert.equal(ST.burrowSpeed(0.2, 1, { lock: 0.5, speed: 4 }, 1.5, 2), 0, 'beside the player: still');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow, state timers and wind-up moves passed.');
 })().catch(e => { console.error(e); process.exit(1); });

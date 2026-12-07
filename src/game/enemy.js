@@ -19,6 +19,7 @@ import { stepClocks } from '../sim/enemy/clocks.ts';
 import { approachStep } from '../sim/enemy/approach.ts';
 import { sight } from '../sim/enemy/sight.ts';
 import * as Hit from '../sim/enemy/hit.ts';
+import * as States from '../sim/enemy/states.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -700,22 +701,19 @@ class Enemy {
         if (hit.prismFire) this.notePrismAim(player);
         // Tracking attacks keep turning for the whole wind-up; others stop part way, so a late dodge works.
         // Delayed attack: at `hold.at` of the wind-up it may freeze, clearly still, for a while before carrying on.
-        if (hit.hold && this.holdLeft === null && this.stateTime >= hit.startup * hit.hold.at)
-          this.holdLeft = Math.random() < hit.hold.chance ? rand(hit.hold.time[0], hit.hold.time[1]) : 0;
-        if (this.holdLeft > 0) { this.holdLeft -= dt; this.stateTime = Math.min(this.stateTime, hit.startup * hit.hold.at); }
+        if (hit.hold) States.windupHold(this, hit.startup, hit.hold, dt, Math.random);   // src/sim/enemy/states.ts
         if (this.isTracking()) this.yaw = turnToward(this.yaw, toPlayer, ((a.tracking && a.tracking.rate) || a.track || d.trackRate) * (hit.leap ? 1 : this.moveRate()) * dt);   // a leap as it was (Aleix)
         // A hit's `step` (v5.4, a rampage): from `from` of its wind-up (not while held) it closes in at `speed` m/s
         // (stopping once the strike would reach) and drifts `side` m/s sideways (+ to its left): a stride into each cut.
         if (hit.step && this.stateTime >= hit.startup * hit.step.from && !(this.holdLeft > 0)) {
-          const S = hit.step, fwd = dist > a.box.fwd + a.box.d * 0.25 + player.radius ? S.speed : 0;
-          tx = Math.sin(this.yaw) * fwd + Math.cos(this.yaw) * S.side; tz = Math.cos(this.yaw) * fwd - Math.sin(this.yaw) * S.side;
+          [tx, tz] = States.strideVelocity(this.yaw, hit.step, States.strikeReaches(a.box, dist, player.radius), this.moveOut || (this.moveOut = [0, 0]));
         }
         // A hit's `abort` (v5.3): at `at` of the wind-up, a player who backed beyond `beyond` m turns it into `into`.
         if (hit.abort && this.stateTime >= hit.startup * hit.abort.at && !(this.holdLeft > 0) && dist > hit.abort.beyond) {
           this.beginAttack(this.attackById(hit.abort.into)); break;
         }
         // Gap closer: rush forward late in the wind-up, stopping once the strike would reach.
-        if (a.dash && this.hitIndex === 0 && this.stateTime >= hit.startup * a.dash.from && dist > a.box.fwd + a.box.d * 0.25 + player.radius) {
+        if (a.dash && this.hitIndex === 0 && this.stateTime >= hit.startup * a.dash.from && !States.strikeReaches(a.box, dist, player.radius)) {
           tx = this.vx = Math.sin(this.yaw) * a.dash.speed; tz = this.vz = Math.cos(this.yaw) * a.dash.speed;   // full speed at once
         }
         if (a.trample && this.hitIndex === 0 && this.stateTime >= hit.startup * a.dash.from) this.trampleKin();   // (S4) through its own crew
@@ -728,9 +726,9 @@ class Enemy {
         // in `time` s to `dist` m in front of the player (or `back` m away from them), facing them as it reappears.
         // A fast move, not a jump cut, so walls and ledges stop it like any step (integrateBody).
         if (hit.blink && this.blinkHit !== this.hitIndex && this.stateTime >= hit.startup * hit.blink.from) {
-          const B = hit.blink, T = B.time ?? CONFIG.bossPowers.holy.blinkTime, far = B.back ? -B.back : Math.max(0, dist - B.dist);
+          const B = hit.blink, T = B.time ?? CONFIG.bossPowers.holy.blinkTime;
           this.yaw = toPlayer; this.blinkHit = this.hitIndex; this.blinkLeft = T;
-          this.vx = Math.sin(toPlayer) * far / T; this.vz = Math.cos(toPlayer) * far / T;
+          [this.vx, this.vz] = States.blinkVelocity(toPlayer, dist, B, T, this.moveOut || (this.moveOut = [0, 0]));
           events.emit('enemyBlink', { enemy: this, out: true });
         }
         if (this.blinkLeft > 0) {
@@ -746,7 +744,7 @@ class Enemy {
           if (this.burrowHit !== this.hitIndex) { this.burrowHit = this.hitIndex; this.burrowYaw = toPlayer; }
           // Its own pace at once, and dead still once it stops: no run-up and no slide (the tell is where it stopped).
           // It stops `near` m short of the player's body, so it rises beside them (the ring still takes them), never in them.
-          const sp = this.stateTime < hit.startup * B.lock && dist > this.radius + player.radius + CONFIG.burrow.near ? B.speed : 0;
+          const sp = States.burrowSpeed(this.stateTime, hit.startup, B, dist, this.radius + player.radius + CONFIG.burrow.near);
           if (sp) this.burrowYaw = turnToward(this.burrowYaw, toPlayer, B.turn * dt);
           tx = this.vx = Math.sin(this.burrowYaw) * sp; tz = this.vz = Math.cos(this.burrowYaw) * sp;
           // (pass 149) under the floor nothing shows its facing: it rises facing the player, so a blow after the rise
@@ -777,10 +775,10 @@ class Enemy {
         break;
       }
       case ES.HURT:
-        if (this.stateTime >= (this.flinchFor || d.flinchTime)) { this.cooldown = Math.max(this.cooldown, d.cooldown[0]); this.setState(ES.CHASE); this.regroup(dist); }
+        if (States.hurtOver(this)) { this.cooldown = Math.max(this.cooldown, d.cooldown[0]); this.setState(ES.CHASE); this.regroup(dist); }
         break;
       case ES.STAGGER:
-        if (this.riseDue || this.stateTime >= (this.downFor || this.stunFor || d.staggerTime)) {
+        if (States.staggerOver(this)) {
           this.riseDue = false;
           if (this.mending) { this.mending = false; this.hp = Math.max(1, Math.round(d.hp * this.rise.hp)); events.emit('foeRose', { enemy: this }); }   // (pass 436) up again, mended
           this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE);
@@ -788,12 +786,12 @@ class Enemy {
         break;
       case ES.PARRIED:
         if (this.panicking && this.stateTime >= d.panic.after) { [tx, tz] = this.panicRun(player, dt); if (!this.alive()) break; }
-        if (this.stateTime >= (this.parriedFor ?? d.parriedTime)) { this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
+        if (States.parriedOver(this)) { this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
         break;
       case ES.PHASE: {   // between two health bars: kneels, rises, the new bar fills; nothing it does can hurt
         const T = d.transition || CONFIG.enemy.transition;
         const top = d.hp * (d.fill ?? 1);   // a phase's `fill` (v5.9, Malenia): the new bar refills only to that fraction
-        this.hp = top * clamp((this.stateTime - T * 0.35) / (T * 0.5), 0, 1);
+        this.hp = States.phaseBar(this.stateTime, T, top);
         this.yaw = turnToward(this.yaw, toPlayer, d.turnRate * 0.25 * dt);
         if (this.stateTime >= T) {
           this.hp = top; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE);
