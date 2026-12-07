@@ -14,4 +14,5 @@ export { findFoes, zipTarget, autoAim, angDiff, takeable, withinReach, type Take
 export { rallyStep, rallyLanded, regenStep, type Healthy, type Rallying, type RallyTuning, type Landed, type Regenerating, type RegenTuning } from './combat/health.ts';
 export { aheadInto, blowLean, separatePair, separateBodies, type Body, type BodyTuning } from './combat/bodies.ts';
 export { PHASE, POISE, attackTimeline, tickPoise, applyPoise, type Phase, type PoiseResult, type TimedAttack, type TimedHit, type Moment, type Poised } from './combat/timeline.ts';
+export { braceStep, stunBraced, stunOnlyChecks, stunLanded, stunReel, burstCatches, type StunTuning, type StunDef, type Stunnable, type StunOutcome, type BurstFoe } from './combat/stun.ts';
 export { Crowd, type CrowdFoe, type CrowdHost, type CrowdTuning, type TurnRules, type Facing } from './crowd.ts';

@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -175,5 +175,29 @@ const assert = require('node:assert/strict');
   assert.equal(applyPoise(pb, 12, false, 10), 'poiseStagger', 'poise broken: a stagger');
   tickPoise(pb, 2, 3, 10); assert.equal(pb.poise, -2, 'refills only after its time');
   tickPoise(pb, 2, 3, 10); assert.equal(pb.poise, 10, 'then whole');
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise passed.');
+
+  {
+  // --- The stun: opens a foe once (braced after), checks an elite above its share, its burst reaches the crew.
+  const ST = { time: 1.5, brace: 2.5 };
+  const grunt = { stunBrace: 0, stunFor: 0, hp: 50, def: { hp: 100 } };
+  assert.equal(stunBraced(grunt), false);
+  assert.equal(stunLanded(grunt, ST), 'reel', 'a grunt reels');
+  assert.equal(grunt.stunFor, 1.5); assert.equal(grunt.stunBrace, 4, 'braced through the reel and after it');
+  assert.equal(stunBraced(grunt), true, 'a second stun glances off');
+  braceStep(grunt, 4); assert.equal(stunBraced(grunt), false, 'the brace runs out');
+  const elite = { stunBrace: 0, stunFor: 0, hp: 90, def: { hp: 100, stun: { after: 0.5, time: 2 } } };
+  assert.equal(stunLanded(elite, ST), 'checked', 'an elite above its share is only checked');
+  assert.equal(elite.stunFor, 0); assert.equal(elite.stunBrace, 2.5);
+  elite.hp = 40; elite.stunBrace = 0;
+  assert.equal(stunLanded(elite, ST), 'reel', 'below its share it reels'); assert.equal(elite.stunFor, 2, 'for its own time');
+  const crew = (x, o = {}) => ({ x, z: 0, stunBrace: 0, stunFor: 0, hp: 50, def: { hp: 100 }, state: 'chase', alive: () => true, isBoss: () => false, invulnerable: () => false, ...o });
+  const from = { x: 0, z: 0 }, BU = { range: 4, time: 1 };
+  assert.equal(burstCatches(from, crew(3), BU, 'executed'), true, 'a crewmate in range');
+  assert.equal(burstCatches(from, crew(5), BU, 'executed'), false, 'out of range');
+  assert.equal(burstCatches(from, crew(1, { isBoss: () => true }), BU, 'executed'), false, 'never a boss');
+  assert.equal(burstCatches(from, crew(1, { state: 'executed' }), BU, 'executed'), false, 'not one held in a Finishing Blow');
+  assert.equal(burstCatches(from, crew(1, { hp: 90, def: { hp: 100, stun: { after: 0.5 } } }), BU, 'executed'), false, 'not an elite above its share');
+  const k = crew(1); stunReel(k, BU.time, ST); assert.equal(k.stunFor, 1); assert.equal(k.stunBrace, 3.5);
+  }
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun passed.');
 })().catch(e => { console.error(e); process.exit(1); });
