@@ -1,5 +1,5 @@
 # CONTINUE: rebuild 3d-souls-low on Vite + TypeScript + Three r187 (3 modes: Story, Boss Rush, Open World)
-Updated 2026-12-07 21:10 by Claude (Main rebuild session). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-07 22:10 by Claude (Main rebuild session). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -109,9 +109,9 @@ Plan, in order (each step leaves main green):
   rules and events and move with it.
   Guard for every slice: `node tools/sim-replay-hash.cjs` here and on the commit before (git worktree add <dir> <commit>,
   link node_modules into it with mklink /J) must print the same hash.
-- Pushing: main's CI is red two runs back (pre-push refuses non-fix pushes). The fix commits are pushed (d65c196c,
-  8ac1dccd) but GitHub Actions had an outage on 2026-12-07 evening and no run started. When a CI run on 8ac1dccd (or
-  later) is green, push the local commits: `git push origin HEAD:main`.
+- Released v7.332.0 (2026-12-07); main pushed through a6711976.
+- Player slices done: defence (src/sim/combat/defence.ts), the run and pivot (src/sim/player/move.ts), the actions in
+  time (src/sim/player/actions.ts). Left: the Enemy and Player classes as typed instances, abilities.js.
   Then enemies/bosses as typed instances. Replace `late.X` uses with imports
   as parts are rebuilt. tools/body-check.cjs and tools/signal-map.cjs now read the bundled engine; the old tests that still
   run single files as plain scripts (tests/classic.cjs users: input.js, gamepad.js, config.js, combat.js...) need moving
@@ -121,7 +121,7 @@ Plan, in order (each step leaves main green):
   src/game/validate.js no longer checks them.
 - The node group takes about 2 min on this PC against its 60 s budget (it did before stage 7 too: bot/weekly/revive
   each ~15-19 s both before and after).
-- Release (`node tools/release.cjs`) once CI is green on main. Open World stays a scaffold (Aleix: don't build it yet).
+- Open World stays a scaffold (Aleix: don't build it yet).
 
 ## How to run and measure
 - `npm run dev` (Vite), `npm run build`, `npm run typecheck`, `npm run serve` (lobby + game).
