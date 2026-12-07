@@ -17,6 +17,7 @@ import * as Guard from '../sim/enemy/guard.ts';
 import * as Phases from '../sim/enemy/phases.ts';
 import { stepClocks } from '../sim/enemy/clocks.ts';
 import { approachStep } from '../sim/enemy/approach.ts';
+import { sight } from '../sim/enemy/sight.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -532,16 +533,21 @@ class Enemy {
     const toPlayer = Math.atan2(dx, dz);
     this.playerRel = angDiff(toPlayer, this.yaw);   // where the player stands round it (rad, + at its left)
     const playerAlive = player.alive();
-    // Unaware, it sees only in a cone ahead (CONFIG.vision); fighting or searching, all round.
-    const V = CONFIG.vision, inCone = late.Game.level?.fullTracking || this.wide || !this.in('narrowSight') || dist < V.near || Math.abs(angDiff(toPlayer, this.yaw)) <= V.cone;
-    const inArena = !this.arena || inArea(this.arena, player.x, player.z);   // e.g. the Bell Warden: the bonfire before its arena is safe
-    const sees = playerAlive && inArena && dist < trackingRange(this.notice) && inCone && !gateBetween(this, player);
+    // What it sees and whether it comes for the player (src/sim/enemy/sight.ts): unaware, only in a cone ahead
+    // (CONFIG.vision); fighting or searching, all round; in its arena (the Bell Warden: the bonfire before it is safe),
+    // with no wall between. Too far above or below to fight (a walkway, a drop): it notices but won't come; an archer
+    // takes aim at a player it can't walk to. Never one past its leash: it would give up at once and flicker.
+    const SW = this.sightWorld || (this.sightWorld = {
+      fullTracking: false, narrow: () => this.in('narrowSight'),
+      inArena: () => !this.arena || inArea(this.arena, SW.player.x, SW.player.z), blocked: () => gateBetween(this, SW.player), player: null,
+    });
+    SW.fullTracking = !!late.Game.level?.fullTracking; SW.player = player;
+    const seen = sight(this, playerAlive, dist, toPlayer, player.y - this.y, CONFIG.height.reach, CONFIG.vision, SW, this.sighting || (this.sighting = { sees: false, reach: false, engage: false, inArena: false }));
+    SW.player = null;
+    const V = CONFIG.vision, sees = seen.sees, engage = seen.engage, inArena = seen.inArena;
     // Its leash is measured from home to the player, so chasing toward the line never flickers.
     const playerFromHome = Math.hypot(player.x - this.home.x, player.z - this.home.z);
-    // Too far above or below to fight (a walkway, a drop): it notices but won't come for the player.
-    const reach = this.reachable = Math.abs(player.y - this.y) <= CONFIG.height.reach;
-    // An archer takes aim at a player it can't walk to. Never one past its leash: it would give up at once and flicker.
-    const engage = sees && (reach || this.ranged) && dist <= this.leash;
+    const reach = this.reachable = seen.reach;
     let tx = 0, tz = 0;
     // A boss sees its player's dash start and takes its distance again (CONFIG.bossMove.respace).
     if (this.prisms.length) {   // floating prisms age out cleanly if left unused

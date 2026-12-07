@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
   const PH = await import('../src/sim/enemy/phases.ts');
   const CK = await import('../src/sim/enemy/clocks.ts');
   const AP = await import('../src/sim/enemy/approach.ts');
+  const SG = await import('../src/sim/enemy/sight.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -227,11 +228,29 @@ const assert = require('node:assert/strict');
     AP.approachStep(h, 5, 0.1, A, W()); assert.equal(h.stepIn, true, 'its roll won: steps in');
     AP.approachStep(h, 8, 0.1, A, W()); assert.equal(h.stepIn, false, 'the player got well away: back to holding');
   }
+  // --- Sight: a cone ahead while unaware, all round otherwise; in range, in its arena, no wall; engage within its leash.
+  {
+    const V = { cone: 1, near: 1.2 }, out = {};
+    const e = (o = {}) => ({ yaw: 0, notice: 10, leash: 15, ...o });
+    const W = (o = {}) => ({ fullTracking: false, narrow: () => true, inArena: () => true, blocked: () => false, ...o });
+    assert.equal(SG.sight(e(), true, 5, 0, 0, 2, V, W(), out).engage, true, 'ahead, in range: engages');
+    assert.equal(SG.sight(e(), true, 5, Math.PI, 0, 2, V, W(), out).sees, false, 'unaware: not behind it');
+    assert.equal(SG.sight(e(), true, 1, Math.PI, 0, 2, V, W(), out).sees, true, 'unless very near');
+    assert.equal(SG.sight(e(), true, 5, Math.PI, 0, 2, V, W({ narrow: () => false }), out).sees, true, 'fighting: all round');
+    assert.equal(SG.sight(e(), true, 12, 0, 0, 2, V, W(), out).sees, false, 'past its notice');
+    assert.equal(SG.sight(e(), true, 12, 0, 0, 2, V, W({ fullTracking: true }), out).sees, true, 'a boss arena: any range');
+    assert.equal(SG.sight(e(), true, 5, 0, 0, 2, V, W({ blocked: () => true }), out).sees, false, 'a wall between');
+    assert.equal(SG.sight(e(), true, 5, 0, 0, 2, V, W({ inArena: () => false }), out).sees, false, 'outside its arena');
+    const up = SG.sight(e(), true, 5, 0, 4, 2, V, W(), out); assert.equal(up.sees, true); assert.equal(up.engage, false, 'too far above: no way to it');
+    assert.equal(SG.sight(e({ ranged: true }), true, 5, 0, 4, 2, V, W(), out).engage, true, 'an archer takes aim anyway');
+    assert.equal(SG.sight(e({ notice: 30, leash: 8 }), true, 10, 0, 0, 2, V, W(), out).engage, false, 'never past its leash');
+    assert.equal(SG.sight(e(), false, 5, 0, 0, 2, V, W(), out).sees, false, 'a fallen player is not seen');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight passed.');
 })().catch(e => { console.error(e); process.exit(1); });
