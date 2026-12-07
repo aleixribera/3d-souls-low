@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
   const GD = await import('../src/sim/enemy/guard.ts');
   const PH = await import('../src/sim/enemy/phases.ts');
   const CK = await import('../src/sim/enemy/clocks.ts');
+  const AP = await import('../src/sim/enemy/approach.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -209,11 +210,28 @@ const assert = require('node:assert/strict');
     for (let i = 0; i < 10; i++) CK.stepClocks(m, null, 0.1, T, W());
     assert.ok(m.hp > 50 && m.hp <= 56, `wounds mend after the delay (${m.hp})`); assert.ok(Math.abs(m.mendPool - (20 - (m.hp - 50))) < 1e-9);
   }
+  // --- Stepping in: the turn's holder steps in, the others wait and feint; with no turns, commit or now and then step in.
+  {
+    const A = { commitReach: 1, approach: 0.3, stepOut: 2 }, T = { hold: 1, feint: { chance: 1, time: 0.5 } };
+    const foe = (o = {}) => ({ stepIn: false, stepInNearest: 0, strikeFrom: 0, cooldown: 0, turnNext: false, turnWait: 0, turnSkip: false, reserve: false, feintLeft: 0,
+      attackReach: { close: 2, short: 1.5 }, def: {}, ...o });
+    const W = (o = {}) => ({ rules: null, takesTurns: () => true, holdReach: () => 6, approachMul: () => 1, rand: () => 0, ...o });
+    const t = foe({ turnNext: true }); AP.approachStep(t, 5, 0.1, A, W({ rules: T }));
+    assert.equal(t.stepIn, true, "the turn's holder steps in"); assert.equal(t.strikeFrom, 1.5);
+    const slow = foe({ turnNext: true, turnWait: 0.95, stepIn: true }); AP.approachStep(slow, 5, 0.1, A, W({ rules: T }));
+    assert.equal(slow.turnSkip, true, 'a turn it could not take passes');
+    const w = foe({ stepIn: true }); AP.approachStep(w, 5, 0.1, A, W({ rules: T }));
+    assert.equal(w.stepIn, false, 'waiting its turn: it holds off'); assert.equal(w.feintLeft, 0.5, 'and feints in now and then');
+    const c = foe(); AP.approachStep(c, 2.5, 0.1, A, W()); assert.equal(c.stepIn, true, 'just short of its close reach: commits'); assert.equal(c.strikeFrom, 2);
+    const h = foe(); AP.approachStep(h, 5, 0.1, A, W({ rand: () => 0.99 })); assert.equal(h.stepIn, false, 'holding: its roll lost');
+    AP.approachStep(h, 5, 0.1, A, W()); assert.equal(h.stepIn, true, 'its roll won: steps in');
+    AP.approachStep(h, 8, 0.1, A, W()); assert.equal(h.stepIn, false, 'the player got well away: back to holding');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in passed.');
 })().catch(e => { console.error(e); process.exit(1); });

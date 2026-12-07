@@ -16,6 +16,7 @@ import * as Spacing from '../sim/enemy/spacing.ts';
 import * as Guard from '../sim/enemy/guard.ts';
 import * as Phases from '../sim/enemy/phases.ts';
 import { stepClocks } from '../sim/enemy/clocks.ts';
+import { approachStep } from '../sim/enemy/approach.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -675,22 +676,13 @@ class Enemy {
         if (d.flee && this.flees(dist, dt)) { [tx, tz] = this.fleeVelocity(player, dist, dt); break; }   // (S4) it runs off along the roof
         const a = !this.cued && (this.react(player, dist, toPlayer, dt) || this.chooseAttack(dist, toPlayer, dt));   // a cued one waits for her cue
         if (a) { this.beginAttack(a); break; }
-        const T = late.crowd.rules(), waits = T && late.crowd.takesTurns(this) && !this.ranged && !this.turnNext;   // the turns (js/crowd.js): not its turn, it holds off
-        if (T && this.turnNext) {   // its turn: it steps in to strike, or lets the turn pass if it can't take it in `hold` s
-          if ((this.turnWait += dt) > T.hold) { this.turnSkip = true; this.turnWait = 0; }
-          else if (!this.stepIn && this.cooldown <= 0) { this.stepIn = true; this.stepInNearest = dist; this.strikeFrom = this.attackReach.short; }
-        } else this.turnWait = 0;
-        if (waits) {   // waiting its turn: circling at its distance, now and then a feint in (CONFIG.turns.feint)
-          this.stepIn = false;
-          if (this.feintLeft <= 0 && !this.reserve && this.cooldown <= 0 && Math.random() < T.feint.chance * dt) this.feintLeft = T.feint.time;
-        } else if (this.stepIn) {   // stepping in: back to holding at its longer range once the player gets well away
-          this.stepInNearest = Math.min(this.stepInNearest, dist);
-          if (dist > Math.max(this.stepInNearest, this.attackReach.short) + CONFIG.ai.stepOut) this.stepIn = false;
-        } else if (this.cooldown <= 0 && dist <= this.attackReach.close + CONFIG.ai.commitReach) {
-          this.stepIn = true; this.stepInNearest = dist; this.strikeFrom = this.attackReach.close;   // the player came just short of its close reach: commit
-        } else if (this.cooldown <= 0 && dist <= this.holdReach() && Math.random() < (d.approach ?? CONFIG.ai.approach) * (this.isBoss() ? CONFIG.bossMove.close.approach * this.moveRate() : 1) * dt) {
-          this.stepIn = true; this.stepInNearest = dist; this.strikeFrom = this.attackReach.short;   // holding, ready to strike: now and then it steps in
-        }
+        // Stepping in or holding off: the turns (js/crowd.js), feints, committing, backing out (src/sim/enemy/approach.ts).
+        const AW = this.approachWorld || (this.approachWorld = {
+          rules: null, takesTurns: () => late.crowd.takesTurns(this), holdReach: () => this.holdReach(),
+          approachMul: () => this.isBoss() ? CONFIG.bossMove.close.approach * this.moveRate() : 1, rand: () => Math.random(),
+        });
+        AW.rules = late.crowd.rules();
+        approachStep(this, dist, dt, CONFIG.ai, AW);
         [tx, tz] = this.holdVelocity(player, dist, dt);
         if (d.moves) [tx, tz] = FoeMoves.chase(this, player, dist, dt, tx, tz);   // (pass 374) its approach, pounce, flank, pack (js/foe-moves.js)
         break;
