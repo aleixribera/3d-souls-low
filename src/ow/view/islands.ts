@@ -67,7 +67,7 @@ export class Islands {
       group.add(raft);
     } else {
       const g = await this.landMesh(I, step), m = new THREE.Mesh(g, this.land);
-      m.userData.own = true; group.add(m);
+      m.userData.own = true; m.receiveShadow = true; group.add(m);
       // props: one instanced mesh per kind
       const kinds = new Map<string, typeof I.props>();
       for (const p of I.props) { if (!kinds.has(p.kind)) kinds.set(p.kind, []); kinds.get(p.kind)!.push(p); }
@@ -81,6 +81,7 @@ export class Islands {
           mtx.compose(v, q, s); im.setMatrixAt(i, mtx);
         });
         im.computeBoundingSphere();
+        im.castShadow = true; im.receiveShadow = true;
         group.add(im);
         await step();
       }
@@ -100,6 +101,7 @@ export class Islands {
     const N = Math.ceil(reach * 2 / CELL), x0 = I.x - N * CELL / 2, z0 = I.z - N * CELL / 2;
     const n = (N + 1) * (N + 1), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
     const grass = new THREE.Color(I.look.grass), sand = new THREE.Color(I.look.sand), rock = new THREE.Color(I.look.rock), dirt = new THREE.Color('#8a6e4a'), wet = new THREE.Color('#5e6a5a');
+    const dry = grass.clone().lerp(new THREE.Color('#b8a65a'), 0.45), lush = grass.clone().multiplyScalar(0.72), tone = new THREE.Color();
     const c = new THREE.Color();
     const segs: number[] = [];
     for (const p of I.paths) for (let k = 2; k < p.pts.length; k += 2) segs.push(p.pts[k - 2], p.pts[k - 1], p.pts[k], p.pts[k + 1]);
@@ -119,7 +121,11 @@ export class Islands {
       if (y < 0) c.copy(wet).lerp(sand, Math.max(0, 1 + y / 3));
       else if (y < 0.9) c.copy(sand).lerp(grass, Math.max(0, (y - 0.6) / 0.3));
       else {
-        c.copy(grass).lerp(rock, Math.min(1, Math.max(0, (slope - 0.9) * 0.9) + Math.max(0, (y - I.height * 0.85) / (I.height * 0.3))));
+        // meadow patches: two slow noises shift the grass between lush, dark and dry, so a field is never one flat tone
+        const n1 = Math.sin(x * 0.021 + Math.sin(z * 0.017) * 2.1) * Math.cos(z * 0.019 - Math.sin(x * 0.013) * 1.7);
+        const n2 = Math.sin(x * 0.083 + z * 0.061) * Math.sin(z * 0.077 - x * 0.049);
+        tone.copy(grass).lerp(n1 > 0 ? dry : lush, Math.min(1, Math.abs(n1) * 1.3 + n2 * 0.15));
+        c.copy(tone).lerp(rock, Math.min(1, Math.max(0, (slope - 0.9) * 0.9) + Math.max(0, (y - I.height * 0.85) / (I.height * 0.3))));
         const pd = pathD(x, z);
         if (pd < 3) c.lerp(dirt, Math.min(1, (3 - pd) / 1.5) * 0.85);
       }
@@ -169,6 +175,7 @@ export class Islands {
     g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3));
     const land = new THREE.Mesh(g, this.land), im = new THREE.InstancedMesh(g, this.props, 1);
     const pier = new THREE.Mesh(g, this.plank);
+    land.receiveShadow = im.receiveShadow = im.castShadow = pier.receiveShadow = pier.castShadow = true;
     const tmp = new THREE.Scene(); tmp.add(land, im, pier);
     for (const l of this.scene.children) if (l instanceof THREE.Light) tmp.add(l.clone());
     tmp.fog = this.scene.fog;
@@ -185,6 +192,23 @@ export class Islands {
     m.userData.own = true;
     return m;
   }
+}
+
+/** The sky: a dome with a gradient from the haze at the horizon to deep blue overhead, and a warm glow round the sun. */
+export function makeSky(haze: THREE.Color): THREE.Mesh {
+  const g = new THREE.SphereGeometry(3500, 32, 16);
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { uHaze: { value: haze }, uTop: { value: new THREE.Color(0x3f7fc0) }, uSun: { value: new THREE.Vector3(-0.55, 0.75, 0.38).normalize() } },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }',
+    fragmentShader: `uniform vec3 uHaze; uniform vec3 uTop; uniform vec3 uSun; varying vec3 vDir;
+      void main(){ float h = max(vDir.y, 0.0); vec3 c = mix(uHaze, uTop, pow(h, 0.55));
+        float s = max(dot(normalize(vDir), uSun), 0.0); c += vec3(1.0, 0.85, 0.6) * (pow(s, 8.0) * 0.25 + pow(s, 400.0) * 1.5);
+        gl_FragColor = vec4(c, 1.0); }`,
+  });
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = -1;
+  mesh.onBeforeRender = (_r, _s, cam) => { mesh.position.copy(cam.position); };
+  return mesh;
 }
 
 /** The sea: one big plane that follows the camera, its waves in the vertex shader, fogged into the sky. */

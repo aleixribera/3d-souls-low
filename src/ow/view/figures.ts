@@ -46,6 +46,7 @@ export class Figures {
       if (!g) throw new Error(`open world: part mesh ${name} is not in assets/ow/parts.bin (run tools/blender/ow_parts.py and tools/ow-pack.cjs)`);
       const per = [...d.parts.values()].reduce((n, p) => Math.max(n, p.pieces.filter(x => x[0] === name).length), 1);
       const im = new THREE.InstancedMesh(g, mat, capacity * per);
+      im.castShadow = true; im.receiveShadow = true;
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       im.setColorAt(0, new THREE.Color(1, 1, 1));
       im.instanceColor!.setUsage(THREE.DynamicDrawUsage);

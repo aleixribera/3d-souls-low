@@ -13,7 +13,8 @@ import { heightAt, wallPush } from './sim/island.ts';
 import { levelOf } from './sim/progress.ts';
 import { loadPack } from './view/pack.ts';
 import { Figures, ACT, type Look } from './view/figures.ts';
-import { Islands, makeSea } from './view/islands.ts';
+import { Islands, makeSea, makeSky } from './view/islands.ts';
+import { Grass } from './view/grass.ts';
 import { Controls } from './view/input.ts';
 import { Hud } from './view/hud.ts';
 import { CameraRig, type CamBody } from '../systems/camera/rig.ts';
@@ -39,12 +40,23 @@ async function main(): Promise<void> {
   const quality = params.get('quality') || 'normal';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', powerPreference: 'high-performance' });
   renderer.setPixelRatio(quality === 'high' ? Math.min(2, devicePixelRatio) : 1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  // sun shadows round the player on Normal and High (one 2048 map that follows the player)
+  const shadows = quality !== 'low';
+  if (shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
   const scene = new THREE.Scene();
-  const sky = new THREE.Color(0x9cc8dc);
-  scene.background = sky;
-  scene.fog = new THREE.Fog(sky, 120, 1400);
-  scene.add(new THREE.HemisphereLight(0xdfefff, 0x5a6a50, 1.6));
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-0.5, 1, 0.35); scene.add(sun);
+  const haze = new THREE.Color(0xc9dde3);
+  scene.fog = new THREE.Fog(haze, 160, 1500);
+  scene.add(makeSky(haze));
+  scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x6b5a3a, 1.25));
+  const sun = new THREE.DirectionalLight(0xffe2b8, 3.0);
+  const SUN = new THREE.Vector3(-0.55, 0.75, 0.38).normalize();
+  if (shadows) {
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    const c = sun.shadow.camera; c.left = c.bottom = -45; c.right = c.top = 45; c.near = 1; c.far = 260;
+    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+  }
+  scene.add(sun, sun.target);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 4000);
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
@@ -52,9 +64,11 @@ async function main(): Promise<void> {
   const figures = new Figures(scene, geoms, d);
   const islands = new Islands(scene, geoms, d);
   const sea = makeSea(); scene.add(sea.mesh);
+  const grass = new Grass(); scene.add(grass.mesh);
   islands.warm(renderer, camera);
   const propMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const hull = new THREE.Mesh(geoms.get('ship-hull')!, propMat), sail = new THREE.Mesh(geoms.get('ship-sail')!, propMat);
+  hull.castShadow = sail.castShadow = true;
   const ship = new THREE.Group(); ship.add(hull); sail.position.set(0, 7.4, 0.8); ship.add(sail); scene.add(ship);
   const projMesh = new THREE.InstancedMesh(geoms.get('projectile')!, propMat, 32); projMesh.count = 0; projMesh.frustumCulled = false; scene.add(projMesh);
   // the signs over heads: blue (counter) and red (dodge); the captain's is larger
@@ -73,7 +87,7 @@ async function main(): Promise<void> {
 
   const controls = new Controls(canvas);
   const hud = new Hud();
-  const rig = new CameraRig({ distance: 6.2 });
+  const rig = new CameraRig({ distance: 4.6, crowdWide: 1.6, crowdPull: 0.35, maxPull: 3.5 });
   const camBodies: CamBody[] = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, radius: 0.5, height: 1.8 }));
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
@@ -255,13 +269,16 @@ async function main(): Promise<void> {
     const shot = rig.update({
       dt, snap: first, yaw: controls.yaw, pitch: controls.pitch, sinceHand: controls.sinceHand, aspect: camera.aspect,
       player: { x: sailing ? sx : px, y: sailing ? 1.5 : py, z: sailing ? sz : pz, radius: 0.45, height: 1.8, vx: sailing ? Math.sin(syaw) * S[14] : Math.sin(pyaw) * pspeed, vz: sailing ? Math.cos(syaw) * S[14] : Math.cos(pyaw) * pspeed, grounded: true, alive: pst !== PS.DEAD, facing: sailing ? syaw : pyaw },
-      fighting, focus: capFocus ? focus : null, boomFit, distance: sailing ? 22 : 6.2,
+      fighting, focus: capFocus ? focus : null, boomFit, distance: sailing ? 20 : 4.6,
     });
     first = false;
     controls.yaw = shot.yaw;
     camera.position.set(shot.x, Math.max(shot.y, groundAt(shot.x, shot.z) + 0.4, 0.6), shot.z); camera.lookAt(shot.lx, shot.ly, shot.lz);
     if (Math.abs(camera.fov - shot.fov) > 0.01) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
     sea.update(camera.position.x, camera.position.z, time);
+    // the sun's shadow box follows the player, snapped to its texels so shadow edges do not crawl
+    { const fx = sailing ? S[11] : px, fz = sailing ? S[12] : pz, snapTo = 90 / 2048, sx = Math.round(fx / snapTo) * snapTo, sz = Math.round(fz / snapTo) * snapTo;
+      sun.target.position.set(sx, 0, sz); sun.position.set(sx + SUN.x * 150, SUN.y * 150, sz + SUN.z * 150); }
 
     // the HUD
     const hp = S[7], maxHp = S[8], might = S[9], combo = S[10], level = S[15];
@@ -270,6 +287,7 @@ async function main(): Promise<void> {
     const prompt = S[23];
     hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
+    grass.update(px, pz, !sailing && isl ? islands.built.get(isl.id) ?? null : null, time);
     hud.set('ow-where', isl ? (sailing ? 'At sea' : isl.name) : '');
     hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);
     compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz);
