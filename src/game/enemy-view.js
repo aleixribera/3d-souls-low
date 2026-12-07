@@ -10,7 +10,7 @@ import { IDLE_STYLES, lookup } from './registries.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { deathPose, downPose, flinchPose, poseAttack, stunReelPose } from './character.js';
 import { FoeMoves } from './foe-moves.js';
-import { Enemy, areaHit } from './enemy.js';
+import { Enemy, areaHit } from './enemy.ts';
 import { late } from './late.js';
 
 let heavyColor = null;   // a heavy's wind-up tint (CONFIG.VISUALS.heavyTell), made on first use: the server draws nothing

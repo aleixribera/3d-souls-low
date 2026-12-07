@@ -1,3 +1,4 @@
+// @ts-nocheck -- being typed (CONTINUE-rebuild.md); remove once the file checks clean
 // Moved from js/bot.js by tools/migrate/to-modules.mjs.
 import { angDiff, canParryHit, clamp } from './helpers.js';
 import { CONFIG } from './config.js';
@@ -7,9 +8,9 @@ import { BOT_DODGES, BOT_MOODS, BOT_TACTICS } from './data/bots.js';
 import { ENEMY_GROUPS, ES, PHASE, PS } from './states.js';
 import { world } from './world.js';
 import { attackTimeline, gateBetween, trackingRange } from './character.js';
-import { REACTIONS } from './enemy.js';
+import { REACTIONS } from './enemy.ts';
 import { lampLight } from './lamp-light.js';
-import { ABILITY_ACTIONS, ABILITY_KEYS } from './abilities.js';
+import { ABILITY_ACTIONS, ABILITY_KEYS } from './abilities.ts';
 import { BotNavigation } from './bot-navigation.js';
 import { late } from './late.js';
 // ============================================================================

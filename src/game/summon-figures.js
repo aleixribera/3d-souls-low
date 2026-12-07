@@ -8,7 +8,7 @@ import { world } from './world.js';
 import { scene } from './scene.js';
 import { Rig } from './rig.js';
 import { applyKeyPose, phaseSpan, poseAttackKeys } from './attack-anim.js';
-import { summonStart, summonStep } from './abilities.js';
+import { summonStart, summonStep } from './abilities.ts';
 import { groundFx, pooledFx, spawnBurst } from './fx.js';
 import { VIS, reducedMotion, visuals } from './visuals.js';
 import { clamp01 } from './hud.js';

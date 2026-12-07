@@ -6,7 +6,7 @@ import { events } from './events.js';
 import { scene } from './scene.js';
 import { Rig } from './rig.js';
 import { rigidSkinning } from './bodykit.js';
-import { abilityDomes, abilityPowers } from './abilities.js';
+import { abilityDomes, abilityPowers } from './abilities.ts';
 import { pooledFx } from './fx.js';
 import { VIS, reducedMotion, visuals } from './visuals.js';
 import { Game } from './game.js';

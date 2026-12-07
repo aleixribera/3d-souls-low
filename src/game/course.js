@@ -7,7 +7,7 @@ import { ENEMY_BY_ID } from './data/enemies.js';
 import { ES, PS } from './states.js';
 import { doable, input } from './input.js';
 import { events } from './events.js';
-import { Enemy } from './enemy.js';
+import { Enemy } from './enemy.ts';
 import { reducedMotion } from './visuals.js';
 import { hud } from './hud.js';
 import { Game } from './game.js';

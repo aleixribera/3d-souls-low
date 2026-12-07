@@ -7,7 +7,7 @@ import { ES, PS } from './states.js';
 import { ACTIONS, bound, isKeyCode, isPadCode, keyLabel, settings, usingMouse, usingPad } from './input.js';
 import { events } from './events.js';
 import { camera } from './scene.js';
-import { ABILITY_ACTIONS, ABILITY_KEYS } from './abilities.js';
+import { ABILITY_ACTIONS, ABILITY_KEYS } from './abilities.ts';
 import { visuals } from './visuals.js';
 import { hud } from './hud.js';
 import { Game } from './game.js';

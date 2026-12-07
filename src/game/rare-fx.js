@@ -4,7 +4,7 @@ import { angDiff, lerp } from './helpers.js';
 import { CONFIG } from './config.js';
 import { events } from './events.js';
 import { scene } from './scene.js';
-import { COMMON_PERKS } from './abilities.js';
+import { COMMON_PERKS } from './abilities.ts';
 import { pooledFx } from './fx.js';
 import { VIS, reducedMotion, visuals } from './visuals.js';
 import { clamp01 } from './hud.js';

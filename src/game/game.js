@@ -11,9 +11,9 @@ import { events } from './events.js';
 import { makeWorld } from './world.js';
 import { arenaKit } from './arena-kit.js';
 import { gateBetween } from './character.js';
-import { Player } from './player.js';
+import { Player } from './player.ts';
 import { FoeMoves } from './foe-moves.js';
-import { Enemy, burnInFires, rushPace } from './enemy.js';
+import { Enemy, burnInFires, rushPace } from './enemy.ts';
 import { crowd } from './crowd.js';
 import { riot } from './riot.js';
 import { parade } from './parade.js';
@@ -24,7 +24,7 @@ import { ringRopes } from './ring-ropes.js';
 import { stormMark } from './storm-mark.js';
 import { wind } from './wind.js';
 import { localPause, resolveCombat, separateBodies } from './combat.js';
-import { abilityPowers } from './abilities.js';
+import { abilityPowers } from './abilities.ts';
 import { late } from './late.js';
 // ============================================================================
 // 11. Game

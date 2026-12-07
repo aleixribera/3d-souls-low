@@ -1,3 +1,4 @@
+// @ts-nocheck -- being typed (CONTINUE-rebuild.md); remove once the file checks clean
 // Moved from js/enemy.js by tools/migrate/to-modules.mjs.
 import { angDiff, canParryHit, clamp, ease, inArea, lerp, rand, statureHeight, turnToward } from './helpers.js';
 import { CONFIG } from './config.js';

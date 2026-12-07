@@ -11,7 +11,7 @@ import { events } from './events.js';
 import { world } from './world.js';
 import { camera } from './scene.js';
 import { findEnemies, gateBetween } from './character.js';
-import { ABILITY_KEYS, abilityLevel, abilityOver } from './abilities.js';
+import { ABILITY_KEYS, abilityLevel, abilityOver } from './abilities.ts';
 import { reducedMotion, visuals } from './visuals.js';
 import { late } from './late.js';
 // ============================================================================

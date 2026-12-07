@@ -1,7 +1,7 @@
 // Moved from js/storm-mark.js by tools/migrate/to-modules.mjs.
 import { ES } from './states.js';
 import { events } from './events.js';
-import { Player } from './player.js';
+import { Player } from './player.ts';
 import { late } from './late.js';
 // ============================================================================
 // The storm's mark (pass 441, PLAN S5; docs/story/stormhold-progress.md "The one big idea"): in a fight under the storm,

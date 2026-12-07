@@ -6,7 +6,7 @@ import { events } from './events.js';
 import { world } from './world.js';
 import { camera, scene } from './scene.js';
 import { Rig } from './rig.js';
-import { summonStep } from './abilities.js';
+import { summonStep } from './abilities.ts';
 import { pooledFx } from './fx.js';
 import { VIS, reducedMotion, visuals } from './visuals.js';
 import { Game } from './game.js';

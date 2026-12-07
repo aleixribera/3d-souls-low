@@ -7,7 +7,7 @@ import { ES, PHASE, PS } from './states.js';
 import { events } from './events.js';
 import { world } from './world.js';
 import { MAT, camera, flames, scene, stage } from './scene.js';
-import { Player, comboFlow } from './player.js';
+import { Player, comboFlow } from './player.ts';
 import { projectiles } from './projectiles.js';
 import { pooledFx, swordTrail } from './fx.js';
 import { FOG_D, GLOW_TEX, PT_SCALE, VIS, between, rockGeometry, seeded, vTime, visuals } from './visuals.js';

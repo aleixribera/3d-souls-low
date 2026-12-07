@@ -5,7 +5,7 @@ import { events } from './events.js';
 import { world } from './world.js';
 import { scene } from './scene.js';
 import { bakedGeometry } from './baked.js';
-import { summonStep } from './abilities.js';
+import { summonStep } from './abilities.ts';
 import { BAKED } from './baked/store.js';
 import { CONFIG } from './config.js';
 import { pooledFx, spawnBurst } from './fx.js';

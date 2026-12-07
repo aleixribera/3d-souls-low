@@ -4,7 +4,7 @@ import { ABILITIES, ABILITY_BY_ID } from './data/abilities.js';
 import { keyLabel, usingPad } from './input.js';
 import { gamepad } from './gamepad.js';
 import { events } from './events.js';
-import { abilityGain, abilityPerkState, abilityPowers } from './abilities.js';
+import { abilityGain, abilityPerkState, abilityPowers } from './abilities.ts';
 import { ABILITY_ICONS, ABILITY_LEVEL_MARK, ABILITY_RARITY_WORD, abilityCardText } from './ability-cards.js';
 import { late } from './late.js';
 // ============================================================================

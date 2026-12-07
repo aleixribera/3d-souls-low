@@ -6,7 +6,7 @@ import { ANIM_SETTINGS } from './data/animations.js';
 import { ES } from './states.js';
 import { events } from './events.js';
 import { camera, scene } from './scene.js';
-import { Player, comboFlow } from './player.js';
+import { Player, comboFlow } from './player.ts';
 import { pooledFx } from './fx.js';
 import { reducedMotion, visuals } from './visuals.js';
 import { Game } from './game.js';

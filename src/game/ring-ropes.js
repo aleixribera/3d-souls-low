@@ -4,7 +4,7 @@ import { terrainFor } from './terrain.js';
 import { PLAYER_DEF } from './data/player.js';
 import { ES, PS } from './states.js';
 import { events } from './events.js';
-import { Player } from './player.js';
+import { Player } from './player.ts';
 import { late } from './late.js';
 // ============================================================================
 // The ring's ropes (pass 444, PLAN S5; docs/story/bellbrawl-progress.md "The one big idea"): in a roped ring, the ropes

@@ -14,7 +14,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+    "allowJs": true
   },
   "include": ["src", "tools/vite", "vite.config.mts", "server/**/*.ts"]
 }

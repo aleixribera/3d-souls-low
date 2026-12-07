@@ -7,7 +7,7 @@ import { ES } from './states.js';
 import { events } from './events.js';
 import { world } from './world.js';
 import { scene } from './scene.js';
-import { Enemy } from './enemy.js';
+import { Enemy } from './enemy.ts';
 import { spawnBurst } from './fx.js';
 import { visuals } from './visuals.js';
 import { hud } from './hud.js';

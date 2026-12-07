@@ -1,3 +1,4 @@
+// @ts-nocheck -- being typed (CONTINUE-rebuild.md); remove once the file checks clean
 // Moved from js/player.js by tools/migrate/to-modules.mjs.
 import * as ArenaSim from '../sim/index.ts';
 import { BODY_HEIGHT, angDiff, clamp, inRect, isInFront, lerp, turnToward } from './helpers.js';

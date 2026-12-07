@@ -3,7 +3,7 @@ import { clamp } from './helpers.js';
 import { CONFIG } from './config.js';
 import { ES } from './states.js';
 import { events } from './events.js';
-import { Player } from './player.js';
+import { Player } from './player.ts';
 import { makeSwordTrail } from './fx.js';
 import { reducedMotion, visuals } from './visuals.js';
 import { Game } from './game.js';

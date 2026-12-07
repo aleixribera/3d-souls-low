@@ -8,7 +8,7 @@ import { ES } from './states.js';
 import { input, systemLabel } from './input.js';
 import { events } from './events.js';
 import { camera } from './scene.js';
-import { Enemy } from './enemy.js';
+import { Enemy } from './enemy.ts';
 import { crowd } from './crowd.js';
 import { resolveTeamCombat, separatePair } from './combat.js';
 import { projectiles } from './projectiles.js';

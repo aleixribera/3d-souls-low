@@ -1,3 +1,4 @@
+// @ts-nocheck -- being typed (CONTINUE-rebuild.md); remove once the file checks clean
 // Moved from js/abilities.js by tools/migrate/to-modules.mjs.
 import { clamp } from './helpers.js';
 import { CONFIG } from './config.js';

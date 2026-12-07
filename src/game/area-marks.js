@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { ES } from './states.js';
 import { scene } from './scene.js';
-import { areaHit, areaShape } from './enemy.js';
+import { areaHit, areaShape } from './enemy.ts';
 import { pooledFx } from './fx.js';
 import { VIS } from './visuals.js';
 import { Game } from './game.js';

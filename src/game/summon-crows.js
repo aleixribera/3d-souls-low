@@ -5,7 +5,7 @@ import { CONFIG } from './config.js';
 import { events } from './events.js';
 import { scene } from './scene.js';
 import { bakedGeometry } from './baked.js';
-import { summonStep } from './abilities.js';
+import { summonStep } from './abilities.ts';
 import { groundFx, spawnBurst } from './fx.js';
 import { VIS, reducedMotion, visuals } from './visuals.js';
 import { clamp01 } from './hud.js';

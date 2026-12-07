@@ -5,7 +5,7 @@ import { CONFIG } from './config.js';
 import { ABILITY_BY_ID } from './data/abilities.js';
 import { events } from './events.js';
 import { scene } from './scene.js';
-import { COMMON_PERKS } from './abilities.js';
+import { COMMON_PERKS } from './abilities.ts';
 import { pooledFx, spawnBurst } from './fx.js';
 import { VIS, reducedMotion, visuals } from './visuals.js';
 import { clamp01 } from './hud.js';

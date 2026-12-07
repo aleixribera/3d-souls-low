@@ -4,7 +4,7 @@ import { clamp, lerp } from './helpers.js';
 import { ANIM_SETTINGS } from './data/animations.js';
 import { events } from './events.js';
 import { camera, scene } from './scene.js';
-import { Player } from './player.js';
+import { Player } from './player.ts';
 import { pooledFx, spawnBurst } from './fx.js';
 import { GLOW_TEX, reducedMotion, visuals } from './visuals.js';
 import { Game } from './game.js';

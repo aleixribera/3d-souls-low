@@ -9,7 +9,7 @@ import { ENEMY_BY_ID } from './data/enemies.js';
 import { events } from './events.js';
 import { world } from './world.js';
 import { camera, canvas } from './scene.js';
-import { Player } from './player.js';
+import { Player } from './player.ts';
 import { projectiles } from './projectiles.js';
 import { hud } from './hud.js';
 import { Game } from './game.js';

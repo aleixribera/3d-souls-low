@@ -4,7 +4,7 @@ import { CONFIG } from './config.js';
 import { PLAYER_DEF } from './data/player.js';
 import { MENU_SCENES } from './data/menu-scenes.js';
 import { BUILDERS, MAT, applyAtmosphere, camera, disposeStageObject, flames, loadStage, renderer, scene, stage } from './scene.js';
-import { Player } from './player.js';
+import { Player } from './player.ts';
 import { reducedMotion, visuals } from './visuals.js';
 import { propModel } from './props-world.js';
 import { Game } from './game.js';

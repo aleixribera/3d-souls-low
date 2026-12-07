@@ -8,7 +8,7 @@ import { world } from './world.js';
 import { scene } from './scene.js';
 import { riot } from './riot.js';
 import { applyEnemyStrike, canDeflectNow, makeStrike } from './combat.js';
-import { abilityDomes, abilityReport } from './abilities.js';
+import { abilityDomes, abilityReport } from './abilities.ts';
 import { late } from './late.js';
 // ============================================================================
 // 7b. Projectiles

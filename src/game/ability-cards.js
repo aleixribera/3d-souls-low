@@ -1,7 +1,7 @@
 // Moved from js/ability-cards.js by tools/migrate/to-modules.mjs.
 import { ABILITY_BY_ID, ABILITY_UNITS } from './data/abilities.js';
 import { bindLabel } from './input.js';
-import { ABILITY_ACTIONS, ABILITY_KEYS, ABILITY_KEY_NAMES, abilityAt, abilityLevel } from './abilities.js';
+import { ABILITY_ACTIONS, ABILITY_KEYS, ABILITY_KEY_NAMES, abilityAt, abilityLevel } from './abilities.ts';
 import { late } from './late.js';
 // ============================================================================
 // Boss Rush's ability cards (v7.75.0, PLAN.md Track B item 3, the "Pick 4 · Tall cards" mockup): what an ability

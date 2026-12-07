@@ -5,7 +5,7 @@ import { PLAYER_DEF } from './data/player.js';
 import { ES } from './states.js';
 import { events } from './events.js';
 import { gateBetween } from './character.js';
-import { Enemy } from './enemy.js';
+import { Enemy } from './enemy.ts';
 import { crowd } from './crowd.js';
 import { late } from './late.js';
 // ============================================================================

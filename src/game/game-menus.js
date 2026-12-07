@@ -9,7 +9,7 @@ import { STORY_LEVELS } from './levels/story-greybox.js';
 import { ALL_LEVELS, DEV, TEST_LEVELS } from './data/levels.js';
 import { CHANGELOG } from './data/changelog.js';
 import { events } from './events.js';
-import { rushPace } from './enemy.js';
+import { rushPace } from './enemy.ts';
 import { Game } from './game.js';
 import { late } from './late.js';
 import { bakedLoad, bakedReady } from './baked/packs.js';

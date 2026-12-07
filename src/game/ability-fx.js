@@ -9,7 +9,7 @@ import { world } from './world.js';
 import { camera, scene } from './scene.js';
 import { Rig } from './rig.js';
 import { KIT } from './bodykit.js';
-import { summonStep } from './abilities.js';
+import { summonStep } from './abilities.ts';
 import { groundFx, spawnBurst } from './fx.js';
 import { VIS, reducedMotion, visuals } from './visuals.js';
 import { clamp01 } from './hud.js';

@@ -6,7 +6,7 @@ import { PLAYER_DEF } from './data/player.js';
 import { ABILITY_BY_ID } from './data/abilities.js';
 import { ES, PHASE, PS } from './states.js';
 import { events } from './events.js';
-import { ABILITY_KEYS, abilityDomes, abilityPools } from './abilities.js';
+import { ABILITY_KEYS, abilityDomes, abilityPools } from './abilities.ts';
 import { projectiles } from './projectiles.js';
 import { Game } from './game.js';
 import { late } from './late.js';

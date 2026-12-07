@@ -4,7 +4,7 @@ import { CONFIG } from './config.js';
 import { ABILITY_BY_ID } from './data/abilities.js';
 import { GAME_CODES, input } from './input.js';
 import { gamepad } from './gamepad.js';
-import { ABILITY_KEYS } from './abilities.js';
+import { ABILITY_KEYS } from './abilities.ts';
 import { hud } from './hud.js';
 import { ABILITY_ICONS } from './ability-cards.js';
 import { Game } from './game.js';

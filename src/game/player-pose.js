@@ -8,7 +8,7 @@ import { PHASE, PS } from './states.js';
 import { HURT_COLOR, IRON_SKIN, LEG_SEG } from './rig.js';
 import { EASE, poseAttackKeys } from './attack-anim.js';
 import { attackTimeline, deathPose, downPose, flinchPose, poseAttack } from './character.js';
-import { Player, comboFlow } from './player.js';
+import { Player, comboFlow } from './player.ts';
 import { late } from './late.js';
 // ============================================================================
 // How the player looks moving (drawing only; PLAN.md item 3c, track A)
