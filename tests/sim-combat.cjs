@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, runSpeed, runStep, pivotStep, stepOffPush } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -264,5 +264,20 @@ const assert = require('node:assert/strict');
     floorBlow(120, false, 50, 100, 0, false, { left: 0.1 }, f); assert.deepEqual([f.last, f.hp], [false, 0], 'once a boss');
     floorBlow(120, true, 50, 100, 0, true, { left: 0.1 }, f); assert.equal(f.last, false, 'never through a guard');
   }
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence passed.');
+  // --- On foot: the run, the pivot, the step off.
+  {
+    const R = { speed: 7, hold: 0.5, push: 0.75, build: 1, quick: 0.25, ease: 0.5, gap: 0.15, start: 0.5 };
+    assert.equal(runSpeed(0, 3, R), 3); assert.equal(runSpeed(1, 3, R), 7); assert.equal(runSpeed(0.5, 3, R), 5); assert.equal(runSpeed(2, 3, R), 7);
+    const p = {}; runStep(p, true, 1, false, true, 0.5, R); assert.equal(p.runK, 0.5, 'calm and pushed full: builds');
+    runStep(p, true, 0.25, false, true, 0.25, R); assert.equal(p.runK, 0, 'a light tilt eases back');
+    const q = {}; runStep(q, true, 1, false, false, 0.1, R); assert.equal(q.runK, 0, 'in a fight: a walk');
+    runStep(q, true, 1, true, false, 0.1, R); assert.ok(Math.abs(q.runK - 0.4) < 1e-9 && q.runLeft > 0, 'dash held: runs anywhere, quickly');
+    runStep(q, false, 0, false, false, 0.1, R); assert.ok(q.runK > 0, 'a short gap keeps it'); runStep(q, false, 0, false, false, 0.1, R); assert.equal(q.runK, 0, 'a longer one drops it');
+    const P = { speed: 1.6, angle: 2, spin: 3, done: 0.25 };
+    const b = { vx: 0, vz: 5, yaw: 0 }; assert.equal(pivotStep(b, Math.PI, 10, 0.01, P), 0); assert.equal(b.pivot, 1, 'turned back on a run: planted');
+    b.vx = b.vz = 0; assert.ok(Math.abs(pivotStep(b, Math.PI, 10, 0.01, P) - 0.3) < 1e-9, 'then swings round fast');
+    b.yaw = 3.0; pivotStep(b, Math.PI, 10, 0.01, P); assert.equal(b.pivot, 0, 'round: done');
+    assert.equal(stepOffPush(false, 0, 0, 3, R), 1); assert.equal(stepOffPush(true, 0, 0, 3, R), 0.5); assert.equal(stepOffPush(true, 0.1, 0, 3, R), 1, 'out of a blow: sharp');
+  }
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence, the run and pivot passed.');
 })().catch(e => { console.error(e); process.exit(1); });

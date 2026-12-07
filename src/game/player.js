@@ -194,7 +194,7 @@ class Player {
   }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
   // The feet's pace on a full push now: walk, run, or between while the run builds or eases (CONFIG.player.run, pass 326).
-  runSpeed() { const C = CONFIG.player, k = clamp(this.runK || 0, 0, 1); return C.walkSpeed + (C.run.speed - C.walkSpeed) * k * k * (3 - 2 * k); }
+  runSpeed() { return ArenaSim.runSpeed(this.runK, CONFIG.player.walkSpeed, CONFIG.player.run); }   // src/sim/player/move.ts
   setState(s) {
     if (s !== PS.FALL) this.dropped = false;
     if (this.perk && this.perk.vanish > 0 && VANISH_ENDS.has(s)) { this.perk.vanish = 0; events.emit('abilityPerk', { body: this, perk: 'vanish/end' }); }   // Vanishing Step: an attack or a drink ends it
@@ -898,35 +898,26 @@ class Player {
         // through its centre) keeps it. Speed: walk + (run - walk) x smoothstep(runK).
         if (mv.has && !this.canRoll() && ((this.buffer && this.buffer.action === 'roll') || this.ctl.peek('roll'))) this.runLeft = C.run.hold;
         if (this.tryGroundAction(mv, face, enemies)) break;
-        if (mv.has && this.ctl.isHeld('roll')) this.runLeft = C.run.hold;
-        this.runLeft = mv.has ? Math.max(0, (this.runLeft || 0) - dt) : 0;
+        const dashHeld = mv.has && this.ctl.isHeld('roll');
         let calm = false;   // out of a fight: no lock, no awake foe within run.calm m
         if (mv.has) {
-          this.stillFor = 0;
           calm = !lock;
           if (calm) for (const e of enemies) if (e.alive() && !e.figure && !e.offstage && !e.in('unaware') && Math.hypot(e.x - this.x, e.z - this.z) < C.run.calm) { calm = false; break; }
           // (pass 388) a level's `noise.creep`: near a still fight's foe that has not noticed, a push creeps (a walk is silent)
           const creep = typeof late.Game !== 'undefined' && late.Game.level && late.Game.level.noise && late.Game.level.noise.creep;
           if (calm && creep) for (const e of enemies) if (e.still && e.alive() && late.noise.unaware(e) && Math.hypot(e.x - this.x, e.z - this.z) < creep) { calm = false; break; }
-          const want = this.runLeft > 0 || (calm && mv.x * mv.x + mv.z * mv.z > C.run.push * C.run.push);   // a light tilt keeps walking
-          const k = this.runK || 0;
-          this.runK = want ? Math.min(1, k + dt / (this.runLeft > 0 ? C.run.quick : C.run.build)) : Math.max(0, k - dt / C.run.ease);
-        } else if ((this.stillFor = (this.stillFor || 0) + dt) > C.run.gap) this.runK = 0;
+        }
+        ArenaSim.runStep(this, mv.has, mv.x * mv.x + mv.z * mv.z, dashHeld, calm, dt, C.run);   // src/sim/player/move.ts
         const ws = this.runSpeed();
         // (pass 454, Arkham's plant-and-pivot, CONFIG.player.pivot) a push turned sharply back against a run plants him: he
         // brakes facing the way he ran, then swings round fast at the low point and pushes off, never sliding backwards
         // facing the new way. Gentler turns arc as before.
         if (mv.has && face === null && !mv.side) {
-          const want = Math.atan2(mv.x, mv.z), P = C.pivot, v = Math.hypot(this.vx, this.vz);
-          if (v > P.speed && Math.abs(angDiff(want, Math.atan2(this.vx, this.vz))) > P.angle) this.pivot = 1;   // planted: facing held
-          else {
-            if (this.pivot && Math.abs(angDiff(want, this.yaw)) < P.done) this.pivot = 0;
-            this.yaw = turnToward(this.yaw, want, C.turnRate * (this.pivot ? P.spin : 1) * dt);   // (pass 412) a sidestep keeps his facing (Game.moveInput)
-          }
+          this.yaw = ArenaSim.pivotStep(this, Math.atan2(mv.x, mv.z), C.turnRate, dt, C.pivot);   // (pass 412) a sidestep keeps his facing (Game.moveInput)
         } else this.pivot = 0;
         // Out of a fight a step off from standing eases in; in one it stays sharp, and so does the step out of a blow's
         // recovery (comboTimer: a blow just ended), which flows straight into the walk (pass 333: it crept out at 2.2 m/s).
-        const push = calm && !(this.comboTimer > 0) ? C.run.start + (1 - C.run.start) * Math.min(1, Math.hypot(this.vx, this.vz) / C.walkSpeed) : 1;
+        const push = ArenaSim.stepOffPush(calm, this.comboTimer, Math.hypot(this.vx, this.vz), C.walkSpeed, C.run);
         approachVel(this, mv.x * ws, mv.z * ws, (mv.has ? C.accel * push : C.decel) * dt);
         const next = mv.has ? PS.WALK : PS.IDLE;
         if (next !== this.state) this.setState(next);
