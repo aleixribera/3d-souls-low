@@ -330,9 +330,15 @@ function resolveTeamCombat(game) {
 // (pass 268) A body in a move that throws its figure forward past its feet (the player's dash and blows, `bodyAhead`)
 // stands that much further off what is in front of it, so the drawn figures never meet inside each other (the glitch
 // sweep, tools/glitch-sweep.cjs: the player's dash drawn 0.4-1 m into a Torchboy's chest).
+// (pass 499) a foe thrown off balance (parried, staggered, recovering, hurt) draws its figure round its whole body, not
+// only the way it faces: a hound that had turned its back on the player still drew its lean 1.5 m into him, and its sim
+// body let it stand at 0.
+const OFF_BALANCE = [ES.PARRIED, ES.STAGGER, ES.RECOVER, ES.HURT];
 function aheadInto(body, tx, tz, d) {
   const k = body.bodyAhead ? body.bodyAhead() : 0;
-  return k > 0 && d > 1e-4 ? k * Math.max(0, (Math.sin(body.yaw) * tx + Math.cos(body.yaw) * tz) / d) : 0;
+  if (!(k > 0) || !(d > 1e-4)) return 0;
+  if (body.def && OFF_BALANCE.includes(body.state)) return k;
+  return k * Math.max(0, (Math.sin(body.yaw) * tx + Math.cos(body.yaw) * tz) / d);
 }
 // (pass 305, docs/combat-feel-2026-12-04.md) A blow's lean only stops the striker closing: a swing begun in contact slid
 // him back at 2 m/s, a hop at the moment of striking. It holds him where the step began (`px`, `pz`: Player.savePrev),

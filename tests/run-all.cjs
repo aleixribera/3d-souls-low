@@ -35,7 +35,7 @@ const exists = name => fs.existsSync(path.join(testsDir, name + '.cjs'));
 const NODE = ['camera-calm', 'shadow-zip-camera', 'shadow-cancel-cadence', 'no-ghost-hitboxes', 'out-of-combat-regen', 'bot-behavior', 'hushfall-blockout', 'hushfall-noise', 'foe-sense', 'hushfall-bells', 'aurel-blockout', 'aurel-gilt', 'aurel-foe-figures', 'music-one-song', 'textures', 'bot', 'boss-pace', 'weekly', 'crates', 'calling', 'revive', 'rush-flow',
   'arena-wipe', 'network-load', 'lobby-continuity', 'bot-temperament', 'abilities', 'gull-rock-shape', 'shore-field',
   'fair-attacks', 'attack-turns', 'boss-attention', 'summons-two', 'release', 'summons-three', 'net-timing',
-  'multiplayer', 'lobby-host', 'lobby-leader', 'fair-to-player', 'run-shows', 'counters', 'hit-reactions',
+  'multiplayer', 'lobby-host', 'lobby-leader', 'fair-to-player', 'foe-body-separation', 'run-shows', 'counters', 'hit-reactions',
   'foe-armour', 'foe-mechanics', 'startup', 'pose-via', 'body-check', 'boss-pages', 'vesper', 'blade-commons',
   'guard-commons', 'mirror-shard', 'rare-perks', 'rare-triggers', 'rally', 'strike-shapes', 'strike-flashy', 'guard-self',
   'guard-boss', 'summons-one', 'legendaries-one', 'legendaries-two', 'ultimates-one', 'ultimates-two',
