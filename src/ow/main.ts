@@ -66,7 +66,7 @@ async function main(): Promise<void> {
 
   // the player's look: the same skeleton and parts as every foe
   const playerBuild: FoeBuild = { archetype: 'player', region: '', seed: 0, parts: { body: 'body-lean', outfit: 'outfit-coat', armour: 'armour-none', weapon: 'weapon-cutlass' },
-    traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x2c3e66, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, guardFront: false, ignoresTurns: false, keepAway: 0 };
+    traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x2c3e66, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 0, guardFront: false, ignoresTurns: false, keepAway: 0 };
   const playerLook = figures.look(playerBuild);
   const looks: (Look | null)[] = [], builds: (FoeBuild | null)[] = [], captainSlot: boolean[] = [];
   const phase = new Float32Array(d.tuning.world.maxActive + 1);
@@ -91,6 +91,7 @@ async function main(): Promise<void> {
       case 'free': builds[e.slot] = null; looks[e.slot] = null; captainSlot[e.slot] = false; break;
       case 'captain': hud.captain(e); break;
       case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
+      case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
       case 'level': hud.banner(`Level ${e.level}`, 'Skill points come with goal 3'); break;
@@ -214,6 +215,8 @@ async function main(): Promise<void> {
       case PS.FREE: case PS.ZIP: act = ACT.RUN; break;
       case PS.STRIKE: if (pt < T.strike.hitAt) { act = ACT.WINDUP; p = pt / T.strike.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.strike.hitAt) / 0.12); } break;
       case PS.COUNTER: case PS.WHIFF: case PS.STUN: act = ACT.STRIKE; p = Math.min(1, pt / 0.15); break;
+      case PS.FLURRY: if (pt < T.flurry.hitAt) { act = ACT.WINDUP; p = pt / T.flurry.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.flurry.hitAt) / 0.08); } break;
+      case PS.GROUND: act = ACT.EXECUTE; p = pt / T.ground.time; break;
       case PS.DODGE: act = ACT.DODGE; p = pt / T.player.dodge.time; break;
       case PS.VAULT: act = ACT.VAULT; p = pt / T.player.vault.time; break;
       case PS.EXECUTE: act = ACT.EXECUTE; p = pt / T.execute.time; break;
@@ -263,7 +266,7 @@ async function main(): Promise<void> {
     // the HUD
     const hp = S[7], maxHp = S[8], might = S[9], combo = S[10], level = S[15];
     hud.width('ow-hp-fill', hp / maxHp); hud.width('ow-might-fill', might); hud.show('ow-might', might >= 0.999);
-    hud.set('ow-combo', combo >= 2 ? `${combo} hits` : ''); hud.set('ow-level', `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
+    hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ' · Execution (F)' : ''}` : ''); hud.set('ow-level', `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
     const prompt = S[23];
     hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
