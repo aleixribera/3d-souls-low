@@ -43,7 +43,9 @@ async function scenario(id) {
   }
   // Ticks the music's player (its lift, tempo and drums) for `frames` frames of 60 Hz.
   function tickMusic(frames) { for (let i = 0; i < frames; i++) { ms += 1000 / 60; music.tick(ms); } }
-  const near = (e, d = 6) => { Game.player.x = e.x + d; Game.player.z = e.z; };
+  // Walks the player up to a foe, on the foe's floor (a gated zone such as Starspire's gallery counts the player in only
+  // on its own floor, js/game-level.js zoneFighter, so a player left at ground height never wakes the gallery's boss).
+  const near = (e, d = 6) => { Game.player.x = e.x + d; Game.player.z = e.z; if (e.y > Game.player.y + 0.5) Game.player.y = e.y; };
   const check = (name, ok, detail = '') => { out.checks.push({ name, ok: !!ok, detail }); };
 
   Game.player.hp = Game.player.maxHp;
