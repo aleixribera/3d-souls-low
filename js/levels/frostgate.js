@@ -99,7 +99,7 @@ const FROSTGATE = (() => {
   land.push({ outline: [[44, 134], [66, 134], [66, 156], [44, 156]], top: 1.4, kind: 'rock' });   // the glacis' foot
   land.push({ outline: grow(RAVELIN, 1), top: 6.9, kind: 'wall' });
   land.push({ outline: [[-64, 214], [-44, 214], [-44, 232], [-64, 232]], top: 0.9, kind: 'wall' });   // under the wall stair
-  land.push({ outline: [[-66, 228], [-40, 228], [-30, 246], [-6, 244], [12, 256], [9, 262], [9, 269], [0, 290], [-24, 286], [-54, 268], [-66, 252]], top: 9.9, kind: 'wall' });   // the rampart and bastion (its stairs stand clear of it)
+  land.push({ outline: [[-66, 227.5], [-40, 227.5], [-30, 246], [-6, 244], [12, 256], [9, 262], [9, 269], [0, 290], [-24, 286], [-54, 268], [-66, 252]], top: 9.9, kind: 'wall' });   // the rampart and bastion (its stairs stand clear of it)
   land.push({ outline: [[20, 244], [60, 240], [72, 262], [72, 300], [70, 322], [54, 332], [28, 332], [12, 316], [12, 292], [16, 268]], top: 4.9, kind: 'wall' });   // the fort's heart
 
   // ---- (pass 459) The places' own build: the fort in stone and snow (tools/blender/fg_places.py, js/baked/frostgate-places.js) ----
@@ -152,16 +152,16 @@ const FROSTGATE = (() => {
   const SCARP_H = 9;
   for (const [id, foot] of [['ravelin', -1.5], ['rampart', -1.5], ['bastion', -1.5]]) {
     const R = rooms.find(r => r.id === id);
-    bays(id, 'fg-parapet', 6);
+    bays(id, 'fg-parapet', 6, { foot: R.y - 0.05 });   // (5 cm sunk: its plate is not coplanar with the walk's floor)
     bays(id, 'fg-scarp', 10, { outward: true, out: 3.4, foot, sy: r3((R.y - foot) / SCARP_H), min: 3 });
   }
   bays('moat', 'fg-scarp', 10, { foot: 0.4, sy: 0.75, out: 0.03, min: 3 });                 // both sides of the ditch, walls to the camera too
   // sentry turrets on the points (the ravelin's south point, the bastion's point, the rampart's outer corner), past the rail
-  for (const [x, z, y] of [[62, 193.6, 7], [-1.2, 288.4, 10], [-64, 228.6, 10], [84.2, 165.4, 7]]) pieces.push(['fg-sentry', x, y, z, 0]);
+  for (const [x, z, y] of [[62, 193.6, 7], [-1.2, 288.4, 10], [-64, 228.6, 10], [84.2, 165.4, 7]]) pieces.push(['fg-sentry', x, y - 0.05, z, 0]);
   // guns run out through the embrasures of the outworks; flags; stores under snow in the yard and on the quay
   const solidPieces = { ravelin: [], bastion: [], yard: [], quay: [], parade: [] };
   const gunAt = (id, x0, z0) => {   // the parapet bay nearest (x0, z0) on that walk: a gun run out through its embrasure
-    const R = rooms.find(r => r.id === id), B = pieces.filter(p => p[0] === 'fg-parapet' && p[2] === R.y).reduce((a, p) => Math.hypot(p[1] - x0, p[3] - z0) < Math.hypot(a[1] - x0, a[3] - z0) ? p : a);
+    const R = rooms.find(r => r.id === id), B = pieces.filter(p => p[0] === 'fg-parapet' && Math.abs(p[2] - R.y) < 0.1).reduce((a, p) => Math.hypot(p[1] - x0, p[3] - z0) < Math.hypot(a[1] - x0, a[3] - z0) ? p : a);
     const [, x, y, z, yaw] = B, fx = S0(yaw), fz = C0(yaw);   // the parapet faces in: the gun stands in from it, facing out
     const gx = r3(x + fx * 1.25), gz = r3(z + fz * 1.25); pieces.push(['fg-cannon', gx, y, gz, r3(yaw + PI)]); solidPieces[id].push([gx, gz, 1.5, 1.2]); };
   gunAt('ravelin', 80, 162); gunAt('ravelin', 74, 178); gunAt('bastion', 1, 280); gunAt('bastion', -16, 284);
