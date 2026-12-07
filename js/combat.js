@@ -16,7 +16,26 @@ function makeStrike(attack, riposte = false, charge = 0) {
     damage: attack.damage * (R.damage || 1) * mul, poise: attack.poise * (R.poise || 1) * mul,
     knock: attack.knock, destined: !!attack.destined, heavy: !!attack.heavy, stun: !!attack.stun,
     hitstop: hitstop * (riposte ? CONFIG.parry.riposteHitstop : 1) * hsMul,
+    light: !riposte && !attack.heavy && !Ch && attack.feel !== 'heavy' && !(attack.combo && attack.combo.finisher),   // (pass 523) a light blow: its landing pauses only its pair (hitPause)
   };
+}
+// (pass 523) A hit-pause. A light blow that lands in solo play pauses only its attacker and the body it struck, for at most
+// CONFIG.enemy.lightHitstop s; everything else (a heavy, a parry, a counter, a finisher, a blocked blow, a boss's team, online)
+// holds the whole world for `time` s, as before. A bot's own world passes no `localHits`, so it keeps the world pause too.
+function hitPause(game, time, light, attacker, target) {
+  const net = typeof multiplayer !== 'undefined' && multiplayer.active();
+  if (light && game.localHits && !net) {
+    const t = Math.min(time, CONFIG.enemy.lightHitstop);
+    attacker.localHit = Math.max(attacker.localHit || 0, t); target.localHit = Math.max(target.localHit || 0, t);
+    return;
+  }
+  game.hitstop = Math.max(game.hitstop, time);
+}
+// A body in its own local hit-pause this step: it holds still (its update is skipped) and the pause runs down. True if held.
+function localPause(b, dt) {
+  if (!(b.localHit > 0)) return false;
+  b.localHit = Math.max(0, b.localHit - dt);
+  return true;
 }
 // An oriented box in the owner's frame, tested against a target's upright body cylinder.
 // `anchor` (a hit's `echo`, Enemy.makeHitbox): { cut, home, time } places the box where the owner stood and faced at `cut`
@@ -217,9 +236,9 @@ function resolveCombat(game) {
   // A deflected blow never lands, and every deflect opens a counter (the last blow of a string also leaves the foe open).
   if (canDeflectNow(p)) { const target = counterTarget(p, live); if (target) deflectBlow(game, p, target); }
   // 1. Player hitboxes against enemy bodies.
-  const playerHits = p.hitbox ? live.filter(e => !e.invulnerable() && p.hitbox.overlaps(e) && !gateBetween(p, e)) : [];   // a boss between phases: blows pass through
+  const playerHits = p.hitbox && !(p.localHit > 0) ? live.filter(e => !e.invulnerable() && p.hitbox.overlaps(e) && !gateBetween(p, e)) : [];   // a boss between phases: blows pass through
   // 2. Enemy hitboxes against the player's body.
-  const enemyHits = p.alive() ? live.filter(e => e.hitbox && !(e.frozen > 0) && e.hitbox.overlaps(p) && !gateBetween(e, p)).map(e => e.hitbox) : [];   // stopped in time: harmless
+  const enemyHits = p.alive() ? live.filter(e => e.hitbox && !(e.frozen > 0) && !(e.localHit > 0) &&e.hitbox.overlaps(p) && !gateBetween(e, p)).map(e => e.hitbox) : [];   // stopped in time: harmless
   // 3. Apply damage, knockback and stagger (an enemy's poise; the player's flinch or a heavy's stagger).
   let bounced = null;
   for (const e of playerHits) {
@@ -238,7 +257,7 @@ function resolveCombat(game) {
     // ordinary simultaneous swings still trade. The server also cancels the string for every teammate.
     if (strike.riposte && !strike.power && !res.blocked)
       for (let i = enemyHits.length - 1; i >= 0; i--) if (enemyHits[i].owner === e) enemyHits.splice(i, 1);
-    game.hitstop = Math.max(game.hitstop, res.blocked ? CONFIG.player.rebound.hitstop : strike.hitstop);
+    hitPause(game, res.blocked ? CONFIG.player.rebound.hitstop : strike.hitstop, !res.blocked && strike.light, p, e);
     if (res.blocked) abilityBlocked(p.perk, e, strike);
     events.emit('strike', { strike, attacker: p, target: e, at: contact(p.hitbox, e), blocked: !!res.blocked });
     if (strike.venge) events.emit('abilityPerk', { body: p, perk: 'empower', target: e });   // Vengeance
@@ -291,7 +310,7 @@ function resolveCombat(game) {
       if (typeof multiplayer !== 'undefined' && multiplayer.active()) multiplayer.lifesteal(hb.owner);
       else hb.owner.lifesteal();
     }
-    game.hitstop = Math.max(game.hitstop, res.blocked ? CONFIG.block.hitstop : hb.payload.hitstop);
+    hitPause(game, res.blocked ? CONFIG.block.hitstop : hb.payload.hitstop, !area && !res.blocked && hb.payload.light, hb.owner, p);
     events.emit('strike', { strike: hb.payload, attacker: hb.owner, target: p, at: contact(hb, p), blocked: res.blocked, plated: res.plated, rooted: res.rooted });
   }
 }

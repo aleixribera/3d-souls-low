@@ -475,7 +475,10 @@ const CONFIG = {
   restartConfirmTime: 2.2,   // R must be pressed twice within this time to restart mid-fight
   // `reel` (pass 453): m a countered foe that is no boss reels clear of the player (Enemy.reelReach), unless its def
   // sets its own: its figure thrown back never draws inside the one who countered it.
-  enemy: { reel: 0.6, hitstopScale: 0.0022, hitstopBase: 0.05, hitstopMax: 0.16, knockFriction: 7, accel: 14,
+  // `lightHitstop` (pass 523): a light blow that lands in solo play pauses only its attacker and the body it struck, for at
+  // most this long (s); the world, bystanders, particles and the camera keep moving. Heavies, parries, counters, finishers
+  // and blocked blows keep the whole-world pause.
+  enemy: { reel: 0.6, hitstopScale: 0.0022, hitstopBase: 0.05, hitstopMax: 0.16, lightHitstop: 0.04, knockFriction: 7, accel: 14,
            windupTrack: 0.7,   // fraction of the wind-up during which the enemy still turns
            counterArc: 1.0,    // a counter stance (a hit's `counter`, pass 55) turns blows from within this many rad of its front
            firstDelay: [0.6, 1.0],   // delay before a fresh enemy's first attack (an enemy can override)

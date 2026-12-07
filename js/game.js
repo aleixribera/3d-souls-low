@@ -16,7 +16,7 @@ const Game = {
   selected: 0,
   allies() { const a = this.player ? [this.player] : []; if (this.teacher) a.push(this.teacher); return a; },   // the sparring teacher drawn too (js/sparring.js)
   teacher: null,
-  player: null, enemies: [], zones: [], renderHooks: [], timeScale: 1, hitstop: 0, shake: 0, shakeDur: 1, shakeAmp: 0, complete: false,
+  player: null, enemies: [], zones: [], renderHooks: [], timeScale: 1, hitstop: 0, localHits: true, shake: 0, shakeDur: 1, shakeAmp: 0, complete: false,
   lock: null, lockLost: 0, lockHidden: 0, restartArm: 0,
   spawn: null, deathTimer: 0,
   hazardTimers: new Map(),   // the human's hazard-floor tick clocks (Player.standInHazards)
@@ -362,7 +362,8 @@ const Game = {
     const live = this.enemies.filter(e => e.alive());
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
-    p.update(dt, mv, live, this.lock);
+    if (localPause(p, dt)) input.hold(dt);   // (pass 523) a light blow's pause on him: he holds still, his input kept (as a world pause)
+    else p.update(dt, mv, live, this.lock);
     if (typeof lampLight !== 'undefined' && lampLight.on(this)) lampLight.update(this, dt);   // (pass 447) its lamps turn: a reflection is solid only in their light (js/lamp-light.js)
     if (typeof drill !== 'undefined' && drill.on(this)) drill.update(this, dt, p);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
     if (typeof stormMark !== 'undefined' && stormMark.on(this)) stormMark.update(this, dt, p);   // (pass 441) a fight under the storm: its mark and its bolt (js/storm-mark.js)
@@ -371,7 +372,7 @@ const Game = {
     if (typeof riot !== 'undefined' && riot.on(this)) riot.update(this, dt, p);   // (pass 387) a zone's riot: its sides fight each other first (js/riot.js)
     else {
       crowd.update(this, dt);
-      for (const e of this.enemies) if (!this.sleeps(e)) e.update(dt, abilityPowers.decoy(e) || p);   // a summon may draw it (js/abilities.js)
+      for (const e of this.enemies) if (!this.sleeps(e) && !localPause(e, dt)) e.update(dt, abilityPowers.decoy(e) || p);   // a summon may draw it (js/abilities.js); (pass 523) a light blow's pause holds it still
     }
     separateBodies(p, this.enemies);
     resolveCombat(this);
