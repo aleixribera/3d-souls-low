@@ -3,9 +3,13 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Shipped v7.311-v7.328: P1, SoW combat/camera (462-491), 1 song/level (483/487), linear Story/no scorecard (481/484), variety/foreshadowing (479/482), miniboss/lanterns/HUD (475-480/494), Rush R5a dusk wharf (495, v7.324), Frostgate/separation (497/499, v7.325), all 14 Rush R5 island arenas + `sea-dress` z-fight (500-509/512, v7.326-v7.327), S6 Story abilities + v2 save fix (513/516), R5 deck lobby grounding & Gemini arena (514), Stormhold `0/0/0` (517) (v7.328.0, `bd30894e`).
-- On `main`: Pass 515 (`cd117527`, merges & closes `wip/pass-460`): 130 Confetti Key carnival houses (`confettikey-houses.js`, `house-rows.js`, `townLook.carnival`, `bake-houses.cjs`, 10/10 frames), Aurel camera step 2391 jump fixed (`1 -> 0` jumps; Confetti Key `0` jumps), Aurel z-fight `19 -> 12` & Confetti Key `21 -> 11` (all big visible overlaps gone). **Cut `v7.329.0` once CI on `cd117527` is green!**
-- Next: cut `v7.329.0` on green CI (`cd117527`); Rush **R6** playtest (3 skilled + 2 newcomer Rush runs) or Story polish (remaining Aurel 12 / Confetti Key 11 minor z-fight pairs, Hushfall BACKLOG, Corvel z-fight/polish).
+- Shipped v7.311-v7.329: P1, SoW combat/camera (462-491), 1 song/level (483/487), linear Story/no scorecard (481/484), variety/foreshadowing (479/482), miniboss/lanterns/HUD (475-480/494), Rush R5a/R5 all 14 arenas & deck lobby (495-514), S6 Story abilities (513/516), Stormhold `0/0/0` (517), Confetti Key 130 carnival houses + Aurel 0 cam jumps (515, v7.329.0 `f78163c1`).
+- On `main` (CI running — **cut `v7.330.0` once green!**):
+  - Pass 518 (`d213f599`, Rush R6): `docs/balance/r6-playtest.md` — newcomer bot in band (6, 67s); skilled bot hits 41 cap 20/20 (needs replay recalibration).
+  - Pass 521 (`b89c43b4`): enemy wind-up audio cues (`attackStart`) + struck-body squash pop (`js/impact.js`) + `tests/windup-impact.cjs`.
+  - Pass 522 (`82befe03`): slow-mo master low-pass (`this.slow_f`) + `bossPhase` sting (music untouched) + `tests/slowmo-audio.cjs`.
+  - Pass 520 (`fcd14cce`): Corvel z-fight pier stair footing & causeway (`js/levels/corvel.js`, `28 -> 25`, walk/cam 0).
+- Next: cut `v7.330.0` on green CI; Story/Combat polish (`BACKLOG.md` game-feel: directional trauma shake, light-blow local hitstop, camera motion slider; or 1-island z-fight passes); Rush R6 skilled-bot recalibration.
 - 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
 - 452/461/511 (S4b figure kit): parked `wip/pass-511` (2 Haiku rounds improved `figure_kit.py` + `oswin.py` + `kings_blade.py`, all mesh/body tests pass, but blind judges still FAIL procedural primitives vs GGST reference — rethink method before another round).
 - 443 (Music): met (`music-islands`, `music-one-song`).
