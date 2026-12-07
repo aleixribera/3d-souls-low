@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
   const SP = await import('../src/sim/enemy/spacing.ts');
   const GD = await import('../src/sim/enemy/guard.ts');
   const PH = await import('../src/sim/enemy/phases.ts');
+  const CK = await import('../src/sim/enemy/clocks.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -188,11 +189,31 @@ const assert = require('node:assert/strict');
     assert.equal(PH.afterLoss(10, 30, false), 0); assert.equal(PH.afterLoss(10, 30, true), 1, 'only the Finishing Blow fells it');
     assert.equal(PH.afterLoss(0.5, 30, true), 0.5);
   }
+  // --- The clocks: its state's clock at its pace, the prey standing still, resonance, mending.
+  {
+    const T = { ramp: 0.5, stillPace: 0.5 };
+    const foe = (o = {}) => ({ state: 'recover', stateTime: 0, pace: 2, recoverMul: 1, leanK: 0, chainTime: 0, blockTime: 0, struckTime: 0, shotClock: 0, preyStill: 0,
+      sinceStrike: 0, cracks: 0, crackTime: 0, resonance: 0, learned: [], hp: 50, mendPool: 0, wounds: [], def: { hp: 100 }, ...o });
+    const W = (o = {}) => ({ windupRate: () => 1.5, reels: false, attacking: () => false, held: false, alive: true, clearWounds() {}, ...o });
+    const r = foe(); CK.stepClocks(r, null, 0.1, T, W()); assert.ok(Math.abs(r.stateTime - 0.2) < 1e-12, 'a recovery runs at its pace');
+    const w = foe({ state: 'windup' }); CK.stepClocks(w, null, 0.1, T, W()); assert.ok(Math.abs(w.stateTime - 0.15) < 1e-12, 'a wind-up at its rate');
+    const l = foe({ state: 'chase', def: { hp: 100, lean: 1 } }); CK.stepClocks(l, null, 0.1, T, W()); assert.ok(Math.abs(l.leanK - 0.2) < 1e-12, 'the lean grows in');
+    const s = foe(), prey = { x: 0, z: 0 };
+    for (let i = 0; i < 10; i++) CK.stepClocks(s, prey, 0.1, T, W());
+    assert.ok(Math.abs(s.preyStill - 0.9) < 1e-9, 'its prey stood still (from the second step)');
+    prey.x = 1; CK.stepClocks(s, prey, 0.1, T, W()); assert.equal(s.preyStill, 0, 'it moved');
+    const rz = foe({ resonance: 5, struckTime: 3, def: { hp: 100, resonance: { delay: 2, decay: 10 } } });
+    CK.stepClocks(rz, null, 0.1, T, W()); assert.ok(Math.abs(rz.resonance - 4) < 1e-9, 'resonance fades once no blow lands');
+    CK.stepClocks(rz, null, 0.1, T, W({ held: true })); assert.equal(rz.resonance, 0, 'a Finishing Blow empties it');
+    const m = foe({ mendPool: 20, wounds: [{ pool: 20, since: 0 }], def: { hp: 100, mend: { rate: 0.1, delay: 0.5 } } });
+    for (let i = 0; i < 10; i++) CK.stepClocks(m, null, 0.1, T, W());
+    assert.ok(m.hp > 50 && m.hp <= 56, `wounds mend after the delay (${m.hp})`); assert.ok(Math.abs(m.mendPool - (20 - (m.hp - 50))) < 1e-9);
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

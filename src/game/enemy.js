@@ -15,6 +15,7 @@ import * as Rush from '../sim/rush.ts';
 import * as Spacing from '../sim/enemy/spacing.ts';
 import * as Guard from '../sim/enemy/guard.ts';
 import * as Phases from '../sim/enemy/phases.ts';
+import { stepClocks } from '../sim/enemy/clocks.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -112,6 +113,9 @@ function heavyBlow(strike) {
   const a = PLAYER_DEF.moveset.attacks[strike.attackId];
   return !!(a && (a.feel === 'heavy' || a.charge)) || strike.charge > 0 || !!strike.heavy;
 }
+
+// Its clocks' tuning, read live from CONFIG (src/sim/enemy/clocks.ts).
+const CLOCK_TUNING = { get ramp() { return CONFIG.player.ahead.ramp; }, get stillPace() { return CONFIG.ai.reactions.stillPace; } };
 
 // opts: x, y (the floor it stands on, default 0), z, yaw, behavior (a key of BEHAVIORS), notice, leash, homeLeash, path,
 // zone (the gated zone it belongs to: an alert wakes the whole zone), key (its placement, for bonfire checkpoints)
@@ -502,52 +506,18 @@ class Enemy {
   step(dt, player) {
     this.checkPhaseAt();
     const d = this.def, E = CONFIG.enemy;
-    // A faster pace (CONFIG.pace) cuts recoveries short and, past a boss's base pace, quickens its wind-ups a little.
-    // A boss dashed through recovers `recoverMul` times as long (CONFIG.bossMove): the opening the dash earned.
-    // A ground area hit's wind-up keeps its own length at any pace (CONFIG.area: its tell is a promise).
-    this.stateTime += this.state === ES.RECOVER ? dt * this.pace / this.recoverMul : this.state === ES.WINDUP ? dt * this.windupRate() : dt;
+    // Its clocks (src/sim/enemy/clocks.ts): its state's clock at its pace (a ground area hit's wind-up keeps its own
+    // length; a boss dashed through recovers longer), the lean and reel its figure grows into, its reactions' timers, how
+    // long its prey has stood still, its resonance fading, its wounds mending (a Finishing Blow seals them).
     this.updateFeedback(dt);
     braceStep(this, dt);   // (pass 458) braced against a new stun (Enemy.stunned)
-    if (d.lean) { const st = this.state, out = st === ES.CHASE || st === ES.WINDUP || st === ES.ACTIVE || ((st === ES.RECOVER || st === ES.HURT || st === ES.PARRIED || st === ES.STAGGER) && this.leanK > 0);
-      this.leanK = clamp(this.leanK + (out ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1); }
-    if (this.reelReach()) this.reelK = clamp((this.reelK || 0) + (this.state === ES.PARRIED && !this.panicking ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1);
-    this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
-    if (player) {   // how long the player it fights has stood still (the `still` reaction): slower than `stillPace` m/s, on its feet
-      const moved = this.preyX === undefined ? Infinity : Math.hypot(player.x - this.preyX, player.z - this.preyZ);
-      this.preyX = player.x; this.preyZ = player.z; this.prey = player;
-      // it counts only while it is not attacking itself: standing to wait out a blow is not standing still for it
-      this.preyStill = moved > CONFIG.ai.reactions.stillPace * dt || player.grounded === false ? 0 : this.in('attacking') ? this.preyStill : this.preyStill + dt;
-    }
-    if (this.rallyLeft > 0) this.rallyLeft = Math.max(0, this.rallyLeft - dt);
-    if (this.rallyRest > 0) this.rallyRest -= dt;
-    if (this.bashDue && this.blockTime > (d.guard?.bash?.gap ?? 0)) { this.bashDue = false; this.guardHits = 0; }   // the string stopped: the bash stays in
-    if (this.state !== ES.WINDUP && this.state !== ES.ACTIVE) this.sinceStrike += dt;
-    if (this.feintLeft > 0) this.feintLeft -= dt;
-    if (d.beat) this.keepBeat(dt);
     const held = this.state === ES.EXECUTED;   // through a Finishing Blow (js/finisher.js)
-    // Cracks never fade with time; crackTime is retained for presentation/snapshots.
-    if (this.cracks > 0 && !held) this.crackTime += dt;
-    // A def's `resonance` (pass 68): it fades once no blow has landed for `delay` s, and a Finishing Blow empties it.
-    if (this.resonanceRest > 0) this.resonanceRest -= dt;
-    // Learned forms (pass 77): a Finishing Blow makes it forget everything it learned (a client's list is the server's).
-    if (this.learned.length && held) this.learned.length = 0;
-    if (d.resonance) this.resonance = held ? 0 : this.struckTime > d.resonance.delay ? Math.max(0, this.resonance - d.resonance.decay * dt) : this.resonance;
-    // A def's `mend` (pass 75, Aldric): a Finishing Blow seals his open wounds; once the one who opened a wound has
-    // landed no blow for `delay` s the Ember closes it again, `rate` of his bar a second in all. Each attacker's wound is
-    // its own, so in co-op the one who stops pressing loses theirs while the others keep theirs open.
-    const Mn = d.mend;
-    if (Mn && this.mendPool > 0 && this.wounds.some(w => w.pool > 0)) {   // a client's pool comes from the server's snapshot
-      if (held) this.clearWounds();
-      else if (this.alive()) {
-        let budget = Mn.rate * d.hp * dt, sum = 0;
-        for (const w of this.wounds) {
-          w.since += dt;
-          if (w.pool > 0 && w.since > Mn.delay && budget > 0) { const h = Math.min(w.pool, budget, d.hp - this.hp); this.hp += h; w.pool -= h; budget -= h; }
-          sum += w.pool;
-        }
-        this.mendPool = sum;
-      }
-    }
+    const W = this.clockWorld || (this.clockWorld = {
+      windupRate: () => this.windupRate(), reels: false, attacking: () => this.in('attacking'), held: false, alive: true,
+      keepBeat: undefined, clearWounds: () => this.clearWounds(),
+    });
+    W.reels = !!this.reelReach(); W.held = held; W.alive = this.alive(); W.keepBeat = d.beat ? this.beatStepFn || (this.beatStepFn = t => this.keepBeat(t)) : undefined;
+    stepClocks(this, player || null, dt, CLOCK_TUNING, W);
     if (held) { this.vx = this.vz = this.kx = this.kz = 0; return; }   // held in stopped time (js/finisher.js)
     if (this.training) { this.updateTraining(dt); return; }
     if (this.state === ES.GONE) return;
