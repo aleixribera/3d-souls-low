@@ -12,6 +12,7 @@ import { events } from './events.js';
 import { braceStep, burstCatches, stunBraced, stunLanded, stunReel } from '../sim/index.ts';
 import * as FoeAttacks from '../sim/enemy/attacks.ts';
 import * as Rush from '../sim/rush.ts';
+import * as Spacing from '../sim/enemy/spacing.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -932,15 +933,13 @@ class Enemy {
     this.stepIn = true; this.stepInNearest = dist; this.strikeFrom = this.attackReach.short;
   }
   // The reach it holds at: its longest attack's, but never more than `holdMax` (an archer stays in the fight).
-  holdReach() { return Math.min(this.attackReach.long, CONFIG.ai.holdMax); }
+  holdReach() { return Spacing.holdReach(this.attackReach, CONFIG.ai); }
   // How far from the player it waits: `holdInset` inside its hold reach, or inside its shortest while stepping in.
   // Waiting its turn (js/crowd.js, CONFIG.turns): `wait` m out at least (`reserve` m out of the fight), a feint `depth` m
   // closer; the turn's holder comes in to strike.
-  holdDistance() {
-    const d = (this.stepIn ? this.attackReach.short : this.holdReach()) - CONFIG.ai.holdInset, T = late.crowd.rules();
-    if (!T || !late.crowd.takesTurns(this) || this.ranged || this.turnNext) return d;
-    const out = Math.max(d, this.reserve ? T.reserve : T.wait);
-    return this.feintLeft > 0 && !this.reserve ? out - T.feint.depth : out;
+  holdDistance() {   // src/sim/enemy/spacing.ts
+    const T = late.crowd.rules();
+    return Spacing.holdDistance(this, CONFIG.ai, !T || !late.crowd.takesTurns(this) || this.ranged || this.turnNext ? null : T);
   }
   // Close in at full speed to its hold distance; once more than `holdBand` closer, back off (slower) all the way to
   // it; and circle toward its place around the player (`slot`), still facing the player. A boss with no place circles
@@ -984,10 +983,7 @@ class Enemy {
   // place at most), and the pressure is answered by its blows: the turn goes to it first (js/crowd.js), its guard, its
   // break-off when mashed, its punish. Its attacks' own dashes and leaps still move it, on their tells. A def's
   // `holdGround: false` opts out.
-  holdsGround(dist) {
-    const G = CONFIG.ai.holdGround;
-    return !!G && !this.ranged && !this.isBoss() && this.def.holdGround !== false && dist <= this.attackReach.close + G.margin;
-  }
+  holdsGround(dist) { return Spacing.holdsGround(this, this.isBoss(), CONFIG.ai.holdGround, dist); }
   // Spacing in a group (pass 347, BACKLOG: foes pressed into each other in Corvel's fights of 2-3): every foe but a boss
   // keeps `CONFIG.ai.spacing.gap` m of space between its body and each other foe's while it holds, waits its turn or
   // steps in, more by what either carries before it (bodyAhead: a Brute's door swings sideways too); a def's
@@ -995,21 +991,7 @@ class Enemy {
   // of its speed, stronger the deeper in, and slides round the player (`slide`, along `ux, uz`) on the side away from
   // the other, so a group fans out round the player instead of queueing behind one another; the bodies' hard push
   // (js/combat.js separatePair) stays the floor. Returns a velocity in units of its speed [x, z].
-  spacingSteer(ux, uz) {
-    const S = CONFIG.ai.spacing, own = this.def.spacing;
-    if (own === false || !S) return [0, 0];
-    const gap = (own && own.gap) ?? S.gap, r = this.bodyRadius ?? this.radius;
-    let sx = 0, sz = 0;
-    for (const o of late.crowd.enemies) {
-      if (o === this || !o.alive() || o.figure || o.asleep || o.state === ES.EXECUTED || Math.abs(o.y - this.y) > 1.5) continue;
-      const og = o.def.spacing === false ? 0 : (o.def.spacing && o.def.spacing.gap) ?? S.gap, ahead = (this.bodyAhead() || 0) + (o.bodyAhead ? o.bodyAhead() || 0 : 0);
-      const dx = this.x - o.x, dz = this.z - o.z, d = Math.hypot(dx, dz), want = r + (o.bodyRadius ?? o.radius) + Math.max(gap, og) + ahead;
-      if (d >= want) continue;
-      const k = (want - d) / Math.max(0.5, Math.max(gap, og)), nx = d > 1e-4 ? dx / d : ux, nz = d > 1e-4 ? dz / d : uz, side = Math.sign(nx * ux + nz * uz) || 1;
-      const f = Math.min(1.5, k); sx += (nx * S.push + ux * side * S.slide) * f; sz += (nz * S.push + uz * side * S.slide) * f;
-    }
-    return [sx, sz];
-  }
+  spacingSteer(ux, uz) { return Spacing.spacingSteer(this, late.crowd.enemies, CONFIG.ai.spacing, ux, uz, ES.EXECUTED, this.steerOut || (this.steerOut = [0, 0])); }   // src/sim/enemy/spacing.ts
   // No attack is chosen in advance. Once the cooldown is over and it faces the player (and the crowd's gap after
   // another enemy's start has passed), the attacks whose range window (`minRange`, default 0, to `range`) holds the
   // player's distance decide, every step:
