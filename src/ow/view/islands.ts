@@ -92,7 +92,7 @@ export class Islands {
       pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
       const slope = Math.abs(heightAt(I, x + 1.5, z) - y) + Math.abs(heightAt(I, x, z + 1.5) - y);
       if (y < 0) c.copy(wet).lerp(sand, Math.max(0, 1 + y / 3));
-      else if (y < 1.4) c.copy(sand);
+      else if (y < 0.9) c.copy(sand).lerp(grass, Math.max(0, (y - 0.6) / 0.3));
       else {
         c.copy(grass).lerp(rock, Math.min(1, Math.max(0, (slope - 0.9) * 0.9) + Math.max(0, (y - I.height * 0.85) / (I.height * 0.3))));
         const pd = pathD(x, z);

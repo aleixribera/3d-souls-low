@@ -121,7 +121,7 @@ async function main(): Promise<void> {
   document.getElementById('ow-resume')!.addEventListener('click', () => controls.onPause!());
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
-  let last = performance.now(), time = 0, first = true;
+  let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0;
   const v3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), e3 = new THREE.Euler();
   const frames = ow.frames as number[];
   const boomFit = (x: number, y: number, z: number, ox: number, oy: number, oz: number) => {
@@ -241,6 +241,9 @@ async function main(): Promise<void> {
 
     // the camera: the salvaged Shadow of War rig, wider at sea
     const capHp = S[22];
+    // a jump (a landing, a respawn, the dev hook's teleport) cuts the camera: behind the player, facing where they face
+    if (Math.hypot(px - lastX, pz - lastZ) > 40) first = true;
+    lastX = px; lastZ = pz;
     if (first) controls.yaw = pyaw;
     const shot = rig.update({
       dt, snap: first, yaw: controls.yaw, pitch: controls.pitch, sinceHand: controls.sinceHand, aspect: camera.aspect,

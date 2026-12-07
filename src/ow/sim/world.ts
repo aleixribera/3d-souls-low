@@ -299,6 +299,7 @@ export class World {
   teleport(id: string, x: number, z: number): void {
     const I = this.island(id), p = this.p;
     p.island = I; p.home = I.id; p.x = x; p.z = z; p.y = heightAt(I, x, z); p.st = PS.FREE; p.t = 0;
+    p.yaw = Math.atan2(I.x - x, I.z - z) || 0;   // facing inland
   }
 
   private sleep(e: Foe): void {
