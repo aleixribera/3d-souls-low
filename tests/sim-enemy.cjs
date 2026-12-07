@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
   const SG = await import('../src/sim/enemy/sight.ts');
   const HT = await import('../src/sim/enemy/hit.ts');
   const ST = await import('../src/sim/enemy/states.ts');
+  const RM = await import('../src/sim/enemy/roam.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -296,11 +297,29 @@ const assert = require('node:assert/strict');
     assert.equal(A.hitStrike({ damage: 10 }, { id: 'red' }, {}, false, half, by).rollOnly, true, 'a blow no counter turns');
     assert.equal(A.hitStrike({ damage: 10 }, { id: 'shot', projectile: {} }, {}, false, half, by).rollOnly, undefined, 'a shot keeps its own rule');
   }
+  // --- Out of the fight: searching, walking home, giving up.
+  {
+    const S = { speedMul: 0.5, arrive: 0.8, look: 2, max: 9, lookRate: 1.6, lookTurn: 0.25 }, out = [0, 0];
+    const foe = (o = {}) => ({ x: 0, z: 0, yaw: 0, stateTime: 0, searchLook: 0, leash: 10, homeLeash: 20, home: { x: 0, z: -10 }, lastSeen: { x: 0, z: 5 }, def: { speed: 4, turnRate: 3 }, ...o });
+    const W = (o = {}) => ({ playerAlive: true, hunting: false, playerFromHome: 12, dist: 8, reach: true, sightLost: () => true, ...o });
+    assert.equal(RM.searchStep(foe(), W({ playerAlive: false }), S, 0.1, out), 'return');
+    assert.equal(RM.searchStep(foe({ stateTime: 10 }), W(), S, 0.1, out), 'return', 'searched long enough');
+    assert.equal(RM.searchStep(foe(), W({ sightLost: () => false }), S, 0.1, out), 'chase', 'seen again');
+    const f = foe(); assert.equal(RM.searchStep(f, W(), S, 0.1, out), null); assert.deepEqual(out, [0, 2], 'walks warily to where it last saw them');
+    assert.equal(RM.searchStep(foe(), W({ hunting: true }), S, 0.1, out), null); assert.deepEqual(out, [0, 4], 'hunting: at full pace');
+    const there = foe({ lastSeen: { x: 0, z: 0.5 } }); RM.searchStep(there, W(), S, 0.1, out); assert.ok(there.searchLook > 0, 'there: it looks about');
+    there.searchLook = 2; assert.equal(RM.searchStep(there, W(), S, 0.1, out), 'return', 'then goes home');
+    const h = foe({ x: 0, z: 0 }); assert.equal(RM.homeStep(h, 0.5, 0.1, out), 10); assert.deepEqual([out[0] + 0, out[1]], [0, -2]);
+    const lost = { stateTime: 0.05, homeBest: 0, homeSince: 0 };
+    assert.equal(RM.homeLost(lost, 10, 0.1, 3), false); lost.stateTime = 3.2; assert.equal(RM.homeLost(lost, 10, 0.1, 3), true, 'no nearer home in a while');
+    lost.pinned = 1; assert.equal(RM.homeLost(lost, 10, 0.1, 3), false, 'unless pinned');
+    assert.ok(Math.abs(RM.turnToward(0, 3, 0.5) - 0.5) < 1e-12, 'turns at most its rate');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow, state timers and wind-up moves, the hit strike passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow, state timers and wind-up moves, the hit strike, searching and walking home passed.');
 })().catch(e => { console.error(e); process.exit(1); });

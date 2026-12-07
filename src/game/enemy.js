@@ -20,6 +20,7 @@ import { approachStep } from '../sim/enemy/approach.ts';
 import { sight } from '../sim/enemy/sight.ts';
 import * as Hit from '../sim/enemy/hit.ts';
 import * as States from '../sim/enemy/states.ts';
+import * as Roam from '../sim/enemy/roam.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -619,8 +620,7 @@ class Enemy {
         // (pass 457, note 5) never home past him: one he walks up to turns and fights a while, past its leash
         if (sees && reach && dist <= V.close && !this.arena) { this.huntTime = Math.max(this.huntTime, V.closeHunt); this.setState(ES.CHASE); break; }
         // (pass 407) No nearer home in E.returnGiveUp s (it walks straight: another floor or a wall between): set back home.
-        if (this.stateTime <= dt || hd < this.homeBest - 0.3) { this.homeBest = hd; this.homeSince = this.stateTime; }
-        const lost = this.stateTime - this.homeSince > E.returnGiveUp && !(this.pinned > 0);   // a pinned one has its place put back after its step
+        const lost = Roam.homeLost(this, hd, dt, E.returnGiveUp);   // a pinned one has its place put back after its step (src/sim/enemy/roam.ts)
         // (pass 457, note 5: never "appearing out of nothing") set home only out of the player's sight range; near him, where
         // it stands becomes its post, so nobody sees it blink back
         const seen = lost && Math.hypot(player.x - this.x, player.z - this.z) < CONFIG.cull.enemyRange;
@@ -632,25 +632,19 @@ class Enemy {
           if (this.cracks > 0) { this.cracks = 0; events.emit('guardCrack', { enemy: this, cracks: 0 }); }
           break;
         }
-        const sp = d.speed * E.returnSpeedMul;
-        tx = hx / hd * sp; tz = hz / hd * sp;
-        this.yaw = turnToward(this.yaw, Math.atan2(hx, hz), d.turnRate * dt);
+        Roam.homeStep(this, E.returnSpeedMul, dt, this.moveOut || (this.moveOut = [0, 0]));
+        [tx, tz] = this.moveOut;
         break;
       }
-      case ES.SEARCH: {   // lost sight of the player: walk to where it was last seen, look round, then go home
-        const S = CONFIG.ai.search;
-        if (!playerAlive || (!hunting && playerFromHome > this.homeLeash) || this.stateTime > S.max) { this.setState(ES.RETURN); break; }
-        if (!sightLost(this, player) && dist <= this.leash && (reach || this.ranged)) { this.setState(ES.CHASE); break; }
-        const g = this.lastSeen || this.home, gx = g.x - this.x, gz = g.z - this.z, gd = Math.hypot(gx, gz);
-        if (gd < S.arrive || this.searchLook > 0) {   // there: look about a while
-          this.searchLook += dt;
-          this.yaw += Math.sin(this.searchLook * S.lookRate) * d.turnRate * S.lookTurn * dt;
-          if (this.searchLook > S.look) this.setState(ES.RETURN);
-          break;
-        }
-        const sp = d.speed * (hunting ? 1 : S.speedMul);   // hunting in its own fight: at full pace, not a wary prowl
-        tx = gx / gd * sp; tz = gz / gd * sp;
-        this.yaw = turnToward(this.yaw, Math.atan2(gx, gz), d.turnRate * dt);
+      case ES.SEARCH: {   // lost sight of the player: walk to where it was last seen, look round, then go home (src/sim/enemy/roam.ts)
+        const RW = this.searchWorld || (this.searchWorld = { playerAlive: false, hunting: false, playerFromHome: 0, dist: 0, reach: false, player: null,
+          sightLost: () => sightLost(this, RW.player) });
+        RW.playerAlive = playerAlive; RW.hunting = hunting; RW.playerFromHome = playerFromHome; RW.dist = dist; RW.reach = reach; RW.player = player;
+        const next = Roam.searchStep(this, RW, CONFIG.ai.search, dt, this.moveOut || (this.moveOut = [0, 0]));
+        RW.player = null;
+        if (next === 'return') { this.setState(ES.RETURN); break; }
+        if (next === 'chase') { this.setState(ES.CHASE); break; }
+        [tx, tz] = this.moveOut;
         break;
       }
       case ES.CHASE: {
