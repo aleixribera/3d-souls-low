@@ -46,13 +46,13 @@ const AUREL = (() => {
     { id: 'customs', c: [-18, 52], r: [17, 12], rot: 0.5, seed: 12, y: 0, look: paving },
     { id: 'souk', c: [14, 90], r: [16, 11], rot: -0.4, seed: 13, y: 0, look: sandstone },
     { id: 'square', c: [2, 136], r: [25, 18], rot: 0.15, seed: 14, y: 3, look: paving },
-    { id: 'mint', c: [50, 176], r: [24, 18], rot: -0.3, seed: 15, y: 3, look: sandstone },
+    { id: 'mint', c: [50, 176], r: [24, 18], rot: -0.3, seed: 15, y: 3, look: sandstone, pull: { 4: 0.92 } },
     { id: 'bazaar', c: [28, 222], r: [17, 11], rot: 0.6, seed: 16, y: 6, look: tile },
     { id: 'caravan', c: [80, 256], r: [21, 16], rot: -0.2, seed: 17, y: 6, look: sandstone },
     { id: 'landing', c: [80, 300], r: [14, 10], rot: 0.3, seed: 18, y: 10, look: paving },
     { id: 'terrace', c: [50, 338], r: [24, 16], rot: -0.45, seed: 19, y: 14, look: tile },
     { id: 'gate', c: [28, 374], r: [14, 9], rot: 0.2, seed: 20, y: 14, look: paving },
-  ].map(P => ({ ...P, outline: blob(P.c, P.r, P.rot, P.seed) }));
+  ].map(P => ({ ...P, outline: blob(P.c, P.r, P.rot, P.seed).map((p, i) => P.pull && P.pull[i] ? [r3(P.c[0] + (p[0] - P.c[0]) * P.pull[i]), r3(P.c[1] + (p[1] - P.c[1]) * P.pull[i])] : p) }));
   const PL = Object.fromEntries(PLACES.map(P => [P.id, P]));
   // The Governor's courtyard of fountains: wider than deep, its colonnade's corners cut, open to the sky (Hollis, 3.5 m,
   // and his hanging cuts want room to step out of their lines).

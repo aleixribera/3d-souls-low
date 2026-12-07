@@ -134,3 +134,16 @@ How to use this file (for any agent or person):
 - Not done: camera step 2392, frames re-capture, bake after layout change, test:node, fresh-play.
 - Next idea: the 0e0b0a dark pieces at x=-2.84 and x=-15.6 (y 6-7.8) meet timber on the same plane; check which
   piece's back is at gr. Do the shared buildHouse door frame only for Aurel (desert look) to avoid Confetti Key.
+
+## Pass 515 (Haiku, confettikey/aurel zfight) — partial
+
+Measured (ARENA_VIEW=small, glitch-sweep zfight --no-shots):
+- Aurel zfight: 16 -> 12. Confetti Key zfight: 21 -> 14. Neither is 0 yet.
+- Aurel camera walk (`tools/camera-walk.cjs --level=aurel`): jump 1 -> 0 (step 2391 at 48.5,3,194). Fix: mint outline corner 4 pulled in by 0.92 (`pull` in js/levels/aurel.js). 0.82 broke validation (wall cut into st-mint-bazaar-a); 0.92 passes.
+- js/town.js shopFront corner posts depth 0.16 -> 0.10.
+- Reverted/no effect: desertFront screen depth gr+0.37 (no change vs gr+0.35).
+- aurel-houses.js rebaked after the layout change; `bake-houses --check` passes for both levels.
+
+Open:
+- Aurel: timber 6a4a2a/5a3a24 vs plaster upper storeys (y 14, 18); 8a8072 vs timber at y 3.4; roof 5a5650 vs d8b88a at 8.22.
+- Confetti Key: 2e1a3a vs e8c050 at 33.96,7,5 (28.7 m2, largest; quay-arch passage vs carnival house face); 2e1a3a vs 8a8072 at 34.29,1,-3.
