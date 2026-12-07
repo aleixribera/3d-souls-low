@@ -24,7 +24,17 @@ Frames: [sailing](frames/0-sailing.jpg) ·
 They come from `node tools/ow-frames.cjs` on software GL, so the look is placeholder: mannequin-like figures and flat
 colours. Goal 1 is about mechanics.
 
-## Goal 2: Shadow of War combat parity (in progress)
+## Look and feel pass 1 (after Aleix: "the current state of the game is terrible")
+
+- Light: one sun shadow map following the player (Normal and High), a sky dome with a sun glow, ACES tone mapping.
+- Ground: meadow colour patches, and a ring of swaying grass round the player (`src/ow/view/grass.ts`).
+- Figures: rebuilt chunkier in `tools/blender/ow_parts.py` (shoulders, fists, boots, jaw, brow, hair, sleeves).
+  Camp tents smaller. The camera sits closer (4.6 m boom).
+- Impact: sparks coloured by the blow, a white flash on the figure hit, hitstop on heavy blows (the sim's clock waits,
+  so it stays deterministic), and sound made in Web Audio (`src/ow/view/sfx.ts`): thuds, a ringing counter, the sea.
+- Signs: a glowing blue lozenge to counter, a red spike to dodge.
+
+## Goal 2: Shadow of War combat parity
 
 New moves, all numbers in `src/ow/data/tuning.json`:
 - **Flurry:** attack a stunned foe for quick blows that keep him reeling, up to 7, the last knocking him clear.
