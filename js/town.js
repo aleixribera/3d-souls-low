@@ -317,6 +317,11 @@ function houseLook(look, rnd) {
   const S = look.shops;
   if (S) out.shop = { ground: townLookMat('plaster', pick(S.ground)), paint: townLookMat('timber', pick(S.paint)),
     awning: rnd() < (S.awning ?? 0.5) ? townCloth(pick(S.awnings)) : null };
+  // (pass 460, Confetti Key) `carnival`: fronts painted, not framed (carnivalFront): { trim: colour of the bands, sills and
+  // window surrounds, shutters: [colours], bunting: [pennant colours], balconies: share with a balcony }.
+  const C = look.carnival;
+  if (C) out.carnival = { trim: townLookMat('plaster', C.trim), shutter: townLookMat('timber', pick(C.shutters)),
+    bunting: C.bunting.map(townCloth), balcony: rnd() < (C.balconies ?? 0.4), shift: Math.floor(rnd() * C.bunting.length) };
   return out;
 }
 // A plain, unweathered cloth (an awning's colour and its white stripes), one material per colour.
@@ -352,20 +357,28 @@ function buildHouses(G, L, TR, out) {
       }
       if (best > -Infinity) fronts.set(k, best);
     }
+    // (pass 460) a carnival town's sides that face no floor but open air (the sea, a drop, a stair's far side) are
+    // painted fronts too, without shops: no side of a house the player can see stands blank.
+    const open = new Set();
+    if (L.townLook && L.townLook.carnival) for (const [k, lx, lz] of [['n', 0, hd + 1.5], ['s', 0, -hd - 1.5], ['e', hw + 1.5, 0], ['w', -hw - 1.5, 0]]) {
+      const [x, z] = at(lx, lz);
+      if (!fronts.has(k) && !TR.solids.some(q => q.kind === 'house' && q.house !== H && boxHas(q, x, z))) open.add(k);
+    }
     const sunk = lightSink ? lightSink.length : 0, smoke = out.smoke.length;
-    buildHouse(g, { ...H, turn: 0, y, rect: [-hw, hw, -hd, hd] }, TR, rnd, out, L.bonfires, L.townLook, fronts);
+    buildHouse(g, { ...H, turn: 0, y, rect: [-hw, hw, -hd, hd] }, TR, rnd, out, L.bonfires, L.townLook, fronts, open);
     if (lightSink) for (let i = sunk; i < lightSink.length; i++) { const p = lightSink[i].position, [x, z] = at(p.x - 0, p.z - 0); p.set(x, p.y, z); }
     for (let i = smoke; i < out.smoke.length; i++) { const q = out.smoke[i], [x, z] = at(q.x, q.z); q.x = x; q.z = z; }
   }
 }
-function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) {
+function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null, openSides = null) {
   const look = houseLook(townLook, rnd);
   const V = VIS.town, M = look ? look.M : TOWN_MAT, r = H.rect, y = houseBase(H, TR.regions), eaves = y + H.eaves, gr = 0.03;
   const shop = look && look.shop && !H.stone && H.kind !== 'tower' && !H.burning && !H.ruined ? look.shop : null;
   const fronts = frontsGiven || houseFronts(H, TR.regions), stone = !!H.stone || H.kind === 'tower', inner = TR.regions.filter(R => (H.rooms || []).includes(R.id));
   const burnt = !!(H.burning || H.ruined), upperMat = burnt ? M.soot : M.plaster, wallMat = stone ? (burnt ? M.soot : M.stone) : upperMat;
   const desert = !!(townLook && townLook.desert);   // (pass 433, Aurel) plain plaster fronts, no timber, no jetty
-  const groundTop = stone ? eaves : Math.min(eaves - 2, y + V.groundFloor), jet = k => !stone && !desert && fronts.has(k) ? V.jetty : 0;
+  const carnival = look && look.carnival;   // (pass 460, Confetti Key) painted fronts, no timber, no jetty
+  const groundTop = stone ? eaves : Math.min(eaves - 2, y + V.groundFloor), jet = k => !stone && !desert && !carnival && fronts.has(k) ? V.jetty : 0;
   const cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, T = CONFIG.rooms.wallThickness;
   // The mass, in height bands: the stone ground storey, then the upper storeys, out over the street on its fronts (a
   // piece grows only where it reaches the house's sides). An enterable house leaves room for each of its rooms over
@@ -403,6 +416,7 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
       for (let yy = sf + V.stoneStorey + (H.kind === 'tower' ? 1 : 0.3); yy + 1.9 < eaves - (H.kind === 'tower' ? 3.4 : 0.4); yy += V.stoneStorey)
         for (let i = 0; i < nw; i++) sideBox(G, S, 0.85, 1.7, 0.1, windowMat(true), S.a0 + (i + 0.5) * S.len / nw, yy + 0.85, gr + 0.05);
     } else if (desert) desertFront(G, S, Math.max(groundTop, sf + V.groundFloor), eaves, M, windowMat, rnd, gr);
+    else if (carnival) carnivalFront(G, S, Math.max(groundTop, sf + V.groundFloor), eaves, M, carnival, windowMat, rnd, gr, k);
     else {   // timber framing over the upper storeys: rails at each floor, posts, braces at the ends
       const bands = [];
       for (let yy = Math.max(groundTop, sf + V.groundFloor); yy < eaves - 0.6; yy += V.storey) bands.push([yy, Math.min(eaves, yy + V.storey)]);
@@ -453,6 +467,7 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
       }
     }
   }
+  if (carnival && !burnt) for (const k of openSides || []) carnivalFront(G, houseSide(r, k), y + V.groundFloor + 1.2, eaves, M, { ...carnival, balcony: false }, windowMat, rnd, gr);
   // Roof.
   if (H.flat) flatRoof(G, H, M, r, eaves, rnd);
   else if (H.kind === 'tower') {
@@ -483,6 +498,11 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
       if (H.ruined && s === missing) continue;
       const gab = new THREE.Mesh(gableGeometry(dep, rise, 0.3), stone ? wallMat : upperMat);
       gab.position.set(s * (len / 2 - 0.15 + gr + jet(alongX ? (s > 0 ? 'e' : 'w') : (s > 0 ? 'n' : 's'))), 0, 0); gab.rotation.y = Math.PI / 2; g.add(gab);
+      // (pass 460) a carnival gable on a front: a diamond window (the harlequin's) and bargeboards in its trim along the roof's ends
+      if (carnival && !burnt && fronts.has(alongX ? (s > 0 ? 'e' : 'w') : (s > 0 ? 'n' : 's'))) {
+        if (rise > 1.6) townBox(g, 0.12, 0.62, 0.62, windowMat(true), s * (len / 2 + gr + 0.04), rise * 0.4, 0, 0, Math.PI / 4);
+        for (const t of [-1, 1]) townBox(g, 0.16, 0.3, slope, carnival.trim, s * (len / 2 + ov + 0.08), (rise - ov * pitch) / 2 + 0.1, t * half / 2, 0, t > 0 ? a : -a);
+      }
     }
     if (!missing) townBox(g, len + 2 * ov, 0.2, 0.28, M.timber, 0, rise + 0.16, 0);
     // A `townLook` house's dormers: on a slope that looks onto the street, up to 40% of the way up from the eaves, low
@@ -551,6 +571,55 @@ function desertFront(G, S, b0, eaves, M, windowMat, rnd, gr) {
   }
   sideBox(G, S, S.len - 0.04, 0.2, 0.12, M.roof, (S.a0 + S.a1) / 2, eaves - 0.45 + (rnd() - 0.5) * 0.1, gr + 0.05);   // the tile band (its own height a house)
 }
+// (pass 460, Confetti Key) A carnival front over its upper storeys, painted in the house's colour: a band in its trim at
+// each floor and a deep cornice under the eaves, tall windows in trim surrounds between shutters in a second colour,
+// on some houses a balcony on the first storey, and the front dressed for the parade: a string of pennants swagged
+// under the cornice. From b0 to the eaves. Every piece's face stands its own distance out from the wall (gr): none
+// shares a plane with another where they overlap (the glitch sweep's z-fight).
+const PENNANT = (() => { const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-0.2, 0, 0, 0.2, 0, 0, 0, -0.42, 0], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0.5, 0], 2)); g.setIndex([0, 2, 1]); return g; })();
+function carnivalFront(G, S, b0, eaves, M, C, windowMat, rnd, gr) {
+  const V = VIS.town, n = Math.max(1, Math.floor(S.len / 2.3)), bay = S.len / n, mid = (S.a0 + S.a1) / 2;
+  let first = true;
+  for (let yy = b0; yy + 2 < eaves - 0.6; yy += V.storey) {
+    sideBox(G, S, S.len - 0.02, 0.2, 0.14, C.trim, mid, yy + 0.1, gr + 0.05);   // the floor band
+    const balcony = first && C.balcony && S.len >= 4.5;
+    for (let i = 0; i < n; i++) {
+      const a = S.a0 + (i + 0.5) * bay, wy = yy + 1.3, ww = Math.min(0.72, bay * 0.34);
+      if (!balcony && rnd() > 0.85) continue;
+      sideBox(G, S, ww + 0.26, 1.72, 0.06, C.trim, a, wy, gr + 0.02);            // the surround (face gr + 0.05)
+      sideBox(G, S, ww, 1.46, 0.06, windowMat(true), a, wy, gr + 0.045);          // the glass (gr + 0.075)
+      for (const t of [-1, 1]) sideBox(G, S, ww * 0.55, 1.46, 0.05, C.shutter, a + t * (ww / 2 + 0.13 + ww * 0.3), wy, gr + 0.04);   // shutters (gr + 0.065)
+      sideBox(G, S, ww + 0.5, 0.1, 0.24, C.trim, a, wy - 0.91, gr + 0.1);         // the sill
+      sideBox(G, S, ww + 0.4, 0.14, 0.16, C.trim, a, wy + 0.93, gr + 0.07);       // the head
+    }
+    if (balcony) {   // a balcony along the first storey's middle bays, its rail hung with pennants
+      const bw = Math.min(S.len - 1.2, Math.max(2.4, bay * Math.min(n, 3))), by = yy + 0.25, out = 0.75;
+      sideBox(G, S, bw, 0.16, out, C.trim, mid, by, gr + out / 2);
+      sideBox(G, S, bw, 0.08, 0.08, M.timber, mid, by + 1.0, gr + out - 0.04);
+      for (let x = -bw / 2 + 0.05; x <= bw / 2 + 0.01; x += 0.32) sideBox(G, S, 0.05, 0.92, 0.05, M.timber, mid + x, by + 0.5, gr + out - 0.04);
+      for (const t of [-1, 1]) sideBox(G, S, 0.08, 0.92, out - 0.08, M.timber, mid + t * (bw / 2 - 0.04), by + 0.5, gr + out / 2);
+      pennants(G, S, mid - bw / 2 + 0.1, mid + bw / 2 - 0.1, by + 0.98, 0.12, gr + out + 0.01, C, rnd);
+    }
+    first = false;
+  }
+  sideBox(G, S, S.len - 0.02, 0.34, 0.36, C.trim, mid, eaves - 0.2, gr + 0.16);   // the cornice (within its own front: a neighbour's may stand at its height)
+  pennants(G, S, S.a0 + 0.3, S.a1 - 0.3, eaves - 0.45, Math.min(0.6, S.len * 0.08), gr + 0.36, C, rnd);
+}
+// A string of pennants from a0 to a1 along side S, hung from y and sagging `sag` m at its middle, `off` m out.
+function pennants(G, S, a0, a1, y, sag, off, C, rnd) {
+  const n = Math.max(2, Math.round((a1 - a0) / 0.5)), at = t => y - sag * (1 - (2 * t - 1) ** 2), str = townCloth(0x3a2a30);
+  // which way a box turned by S.ry has its own x along the side (its tilt's sign)
+  const p0 = S.pt(0, 0, 0), p1 = S.pt(1, 0, 0), k = Math.sign((p1[0] - p0[0]) * Math.cos(S.ry) - (p1[2] - p0[2]) * Math.sin(S.ry)) || 1;
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n, x0 = a0 + (a1 - a0) * t0, x1 = a0 + (a1 - a0) * t1, y0 = at(t0), y1 = at(t1);
+    sideBox(G, S, Math.hypot(x1 - x0, y1 - y0) + 0.02, 0.03, 0.03, str, (x0 + x1) / 2, (y0 + y1) / 2, off, k * Math.atan2(y1 - y0, x1 - x0));
+    const [px, , pz] = S.pt((x0 + x1) / 2, 0, off + 0.02), m = new THREE.Mesh(PENNANT, C.bunting[(i + C.shift) % C.bunting.length]);
+    m.position.set(px, (y0 + y1) / 2, pz); m.rotation.set(0, S.ry, 0); G.add(m);
+  }
+}
 // (pass 433, Aurel) A flat roof behind a parapet (`H.flat`), with a dome on a drum where the house has `dome`; a flat
 // tower (`minaret`) gets a balcony, a slim lantern and a dome under a gold finial. Its height is js/terrain.js houseRoof.
 const HALF_DOME = new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -584,8 +653,8 @@ function flatRoof(G, H, M, r, eaves, rnd) {
 function shopFront(G, S, sf, top, shop, M, windowMat, rnd, g0 = 0.03) {
   const gr = g0 + Math.floor(rnd() * 5) * 0.012, h = top - sf, n = Math.max(1, Math.floor(S.len / 3.1)), bay = S.len / n, door = Math.floor(rnd() * n);
   sideBox(G, S, S.len, h, 0.05, shop.ground, (S.a0 + S.a1) / 2, sf + h / 2, gr + 0.02);
-  sideBox(G, S, S.len + 0.08, 0.4, 0.14, M.stone, (S.a0 + S.a1) / 2, sf + 0.2, gr + 0.07);
-  for (const a of [S.a0 + 0.1, S.a1 - 0.1]) sideBox(G, S, 0.2, h, 0.16, M.timber, a, sf + h / 2, gr + 0.08);
+  sideBox(G, S, S.len + 0.08, 0.4, 0.14, M.stone, (S.a0 + S.a1) / 2, sf + 0.2, gr + 0.075);   // (its back at gr + 0.005: the posts' backs stand at gr)
+  for (const a of [S.a0 + 0.1, S.a1 - 0.1]) sideBox(G, S, 0.2, h, 0.10, M.timber, a, sf + h / 2, gr + 0.08);
   for (let i = 0; i < n; i++) {
     const a = S.a0 + (i + 0.5) * bay;
     if (i === door || (bay > 2.6 && rnd() < 0.3)) {   // a door, painted, in a timber frame
@@ -613,6 +682,12 @@ function wallFront(G, F, a0, a1, y, top, look, rnd) {
   const M = look.M, shop = look.shop, len = a1 - a0, mid = (a0 + a1) / 2, g1 = Math.min(top, y + 3.1);
   shopFront(G, { ...F, a0, a1, len }, y, g1, shop, M, () => rnd() < 0.3 ? M.windowLit : M.windowDark, rnd, 0.09);
   if (top - g1 < 1.2) return;
+  if (look.carnival) {   // (pass 460) a carnival town's: painted, banded, shuttered, under its pent roof
+    sideBox(G, F, len, top - g1, 0.05, M.plaster, mid, (g1 + top) / 2, 0.05);
+    carnivalFront(G, { ...F, a0, a1, len }, g1, top, M, look.carnival, () => rnd() < 0.3 ? M.windowLit : M.windowDark, rnd, 0.08);
+    sideBox(G, F, len + 0.4, 0.14, 1.3, M.roof, mid, top + 0.08, 0.35).rotateX(0.42);
+    return;
+  }
   sideBox(G, F, len, top - g1, 0.05, M.plaster, mid, (g1 + top) / 2, 0.05);
   for (const yy of [g1 + 0.1, top - 0.12]) sideBox(G, F, len + 0.1, 0.22, 0.16, M.timber, mid, yy, 0.1);
   const n = Math.max(1, Math.round(len / 1.6)), bay = len / n;

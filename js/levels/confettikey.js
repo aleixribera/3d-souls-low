@@ -54,8 +54,8 @@ const CONFETTIKEY = (() => {
     const [x0, x1, z0, z1] = rect, back = { n: 's', s: 'n', e: 'w', w: 'e' }[open];
     const mouth = { w: [x0, x0 + 1, z0, z1], e: [x1 - 1, x1, z0, z1], s: [x0, x1, z0, z0 + 1], n: [x0, x1, z1 - 1, z1] }[open];
     const deep = { w: [x0 + 1, x1, z0, z1], e: [x0, x1 - 1, z0, z1], s: [x0, x1, z0 + 1, z1], n: [x0, x1, z0, z1 - 1] }[open];
-    rooms.push({ id: `${id}-mouth`, rect: mouth, y, open: true, ...look, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_, [back]: O_ }, height: 6 });
-    rooms.push({ id, rect: deep, y, open: true, ...passage, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_ }, height: 6 });
+    rooms.push({ id: `${id}-mouth`, rect: mouth, y, open: true, arch: true, ...look, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_, [back]: O_ }, height: 6 });
+    rooms.push({ id, rect: deep, y, open: true, arch: true, ...passage, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_ }, height: 6 });
   };
   room('quay', QUAY, 1, quayStone, { edges: QUAY.map(() => R_) });   // the sea round it
   arch('quay-arch', [26, 34, -3, 5], 1, quayStone, 'w');
@@ -101,13 +101,52 @@ const CONFETTIKEY = (() => {
     { kind: 'awningStall', x: 226, z: 116, yaw: 0, color: 3 }, { kind: 'awningStall', x: 268, z: 116, yaw: 0, color: 0 },   // the avenue
   ];
 
+  // ---- The town's houses (pass 460: "the streets are coloured walls"): tall, narrow, gable to the street, each painted
+  // its own carnival colour, banded and shuttered in cream, dressed for the parade (js/town.js carnivalFront). They front
+  // every walled side of the squares, streets, arches and steps, the quay's back and the stage's, and stand on the
+  // water where the town meets the sea (the canal houses of a key). Laid out by js/levels/house-rows.js, baked into
+  // js/levels/confettikey-houses.js (`node tools/bake-houses.cjs confettikey`; tests/confettikey-blockout.cjs fails when
+  // stale): level code runs in every simulation a test builds. CONFETTIKEY_REBAKE set runs the layout itself.
+  const layout = () => {
+    const solid = [...rooms.map(R => ({ outline: R.outline, rect: R.rect, turn: R.turn, y: R.y || 0 })),
+      ...ramps.map(R => ({ rect: R.rect, turn: R.turn, y: Math.min(R.from, R.to), ramp: true }))];
+    const { fit, around } = HOUSE_ROWS(solid, { ridge: 'z' });
+    const centre = P => P.reduce((c, p) => [c[0] + p[0] / P.length, c[1] + p[1] / P.length], [0, 0]);
+    const ring = P => [...P, P[0]], corners = r => [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
+    // Call: lots narrow and the roofs' eaves over every wall they front (a wall left standing before a house front is a
+    // second face a hair from it); each a storey or so apart from its neighbours. Override: a fresh reader at the game
+    // camera calling the streets cramped or the houses toy-like.
+    const LOTS = [5.5, 6.5, 5, 7, 6], TALL = [9.6, 11.2, 10.2, 12.4, 9.9, 11.6, 10.6], DEPTH = 11;
+    const walled = rooms.filter(R => R.outline && R.id !== 'quay' && R.id !== 'stage');
+    const boxes = [...rooms, ...ramps].filter(R => R.rect);
+    const rows = fit([
+      ...walled.flatMap(R => around(ring(R.outline), centre(R.outline), DEPTH, LOTS, TALL)),
+      ...boxes.flatMap(R => { const r = R.arch ? [R.rect[0] - 0.3, R.rect[1] + 0.3, R.rect[2] - 0.3, R.rect[3] + 0.3] : R.rect; return around(ring(corners(r)), [(R.rect[0] + R.rect[1]) / 2, (R.rect[2] + R.rect[3]) / 2], DEPTH, LOTS, TALL); }),
+      ...around(QUAY.slice(3, 9), centre(QUAY), DEPTH - 2, LOTS, [8.4, 9.2, 7.8, 8.8]),                 // the float builders' sheds behind the quay
+      ...around([STAGE[3], STAGE[4], STAGE[5]], centre(STAGE), DEPTH, LOTS, TALL),                     // the stage's back, on the sea wall
+    ]);
+    // Each house stands on the water (its foot under the sea), its eaves `TALL` over the highest floor it fronts; its
+    // fronts a hair behind the walls' faces. Call (pass 433, Aurel): roofs a few cm off each other's planes.
+    const SEA = -1.3, f = CONFIG.houses.face, top = H => { const g = [H.rect[0] - f, H.rect[1] + f, H.rect[2] - f, H.rect[3] + f];
+      return Math.max(...[...rooms, ...ramps].filter(R => { const B = R.outline ? [Math.min(...R.outline.map(p => p[0])), Math.max(...R.outline.map(p => p[0])), Math.min(...R.outline.map(p => p[1])), Math.max(...R.outline.map(p => p[1]))] : R.rect;
+        return rectAnd(B, g); }).map(R => R.y ?? Math.max(R.from, R.to))); };
+    return rows.map((H, i) => ({ ...H, rect: H.rect.map((v, k) => r3(v + (k % 2 ? -0.04 : 0.04))), turn: r3(H.turn), y: SEA,
+      eaves: r3(top(H) + H.eaves - SEA + 0.02 * (i % 4)) }));
+  };
+  const houses = typeof CONFETTIKEY_HOUSES === 'function' && !(typeof CONFETTIKEY_REBAKE !== 'undefined' && CONFETTIKEY_REBAKE) ? CONFETTIKEY_HOUSES() : layout();
+  // The carnival's colours on the houses (js/town.js `carnival`): fronts in Oswin's firework colours, cream bands and
+  // sills, shutters and doors in a second colour, striped awnings over the shops, pennants under every cornice.
+  const townLook = { plaster: [0xe07aa8, 0xe8c050, 0x58b8d8, 0x9ccc58, 0x8a5ab8, 0xe8884a, 0x4ac0a8], roof: [0xc84a3a, 0x3a6ab0, 0x7a3a8a, 0x2a8a7a],
+    timber: [0x4a2a3a, 0x3a2a24], patterns: ['ends'], oriels: 0, dormers: 0,
+    shops: { ground: [0xf0dcc0, 0xe8c8d0, 0xc8e0dc, 0xf0e0a0], paint: [0x2a3a8a, 0xc8146a, 0x1a8a6a, 0xd85a1a], awnings: [0xc8146a, 0xffd040, 0x40b8e8, 0x8a3ab8, 0xe85a2a], awning: 0.75 },
+    carnival: { trim: 0xf0e2c8, shutters: [0x2a8a6a, 0x2a4ab0, 0xc8146a, 0xf0b030, 0x6a2a8a], bunting: [0xc8146a, 0xffd040, 0x40d8ff, 0x8ad040, 0xff7a30], balconies: 0.45 } };
+
   // ---- The land under the floors ----
   land.push({ outline: grow(QUAY, 1), top: 0.9, kind: 'wall' });
   land.push({ outline: [[24, -5], [36, -5], [36, 7], [24, 7]], top: 0.9, kind: 'wall' });   // the quay arch
   land.push({ outline: [[-24, 26.5], [24, 26.5], [46, 70], [70, 96], [136, 94], [136, 150], [118, 166], [56, 148], [16, 136], [-18, 112], [-24, 70]], top: 2.4, kind: 'wall' });   // the upper town, from under the floats' ramp head (its top over the ramp's boards)
-  land.push({ outline: [[142, 88], [220, 86], [290, 104], [290, 140], [214, 150], [144, 146]], top: 0.9, kind: 'wall' });   // the lower town
+  land.push({ outline: [[142, 88], [220, 86], [223.5, 86.2], [230.5, 99.5], [272.5, 99.5], [290, 104], [290, 140], [214, 150], [144, 146]], top: 0.9, kind: 'wall' });   // the lower town (notched at the stage land's foot, where the two outlines overlapped in plan)
   land.push({ outline: grow(STAGE, 1.5), top: 2.4, kind: 'wall' });   // the sea wall under the stage
-  land.push({ outline: [[242, 96], [258, 96], [258, 116], [242, 116]], top: 0.9, kind: 'wall' });   // under the stage steps
 
   // ---- Fight spots (CONFETTIKEY_FOES fills them) ----
   // at: the spot's centre; y its floor; r its clear radius; trigger the ground that wakes it; from: where the player comes in;
@@ -181,7 +220,7 @@ const CONFETTIKEY = (() => {
     description: 'The carnival town where the parade never ends. Stop its paraders before they reach the king\'s stage.',
     help: 'Checkpoints: the lanterns past the Giant\'s Square and at the stage steps.',
     wallHeight: 8, gateHeight: 3.2, gateThickness: 0.5,
-    atmosphere, rooms, ramps, blocks, houses: [], props,
+    atmosphere, townLook, rooms, ramps, blocks, houses, props,
     // The way across, as a player walks it (tools/level-way.cjs): up the float ramp, along the streets and squares, down
     // the Lantern Steps, round the fountain, along the avenue and down the stage steps.
     walk: [[-2, -8, 1], [2, 2, 1], [0, 13, 1], [0, 22, 1.75], [0, 30, 2.5], [3, 48, 2.5], [3, 68, 2.5], [10, 90, 2.5], [25, 109, 2.5], [44, 121, 2.5],

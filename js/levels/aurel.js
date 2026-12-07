@@ -46,13 +46,13 @@ const AUREL = (() => {
     { id: 'customs', c: [-18, 52], r: [17, 12], rot: 0.5, seed: 12, y: 0, look: paving },
     { id: 'souk', c: [14, 90], r: [16, 11], rot: -0.4, seed: 13, y: 0, look: sandstone },
     { id: 'square', c: [2, 136], r: [25, 18], rot: 0.15, seed: 14, y: 3, look: paving },
-    { id: 'mint', c: [50, 176], r: [24, 18], rot: -0.3, seed: 15, y: 3, look: sandstone },
+    { id: 'mint', c: [50, 176], r: [24, 18], rot: -0.3, seed: 15, y: 3, look: sandstone, pull: { 4: 0.92 } },
     { id: 'bazaar', c: [28, 222], r: [17, 11], rot: 0.6, seed: 16, y: 6, look: tile },
     { id: 'caravan', c: [80, 256], r: [21, 16], rot: -0.2, seed: 17, y: 6, look: sandstone },
     { id: 'landing', c: [80, 300], r: [14, 10], rot: 0.3, seed: 18, y: 10, look: paving },
     { id: 'terrace', c: [50, 338], r: [24, 16], rot: -0.45, seed: 19, y: 14, look: tile },
     { id: 'gate', c: [28, 374], r: [14, 9], rot: 0.2, seed: 20, y: 14, look: paving },
-  ].map(P => ({ ...P, outline: blob(P.c, P.r, P.rot, P.seed) }));
+  ].map(P => ({ ...P, outline: blob(P.c, P.r, P.rot, P.seed).map((p, i) => P.pull && P.pull[i] ? [r3(P.c[0] + (p[0] - P.c[0]) * P.pull[i]), r3(P.c[1] + (p[1] - P.c[1]) * P.pull[i])] : p) }));
   const PL = Object.fromEntries(PLACES.map(P => [P.id, P]));
   // The Governor's courtyard of fountains: wider than deep, its colonnade's corners cut, open to the sky (Hollis, 3.5 m,
   // and his hanging cuts want room to step out of their lines).
@@ -120,70 +120,13 @@ const AUREL = (() => {
 
   const ISLAND = [[-60, -8], [60, -8], [90, 60], [140, 200], [140, 470], [-50, 470], [-60, 200], [-70, 60]];
   // ---- The city's houses: laid out by the code below, which is slow to run (every simulation a test builds runs each
-  // level's script), so its result is baked into js/levels/aurel-houses.js (`node tools/aurel-houses.cjs` writes it;
+  // level's script), so its result is baked into js/levels/aurel-houses.js (`node tools/bake-houses.cjs aurel` writes it;
   // tests/aurel-blockout.cjs fails when it no longer matches). AUREL_REBAKE set runs the layout itself.
   const layout = () => {
     // ---- Houses: every place and street fronted by the city (js/town.js draws them flat-roofed, white and ochre, some domed) ----
-    const box4 = H => turnedCorners(H.rect, H.turn || 0);
-    // (load cost: no allocation; every house is tested against its neighbours) two turned boxes are apart when one of
-    // their eight sides separates them
-    const sep = (P, A, B) => { for (let i = 0; i < 4; i++) {
-      const p = P[i], q = P[(i + 1) & 3], ax = q[1] - p[1], az = p[0] - q[0], L = Math.hypot(ax, az) * 0.05;
-      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-      for (let k = 0; k < 4; k++) { const u = A[k][0] * ax + A[k][1] * az, v = B[k][0] * ax + B[k][1] * az;
-        if (u < a0) a0 = u; if (u > a1) a1 = u; if (v < b0) b0 = v; if (v > b1) b1 = v; }
-      if (a1 <= b0 + L || b1 <= a0 + L) return true; } return false; };
-    const apart = (A, B) => sep(A, A, B) || sep(B, A, B);
-    const pb = P => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-      for (const [x, z] of P) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } return [x0, x1, z0, z1]; };
-    // As Corvel's (pass 264/309): a house is kept where none of its points falls on a floor and it meets no kept house.
-    // Kept houses by a coarse grid of cells (load cost: a house is tested only against the kept houses in its cells).
-    const CELL = 24, grid = new Map(), cellsOf = B => { const out = []; for (let i = Math.floor(B[0] / CELL); i <= Math.floor(B[1] / CELL); i++) for (let j = Math.floor(B[2] / CELL); j <= Math.floor(B[3] / CELL); j++) out.push(i * 1000 + j); return out; };
-    const keepQ = (Q, QB) => { for (const c of cellsOf(QB)) { if (!grid.has(c)) grid.set(c, []); grid.get(c).push([Q, QB]); } };
-    const clash = (Q, QB) => { for (const c of cellsOf(QB)) for (const [K, KB] of grid.get(c) || []) if (KB[0] <= QB[1] && KB[1] >= QB[0] && KB[2] <= QB[3] && KB[3] >= QB[2] && !apart(K, Q)) return true; return false; };
-    const fit = (list, solid, keep = []) => {
-      const bounds = solid.map(R => R.outline ? pb(R.outline) : R.turn ? pb(turnedCorners(R.rect, R.turn)) : R.rect);
-      for (const K of keep) { const Q = box4(K); keepQ(Q, pb(Q)); }
-      return list.flatMap(H0 => {
-        for (const H of H0.tries || [H0]) {
-          const Q = box4(H), [cx, cz] = [(H.rect[0] + H.rect[1]) / 2, (H.rect[2] + H.rect[3]) / 2];
-          const pts = [...Q.map(([x, z]) => [x + (cx - x) * 0.04, z + (cz - z) * 0.04]), ...Q.map(([x, z], i) => [(x + Q[(i + 1) % 4][0]) / 2 * 0.96 + cx * 0.04, (z + Q[(i + 1) % 4][1]) / 2 * 0.96 + cz * 0.04]), [cx, cz]];
-          const f = CONFIG.houses.face, grown = [H.rect[0] - f, H.rect[1] + f, H.rect[2] - f, H.rect[3] + f];
-          const faces = solid.filter((R, i) => rectAnd(bounds[i], grown));
-          if (!faces.length) continue;
-          const P = pb(pts), QB = pb(Q), e = 1e-6, meets = (b, B) => b[0] <= B[1] + e && b[1] >= B[0] - e && b[2] <= B[3] + e && b[3] >= B[2] - e;
-          const under = solid.filter((R, i) => meets(bounds[i], P));
-          if (!pts.some(([x, z]) => insideRooms(under, x, z, 0)) && !clash(Q, QB)) {
-            if (H.y === undefined) H.y = Math.min(...faces.map(R => R.y || 0)) - 0.1;
-            keep.push(H); keepQ(Q, QB); return [H];
-          }
-        }
-        return [];
-      });
-    };
-    const lineOf = (pts, side, depth, lots, eaves, extra = {}) => pts.slice(1).flatMap((b, i) => {
-      const a = pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, nx = uz * side, nz = -ux * side;
-      const turn = Math.atan2(uz, ux), out = [];
-      for (let s0 = 0, k = 0; s0 < len - 1.5; k++) {
-        const w = Math.min(lots[k % lots.length], len - s0), tries = [];
-        // (load cost: level code runs in every simulation a test builds) a few tries a lot, not Corvel's every metre
-        for (const [t0, t1] of [[0, 0], [1.5, 1.5]]) {
-          if (w - t0 - t1 < 3) continue;
-          for (const d of [depth, depth - 5, 5]) {
-            const m = s0 + t0 + (w - t0 - t1) / 2, cx = a[0] + ux * m + nx * d / 2, cz = a[1] + uz * m + nz * d / 2, hw = (w - t0 - t1) / 2;
-            tries.push({ rect: [cx - hw, cx + hw, cz - d / 2, cz + d / 2], turn, eaves: eaves[k % eaves.length], ridge: 'x', ...((k * 7 + i * 3) % 5 === 0 ? { dome: true } : {}), ...extra });
-          }
-        }
-        out.push({ tries }); s0 += w;
-      }
-      return out;
-    });
-    const around = (pts, c, depth, lots, eaves, extra = {}) => pts.slice(1).flatMap((b, i) => {
-      const a = pts[i], ux = b[0] - a[0], uz = b[1] - a[1], mx = (a[0] + b[0]) / 2 - c[0], mz = (a[1] + b[1]) / 2 - c[1];
-      return lineOf([a, b], uz * mx - ux * mz >= 0 ? 1 : -1, depth, lots, eaves, extra);
-    });
     const solid = [...rooms.map(R => ({ outline: R.outline, rect: R.rect, turn: R.turn, y: R.y || 0 })),
       ...ramps.map(R => ({ rect: R.rect, turn: R.turn, y: Math.min(R.from, R.to), ramp: true }))];
+    const { fit, lineOf, around } = HOUSE_ROWS(solid, { each: (k, i) => (k * 7 + i * 3) % 5 === 0 ? { dome: true } : {} });   // js/levels/house-rows.js
     const ring = P => [...P.outline, P.outline[0]];
     // a street's side (lineOf's `side` k): its line moved out to that wall, half its width off its middle
     const edge = (S, k) => S.line.map(([x, z]) => [x + k * S.dir[1] * S.w / 2, z - k * S.dir[0] * S.w / 2]);
@@ -203,13 +146,22 @@ const AUREL = (() => {
       ...PLACES.filter(P => !P.sea).flatMap(P => around(ring(P), P.c, 14, LOTS, EAVES)),
       ...around(PL.quay.outline.filter(p => p[1] > PL.quay.c[1] - 2), PL.quay.c, 10, [8, 7], [6, 7.5], { stone: true }),   // the quay's warehouses, low
       ...around([...COURT.outline, COURT.outline[0]], COURT.c, 14, [9, 8], [13, 15, 12], { palace: true }),
-    ], solid);
+    ]);
     // Every house stands on the ground under the city, its roof where it was: no house hangs over the drop behind a
     // raised place (its front's doors and shops start at the floor it faces: js/town.js).
     // Call (pass 433, the glitch sweep's z-fight): the foot a hair under the street ground and the plateaus (-0.1, -0.13),
     // and the roofs a few cm off the walls' tops and off each neighbour's, so no two faces share a plane.
+    // (pass 460, the z-fight at its source) and its roof over the top of every wall it stands behind: a house lower than
+    // a wall before it left the wall drawn (js/scene.js hides a wall only within a house's height), so the wall's face,
+    // its street dressing (js/town.js wallFront) and the house's own front stood a few mm apart. The walls a house backs
+    // onto: those of the floors within reach of its sides.
+    const wallTop = H => { const f = CONFIG.houses.face + 0.5, Q = turnedCorners(H.rect, H.turn || 0);
+      const QB = [Math.min(...Q.map(p => p[0])) - f, Math.max(...Q.map(p => p[0])) + f, Math.min(...Q.map(p => p[1])) - f, Math.max(...Q.map(p => p[1])) + f];
+      return Math.max(0, ...[...rooms, ...ramps].filter(R => { const B = R.outline ? [Math.min(...R.outline.map(p => p[0])), Math.max(...R.outline.map(p => p[0])), Math.min(...R.outline.map(p => p[1])), Math.max(...R.outline.map(p => p[1]))]
+        : R.turn ? (P => [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))])(turnedCorners(R.rect, R.turn)) : R.rect;
+        return !!rectAnd(B, QB); }).map(R => (R.y ?? Math.max(R.from, R.to)) + (R.height || 8))); };
     const onTop = e => [0, 0.8].some(f => Math.abs(((e - f) % 1 + 1) % 1) < 0.01 || Math.abs(((e - f) % 1 + 1) % 1 - 1) < 0.01);   // a wall's top (y + 8, a street's y + 7.8)
-    houses.forEach((H, i) => { H.eaves = r3(H.eaves + H.y + 0.16 + 0.02 * (i % 4)); if (onTop(H.eaves)) H.eaves = r3(H.eaves + 0.03); H.y = -0.15;
+    houses.forEach((H, i) => { H.eaves = r3(Math.max(H.eaves + H.y + 0.16, wallTop(H) + 0.35) + 0.02 * (i % 4)); if (onTop(H.eaves - 0.15)) H.eaves = r3(H.eaves + 0.03); H.y = -0.15;
       H.rect = [r3(H.rect[0] + 0.04), r3(H.rect[1] - 0.04), r3(H.rect[2] + 0.04), r3(H.rect[3] - 0.04)]; });   // its fronts a hair behind a room's wall face, not on it
     for (const H of houses) H.flat = true;   // the whole city flat-roofed (js/town.js flatRoof)
     return houses;

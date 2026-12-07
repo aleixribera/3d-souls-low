@@ -1,0 +1,9 @@
+zfight: 36116 triangles, 2 coplanar overlapping pairs of 1 m2 or more (1 smaller)
+  BufferGeometry#ffffff / BufferGeometry#ffffff: 2646 tris, 1596.36 m2 at 290,-4.2,104
+  BufferGeometry#e07aa8 / BufferGeometry#8a5ab8: 2 tris, 1.08 m2 at 215.85,10,115.01
+walk desktop: 621 samples over 93 meshes; inside 0, close 0, blocked 3
+  blocked by: BufferGeometry#3a291c x3
+walk phone: 621 samples over 93 meshes; inside 0, close 0, blocked 3
+  blocked by: BufferGeometry#3a291c x3
+totals {"inside":0,"close":0,"zfight":2,"overlap":0,"foeInside":0,"fell":0,"off":0,"air":0,"sunk":0,"post":0,"rail":0,"stuck":0}; console clean
+ok: every count at its bar

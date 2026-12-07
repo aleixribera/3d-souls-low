@@ -1,0 +1,8 @@
+aurel: 129 meshes; path 986 cells, 596 m
+  frame camwalk-aurel-01-jump.jpg: step 2392 at 48.5,3,194 jump  jerk 0.061 turn 0.07 boom 1 
+walked 5045 steps (84 s), 322 on stairs, stuck 0, cutscenes cut 1; 50450 probes, 1009 checked against three's: 0 differ
+camera offset jerk m/step: p50 0.001 p99 0.006 max 0.061; view turn change deg/step: p50 0.01 p99 0.04 max 0.09
+  jump x1 from step 2392 at 48.5,3,194: jerk 0.061 turn 0.07 boom 1 
+tight spots (boom under 60% of its length; width = free space across the walk, 20 = open):
+totals {"hidden":0,"cut":0,"jump":1,"stair":0,"off":0,"small":0,"veiled":0,"turn":0}; console clean
+FAIL: over the bar: jump

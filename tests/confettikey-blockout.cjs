@@ -8,10 +8,11 @@
 // - every fight a procession: a route that starts on its floor and ends inside its own arch, off the player's way on;
 // - the fights grow toward the boss: the last before him the biggest crowd; the stage has places for a band;
 // - the stage is bigger than the King's Blade's parade ground (Oswin towers; his is a duel of equals);
+// - a town, not coloured walls (pass 460): every square and street fronted by houses in the carnival's look, baked current;
 // - the level's script cheap to build, under Corvel's (recipe step 2).
 // node tests/confettikey-blockout.cjs
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), { execFileSync } = require('node:child_process');
 const { engineContext, createSimulation } = require('../server/headless.cjs');
 
 const ctx = engineContext();
@@ -63,7 +64,19 @@ const g = n => sim.inspect().Game.update.constructor('return ' + n)();
 assert.equal(g('Game.level.id'), 'confettikey', 'the simulation plays Confetti Key');
 assert.equal(g('Game.enemies').length, foes + 1, 'every parader stands at its place, Oswin alone on his stage');
 
+// A town (pass 460, a fresh reader: "the streets are coloured walls"): houses in the carnival's look front every square
+// and street the parade crosses, and the baked houses match the layout (tools/bake-houses.cjs).
+assert.ok(L.townLook && L.townLook.carnival, 'the houses wear the carnival look (townLook.carnival)');
+const near = (H, R) => { const cx = (H.rect[0] + H.rect[1]) / 2, cz = (H.rect[2] + H.rect[3]) / 2, reach = Math.hypot(H.rect[1] - H.rect[0], H.rect[3] - H.rect[2]) / 2 + 2;
+  return R.outline.some(([x, z], i) => { const [x2, z2] = R.outline[(i + 1) % R.outline.length], dx = x2 - x, dz = z2 - z, t = Math.max(0, Math.min(1, ((cx - x) * dx + (cz - z) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x + dx * t - cx, z + dz * t - cz) <= reach; }); };
+for (const R of L.rooms.filter(R => R.outline && !['quay', 'stage'].includes(R.id))) {
+  const n = L.houses.filter(H => near(H, R)).length;
+  assert.ok(n >= 3, `${R.id}: fronted by houses (${n})`);
+}
+execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'bake-houses.cjs'), 'confettikey', '--check'], { stdio: 'inherit' });
+
 // Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).
 const cost = require('./level-cost.cjs').levelCost(ctx, 'confettikey.js', 'Confetti Key'), mine = cost.mine, corvel = cost.corvel;
 assert.ok(cost.ok, cost.line);
-console.log(`confettikey-blockout: ${foes} foes in ${fights.length} processions (${sizes.join(' ')}), band ${band.length}, stage ${area(stage).toFixed(0)} m2, from ${from.join(', ')}, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);
+console.log(`confettikey-blockout: ${foes} foes in ${fights.length} processions (${sizes.join(' ')}), band ${band.length}, ${L.houses.length} houses, stage ${area(stage).toFixed(0)} m2, from ${from.join(', ')}, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);

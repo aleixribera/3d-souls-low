@@ -387,10 +387,25 @@ function buildRooms(L) {
     box: H.turn ? turnedBox((H.rect[0] + H.rect[1]) / 2, (H.rect[2] + H.rect[3]) / 2, H.turn, (H.rect[1] - H.rect[0]) / 2, (H.rect[3] - H.rect[2]) / 2, 0, 1)
       : { x0: H.rect[0], x1: H.rect[1], z0: H.rect[2], z1: H.rect[3] } }));
   const shown = s => {
-    // a turned wall (pass 241): hidden whole where its middle line runs inside a house in its band (the house's face is the wall)
+    // a turned wall (pass 241): hidden where its middle line runs inside a house in its band (the house's face is the
+    // wall). (pass 460) Hidden piece by piece along it, not only whole: a wall that a row of houses covered all but a
+    // stretch of stood whole before their fronts, a hair from them (Aurel's z-fight, a bare block in Confetti Key's
+    // streets). Its pieces between houses stay; a sliver between two houses' corners goes (a house stands behind it).
     if (s.ob && houses.length && (s.kind === 'wall' || s.kind === 'post' || s.kind === 'lintel')) {
-      const o = s.ob, inside = [-0.8, -0.4, 0, 0.4, 0.8].every(t => { const [x, z] = obWorld(o, o.hx * t, 0); return houses.some(h => s.y0 >= h.base - 0.05 && s.y1 <= h.top && boxHas(h.box, x, z, 0.05)); });
-      return inside ? [] : [s];
+      const o = s.ob, cell = 0.25, n = Math.max(1, Math.round(2 * o.hx / cell)), d = 2 * o.hx / n;
+      const housed = t => { const [x, z] = obWorld(o, t, 0); return houses.some(h => s.y0 >= h.base - 0.05 && s.y1 <= h.top && boxHas(h.box, x, z, 0.05)); };
+      const runs = [];
+      for (let i = 0, r0 = null; i <= n; i++) {
+        const open = i < n && !housed(-o.hx + (i + 0.5) * d);
+        if (open && r0 === null) r0 = i;
+        if (!open && r0 !== null) { runs.push([r0, i]); r0 = null; }
+      }
+      if (runs.length === 1 && runs[0][0] === 0 && runs[0][1] === n) return [s];
+      const turn = Math.atan2(o.s, o.c);
+      return runs.filter(([i0, i1]) => (i1 - i0) * d >= 0.6 || i0 === 0 || i1 === n).map(([i0, i1]) => {
+        const a = -o.hx + i0 * d, b = -o.hx + i1 * d, [cx, cz] = obWorld(o, (a + b) / 2, 0);
+        return { ...s, ...turnedBox(cx, cz, turn, (b - a) / 2, o.hz, s.y0, s.y1) };
+      });
     }
     if (!houses.length || s.ob || !(s.kind === 'wall' || s.kind === 'post' || s.kind === 'lintel')) return [s];
     const hiding = houses.filter(h => s.y0 >= h.base && s.y1 <= h.top && !(s.region && h.own.includes(s.region.id))).map(h => h.r);

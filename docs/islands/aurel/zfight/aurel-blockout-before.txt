@@ -1,0 +1,4 @@
+foes by island: corvel 57, mosshorn 20, hookrock 22, hushfall 25, aurel 44
+aurel-houses: 149 houses stand (1 of the layout's refused by the data check)
+aurel-houses: current
+aurel-blockout: 44 foes in 11 fights, 149 houses, build 0.6 ms (Corvel 12.6): ok
