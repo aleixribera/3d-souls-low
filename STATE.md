@@ -3,13 +3,13 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Shipped v7.311-v7.329: P1, SoW combat/camera (462-491), 1 song/level (483/487), linear Story/no scorecard (481/484), variety/foreshadowing (479/482), miniboss/lanterns/HUD (475-480/494), Rush R5a/R5 all 14 arenas & deck lobby (495-514), S6 Story abilities (513/516), Stormhold `0/0/0` (517), Confetti Key 130 carnival houses + Aurel 0 cam jumps (515, v7.329.0 `f78163c1`).
-- On `main` (CI running — **cut `v7.330.0` once green!**):
-  - Pass 518 (`d213f599`, Rush R6): `docs/balance/r6-playtest.md` — newcomer bot in band (6, 67s); skilled bot hits 41 cap 20/20 (needs replay recalibration).
-  - Pass 521 (`b89c43b4`): enemy wind-up audio cues (`attackStart`) + struck-body squash pop (`js/impact.js`) + `tests/windup-impact.cjs`.
-  - Pass 522 (`82befe03`): slow-mo master low-pass (`this.slow_f`) + `bossPhase` sting (music untouched) + `tests/slowmo-audio.cjs`.
-  - Pass 520 (`fcd14cce`): Corvel z-fight pier stair footing & causeway (`js/levels/corvel.js`, `28 -> 25`, walk/cam 0).
-- Next: cut `v7.330.0` on green CI; Story/Combat polish (`BACKLOG.md` game-feel: directional trauma shake, light-blow local hitstop, camera motion slider; or 1-island z-fight passes); Rush R6 skilled-bot recalibration.
+Paused by Aleix, 2026-12-07.
+- Shipped v7.311-v7.331 (`8ccbe41d`, green CI): P1, SoW combat/camera, 1 song/level, linear Story, miniboss/lanterns/HUD, Rush R5a/R5, S6 abilities, Stormhold `0/0/0`, Confetti Key 130 houses, Aurel 0 cam jumps, wind-up audio, squash pop, slow-mo low-pass, phase sting, local hitstop, R6 bot (525), camera motion slider + pad fix (526/527), Hook Rock storm & 0 z-fight (528), combo/kick/finisher 4/phone label (529).
+- Landed after `v7.331.0` (0 workers, 0 haiku worktrees):
+  - Pass 530 (`357bfd7c`, green CI): Hushfall cool wet basalt tops & thinner sea mist.
+  - Pass 531 (`4b206fe2`): SoW Pass A — exact keybinds + Might meter & HUD (`tests/sow-might-binds.cjs`). CI `47851089986` had 1 stale assertion (`World hints: a red blow: Dash, Shift (dodge Space)`).
+  - Pass 532 (`2073a866`): URGENT #1 music fix — boss track only on awake/engaged boss in `bossRange` (0 mid-level switches); all 14 minibosses keep level song with 1.1x tempo + 1.25x lift + kick-and-hat layer (`tests/music-flow-browser.cjs` green).
+- Next (after Aleix's refactor): fix `World hints` Shift→Space assertion if needed, cut `v7.332.0` on green CI, continue SoW Passes B & C (`VISION.md` / `PLAN.md`).
 - 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
 - 452/461/511 (S4b figure kit): parked `wip/pass-511` (2 Haiku rounds improved `figure_kit.py` + `oswin.py` + `kings_blade.py`, all mesh/body tests pass, but blind judges still FAIL procedural primitives vs GGST reference — rethink method before another round).
 - 443 (Music): met (`music-islands`, `music-one-song`).
