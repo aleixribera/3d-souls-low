@@ -427,10 +427,39 @@ STORY_LEVELS.push(CORVEL, ...CORVEL_DOORS);
 // (PLAN R5, pass 500) Captain Brann's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in
 // js/data/rush.js): the sea wharf's deck and rail on ARENA's own bounds, so the fight and the rush curve are unchanged,
 // under Corvel's sunset sky. No `story`: a fight's ground, not a level on any menu (`STORY_LEVELS` only holds it for the lookup).
+// (pass 500, R5) Corvel's harbour round the boss arena's rails: the quay ring and the town behind it, a moored ship at the
+// jetty's end, mooring posts with lanterns, and stores on the quay. Every box and prop is outside the ring (|x| > 18 or
+// |z| > 13), so the combat floor and the walls stay clear. `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const HARBOUR_BACKDROP = (() => {
+  const C = CORVEL.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c) => B.push([cx, SEA_Y, cz, w, TOP - SEA_Y, d, c]);
+  block(-13.5, 15.6, 21, 2.8, C.coping); block(13.5, 15.6, 21, 2.8, C.coping);   // the quay either side of the jetty
+  block(0, -15.6, 48, 2.8, C.coping); block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  block(0, -22, 52, 10, C.wall);                                                 // the town's ground behind the quay
+  [-21, -14, -7, 0, 7, 14, 21].forEach((x, i) => {                              // the town: houses with lit windows
+    const wallH = 4.2 + (i % 3) * 1.1, c = [C.plank2, C.plank3, C.rock3][i % 3];
+    B.push([x, TOP, -21.5, 4.6, wallH, 4.2, c]);
+    B.push([x, TOP + wallH, -21.5, 5, 0.6, 4.6, C.dark]);
+    B.push([x, TOP + 1.4, -19.3, 0.5, 0.6, 0.1, C.fireGlow, true]);
+  });
+  B.push([0, SEA_Y, 30.5, 18, 2.8, 4, C.dark]);                                  // a moored ship at the jetty's end
+  B.push([0, 1.2, 30.5, 17.4, 0.12, 3.6, C.plank]);
+  B.push([-5, 1.32, 30.5, 5, 1.8, 3.2, C.boat]);
+  B.push([0, 1.3, 30.5, 0.4, 13, 0.4, C.beam]);
+  B.push([0, 11.6, 30.5, 8, 0.3, 0.3, C.beam]);
+  for (const [x, z] of [[-19.4, 14.6], [19.4, 14.6], [-19.4, -14.6], [19.4, -14.6]]) {   // mooring posts with lanterns
+    B.push([x, TOP, z, 0.3, 1.1, 0.3, C.post]); B.push([x, 1.05, z, 0.36, 0.36, 0.36, C.fireGlow, true]);
+  }
+  P.push({ kind: 'crates', x: 20.6, z: -15.4, yaw: 0.3 }, { kind: 'barrels', x: -20.4, z: -15.6, yaw: 0 },
+    { kind: 'cart', x: -8.5, z: 15.7, yaw: Math.PI / 2 }, { kind: 'cannon', x: 6.5, z: -15.6, yaw: 0.2 },
+    { kind: 'nets', x: 6.5, z: 15.6, yaw: 0 }, { kind: 'rack', x: 14.5, z: 15.6, yaw: 0 },
+    { kind: 'crates', x: 22.4, z: 6, yaw: 0.8 }, { kind: 'barrels', x: -22.4, z: -5, yaw: 0 }, { kind: 'loot', x: 12, z: -15.6, yaw: 0 });
+  return { boxes: B, props: P };
+})();
 const CORVEL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
   ...arena, id: 'corvel-boss-arena', name: 'Corvel, the harbour',
-  description: 'Captain Brann\'s harbour: the sea wharf at sunset, under Corvel\'s sky.',
-  help: 'The sea wharf\'s deck and rails, under Corvel\'s sunset.',
-  atmosphere: CORVEL.atmosphere, bonfires: [], dispersed: [],
+  description: 'Captain Brann\'s harbour: the sea wharf at sunset, its quay, town and moored ship under Corvel\'s sky.',
+  help: 'The sea wharf\'s deck and rails, with Corvel\'s quay, town and ship about it, under the sunset.',
+  atmosphere: CORVEL.atmosphere, bonfires: [], dispersed: [], backdrop: HARBOUR_BACKDROP,
 }))(ARENA);
 STORY_LEVELS.push(CORVEL_BOSS_ARENA);

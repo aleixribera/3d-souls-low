@@ -106,9 +106,23 @@ function buildPortcullis(group, x, width, height) {
 }
 
 // Layout builders: each returns { group, gates: [{ id, x, mesh, liftHeight }] } in the order of the level's gated list.
+// (pass 500, R5) A boss arena's backdrop (Corvel's harbour, js/levels/corvel.js HARBOUR_BACKDROP): its boxes and its props
+// (js/town.js PROP_LOOKS, on flat ground), all outside the rails. Drawing only; nothing here collides.
+function buildArenaBackdrop(B, G) {
+  const mats = new Map();
+  const mat = (c, glow) => {
+    const k = `${c}${glow ? 'g' : ''}`;
+    if (!mats.has(k)) mats.set(k, glow ? new THREE.MeshBasicMaterial({ color: c }) : new THREE.MeshStandardMaterial({ color: c, roughness: 0.92 }));
+    return mats.get(k);
+  };
+  for (const [x, y, z, w, h, d, c, glow] of B.boxes) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, glow)); m.position.set(x, y + h / 2, z); G.add(m);
+  }
+  if (B.props) buildProps(G, { props: B.props }, { floorY: (x, z, y) => (Number.isFinite(y) ? y : 0) });
+}
 function buildArena(A) {
   const G = new THREE.Group(), R = A.pillarRing;
-  if (A.sea) return buildArenaSea(A, G);
+  if (A.sea) { const S = buildArenaSea(A, G); if (A.backdrop) buildArenaBackdrop(A.backdrop, G); return S; }
   addFloor(G, 0, 0, A.halfX * 2, A.halfZ * 2, A.border, A.grid);
   if (A.ruins) return buildArenaRuins(A, G);
   const t = A.wallThickness, h = A.wallHeight;
