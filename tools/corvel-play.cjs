@@ -4,13 +4,13 @@
 //     fought for real by the test bot driving the player's hands (deaths allowed: a death returns to the checkpoint and
 //     the bot fights on; a fight not won in its time is settled by script and said so), each fight's own scene as it
 //     wakes, along the pier (W) up the gangway to his entrance, Brann on his deck, Gemini's scene, the result closed by
-//     Enter, along his deck (W) onto the helm, the chart (Down twice to Hushfall, Enter), the sail out, Hushfall.
+//     no result screen (linear Story: the fall's rank is scored, the sail starts by itself), the sail out, Mosshorn.
 //     Recorded: docs/scorecard/now/corvel-run.mp4 (the whole run), corvel-clip.mp4 (15 s of his fight from its first
 //     moment), corvel-entrance-clip.mp4 (12 s: his entrance); a frame per fight (corvel-<zone>.jpg), the opening, the
 //     result, the ship, the chart and the sail; the frame rate in each fight; the walk between checkpoints.
 //   phone (844x390, an iPhone held sideways, touch): Begin tapped, the opening skipped by tap, the attack button
-//     striking a foe, the result's button tapped, the stick onto the helm, Hushfall and Set sail tapped on the chart,
-//     the sail out. Frames corvel-phone-*.jpg.
+//     striking a foe, the sail starts by itself (no chart, no result screen),
+//     the sail out to Mosshorn. Frames corvel-phone-*.jpg.
 // The bot stands in for the person between the menus (kept to the zone it fights: placed at each fight's way in).
 // Exit 1 on a failed step or a page error.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-play.cjs [desktop|phone]
@@ -32,7 +32,7 @@ const only = (args.find(a => a.startsWith('--fight=')) || '').slice(8).split(','
 // Each fight, from the level itself: its zone, where the player walks in (12 m from its first foe toward the way out
 // of the fight before, on that foe's floor, facing him), the most seconds the bot gets. Brann's is walked into by the
 // keys, along the pier and up the gangway, his entrance on the way.
-const GANGWAY = [103, -44, 3, -Math.PI / 2], HELM_WALK = [87, -36, 5, 0];
+const GANGWAY = [103, -44, 3, -Math.PI / 2];
 const fightsOf = page => page.evaluate(() => {
   const L = Game.level, G = L.gated;
   return G.map((g, i) => {
@@ -184,24 +184,15 @@ const fightsOf = page => page.evaluate(() => {
     await page.waitForFunction(() => storyCutscene.active && storyCutscene.id === 'cv-gemini', null, { timeout: 15000 }).catch(() => {});
     step(await page.evaluate(() => storyCutscene.id === 'cv-gemini' && Game.enemies.some(e => e.figure)), 'when Brann falls, Gemini\'s scene plays, she on the pier');
     await page.waitForTimeout(1500); await shot('gemini');
-    await page.waitForFunction(() => storyResult.open, null, { timeout: 20000 });
+    // (pass 484) linear Story: a level with a next island has no S–D result screen and no chart. The fall's rank is still
+    // scored (storyRun.run.result), and the sail starts on its own from the fall (setSail, the ship's scene, no key).
+    await page.waitForFunction(() => storyCutscene.id === 'cv-sail', null, { timeout: 20000 }).catch(() => {});
     const res = await page.evaluate(() => ({ ...storyRun.run.result }));
-    step(/[SABCD]/.test(res.rank), `the result: rank ${res.rank}, ${res.time.toFixed(0)} s, ${Math.round(res.damage)} damage`);
-    await shot('result');
-    await page.keyboard.press('Enter');
-    step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'Enter closes it; the way to the ship is open');
-    await put(page, ...HELM_WALK); await page.waitForTimeout(400); await shot('ship');
-    await walk(6000, () => storyChart.open);
-    await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
-    step(await page.evaluate(() => storyChart.open), 'walking (W) along his deck onto the helm opens the chart');
-    await page.waitForTimeout(300); await shot('chart');
-    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
-    step(await page.evaluate(() => storyChart.chosen && storyChart.chosen.island === 'Hushfall'), 'Down twice chooses Hushfall');
-    await page.keyboard.press('Enter');
-    step(await page.evaluate(() => storyCutscene.id === 'cv-sail'), 'Enter sets sail');
+    step(/[SABCD]/.test(res.rank) && await page.evaluate(() => !storyResult.open), `the fall: rank ${res.rank}, ${res.time.toFixed(0)} s, ${Math.round(res.damage)} damage, and no result screen (linear Story)`);
+    step(await page.evaluate(() => storyCutscene.id === 'cv-sail'), 'the way on: she sets sail by herself, no chart');
     await page.waitForTimeout(2600); await shot('sail');
-    await page.waitForFunction(() => Game.level.id === 'story-bell' && Game.loading <= 0, null, { timeout: 30000 }).catch(() => {});
-    step(await page.evaluate(() => Game.level.id === 'story-bell' && storyRun.active()), 'she sails out, and Hushfall (the Bell Warden\'s) loads');
+    await page.waitForFunction(() => Game.level.id === 'mosshorn' && Game.loading <= 0, null, { timeout: 30000 }).catch(() => {});
+    step(await page.evaluate(() => Game.level.id === 'mosshorn' && storyRun.active()), 'she sails out, and Mosshorn (the next island, linear) loads');
     const deaths = await page.evaluate(() => window.__corvel.deaths);
     console.log(`  deaths on the way: ${deaths}`);
     step(!errors.length, `console clean${errors.length ? ': ' + errors.join(' | ') : ''}`);
@@ -246,22 +237,13 @@ const fightsOf = page => page.evaluate(() => {
     for (const [id, x, z, y, yaw] of await fightsOf(page)) {   // each fight's way in, standing on its floor
       await put(page, x, z, y, yaw); await settle(page, id); await page.waitForTimeout(150);
     }
-    await page.waitForFunction(() => storyCutscene.active || storyResult.open, null, { timeout: 15000 }).catch(async () => console.log('  (debug) ' + await page.evaluate(() => JSON.stringify({ open: Game.zones.map(z => z.id + ':' + z.gate.open + ':' + z.actors.filter(a => a.alive()).length), p: [Game.player.x, Game.player.y, Game.player.z].map(v => v.toFixed(1)), cut: storyCutscene.id, res: storyResult.open, run: storyRun.active() }))));
+    await page.waitForFunction(() => storyCutscene.active || storyCutscene.id === 'cv-sail', null, { timeout: 15000 }).catch(async () => console.log('  (debug) ' + await page.evaluate(() => JSON.stringify({ open: Game.zones.map(z => z.id + ':' + z.gate.open + ':' + z.actors.filter(a => a.alive()).length), p: [Game.player.x, Game.player.y, Game.player.z].map(v => v.toFixed(1)), cut: storyCutscene.id, res: storyResult.open, run: storyRun.active() }))));
     if (await page.evaluate(() => storyCutscene.active)) { await shot('phone-gemini'); await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 30000 }).catch(async e => { console.log('  (debug) ' + await page.evaluate(() => JSON.stringify({ open: Game.zones.map(z => z.id + ':' + z.gate.open + ':' + z.actors.filter(a => a.alive()).length), p: [Game.player.x, Game.player.y, Game.player.z].map(v => v.toFixed(1)), cut: storyCutscene.id, shot: storyCutscene.shot, st: storyCutscene.shotTime, gl: storyCutscene.gliding, mode: Game.mode, paused: Game.paused, res: storyResult.open, lvl: Game.level.id }))); throw e; }) }
-    await page.waitForFunction(() => storyResult.open, null, { timeout: 15000 }).catch(async e => { console.log('  (debug) ' + await page.evaluate(() => JSON.stringify({ open: Game.zones.map(z => z.id + ':' + z.gate.open + ':' + z.actors.filter(a => a.alive()).length), p: [Game.player.x, Game.player.y, Game.player.z].map(v => v.toFixed(1)), cut: storyCutscene.id, shot: storyCutscene.shot, st: storyCutscene.shotTime, gl: storyCutscene.gliding, mode: Game.mode, paused: Game.paused, res: storyResult.open, lvl: Game.level.id }))); throw e; });
-    await shot('phone-result');
-    await tap('#storyResult .ui-primary');
-    step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'a tap closes the result');
-    await put(page, ...HELM_WALK); await page.waitForTimeout(300);
-    await walk(6000, () => storyChart.open);
-    await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
-    step(await page.evaluate(() => storyChart.open), 'the stick walks the player onto the helm: the chart');
-    await shot('phone-chart');
-    await tap('#storyChart .isles .ui-row:nth-child(3)');
-    await tap('#storyChart .sail');
-    step(await page.evaluate(() => storyCutscene.id === 'cv-sail'), 'Hushfall and Set sail tapped: she sails');
-    await page.waitForFunction(() => Game.level.id === 'story-bell' && Game.loading <= 0, null, { timeout: 30000 }).catch(() => {});
-    step(await page.evaluate(() => Game.level.id === 'story-bell'), 'and Hushfall loads');
+    // (pass 484) linear Story: no result screen on the way to the next island; the sail starts by itself from the fall.
+    await page.waitForFunction(() => storyCutscene.id === 'cv-sail', null, { timeout: 20000 }).catch(() => {});
+    step(await page.evaluate(() => storyCutscene.id === 'cv-sail' && !storyResult.open), 'the fall: no result screen, and she sets sail by herself (linear Story)');
+    await page.waitForFunction(() => Game.level.id === 'mosshorn' && Game.loading <= 0, null, { timeout: 30000 }).catch(() => {});
+    step(await page.evaluate(() => Game.level.id === 'mosshorn'), 'and Mosshorn loads');
     step(!errors.length, `console clean${errors.length ? ': ' + errors.join(' | ') : ''}`);
     await ctx.close();
   }

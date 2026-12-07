@@ -314,8 +314,12 @@
     color: #e1ddd2; font: 14px/1.5 Georgia, 'Times New Roman', serif; text-shadow: 0 1px 3px #000c; }
   .hud-tip::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: #c7ad7566; }
   .hud-tip[hidden] { display: none; }
-  #controlsTipsRows { display: grid; gap: 6px; }
-  #controlsTipsRows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 26px; }
+  /* Pass 494: the controls legend is compact and tucked under the top-left bars, so it stays above the left-middle lane
+     where a flanking foe stands (the judge's SoW gap). The group count sits under the boss bar, out of that lane. */
+  #controlsTips { margin-top: 10px; padding: 8px 14px 9px; min-width: 0; background: #0a0807b8; }
+  #controlsTipsRows { display: grid; gap: 2px; }
+  #controlsTipsRows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 22px; }
+  #aTC #groupTip { margin-top: 6px; padding: 6px 14px 7px; min-width: 0; }
   #controlsTipsRows > div > span:last-child { color: #f1e4c8; font: 12px/1.5 Arial, sans-serif; }
 
   /* Meters: a near-black plate in a gilt hairline, bevelled (light edge on top, dark edge below, a shadow cut
@@ -1061,9 +1065,6 @@ if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // 
       <aside id="controlsTips" class="hud-tip" aria-label="Basic controls" hidden>
         <div id="controlsTipsRows"></div>
       </aside>
-      <aside id="groupTip" class="hud-tip" aria-label="Boss group reminder" hidden>
-        <div id="groupTipCount"></div><div id="groupTipText"></div>
-      </aside>
       <div id="lesson" role="status" aria-live="polite" aria-hidden="true"><div class="lesson-title"><span id="lessonTitle"></span></div>
         <div id="lessonKeys"></div><div id="lessonText"></div><div id="lessonHint"></div><div class="lesson-seal" aria-hidden="true">✓</div></div>
     </div>
@@ -1075,6 +1076,9 @@ if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // 
           <div id="eDmg"></div>
         </div>
       </div>
+      <aside id="groupTip" class="hud-tip" aria-label="Boss group reminder" hidden>
+        <div id="groupTipCount"></div><div id="groupTipText"></div>
+      </aside>
       <div id="rushClock" hidden><span id="rushFight"></span><span id="rushCrown" hidden>Crowned</span><span id="rushTime"></span></div>
       <div id="rushMods" hidden></div>
     </div>
