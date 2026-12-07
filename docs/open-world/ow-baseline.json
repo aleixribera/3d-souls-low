@@ -1,0 +1,116 @@
+{
+  "at": "2026-12-07",
+  "loadMs": 1.46,
+  "generation": {
+    "grimhold": {
+      "ms": 0.63,
+      "radius": 270,
+      "foes": 37,
+      "pois": 10,
+      "props": 85,
+      "modifiers": [
+        "war-drums"
+      ],
+      "foesPerLandKm2": 162
+    },
+    "palmrest": {
+      "ms": 0.77,
+      "radius": 379,
+      "foes": 29,
+      "pois": 17,
+      "props": 234,
+      "modifiers": [
+        "berserk-brew",
+        "war-drums",
+        "wreck-shore"
+      ],
+      "foesPerLandKm2": 64
+    },
+    "start": {
+      "ms": 0,
+      "radius": 14,
+      "foes": 0,
+      "pois": 0,
+      "props": 0,
+      "modifiers": [],
+      "foesPerLandKm2": 0
+    },
+    "thornkey": {
+      "ms": 0.35,
+      "radius": 330,
+      "foes": 24,
+      "pois": 13,
+      "props": 173,
+      "modifiers": [
+        "fog-bank",
+        "old-ruins",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 70
+    },
+    "sea": {
+      "km2": 256,
+      "islands": 4,
+      "islandsPerKm2": 0.016,
+      "foesPerKm2": 0.35,
+      "landKm2": 1.022
+    },
+    "bigSea": {
+      "islands": 60,
+      "ms": 16,
+      "worstIslandMs": 1.2,
+      "records": 2072
+    }
+  },
+  "density": {
+    "grimhold": {
+      "maxGap": 39.6,
+      "meanGap": 16.5,
+      "legs": 9
+    },
+    "palmrest": {
+      "maxGap": 38.4,
+      "meanGap": 18.5,
+      "legs": 16
+    },
+    "thornkey": {
+      "maxGap": 28.7,
+      "meanGap": 15.6,
+      "legs": 12
+    }
+  },
+  "fights": {
+    "crowd": {
+      "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 17.7,
+      "hpLeft": 69
+    },
+    "captain": {
+      "trials": 6,
+      "wins": 3,
+      "winRate": 0.5,
+      "time": 42.7,
+      "hpLeft": 15
+    }
+  },
+  "sim": {
+    "foes": 300,
+    "active": 314,
+    "alive": 313,
+    "meanMs": 0.406,
+    "p95Ms": 0.565,
+    "maxMs": 4.181,
+    "budgetMs": 4
+  },
+  "checks": {
+    "sim300": true,
+    "density": true,
+    "densityNotes": [
+      "thornkey: denser than the target (28.7 s)"
+    ],
+    "fights": true
+  },
+  "seconds": 1
+}

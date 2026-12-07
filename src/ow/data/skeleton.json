@@ -1,0 +1,20 @@
+{
+  "id": "humanoid",
+  "note": "The one humanoid skeleton every foe, captain and the player share. A bone's `at` is its joint's offset from its parent's, in metres, at rest (standing, arms down). Parts hang their meshes on these bones.",
+  "bones": [
+    { "id": "hips", "parent": null, "at": [0, 0.95, 0] },
+    { "id": "spine", "parent": "hips", "at": [0, 0.12, 0] },
+    { "id": "chest", "parent": "spine", "at": [0, 0.28, 0] },
+    { "id": "head", "parent": "chest", "at": [0, 0.24, 0] },
+    { "id": "armL", "parent": "chest", "at": [0.21, 0.16, 0] },
+    { "id": "foreL", "parent": "armL", "at": [0, -0.3, 0] },
+    { "id": "handL", "parent": "foreL", "at": [0, -0.27, 0] },
+    { "id": "armR", "parent": "chest", "at": [-0.21, 0.16, 0] },
+    { "id": "foreR", "parent": "armR", "at": [0, -0.3, 0] },
+    { "id": "handR", "parent": "foreR", "at": [0, -0.27, 0] },
+    { "id": "legL", "parent": "hips", "at": [0.11, -0.04, 0] },
+    { "id": "shinL", "parent": "legL", "at": [0, -0.44, 0] },
+    { "id": "legR", "parent": "hips", "at": [-0.11, -0.04, 0] },
+    { "id": "shinR", "parent": "legR", "at": [0, -0.44, 0] }
+  ]
+}

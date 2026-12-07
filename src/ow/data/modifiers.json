@@ -1,0 +1,15 @@
+{
+  "note": "The pool an island draws its modifiers from. A modifier only scales or weights what the recipe already says (counts, trait weights, foe pace, the look), so a new one is a new entry here. `poi` adds places of that kind; `traits` adds trait weights to every foe on the island.",
+  "modifiers": [
+    { "id": "war-camp", "name": "War camp", "desc": "More camps, and bigger.", "camps": 1.5, "campSize": 2 },
+    { "id": "buried-hoard", "name": "Buried hoard", "desc": "Chests everywhere.", "chests": 2.2 },
+    { "id": "old-ruins", "name": "Old ruins", "desc": "Standing stones and broken walls.", "landmarks": 2, "landmarkKind": "ruin" },
+    { "id": "fog-bank", "name": "Fog bank", "desc": "Thick fog: foes notice you late.", "sight": 0.6, "fog": 0.55 },
+    { "id": "war-drums", "name": "War drums", "desc": "Foes strike more often.", "attackRate": 1.25 },
+    { "id": "shield-wall", "name": "Shield wall", "desc": "Shields in every camp.", "traits": { "shielded": 3 } },
+    { "id": "berserk-brew", "name": "Berserk brew", "desc": "Foes who never wait their turn.", "traits": { "berserker": 3 } },
+    { "id": "lookout-towers", "name": "Lookout towers", "desc": "Towers, and throwers on them.", "traits": { "thrower": 2 }, "poi": { "tower": 3 } },
+    { "id": "lean-season", "name": "Lean season", "desc": "Few foes, more loot.", "camps": 0.6, "chests": 1.5 },
+    { "id": "wreck-shore", "name": "Wreck shore", "desc": "Old hulls on the beach.", "poi": { "wreck": 3 } }
+  ]
+}

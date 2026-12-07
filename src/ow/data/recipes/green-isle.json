@@ -1,0 +1,18 @@
+{
+  "id": "green-isle",
+  "note": "A green island of the Greenreach: hills, palms, raider camps.",
+  "region": "greenreach",
+  "danger": 1,
+  "radius": [300, 380],
+  "height": 26,
+  "coastNoise": 0.22,
+  "look": { "grass": "#5f8f3e", "sand": "#d8c690", "rock": "#7a7466", "trees": 1.0, "rocks": 0.4, "tree": "prop-palm" },
+  "spacing": 70,
+  "campsPerKm2": 14,
+  "campSize": [3, 6],
+  "chestsPerKm2": 12,
+  "landmarksPerKm2": 5,
+  "landmarkKind": "totem",
+  "archetypes": { "raider": 5, "hulk": 1 },
+  "modifiers": { "pool": ["war-camp", "buried-hoard", "old-ruins", "fog-bank", "war-drums", "berserk-brew", "lean-season", "wreck-shore"], "count": [1, 3] }
+}

@@ -1,0 +1,23 @@
+{
+  "note": "Progression hooks for goal 1: experience and a level. The trees and gear shapes are here so goal 3 fills them in without changing their shape.",
+  "xp": { "base": 100, "growth": 1.35, "maxLevel": 60 },
+  "rewards": { "kill": 10, "captain": 150, "captainRepeat": 60, "discover": 40, "chest": 25, "landmark": 15 },
+  "trees": [
+    { "id": "combat", "name": "Combat", "desc": "Counters, executions, combo moves.", "nodes": [
+      { "id": "combat-root", "cost": 1, "unlocks": { "move": "counter-throw" }, "after": [] } ] },
+    { "id": "will", "name": "Will", "desc": "Might, special moves, crowd control.", "nodes": [
+      { "id": "will-root", "cost": 1, "unlocks": { "stat": "mightGain", "by": 0.1 }, "after": [] } ] },
+    { "id": "sea", "name": "Sea and traversal", "desc": "Sailing, climbing, vaulting.", "nodes": [
+      { "id": "sea-root", "cost": 1, "unlocks": { "stat": "shipSpeed", "by": 0.1 }, "after": [] } ] }
+  ],
+  "rarities": [
+    { "id": "common", "perks": 0, "weight": 70 },
+    { "id": "fine", "perks": 1, "weight": 22 },
+    { "id": "epic", "perks": 2, "weight": 7 },
+    { "id": "legendary", "perks": 3, "weight": 1 }
+  ],
+  "perks": [
+    { "id": "keen", "desc": "Counter window a little longer.", "counterWide": 1.15 },
+    { "id": "heavy-hand", "desc": "Blows hit a little harder.", "damage": 1.1 }
+  ]
+}

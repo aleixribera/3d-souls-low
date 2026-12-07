@@ -1,0 +1,22 @@
+{
+  "note": "Every part a foe, a captain or the player can wear. A part is pieces (a baked mesh from assets/ow/parts.bin on a skeleton bone) plus what it does in a fight. Change a part here and every foe that wears it changes the next time it is generated.",
+  "parts": [
+    { "id": "body-lean", "slot": "body", "pieces": [["body-lean.torso", "chest"], ["body.hips", "hips"], ["body.head", "head"], ["body.arm", "armL"], ["body.arm", "armR"], ["body.fore", "foreL"], ["body.fore", "foreR"], ["body.thigh", "legL"], ["body.thigh", "legR"], ["body.shin", "shinL"], ["body.shin", "shinR"]], "scale": [0.95, 1.0, 0.95], "hp": 0 },
+    { "id": "body-stocky", "slot": "body", "pieces": [["body-stocky.torso", "chest"], ["body.hips", "hips"], ["body.head", "head"], ["body.arm", "armL"], ["body.arm", "armR"], ["body.fore", "foreL"], ["body.fore", "foreR"], ["body.thigh", "legL"], ["body.thigh", "legR"], ["body.shin", "shinL"], ["body.shin", "shinR"]], "scale": [1.18, 0.97, 1.12], "hp": 20 },
+    { "id": "body-tall", "slot": "body", "pieces": [["body-lean.torso", "chest"], ["body.hips", "hips"], ["body.head", "head"], ["body.arm", "armL"], ["body.arm", "armR"], ["body.fore", "foreL"], ["body.fore", "foreR"], ["body.thigh", "legL"], ["body.thigh", "legR"], ["body.shin", "shinL"], ["body.shin", "shinR"]], "scale": [1.0, 1.12, 1.0], "hp": 10 },
+    { "id": "outfit-tunic", "slot": "outfit", "pieces": [["outfit-tunic", "spine"]] },
+    { "id": "outfit-coat", "slot": "outfit", "pieces": [["outfit-coat", "spine"]] },
+    { "id": "outfit-vest", "slot": "outfit", "pieces": [["outfit-vest", "chest"]] },
+    { "id": "outfit-sash", "slot": "outfit", "pieces": [["outfit-sash", "hips"]] },
+    { "id": "armour-none", "slot": "armour", "pieces": [] },
+    { "id": "armour-helm", "slot": "armour", "pieces": [["armour-helm", "head"]], "guard": 0.1 },
+    { "id": "armour-pauldrons", "slot": "armour", "pieces": [["armour-pauldron", "armL"], ["armour-pauldron", "armR"]], "guard": 0.1 },
+    { "id": "armour-plate", "slot": "armour", "pieces": [["armour-plate", "chest"], ["armour-helm", "head"]], "guard": 0.25, "speed": 0.92 },
+    { "id": "armour-shield", "slot": "armour", "pieces": [["armour-shield", "foreL"]], "guard": 0.05, "shield": true },
+    { "id": "weapon-cutlass", "slot": "weapon", "pieces": [["weapon-cutlass", "handR"]], "moveset": "blade" },
+    { "id": "weapon-axe", "slot": "weapon", "pieces": [["weapon-axe", "handR"]], "moveset": "heavy" },
+    { "id": "weapon-club", "slot": "weapon", "pieces": [["weapon-club", "handR"]], "moveset": "heavy" },
+    { "id": "weapon-spear", "slot": "weapon", "pieces": [["weapon-spear", "handR"]], "moveset": "reach" },
+    { "id": "weapon-javelins", "slot": "weapon", "pieces": [["weapon-javelin", "handR"]], "moveset": "thrown" }
+  ]
+}
