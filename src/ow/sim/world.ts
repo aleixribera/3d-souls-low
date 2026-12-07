@@ -10,7 +10,7 @@ import { Rng, derive } from './rng.ts';
 import type { OwData, Moveset, AttackDef, CaptainDef } from './data.ts';
 import { generateIsland, heightAt, onLand, coastAt, density, wallPush, route, type Island, type FoeRecord } from './island.ts';
 import { buildFoe, type FoeBuild } from './foes.ts';
-import { levelOf, rollGear, applySkills, cannotLearn, type GearItem, type TreePoints } from './progress.ts';
+import { levelOf, rollGear, applySkills, cannotLearn, type GearItem, type TreePoints, type Worn } from './progress.ts';
 import { freshMemory, greeting, remember, captainRules, captainHp, type CaptainMemory, type CaptainRules, type Outcome } from './captain.ts';
 import { MightMeter } from '../../sim/combat/might.ts';
 import { stunLanded, stunReel, braceStep, type StunDef } from '../../sim/combat/stun.ts';
@@ -37,6 +37,8 @@ export interface Save {
   found: string[];
   gear: GearItem[];
   trees: TreePoints;
+  /** gear worn, by slot (added after v1's first saves: may be missing) */
+  wear?: Worn;
 }
 export const freshSave = (): Save => ({ v: 1, xp: 0, captains: {}, chests: [], found: [], gear: [], trees: { combat: [], will: [], sea: [] } });
 
@@ -54,6 +56,8 @@ export type WorldEvent =
   | { type: 'fear'; slot: number }
   | { type: 'vault'; slot: number }
   | { type: 'learned'; id: string }
+  | { type: 'worn'; wear: Worn }
+  | { type: 'loot'; gear: GearItem }
   | { type: 'xp'; amount: number; why: string }
   | { type: 'level'; level: number }
   | { type: 'found'; island: string; name: string; modifiers: string[] }
@@ -143,7 +147,7 @@ export class World {
   constructor(d: OwData, o: WorldOptions) {
     this.d = d; this.seed = o.seed; this.rng = new Rng(derive(o.seed, 'world'));
     this.save = o.save ? structuredClone(o.save) : freshSave();
-    this.T = applySkills(d.tuning, d.progression, this.save.trees);
+    this.T = this.tuned();
     const T = this.T;
     this.might = new MightMeter(() => this.T.might);
     const N = T.world.maxActive;
@@ -512,6 +516,9 @@ export class World {
     e.hp = 0; e.st = FS.DEAD; e.t = 0; e.atk = null;
     if (e.rec) this.recDead[e.recIndex] = this.step;
     this.events.push({ type: 'kill', slot: e.slot });
+    const Dr = this.d.progression.drops, parts = [e.b.parts.weapon, e.b.parts.armour, e.b.parts.outfit];
+    if (e.captain) this.drop([e.b.parts.weapon], `${e.captain.id}:${this.memory(e.captain).losses}`, Dr.captainRarity);   // his weapon, legendary
+    else if (this.rng.next() < Dr.foe) this.drop(parts, `foe:${this.step}:${e.slot}`);
     if (e.captain) {
       const m = this.memory(e.captain);
       this.xp(m.losses ? R.captainRepeat : R.captain, 'captain');
@@ -646,7 +653,9 @@ export class World {
   /** The player takes a blow from `e` (or a thrown one). */
   private hurtPlayer(dmg: number, from: Foe | null): void {
     const T = this.T, p = this.p;
-    const n = Math.round(dmg * (from?.rules?.damageDealt ?? 1));
+    // worn armour turns a share of every blow (the part's guard, as on a foe)
+    const armour = this.save.wear?.armour ? this.d.parts.get(this.save.gear.find(g => g.id === this.save.wear!.armour)?.part ?? '') : undefined;
+    const n = Math.round(dmg * (from?.rules?.damageDealt ?? 1) * (1 - (armour?.guard ?? 0)));
     p.hp -= n; p.sinceHurt = 0; p.combo = p.comboSpent = 0;
     this.gainMight(T.might.perTaken);
     this.events.push({ type: 'hurt', dmg: n, slot: from ? from.slot : -1 });
@@ -747,6 +756,37 @@ export class World {
     }
   }
 
+  /** The tuning with the learned skills and the worn gear's perks. */
+  private tuned(): OwData['tuning'] {
+    const perks = Object.values(this.save.wear || {}).flatMap(id => this.save.gear.find(g => g.id === id)?.perks || []);
+    return applySkills(this.d.tuning, this.d.progression, this.save.trees, perks);
+  }
+
+  /** Puts on gear `id` (or takes off what is in `slot` when id is ''). */
+  wear(id: string, slot?: 'outfit' | 'armour' | 'weapon'): boolean {
+    const g = this.save.gear.find(x => x.id === id), part = g && this.d.parts.get(g.part);
+    const at = (part?.slot ?? slot) as 'outfit' | 'armour' | 'weapon' | undefined;
+    if (!at || (id && !g) || !['outfit', 'armour', 'weapon'].includes(at)) return false;
+    const wear = { ...(this.save.wear || {}) };
+    if (id) wear[at] = id; else delete wear[at];
+    this.save.wear = wear;
+    const hpWas = this.T.player.hp;
+    this.T = this.tuned();
+    this.p.maxHp = this.T.player.hp; this.p.hp = Math.min(this.p.maxHp, Math.max(1, this.p.hp + this.T.player.hp - hpWas));
+    this.events.push({ type: 'worn', wear }, { type: 'save' });
+    return true;
+  }
+
+  /** A piece of `parts` drops (to the save at once): `force` sets its rarity. */
+  private drop(parts: readonly string[], key: string, force?: string): void {
+    const pool = parts.filter(id => { const P = this.d.parts.get(id); return P && P.slot !== 'body' && P.pieces.length; });
+    if (!pool.length) return;
+    const g = rollGear(this.d, new Rng(derive(this.seed, key)), pool, 'gear:' + key, force);
+    if (this.save.gear.some(x => x.id === g.id)) return;
+    this.save.gear.push(g);
+    this.events.push({ type: 'loot', gear: g }, { type: 'save' });
+  }
+
   /** Spends points on skill `id`; false (and nothing changes) if it cannot be learned now. */
   learn(id: string): boolean {
     const P = this.d.progression;
@@ -754,7 +794,7 @@ export class World {
     const tree = P.trees.find(t => t.nodes.some(n => n.id === id))!.id as keyof TreePoints;
     this.save.trees[tree] = [...(this.save.trees[tree] || []), id];
     const hpWas = this.T.player.hp;
-    this.T = applySkills(this.d.tuning, P, this.save.trees);
+    this.T = this.tuned();
     this.p.maxHp = this.T.player.hp; this.p.hp += this.T.player.hp - hpWas;
     this.events.push({ type: 'learned', id }, { type: 'save' });
     return true;

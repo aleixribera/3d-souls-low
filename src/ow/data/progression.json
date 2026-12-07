@@ -262,13 +262,70 @@
   "perks": [
     {
       "id": "keen",
-      "desc": "Counter window a little longer.",
-      "counterWide": 1.15
+      "desc": "Counter signs show a little longer.",
+      "effect": {
+        "mul": {
+          "counter.hold": 1.2
+        }
+      }
     },
     {
       "id": "heavy-hand",
-      "desc": "Blows hit a little harder.",
-      "damage": 1.1
+      "desc": "Strikes hit 10% harder.",
+      "effect": {
+        "mul": {
+          "strike.damage": 1.1
+        }
+      }
+    },
+    {
+      "id": "swift",
+      "desc": "Dodge again sooner.",
+      "effect": {
+        "mul": {
+          "player.dodge.cooldown": 0.8
+        }
+      }
+    },
+    {
+      "id": "tough",
+      "desc": "15 more health.",
+      "effect": {
+        "add": {
+          "player.hp": 15
+        }
+      }
+    },
+    {
+      "id": "wrathful",
+      "desc": "Blows fill 15% more Might.",
+      "effect": {
+        "mul": {
+          "might.perHit": 1.15
+        }
+      }
+    },
+    {
+      "id": "brutal",
+      "desc": "Counters hit 15% harder.",
+      "effect": {
+        "mul": {
+          "counter.damage": 1.15
+        }
+      }
+    },
+    {
+      "id": "dreadful",
+      "desc": "Executions terrify more often.",
+      "effect": {
+        "mul": {
+          "fear.execute": 1.25
+        }
+      }
     }
-  ]
+  ],
+  "drops": {
+    "foe": 0.04,
+    "captainRarity": "legendary"
+  }
 }

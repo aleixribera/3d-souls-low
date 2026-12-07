@@ -102,7 +102,10 @@ export interface Progression {
   rewards: Record<'kill' | 'captain' | 'captainRepeat' | 'discover' | 'chest' | 'landmark', number>;
   trees: { id: string; name: string; desc: string; nodes: TreeNode[] }[];
   rarities: { id: string; perks: number; weight: number }[];
-  perks: { id: string; desc: string; [k: string]: unknown }[];
+  /** A gear perk: an effect on the wearer's tuning, as a skill's. */
+  perks: { id: string; desc: string; effect: TreeNode['effect'] }[];
+  /** A foe's chance to drop a piece of what it wears; a beaten captain's weapon drops at this rarity. */
+  drops: { foe: number; captainRarity: string };
 }
 
 /** The fight and travel numbers (tuning.json). Loosely typed: each system reads its own block. */
@@ -304,10 +307,12 @@ export function validate(d: OwData, errs: string[]): void {
   for (const t of P?.trees || []) for (const n of t.nodes) { if (nodes.has(n.id)) errs.push(`progression: node ${n.id} twice`); nodes.add(n.id); }
   for (const t of P?.trees || []) for (const n of t.nodes) for (const a of n.after) if (!nodes.has(a)) errs.push(`progression: ${n.id} after unknown ${a}`);
   if ((P?.trees || []).length !== 3) errs.push('progression: three trees (combat, will, sea)');
-  // every effect names a number the tuning has
+  // every effect names a number the tuning has (a skill's or a perk's)
+  const effects: [string, TreeNode['effect']][] = [...(P?.trees || []).flatMap(t => t.nodes.map(n => [n.id, n.effect] as [string, TreeNode['effect']])), ...(P?.perks || []).map(k => [k.id, k.effect] as [string, TreeNode['effect']])];
   const at = (path: string) => path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), d.tuning);
-  for (const t of P?.trees || []) for (const n of t.nodes) for (const [kind, m] of Object.entries(n.effect || {})) for (const [path, v] of Object.entries(m || {})) {
-    if (!num(at(path))) errs.push(`progression: ${n.id} ${kind}s ${path}, which tuning.json does not have`);
-    if (!num(v)) errs.push(`progression: ${n.id} ${kind} ${path}: not a number`);
+  for (const [id, eff] of effects) for (const [kind, m] of Object.entries(eff || {})) for (const [path, v] of Object.entries(m || {})) {
+    if (!num(at(path))) errs.push(`progression: ${id} ${kind}s ${path}, which tuning.json does not have`);
+    if (!num(v)) errs.push(`progression: ${id} ${kind} ${path}: not a number`);
   }
+  if (P && !(P.drops && num(P.drops.foe) && P.rarities.some(r => r.id === P.drops.captainRarity))) errs.push('progression: drops.foe and a known drops.captainRarity');
 }

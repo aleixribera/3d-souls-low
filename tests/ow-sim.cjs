@@ -89,6 +89,7 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     const save2 = JSON.parse(JSON.stringify(b.w.save));
     assert.equal(save2.captains.skarn.last, 'lost');
     assert.equal(save2.captains.skarn.scars, 1, 'a beaten captain is scarred');
+    assert.ok(save2.gear.some(g => g.rarity === 'legendary' && g.part === cap.b.parts.weapon), 'a beaten captain drops his weapon, legendary');
     assert.ok(save2.xp > save1.xp, 'beating a captain gives experience');
     const c = meet(save2);
     assert.equal(c.greet.mood, 'scarred', 'he comes back scarred, and says so');
@@ -129,6 +130,14 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     assert.equal(w.T.flurry.hits, d.tuning.flurry.hits + 3, 'Long flurry adds three blows');
     assert.equal(w.p.maxHp, d.tuning.player.hp + 40, 'Iron will adds health at once');
     assert.equal(new World(d, { seed: 2, save: w.save }).T.flurry.hits, d.tuning.flurry.hits + 3, 'and the save keeps it');
+  }
+  // Gear (goal 3): worn parts' perks change the wearer's tuning; worn armour turns a share of each blow.
+  {
+    const w = new World(d, { seed: 2 });
+    w.save.gear.push({ id: 'g1', part: 'armour-helm', rarity: 'fine', perks: ['tough'] });
+    assert.ok(w.wear('g1'), 'gear can be worn');
+    assert.equal(w.p.maxHp, d.tuning.player.hp + 15, 'a tough helm adds health');
+    assert.ok(w.wear('', 'armour') && w.p.maxHp === d.tuning.player.hp, 'and taking it off takes it away');
   }
   console.log('ow-sim: ok');
 })().catch(e => { console.error(e); process.exit(1); });

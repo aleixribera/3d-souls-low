@@ -21,12 +21,15 @@ export interface GearItem { id: string; part: string; rarity: string; perks: str
 /** Points spent in the three trees (goal 3 spends them). Each level gives one. */
 export interface TreePoints { combat: string[]; will: string[]; sea: string[] }
 
-/** Rolls a gear drop from `parts` (ids) with the progression's rarities and perks. */
-export function rollGear(d: OwData, rng: Rng, parts: readonly string[], id: string): GearItem {
+/** What the player wears, by slot: a gear id each (none: the starting look). */
+export type Worn = Partial<Record<'outfit' | 'armour' | 'weapon', string>>;
+
+/** Rolls a gear drop from `parts` (ids) with the progression's rarities and perks (`rarity` forces one). */
+export function rollGear(d: OwData, rng: Rng, parts: readonly string[], id: string, force?: string): GearItem {
   const part = parts[Math.floor(rng.next() * parts.length)];
   const w: Record<string, number> = {};
   for (const r of d.progression.rarities) w[r.id] = r.weight;
-  const rarity = rng.weighted(w), n = d.progression.rarities.find(r => r.id === rarity)!.perks, perks: string[] = [];
+  const rolled = rng.weighted(w), rarity = force || rolled, n = d.progression.rarities.find(r => r.id === rarity)!.perks, perks: string[] = [];
   const pool = d.progression.perks.map(p => p.id);
   for (let i = 0; i < n && pool.length; i++) perks.push(pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
   return { id, part, rarity, perks };
@@ -52,8 +55,8 @@ export function cannotLearn(P: Progression, xp: number, t: TreePoints, id: strin
   return null;
 }
 
-/** The tuning with the learned nodes' effects on it: a fresh copy, the data's own never changes. */
-export function applySkills(base: Tuning, P: Progression, t: TreePoints): Tuning {
+/** The tuning with the learned nodes' effects and the worn gear's perks on it: a fresh copy, the data's own never changes. */
+export function applySkills(base: Tuning, P: Progression, t: TreePoints, perks: readonly string[] = []): Tuning {
   const T = structuredClone(base) as unknown as Record<string, unknown>;
   const edit = (path: string, f: (v: number) => number) => {
     const keys = path.split('.'), last = keys.pop()!;
@@ -61,9 +64,10 @@ export function applySkills(base: Tuning, P: Progression, t: TreePoints): Tuning
     for (const k of keys) o = o[k] as Record<string, unknown>;
     o[last] = f(o[last] as number);
   };
-  for (const n of learnedNodes(P, t)) {
-    for (const [path, v] of Object.entries(n.effect.mul || {})) edit(path, x => x * v);
-    for (const [path, v] of Object.entries(n.effect.add || {})) edit(path, x => x + v);
+  const effects = [...learnedNodes(P, t).map(n => n.effect), ...perks.map(id => P.perks.find(k => k.id === id)?.effect).filter(e => !!e)];
+  for (const e of effects) {
+    for (const [path, v] of Object.entries(e!.mul || {})) edit(path, x => x * v);
+    for (const [path, v] of Object.entries(e!.add || {})) edit(path, x => x + v);
   }
   return T as unknown as Tuning;
 }

@@ -105,7 +105,7 @@ async function main(): Promise<void> {
   // the player's look: the same skeleton and parts as every foe
   const playerBuild: FoeBuild = { archetype: 'player', region: '', seed: 0, parts: { body: 'body-lean', outfit: 'outfit-coat', armour: 'armour-none', weapon: 'weapon-cutlass' },
     traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x2c3e66, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 0, guardFront: false, ignoresTurns: false, keepAway: 0 };
-  const playerLook = figures.look(playerBuild);
+  let playerLook = figures.look(playerBuild);
   const looks: (Look | null)[] = [], builds: (FoeBuild | null)[] = [], captainSlot: boolean[] = [];
   const phase = new Float32Array(d.tuning.world.maxActive + 1);
 
@@ -116,6 +116,13 @@ async function main(): Promise<void> {
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
   let save = loadSave();
+  // the player wears the same parts the foes do: what the save says he has on, over the starting look
+  const dressPlayer = () => {
+    const parts = { ...playerBuild.parts };
+    for (const id of Object.values(save?.wear || {})) { const g = save!.gear.find(x => x.id === id), P = g && d.parts.get(g.part); if (P && P.slot !== 'body') parts[P.slot] = P.id; }
+    playerLook = figures.look({ ...playerBuild, parts });
+  };
+  dressPlayer();
 
   // ---- the Worker ----------------------------------------------------------------------------------------------------
   const worker = new Worker(new URL('./sim/worker.ts', import.meta.url), { type: 'module' });
@@ -146,6 +153,8 @@ async function main(): Promise<void> {
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
       case 'level': hud.banner(`Level ${e.level}`, 'A skill point to spend (Esc)'); break;
+      case 'worn': queueMicrotask(() => { dressPlayer(); drawSkills(); }); break;
+      case 'loot': hud.toast(`Picked up: ${e.gear.rarity} ${e.gear.part.replace(/^\w+-/, '')}`); break;
       case 'learned': { const n = d.progression.trees.flatMap(t => t.nodes).find(x => x.id === e.id); hud.toast(`Learned: ${n?.name ?? e.id}`); queueMicrotask(drawSkills); break; }
       case 'xp': hud.toast(`+${e.amount} xp  ${e.why}`); break;
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
@@ -192,7 +201,24 @@ async function main(): Promise<void> {
         col.append(b);
       }
       return col;
-    }));
+    }), gearColumn(sv));
+  };
+  const gearColumn = (sv: Save) => {
+    const col = document.createElement('div'); col.className = 'ow-tree ow-gear';
+    const h = document.createElement('h3'); h.textContent = 'Gear'; const p = document.createElement('p'); p.textContent = sv.gear.length ? 'Click to wear or take off.' : 'Chests, foes and beaten captains drop the parts they wear.';
+    col.append(h, p);
+    const worn = new Set(Object.values(sv.wear || {}));
+    for (const g of [...sv.gear].reverse().slice(0, 12)) {
+      const P = d.parts.get(g.part); if (!P) continue;
+      const b = document.createElement('button'), on = worn.has(g.id);
+      b.className = 'ow-node ' + (on ? 'have' : 'can');
+      const name = document.createElement('b'); name.textContent = `${g.rarity} ${g.part.replace(/^\w+-/, '')} · ${P.slot}`;
+      const desc = document.createElement('span'); desc.textContent = (g.perks.map(k => d.progression.perks.find(x => x.id === k)?.desc).filter(Boolean).join(' ') || 'No perks.') + (P.guard ? ` Turns ${Math.round(P.guard * 100)}% of blows.` : '');
+      b.append(name, desc);
+      b.addEventListener('click', () => worker.postMessage(on ? { type: 'wear', id: '', slot: P.slot } : { type: 'wear', id: g.id }));
+      col.append(b);
+    }
+    return col;
   };
   const onPauseWas = controls.onPause;
   controls.onPause = () => { onPauseWas(); if (controls.paused) drawSkills(); };
