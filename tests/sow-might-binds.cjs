@@ -11,8 +11,8 @@ const sim = createSimulation({ seed: 531 });
 sim.start('arena', 'hollow', Array(3).fill('hollow'));
 const g = name => sim.inspect().fn(`return ${name}`)();
 const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), PS = g('PS'), ES = g('ES');
-// The binds live in js/input.js and js/gamepad.js, browser scripts the headless simulation does not load: their
-// table literals are read from the source and evaluated here, so the test checks the shipped table itself.
+// The binds: the table itself (src/systems/input/binds.ts), and the pad's chords read from src/game/gamepad.js (a browser
+// module the headless simulation does not load), its literal evaluated here, so the test checks the shipped table.
 function literal(file, decl, end) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'game', file), 'utf8');
   const at = src.indexOf(decl); assert.ok(at >= 0, `${file} declares ${decl}`);
@@ -20,7 +20,7 @@ function literal(file, decl, end) {
   const name = decl.split(' ')[1];
   return new Function(`${src.slice(at, stop)}\nreturn ${name};`)();
 }
-const DEFAULT_ACTIONS = literal('input.js', 'const DEFAULT_ACTIONS = ', '\n});');
+const { DEFAULT_ACTIONS } = require('../src/systems/input/binds.ts');
 const PAD_CHORDS = literal('gamepad.js', 'const PAD_CHORDS = ', '};');
 const Game = sim.inspect().Game, dt = CONFIG.step, M = CONFIG.might;
 const still = foe => { foe.update = () => {}; foe.step = () => {}; };

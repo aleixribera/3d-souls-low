@@ -305,10 +305,8 @@ class Player {
     if (!this.alive() || !this.mightMeter.spend()) return false;
     const M = CONFIG.might;
     events.emit('mightBlast', { player: this });
-    for (const e of enemies || []) {
-      if (!e.alive() || e.training || e.invulnerable() || e.state === ES.EXECUTED || e.npc) continue;
-      if (Math.abs((e.y || 0) - this.y) > CONFIG.player.zip.levelGap) continue;
-      if (Math.hypot(e.x - this.x, e.z - this.z) - (e.radius || 0) > M.blastRadius) continue;
+    for (const e of enemies || []) {   // src/sim/combat/targets.ts
+      if (!ArenaSim.takeable(e, ES.EXECUTED) || !ArenaSim.withinReach(this, e, M.blastRadius, CONFIG.player.zip.levelGap)) continue;
       const strike = late.makeStrike({ id: 'mightBlast', damage: M.blastDamage, poise: M.blastPoise, knock: M.blastKnock, stun: true });
       e.takeHit(strike, this);
     }
@@ -338,8 +336,8 @@ class Player {
     if (!this.takedownReady()) return false;
     const Z = CONFIG.player.zip;
     for (const e of enemies || []) {
-      if (!e.alive() || (e.awake && !e.awake()) || e.npc || e.training || e.invulnerable() || e.state === ES.EXECUTED || Math.abs((e.y || 0) - this.y) > Z.levelGap) continue;
-      if (Math.hypot(e.x - this.x, e.z - this.z) - (e.radius || 0) <= Z.range && !gateBetween(this, e)) return true;   // as findEnemies reaches (zipTarget)
+      if ((e.awake && !e.awake()) || !ArenaSim.takeable(e, ES.EXECUTED)) continue;
+      if (ArenaSim.withinReach(this, e, Z.range, Z.levelGap) && !gateBetween(this, e)) return true;   // as findEnemies reaches (zipTarget); src/sim/combat/targets.ts
     }
     return false;
   }

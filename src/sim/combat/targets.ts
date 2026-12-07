@@ -110,3 +110,15 @@ export function autoAim<F extends Foe>(from: Seeker, foes: Iterable<F>, push: Pu
   }
   return best;
 }
+
+/** A foe a full Might can spend itself on (the Execution, the Might Blast): alive, no dummy, no bystander, one blows can
+ *  hurt, not already held through a Finishing Blow (state `held`). */
+export interface Takeable extends Foe { training?: boolean; invulnerable(): boolean; state: string }
+export function takeable(e: Takeable, held: string): boolean {
+  return e.alive() && !e.training && !e.npc && !e.invulnerable() && e.state !== held;
+}
+
+/** Whether `e`'s body comes within `range` m of `from` on the same level (within `levelGap` above or below). */
+export function withinReach(from: Seeker, e: Foe, range: number, levelGap: number): boolean {
+  return Math.abs((e.y || 0) - from.y) <= levelGap && Math.hypot(e.x - from.x, e.z - from.z) - (e.radius || 0) <= range;
+}

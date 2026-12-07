@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -112,6 +112,11 @@ const assert = require('node:assert/strict');
   assert.equal(zipTarget(me, [ahead, behind], none, Z, (f, e) => e === behind).id, 'ahead', 'a wall between hides a foe');
   assert.equal(findFoes(me, [F('dead', 0, 2, { alive: () => false, stateTime: 0.2 })], { range: 5, deadFor: 0.5 }, open).length, 1, 'a foe just fallen still counts with deadFor');
   assert.equal(findFoes(me, [F('hid', 0, 2, { awake: () => false })], { range: 5 }, open).length, 0, 'a lurking foe is no target');
+  const foeT = F('t', 0, 3, { state: 'chase', invulnerable: () => false });
+  assert.ok(takeable(foeT, 'executed') && withinReach(me, foeT, 2.6, 1.6), 'a full Might takes a foe in reach');
+  assert.ok(!withinReach(me, foeT, 2.4, 1.6), 'not one past it');
+  assert.ok(!takeable({ ...foeT, state: 'executed' }, 'executed') && !takeable({ ...foeT, training: true }, 'executed'), 'nor one already held, nor a dummy');
+  assert.ok(!withinReach(me, { ...foeT, y: 3 }, 5, 1.6), 'nor one on another level');
   const aim = autoAim(me, [ahead, right], none, { range: 4, cone: 1.75, angleWeight: 1.5 }, open);
   assert.ok(Math.abs(aim) < 1e-9, 'auto-aim: the foe ahead');
   assert.equal(autoAim(me, [behind], none, { range: 4, cone: 1.75, angleWeight: 1.5 }, open), null, 'never behind');
