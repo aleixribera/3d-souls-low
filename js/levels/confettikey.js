@@ -54,8 +54,8 @@ const CONFETTIKEY = (() => {
     const [x0, x1, z0, z1] = rect, back = { n: 's', s: 'n', e: 'w', w: 'e' }[open];
     const mouth = { w: [x0, x0 + 1, z0, z1], e: [x1 - 1, x1, z0, z1], s: [x0, x1, z0, z0 + 1], n: [x0, x1, z1 - 1, z1] }[open];
     const deep = { w: [x0 + 1, x1, z0, z1], e: [x0, x1 - 1, z0, z1], s: [x0, x1, z0 + 1, z1], n: [x0, x1, z0, z1 - 1] }[open];
-    rooms.push({ id: `${id}-mouth`, rect: mouth, y, open: true, ...look, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_, [back]: O_ }, height: 6 });
-    rooms.push({ id, rect: deep, y, open: true, ...passage, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_ }, height: 6 });
+    rooms.push({ id: `${id}-mouth`, rect: mouth, y, open: true, arch: true, ...look, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_, [back]: O_ }, height: 6 });
+    rooms.push({ id, rect: deep, y, open: true, arch: true, ...passage, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_ }, height: 6 });
   };
   room('quay', QUAY, 1, quayStone, { edges: QUAY.map(() => R_) });   // the sea round it
   arch('quay-arch', [26, 34, -3, 5], 1, quayStone, 'w');
@@ -121,7 +121,7 @@ const CONFETTIKEY = (() => {
     const boxes = [...rooms, ...ramps].filter(R => R.rect);
     const rows = fit([
       ...walled.flatMap(R => around(ring(R.outline), centre(R.outline), DEPTH, LOTS, TALL)),
-      ...boxes.flatMap(R => around(ring(corners(R.rect)), [(R.rect[0] + R.rect[1]) / 2, (R.rect[2] + R.rect[3]) / 2], DEPTH, LOTS, TALL)),
+      ...boxes.flatMap(R => { const r = R.arch ? [R.rect[0] - 0.3, R.rect[1] + 0.3, R.rect[2] - 0.3, R.rect[3] + 0.3] : R.rect; return around(ring(corners(r)), [(R.rect[0] + R.rect[1]) / 2, (R.rect[2] + R.rect[3]) / 2], DEPTH, LOTS, TALL); }),
       ...around(QUAY.slice(3, 9), centre(QUAY), DEPTH - 2, LOTS, [8.4, 9.2, 7.8, 8.8]),                 // the float builders' sheds behind the quay
       ...around([STAGE[3], STAGE[4], STAGE[5]], centre(STAGE), DEPTH, LOTS, TALL),                     // the stage's back, on the sea wall
     ]);

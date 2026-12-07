@@ -147,3 +147,10 @@ Measured (ARENA_VIEW=small, glitch-sweep zfight --no-shots):
 Open:
 - Aurel: timber 6a4a2a/5a3a24 vs plaster upper storeys (y 14, 18); 8a8072 vs timber at y 3.4; roof 5a5650 vs d8b88a at 8.22.
 - Confetti Key: 2e1a3a vs e8c050 at 33.96,7,5 (28.7 m2, largest; quay-arch passage vs carnival house face); 2e1a3a vs 8a8072 at 34.29,1,-3.
+
+### Pass 515, second pass (partial)
+- Confetti Key zfight 14 -> 11. quay-arch's north/south passage walls (z 5 and -3) no longer coincide with houses: arch rooms are flagged `arch: true` and their footprint is padded 0.3 m when the house layout is run (js/levels/confettikey.js `boxes`). Moving the arch walls by 0.1 m did nothing (houses sit flush to the rect), so it was reverted.
+- Remaining Confetti Key pairs: 6a6470 quay wall vs house e8c8d0 at -26.02,1.9,4 (4.9 m2) and vs f0dcc0 at -16.01,1.9,16.02 (quay sheds, same flush-to-edge cause); 2e1a3a passage vs 3a2a24 at 193.66,1,94 (fountain-arch); e07aa8 vs c8146a at 9,10.5,28; d86a9a vs e8c8d0 at 134.01,3.4,119.99.
+- Aurel zfight still 12 (not touched this pass): the pairs are house-against-house at y 14 and y 18 (timber 6a4a2a/5a3a24 vs plaster) and 8a8072 vs timber at y 3.4, from house spacing in js/levels/aurel.js `around(...)` (not yet padded like Confetti Key's arches).
+- Verified: aurel-blockout, confettikey-blockout, startup, bake-houses --check (both), camera-walk jump 0 (both levels).
+- Frames: docs/islands/confettikey/places (10 of 10) recaptured via `node tools/frames.cjs docs/islands/confettikey/places/shots.json --out docs/islands/confettikey/places` under browser-lock 515.
