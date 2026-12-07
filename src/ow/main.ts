@@ -84,7 +84,19 @@ async function main(): Promise<void> {
   const ship = new THREE.Group(); ship.add(hull); sail.position.set(0, 7.4, 0.8); ship.add(sail); scene.add(ship);
   const projMesh = new THREE.InstancedMesh(geoms.get('projectile')!, propMat, 32); projMesh.count = 0; projMesh.frustumCulled = false; scene.add(projMesh);
   // the signs over heads: blue (counter) and red (dodge); the captain's is larger
-  const signMat = [new THREE.SpriteMaterial({ color: 0x3fa9ff, depthTest: false, fog: false }), new THREE.SpriteMaterial({ color: 0xff3a2a, depthTest: false, fog: false })];
+  // the signs: a glowing blue lozenge (counter it) and a red spike (dodge it), drawn once to small textures
+  const signTex = (rgb: string, spike: boolean) => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d')!, glow = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+    glow.addColorStop(0, `rgba(${rgb},0.9)`); glow.addColorStop(0.45, `rgba(${rgb},0.35)`); glow.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
+    g.beginPath();
+    if (spike) { g.moveTo(32, 6); g.lineTo(42, 40); g.lineTo(32, 58); g.lineTo(22, 40); } else { g.moveTo(32, 12); g.lineTo(46, 32); g.lineTo(32, 52); g.lineTo(18, 32); }
+    g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = `rgb(${rgb})`; g.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const signMat = [new THREE.SpriteMaterial({ map: signTex('80,180,255', false), depthTest: false, fog: false, toneMapped: false, transparent: true }),
+    new THREE.SpriteMaterial({ map: signTex('255,70,40', true), depthTest: false, fog: false, toneMapped: false, transparent: true })];
   const signs: THREE.Sprite[] = [];
   for (let i = 0; i < 24; i++) { const s = new THREE.Sprite(signMat[0]); s.scale.set(0.35, 0.35, 1); s.visible = false; s.renderOrder = 10; scene.add(s); signs.push(s); }
   const targetRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }));
@@ -233,7 +245,7 @@ async function main(): Promise<void> {
         figures.boneWorld('head', v3);
         const s = signs[nSign++];
         s.material = signMat[sign === SIGN.RED ? 1 : 0]; s.position.set(v3.x, v3.y + 0.55, v3.z); s.visible = true;
-        const big = captainSlot[slot] ? 0.6 : 0.38; s.scale.set(big, big, 1);
+        const big = captainSlot[slot] ? 0.75 : 0.55; s.scale.set(big, big, 1);
       }
       const flags = S[k + 10];
       if (flags & 1 && st !== FS.DEAD && nFight < camBodies.length && Math.hypot(x - px, z - pz) < 14) {
