@@ -3743,12 +3743,17 @@
       until('PadDown', 'Options'); press('PadA'); expect.ok(Game.screen === 'options', 'Options from More');
       until('PadDown', 'Camera');
       press('PadRight'); expect.ok(on() === 'Camera motion', `right goes into the category's settings (${on()})`);
-      const motion = settings.cameraMotion;
-      press('PadA'); expect.ok(settings.cameraMotion === !motion, 'A flips an Off/On setting');
-      press('PadA'); press('PadDown');
+      const motion = settings.cameraMotion;   // a 0-100% slider (pass 526): Left and Right step it by 10
+      press('PadLeft'); expect.ok(settings.cameraMotion === Math.max(0, motion - 10), `left steps the camera motion slider (${settings.cameraMotion}%)`);
+      press('PadRight'); expect.ok(settings.cameraMotion === motion, `right steps it back (${settings.cameraMotion}%)`);
+      press('PadDown');
       const speed = settings.sensitivity; press('PadRight');
       expect.ok(on() === 'Camera speed' && settings.sensitivity === Math.min(10, speed + 1), 'right steps a slider');
       press('PadLeft'); expect.ok(settings.sensitivity === speed, 'left steps it back');
+      until('PadDown', 'Invert camera');   // the category's Off/On setting: A flips it
+      const invert = settings.invert === true;
+      press('PadA'); expect.ok((settings.invert === true) === !invert, 'A flips an Off/On setting');
+      press('PadA'); expect.ok((settings.invert === true) === invert, 'and flips it back');
       press('PadB'); expect.ok(on() === 'Camera', 'B on a setting returns to its category');
       until('PadDown', 'Reset to defaults'); until('PadRight', 'Back'); press('PadA'); expect.ok(Game.screen === 'more', `Back in the footer leaves Options for More (${Game.screen})`);
       // Controls from More: every control with its pad button (the pad was used last), B back.
