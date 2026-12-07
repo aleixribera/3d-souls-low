@@ -1131,7 +1131,22 @@ function owStats(ms) {
     p99: +s[Math.floor(ms.length / 100)].toFixed(1), hitch33PerMin: +(ms.filter(x => x > 33).length / (sum / 60000)).toFixed(1) };
 }
 async function openWorld(browser, url, result) {
-  const out = { loads: [], islandBuildMs: {}, sailing: null, fight: null, pass: null };
+  const out = { loads: [], islandBuildMs: {}, floor: null, sailing: null, fight: null, pass: null };
+  // The machine's floor in the same run (docs/speed.md): a page that only clears a full-screen WebGL canvas, 30 s. The
+  // laptop's blank page alone has a 1% low of 43-53, so P1's target is 57 or the floor's, if lower, as for the tour.
+  {
+    const B = await newPage(browser);
+    await B.page.goto(url.replace(/open-world\.html.*/, 'healthz')).catch(() => {});
+    const dt = await B.page.evaluate(async () => {
+      document.body.innerHTML = ''; document.body.style.margin = '0';
+      const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block'; document.body.appendChild(c);
+      const gl = c.getContext('webgl2'); const dt = []; let last = 0; const t0 = performance.now();
+      await new Promise(r => { const f = now => { if (last) dt.push(now - last); last = now; gl.clearColor(0.1, 0.1, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (now - t0 > 30000) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      return dt;
+    });
+    out.floor = owStats(dt);
+    await B.context.close();
+  }
   for (let i = 0; i < 3; i++) {
     const P = await newPage(browser);
     await P.page.goto(url, { waitUntil: 'commit' });
@@ -1166,8 +1181,9 @@ async function openWorld(browser, url, result) {
     await P.context.close();
   }
   const slowestLoad = Math.max(...out.loads, ...Object.values(out.islandBuildMs));
-  out.pass = { loadsUnder3s: slowestLoad < 3000, sailing60: out.sailing.avgFps >= 59 && out.sailing.low1 >= 57, fight60: out.fight.avgFps >= 59 && out.fight.low1 >= 57 };
-  console.log(`ow: loads ${out.loads.join(', ')} ms; islands ${JSON.stringify(out.islandBuildMs)}; sailing ${out.sailing.avgFps} fps (1% ${out.sailing.low1}); fight ${out.fight.avgFps} fps (1% ${out.fight.low1}, ${out.fight.foes} foes)`);
+  const low = Math.min(57, out.floor.low1);
+  out.pass = { lowTarget: low, loadsUnder3s: slowestLoad < 3000, sailing60: out.sailing.avgFps >= 59 && out.sailing.low1 >= low, fight60: out.fight.avgFps >= 59 && out.fight.low1 >= low };
+  console.log(`ow: floor (blank WebGL page) 1% low ${out.floor.low1}, target ${low}; loads ${out.loads.join(', ')} ms; islands ${JSON.stringify(out.islandBuildMs)}; sailing ${out.sailing.avgFps} fps (1% ${out.sailing.low1}); fight ${out.fight.avgFps} fps (1% ${out.fight.low1}, ${out.fight.foes} foes)`);
   return out;
 }
 
@@ -1182,7 +1198,7 @@ function summary(r) {
     transitions: Object.fromEntries(Object.entries(r.transitions).map(([k, v]) => [k, v.after ? { build: v.buildMs, playable: v.playableMs, programs: v.programs, after: pick(v.after) } : v])),
     play: Object.fromEntries(Object.entries(r.play).map(([k, v]) => [k, pick(v)])),
     gauntlet: r.gauntlet && Object.fromEntries(Object.entries(r.gauntlet).map(([k, v]) => [k, v && v.frames ? { ...pick(v), frames: v.frames, p99: v.p99, over33: v.over33, over17: v.over17 } : v])),
-    ow: r.ow && { loads: r.ow.loads, islands: r.ow.islandBuildMs, longestSlice: r.ow.longestSlice, sailing: r.ow.sailing, fight: r.ow.fight, pass: r.ow.pass },
+    ow: r.ow && { floor: r.ow.floor, loads: r.ow.loads, islands: r.ow.islandBuildMs, longestSlice: r.ow.longestSlice, sailing: r.ow.sailing, fight: r.ow.fight, pass: r.ow.pass },
     display: r.display,
     visual: r.visual && { pass: r.visual.pass, shots: r.visual.shots.map(v => v.shot + ' ' + v.mean + '/' + v.worst + (v.pass ? '' : ' FAIL')) },
     errors: r.errors.length ? r.errors.slice(0, 5) : undefined,
