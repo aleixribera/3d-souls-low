@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
   const A = await import('../src/sim/enemy/attacks.ts');
   const R = await import('../src/sim/rush.ts');
   const SP = await import('../src/sim/enemy/spacing.ts');
+  const GD = await import('../src/sim/enemy/guard.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -105,11 +106,41 @@ const assert = require('node:assert/strict');
     assert.equal(A.chooseReaction(e, 2, 1 / 60, H, () => false, a => 1), null);
     assert.equal(A.chooseReaction(e, 5, 1 / 60, H, () => true, a => 1), null, 'out of its range');
   }
+  // --- The guard: hyper-armour, the shield, the beat.
+  {
+    const sw = { hits: [{ startup: 1 }, { startup: 0.5 }] };
+    assert.equal(GD.armoured({ state: 'windup', stateTime: 0.2, hitIndex: 0, attack: sw }, 0.5), false, 'early in a wind-up: a light blow stops it');
+    assert.equal(GD.armoured({ state: 'windup', stateTime: 0.6, hitIndex: 0, attack: sw }, 0.5), true, 'past `from`: armoured');
+    assert.equal(GD.armoured({ state: 'windup', stateTime: 0, hitIndex: 1, attack: sw }, 0.5), true, "a string's later blow");
+    assert.equal(GD.armoured({ state: 'active', stateTime: 0, hitIndex: 0, attack: { ...sw, open: true } }, 0.5), false, 'a shout never is');
+    assert.equal(GD.armoured({ state: 'windup', stateTime: 0, hitIndex: 0, attack: sw, rallyLeft: 1 }, 0.5), true, 'rallied');
+    const G = { arc: 1, breakers: ['heavy'], lowerReach: 1 };
+    const foe = (o = {}) => ({ x: 0, z: 0, yaw: 0, state: 'chase', hp: 100, playerDist: 5, attackReach: { short: 2 }, def: { hp: 100, guard: G }, ...o });
+    const W = { guardStates: new Set(['chase', 'idle']), fighting: () => true, rankHolds: () => true };
+    assert.equal(GD.guarding(foe(), W), true);
+    assert.equal(GD.guarding(foe({ state: 'windup' }), W), false, 'not while attacking');
+    assert.equal(GD.guarding(foe({ stepIn: true, playerDist: 2.5 }), W), false, 'lowered stepping in to strike');
+    assert.equal(GD.guarding(foe({ def: { hp: 100, guard: G, drill: true } }), { ...W, rankHolds: () => false }), false, 'a broken rank drops its wall');
+    assert.equal(GD.guarding(foe({ def: { hp: 100, guard: G, fireFed: true } }), W), false, 'fire-fed: only while fed');
+    assert.equal(GD.shieldTurns(foe(), true, false, 'light', { x: 0, z: 3 }), true, 'a blow from the front');
+    assert.equal(GD.shieldTurns(foe(), true, false, 'light', { x: 0, z: -3 }), false, 'not from behind');
+    assert.equal(GD.shieldTurns(foe(), true, false, 'heavy', { x: 0, z: 3 }), false, "a soldier's breaker");
+    assert.equal(GD.shieldTurns(foe(), true, true, 'heavy', { x: 0, z: 3 }), true, "a boss's shield holds it");
+    const B = { every: 2, quicken: 0.5, guard: 0.3 }, k = foe({ def: { hp: 100, guard: G, beat: B } });
+    assert.equal(GD.beatPeriod(B, 100, 100), 2); assert.equal(GD.beatPeriod(B, 0, 100), 1, 'quickens as health runs out');
+    assert.equal(GD.beatNear(k), Infinity, 'no time kept yet');
+    let tocks = 0; for (let i = 0; i < 121; i++) if (GD.beatStep(k, true, 1 / 60)) tocks++;
+    assert.equal(tocks, 1); assert.ok(GD.beatNear(k) < 0.05, 'just past a tock');
+    assert.equal(GD.guarding(k, W), true, 'its guard is up near the tock');
+    for (let i = 0; i < 50; i++) GD.beatStep(k, true, 1 / 60);
+    assert.equal(GD.guarding(k, W), false, 'and down between tocks');
+    GD.beatStep(k, false, 1 / 60); assert.equal(GD.beatNear(k), Infinity, 'a stop resets it');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard passed.');
 })().catch(e => { console.error(e); process.exit(1); });

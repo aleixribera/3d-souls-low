@@ -13,6 +13,7 @@ import { braceStep, burstCatches, stunBraced, stunLanded, stunReel } from '../si
 import * as FoeAttacks from '../sim/enemy/attacks.ts';
 import * as Rush from '../sim/rush.ts';
 import * as Spacing from '../sim/enemy/spacing.ts';
+import * as Guard from '../sim/enemy/guard.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -390,48 +391,30 @@ class Enemy {
   fightingPlayer() { return this.alive() && !this.training && !this.in('unaware') && this.state !== ES.DORMANT; }
   isCommitted() { return this.state === ES.ACTIVE; }
   // Hyper-armour (pass 316, CONFIG.enemy.armour): past `from` of a wind-up, and through the strike, light blows don't stop it.
-  armoured() {
-    if (this.attack && this.attack.open) return false;   // pass 327: a shout (`open`) is never armoured
-    if (this.state === ES.ACTIVE) return true;
-    if (this.state !== ES.WINDUP || !this.attack) return false;
-    if (this.rallyLeft > 0) return true;   // pass 327: rallied (a crewmate's `rally`), its whole swing holds through a light
-    if (this.hitIndex > 0) return true;   // a string's later blows: the swing is already out
-    const h = this.attack.hits[this.hitIndex];
-    return !!h && this.stateTime >= h.startup * CONFIG.enemy.armour.from;
-  }
+  armoured() { return Guard.armoured(this, CONFIG.enemy.armour.from); }   // src/sim/enemy/guard.ts
   // Whether its raised shield turns a blow of `attackId` from `from` (takeHit's guard and blockHit, as one answer): in
   // its arc, and not one of a soldier's breakers (a boss's shield holds those too). Online, the striker's client asks
   // this to show its own blow bouncing (multiplayer.hit) while the server decides the damage.
-  shieldTurns(attackId, from) {
-    if (!this.guarding() || Math.abs(angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw)) >= this.def.guard.arc) return false;
-    return this.isBoss() || !this.def.guard.breakers.includes(attackId);
-  }
+  shieldTurns(attackId, from) { return Guard.shieldTurns(this, this.guarding(), this.isBoss(), attackId, from); }
   // Shield up: guarding enemies hold it whenever they are not attacking, reeling or down.
   // The shield drops as it steps in to strike, once within a step of its shortest reach (and stays down through the swing).
   guarding() {
-    if (!this.def.guard || !ENEMY_GROUPS.guarding.has(this.state)) return false;
-    if (this.def.drill && typeof late.drill !== 'undefined' && !late.drill.holds(this, typeof late.Game !== 'undefined' ? late.Game : null)) return false;   // (pass 431) a rank's shield wall stands only while its rank does; a loose marine has none
-    if (this.def.beat && this.def.beat.guard && !(this.fightingPlayer() && this.beatNear() <= this.def.beat.guard)) return false;   // (pass 395) a guard held only on its beat
-    if (this.def.fireFed && !this.fed) return false;   // (pass 437) a guard held only while fire feeds it (js/ground-heat.js)
-    return !(this.state === ES.CHASE && this.stepIn && this.playerDist <= this.attackReach.short + this.def.guard.lowerReach);
+    return Guard.guarding(this, this.guardWorld || (this.guardWorld = {
+      guardStates: ENEMY_GROUPS.guarding, fighting: () => this.fightingPlayer(),
+      rankHolds: () => typeof late.drill === 'undefined' || late.drill.holds(this, typeof late.Game !== 'undefined' ? late.Game : null),   // (pass 431) a rank's shield wall
+    }));
   }
   // (pass 395) A def's `beat` (Hushfall's Timekeeper; docs/islands/hushfall/sheet.md): while it fights and stands (not
   // reeling, not down) it keeps time, a tock every `every` s, quickening to `quicken` of that as its health runs out.
   // Each tock counts in `tocks` (js/game-level.js bells hears it: a noise, a blow toward the nearest bell) and emits `beat`.
   // With `guard` (s) its def's guard is up only that near a tock: blows on the beat are turned, blows between land.
-  beatPeriod() { const B = this.def.beat; return B.every * (B.quicken + (1 - B.quicken) * clamp(this.hp / this.def.hp, 0, 1)); }
+  beatPeriod() { return Guard.beatPeriod(this.def.beat, this.hp, this.def.hp); }
   keepBeat(dt) {
-    const st = this.state;
-    if (!this.fightingPlayer() || st === ES.STAGGER || st === ES.PARRIED || st === ES.EXECUTED) { this.beatT = 0; this.beatOn = false; return; }
-    this.beatT = (this.beatT || 0) + dt;
-    const T = this.beatPeriod();
-    if (this.beatT >= T) { this.beatT -= T; this.beatOn = true; this.tocks = (this.tocks || 0) + 1; events.emit('beat', { enemy: this, x: this.x, y: this.y, z: this.z }); }
+    const st = this.state, keeping = this.fightingPlayer() && st !== ES.STAGGER && st !== ES.PARRIED && st !== ES.EXECUTED;
+    if (Guard.beatStep(this, keeping, dt)) events.emit('beat', { enemy: this, x: this.x, y: this.y, z: this.z });
   }
   // Seconds from the nearest tock (the last one or the next), Infinity while it keeps no time.
-  beatNear() {
-    if (!this.def.beat || !this.beatOn) return Infinity;   // no guard until the first tock after each stop
-    const t = this.beatT || 0; return Math.min(t, this.beatPeriod() - t);
-  }
+  beatNear() { return Guard.beatNear(this); }
   // (pass 391) A bell's toll (js/game-level.js bells): down `t` s, no damage, its swing lost; awake after. True when it took.
   knockDown(t) {
     if (!this.alive() || this.mending || !this.grounded || [ES.EXECUTED, ES.PHASE, ES.RETREAT, ES.GONE, ES.LEAP].includes(this.state)) return false;
