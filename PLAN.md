@@ -13,6 +13,11 @@ The order of work under `VISION.md`, from Aleix's grillings on 2026-12-03 and hi
 
 ## Now
 
+**The Open World comes first** (Aleix, 2026-12-07 grilling): a new mode built from scratch in the typed core, with
+Shadow of War's mechanics in a One Piece spirit and procedural islands. Its plan and goals: `docs/open-world/PLAN.md`.
+Story, Boss Rush and Practice stay as test beds for foes and bosses, kept green but not polished. The items below are
+the old modes' backlog.
+
 Done: P, P1, S1-S3, S4a, S4c, S7, R1-R5, S6 (v7.328), Auto-lanterns, Music 1/level+boss + crossfades (v7.321), Linear Story + no scorecard (v7.321), Enemy draw 200 m + Miniboss bar + Slow-drip regen + Boss blue/red signs + Lantern kneel (v7.320), Corvel CLEAR + SoW HUD (v7.323), Windup/squash/hitstop/slowmo audio + Camera slider (v7.330-331).
 **#1 BUG (urgent): Music randomly switches to boss track mid-level & miniboss rhythm missing** (Aleix, 2026-12-07:
 "The music is broken, it changes tracks randomly to the boss fight in the middle of levels, and not a single miniboss

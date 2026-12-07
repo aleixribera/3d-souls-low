@@ -5,7 +5,7 @@ A Souls-like in the browser that Aleix plays with his friends, in a pirate world
 the engineering guide, written by agents: change it whenever the code changes.
 
 Three modes: **Story** (the 15 islands, linear), **Boss Rush / Practice** (solo and online), **Open World** (one
-streamed sea, scaffolded in `src/world`).
+streamed sea, procedural islands, built from scratch: `docs/open-world/PLAN.md`; the priority).
 
 ## Architecture
 
