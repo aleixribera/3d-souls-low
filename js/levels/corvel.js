@@ -254,9 +254,9 @@ const CORVEL = (() => {
       { outline: coast(ISLAND), top: -0.03, kind: 'rock' },
       { outline: cliff(HILL6, 5.9), top: 5.9, kind: 'rock' }, { outline: cliff(HILL12, 11.9), top: 11.9, kind: 'rock' }, { outline: cliff(HILL16, 15.9), top: 15.9, kind: 'rock' },
       under([116, 128, 80, 94], 7.8, 1), under([128, 140, 80, 94], 9.8, 1),                       // under the street's climb
-      under([182, 196, 36, 56], 11.9, 4), under([182, 196, 18, 36], 14.0, 4),                     // the cliff road's causeway
-      under([137, 152, -52, -32], 2.9, 1), under([152, 166, -52, -32], 9.2, 1),                    // under the pier stair
-      { rect: [99, 137, -53, -30], top: 2.9, kind: 'wall' },                                       // the stone pier
+      { rect: [178, 200, 32, 50], top: 11.9, kind: 'rock' }, under([182, 196, 18, 36], 14.0, 4),   // the cliff road's causeway (under the road, which is above it here; its cap ends short of the hill's)
+      { rect: [137, 153, -53, -31], top: 2.9, kind: 'rock' }, under([152, 166, -52, -32], 9.2, 1),   // under the pier stair (its west edge is the pier's: no shared plane)
+      { rect: [99, 136.9, -53, -30], top: 2.9, kind: 'wall' },                                     // the stone pier
     ],
     ships: [
       { ...SHIP,   // (pass 329) her mast far forward (mastAt), behind Brann (z -62): mid-deck it stood between the camera and him
