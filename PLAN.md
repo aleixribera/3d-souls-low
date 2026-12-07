@@ -28,29 +28,17 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lanterns, Music tracks (v7.316), Ghost hitboxes + Starspire linger (v7.317), Draw distance + Miniboss top bar + Slow-drip regen + Boss blue/red signs + Lantern kneel + Horizon foreshadowing (v7.320).
-**BUG (first): ONLY 1 song per level + 1 boss song across ALL levels** (Aleix, 2026-12-06: "Inside a level the music
-changed 4 times, this can't be. ONLY 1 SONG PER LEVEL. The boss has ITS OWN SONG. Maybe for the miniboss you can try
-with a more exciting/suspenseful rhythm, but keep it similar to the level's song, check all levels."): audit `js/music.js`,
-`js/data/music.js`, `js/game.js`, `js/story-run.js`, and every Story level so a level plays ONLY its 1 level track
-throughout (no mid-level/combat/zone track swaps), switching only to the boss's own song for the boss fight (optional
-subtle miniboss rhythm/energy variation keeping the same song), ensure lamps/lanterns never affect or reset music (SFX
-only; Aleix, 2026-12-07: "Lamps shouldn't affect music, nothing, music keeps playing normally, lamps can have a sound
-effect."), and make every music transition a smooth crossfade with no abrupt cuts (Aleix, 2026-12-07: "Also make all
-music transitions way smoother."). Check: fail-before/pass-after test walking every Story level verifying 1 level track
-+ 1 boss track, zero extra switches, lamps untouched on music, and smooth crossfades.
-**Linear Story transitions, foreshadowing & enemy variety** (Aleix, 2026-12-06: "there should always be a straight up
-cinematic and to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story,
-and we need more future island foreshadowing inside the other levels, and more enemy variety between islands."): drop
-the helm/island-choice chart AND remove the end-of-level S/B rank scorecard (Aleix, 2026-12-07: "Remove the end level
-\"S\" or \"B\" score card, straight to the cinematic and next island"); on boss kill, lazily preload the next level
-immediately and play a straight cinematic into the next island; add future-island foreshadowing across earlier levels
-and raise cross-island enemy variety. Check: in-page boss-kill -> lazy preload -> straight cinematic -> linear next
-level (no rank card, no island choice) + foreshadowing/variety audit across built levels.
-**First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
-getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
-established systems might be wrong, and reworking them is fine."): rework any combat/camera system fighting Shadow of
-War feel. Check: blind parity judge + `camera-walk.cjs` + `story-curve`/`rush-curve` clean across built levels and Rush.
+Done: P, P1, S1-S3, S4a, S4c, S7, R1-R5, S6 (v7.328), Auto-lanterns, Music 1/level+boss + crossfades (v7.321), Linear Story + no scorecard (v7.321), Enemy draw 200 m + Miniboss bar + Slow-drip regen + Boss blue/red signs + Lantern kneel (v7.320), Corvel CLEAR + SoW HUD (v7.323), Windup/squash/hitstop/slowmo audio + Camera slider (v7.330-331).
+**#1 PRIORITY — Exact Middle-earth: Shadow of War combat parity** (Aleix, 2026-12-07: "Let's make this game's combat
+exactly like Middle Earth Shadow of War. Same keybinds, same attacks and special attacks, same mechanics."):
+1. **Keybinds & Might meter:** exact SoW PC + controller keybinds (`LMB` strike, `RMB` counter, `Space` dodge/vault/run,
+   `E` stun, `F` Execution, `G` AoE Might Blast, `Shift+LMB` Ground Execution; keep `J`/`L` KB aliases) + visible Might
+   bar built by hits/counters/dodges and spent on `F` or `G` (replacing old combo-only takedown lock).
+2. **Attacks & special attacks:** `E` Stun -> `LMB` rapid Flurry ending in knockdown; `F` Execution (cinematic finisher,
+   heavy chunk on bosses/minibosses); `G` AoE Might Blast (shockwave stun/knockback); `Shift+LMB` Ground Execution on
+   downed foes; timed Perfect/Fatal Counter & multi-counter on `RMB`; vault-over stun/flank on `Space`.
+3. **Tutorial, HUD & balance:** update tutorial island, controls panel, and HUD prompts to teach exact SoW keybinds and
+   specials; verify `story-curve`, `rush-curve`, `input-schemes-browser`, and multiplayer Boss Rush stay clean.
 **Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
 at once as far as files and machines allow: places, foes, boss model (S4b), music, scenes, door.
 

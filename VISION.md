@@ -44,9 +44,10 @@ side by side, and each should feel like the main event.
   weapons and world ("Make all combat and movement feel more like Batman ... don't stop until the movement and combat
   are the same"); the Souls part that stays is the bosses' challenge, each attack with its own tell. Any rule that
   stands in the way of that feel may go ("Take all the freedom you want, skip preestablished rules, to achieve similar
-  combat and feel to Shadow of War", 2026-12-05 night; reinforced 2026-12-06: "I want you to do another full combat and
-  camera pass, getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops.
-  Remember, some established systems might be wrong, and reworking them is fine."). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
+  combat and feel to Shadow of War", 2026-12-05 night; 2026-12-06: "I want you to do another full combat and camera
+  pass, getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember,
+  some established systems might be wrong, and reworking them is fine."; 2026-12-07: "Let's make this game's combat
+  exactly like Middle Earth Shadow of War. Same keybinds, same attacks and special attacks, same mechanics."). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
   scale with the world, his hat modest (Aleix, on his first play: "the character is too big
   compared to everything else, the pirate hat is too big and obnoxious"), and he carries no shield (Aleix,
   2026-12-05: "Remove the shield from the player, refine its animations"). Every boss gets a new look made for this world (a
@@ -201,20 +202,19 @@ side by side, and each should feel like the main event.
   boss, while the boss also tried to catch me off guard." The bosses are the other half of that duel: spectacular,
   fast and cunning, but always fair, their danger in combos rather than any single unreadable attack. The feel only,
   never a show's names, characters, symbols or looks.
-- **Freeflow combat, one system for everyone** (Aleix, 2026-12-05: "I think the combat and camera should be more like
-  the batman and shadow of war games"; design in `docs/combat-freeflow.md`). Crowds of weaker foes around a few special
-  ones ("more overall enemies on each level, weaker than the special ones"), fast chained strikes that zip between
-  them, counters, a combo with a takedown. Every strike carries the player into a foe and lands, never a swing at air
-  that might catch someone ("both batman and shadow of war move the charcter with the attack animation to impact the
-  enemy, even if it isn't right in front of the player"). "Don't change the combat between different enemy types, one single combat
-  system, and the bosses also follow it, but they get adjusted." One colour language, taught: blue is countered (L),
-  red is dodged or jumped; EVERY blue (counterable) and EVERY red (unblockable/dodge) attack in the game — crowd foes,
-  minibosses, AND every boss's blue and red attacks — shows the overhead indicator (Aleix, 2026-12-06, replacing the
-  old boss-glow-only rule: "Also, all blue attacks in the game should have the indicator, also the boss' blue attacks,
-  all of them." + "Also the same for red attacks"). The counter works as long as the sign shows, and at once, even mid-strike ("pressing
-  the counter automatically counters, no delay"). The mechanics are few and normal: a newcomer understands each
-  ("I don't really understand all combat mechanics, revise them and make them more normal"). The tutorial teaches all of it on the tutorial island already built ("re-do the whole
-  tutorial ... don't remake that").
+- **Middle-earth: Shadow of War exact combat & keybinds** (Aleix, 2026-12-07: "Let's make this game's combat exactly
+  like Middle Earth Shadow of War. Same keybinds, same attacks and special attacks, same mechanics."): our pirate world
+  and weapons, running on Shadow of War's exact melee combat kit, keybinds, special attacks, and mechanics (PC KB+M
+  defaults + matching SoW controller layout, keeping keyboard-only `J`/`L` aliases intact):
+  - `LMB` (`X`/Square): Sword Strike — magnetic freeflow zip between foes, building Hitstreak and **Might** meter.
+  - `RMB` (`Y`/Triangle): Counter — instant blue-sign counter (cancels mid-strike), multi-counter, timed perfect/fatal counter.
+  - `Space` (`A`/Cross): Dodge / Vault-over — roll away or vault over a foe's back to flank/stagger; hold to sprint/climb.
+  - `E` (`B`/Circle): Stun + Flurry — daze a foe and follow with rapid `LMB` flurry strikes ending in a knockdown.
+  - `F` (`Y+B`): Execution — spends full Might for a cinematic heavy finisher (kills crowd foes, heavy chunk on bosses/minibosses).
+  - `G` (`X+A`): AoE Might Blast (Elven Light equivalent) — spends full Might for an area shockwave stun/knockback around the player.
+  - `Shift + LMB` (`RT+X`): Ground Execution — fast heavy finisher on a knocked-down foe.
+  - One colour language: EVERY blue (counterable) and EVERY red (unblockable/dodge) attack — crowd foes, minibosses,
+    AND every boss — shows the overhead indicator (Aleix, 2026-12-06). Tutorial island & HUD teach these exact SoW controls.
 - **Manageable for friends playing for the first time, on a laptop.**
 - **Fully playable on the phone,** from the same link, in landscape, installed from the home screen; phone and PC
   players share the lobby, and it should feel and play as good (Aleix, 2026-11-21).
