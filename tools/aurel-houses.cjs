@@ -9,8 +9,10 @@ const file = path.join(__dirname, '..', 'js', 'levels', 'aurel-houses.js');
 
 function bake() {
   const ctx = engineContext();
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', 'aurel.js'), 'utf8')
-    .replace(/^const AUREL =/m, 'globalThis.__aurel =').replace(/^STORY_LEVELS\.push.*$/m, '');
+  // engineContext() has already run aurel.js once in this VM, so its top-level consts (AUREL_BACKDROP, ...) exist there:
+  // wrap the copy run here in an IIFE so its declarations stay local instead of colliding with the first run's.
+  const src = '(() => {\n' + fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', 'aurel.js'), 'utf8')
+    .replace(/^const AUREL =/m, 'globalThis.__aurel =').replace(/^STORY_LEVELS\.push.*$/m, '') + '\n})();';
   vm.runInContext('var AUREL_REBAKE = true;', ctx);
   vm.runInContext(src, ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'validate.js'), 'utf8'), ctx);
