@@ -19,7 +19,8 @@ are rebuilt into the core.
   - `src/sim/`: simulation rules shared by every host: pure, no DOM, no Three, no module-level state (so one copy serves
     any number of simulations, and the sim can move into a Worker). Today, in `src/sim/combat/`:
     the Might meter, a blow's reach (`hitbox.ts`), what it carries (`strike.ts`), the counter window and the perfect
-    dodge (`counter.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`). The old game's player, enemy and combat call these.
+    dodge (`counter.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`). And the crowd
+    (`src/sim/crowd.ts`: places round the player, attack turns), one instance per simulation. The old game's player, enemy and combat call these.
   - `src/systems/camera/rig.ts`: the Shadow of War camera: springs, no shake, crowd widening, a boss kept under the
     boss bar, crane over walls and never inside one, follow, settle and way-on turns. Pure, tested headless.
   - `src/systems/music/`: the music state machine (`director.ts`: one song per level, a miniboss lifts it, the boss
@@ -72,7 +73,7 @@ are rebuilt into the core.
   `npm run typecheck`. Production: `node server/index.mjs` (serves `dist/`), or the Docker image.
 - `#dev` in the URL adds the dev tools and the in-page test suites.
 - Tests (run only what covers your change; CI runs everything on every push to main):
-  - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `open-world`,
+  - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `open-world`,
     `music-one-song`.
   - `node tests/run-all.cjs <names...>`: several at once; `--group node` for the Node group.
   - `node tests/solo-browser.cjs "<filter>"`: in-page tests by name (`a|b` for either), headless Edge.
