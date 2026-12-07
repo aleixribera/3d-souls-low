@@ -36,7 +36,8 @@ for (const id of ['gull-rock', 'corvel', 'hookrock', 'mosshorn', 'confettikey', 
   assert.equal(JSON.stringify(won), "[true,false]", `${id}: won when the boss is down, not before`);
 }
 // The scenes that earn their place, on every built island (the stand-ins and the tests' greyboxes are `story-*`).
-const scenes = run(`STORY_LEVELS.filter(L => !L.id.startsWith('story-')).map(L => {
+// A boss arena (`*-boss-arena`, passes 500 & 502) sits in STORY_LEVELS only for the lookup: it has no `story`, no `gated`, and no scenes.
+const scenes = run(`STORY_LEVELS.filter(L => L.story && !L.id.startsWith('story-')).map(L => {
   const bz = L.gated.find(g => g.enemies.some(m => m.enemy === L.story.boss)), b = bz && bz.enemies.find(m => m.enemy === L.story.boss).spawn;
   return { id: L.id, boss: bz ? bz.id : null, cuts: L.story.cutscenes.map(c => ({ id: c.id, kind: c.at || (c.lantern ? 'lantern' : c.trigger ? 'trigger' : '?'),
     cast: c.cast || null, around: c.shots[0].around || null, toBoss: b && c.then && c.then.goal ? Math.hypot(c.then.goal[0] - b.x, c.then.goal[2] - b.z) : null })) }; })`);
