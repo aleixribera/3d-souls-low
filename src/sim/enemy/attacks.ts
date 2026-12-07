@@ -123,3 +123,75 @@ export function areaHits(a: FoeAttack, reach: number, scratch: AreaShape): boole
     return plain && !!b && !h.erupt && !h.bolt && !h.echo && !h.prismFire && (!!b.ring || !!b.round || !!b.ground || a.anim === 'stomp') && hitReach(a, h, scratch) >= reach;
   });
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The choice: no attack is chosen in advance. Once its cooldown is over and it faces the player (and the crowd lets it
+// start), the attacks whose range window holds the player's distance decide, every step:
+//   - a basic close attack in reach: it strikes now, picking among its close attacks in reach by their chances (stepping
+//     in, only once the player is within `strikeFrom`, so its longest swing doesn't always win);
+//   - otherwise each rolls its chance per second (times the crowd's damping, which shots ignore). The first success starts.
+// Reactions (`when`): an attack whose situation holds rolls its chance per second, cooldown and facing aside.
+
+export interface ChoiceAttack extends FoeAttack {
+  /** A learned form: only reached through the attack it was learned from. */
+  learned?: boolean;
+  /** Only once its health is this share or lower. */
+  hpBelow?: number;
+}
+
+export interface Chooser<A extends ChoiceAttack> {
+  cooldown: number;
+  yaw: number;
+  hp: number;
+  def: { hp: number; attacks: A[] };
+  stepIn?: boolean;
+  strikeFrom?: number;
+}
+
+/** What the choice asks of the world: the crowd's turns, this foe's spent moves, the weight (chance) of each attack, and
+ *  the simulation's random source. */
+export interface ChoiceHost<A> {
+  mayStart(): boolean;
+  allows(a: A): boolean;
+  chanceMul(): number;
+  spent(a: A): boolean;
+  weight(a: A): number;
+  rand(): number;
+}
+
+/** The reused lists a choice fills (one pair per foe, or one shared: the choice is not re-entered). */
+export interface ChoiceScratch<A> { inReach: A[]; close: A[] }
+
+const angOff = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+/** The attack to start now, or null. `facing`: how far off the player it may face and still start (rad). `shotsOnly`:
+ *  projectiles only. */
+export function chooseAttack<A extends ChoiceAttack>(e: Chooser<A>, dist: number, toPlayer: number, dt: number, facing: number,
+  H: ChoiceHost<A>, S: ChoiceScratch<A>, shotsOnly = false): A | null {
+  if (e.cooldown > 0 || angOff(toPlayer, e.yaw) >= facing || !H.mayStart()) return null;
+  const inReach = S.inReach, close = S.close;
+  inReach.length = 0; close.length = 0;
+  for (const a of e.def.attacks) {
+    if (a.when || a.learned || H.spent(a) || (shotsOnly && !a.projectile) || dist < (a.minRange || 0) || dist > a.range) continue;
+    if (a.hpBelow && e.hp > e.def.hp * a.hpBelow) continue;
+    if (!H.allows(a)) continue;
+    inReach.push(a);
+    if (isClose(a)) close.push(a);
+  }
+  let atOnce = false;
+  for (const a of close) if (strikesAtOnce(a)) { atOnce = true; break; }
+  if (atOnce && !(e.stepIn && dist > (e.strikeFrom ?? Infinity))) return pickByChance(close, H.weight, H.rand);
+  const mul = H.chanceMul();
+  for (const a of inReach) if (!strikesAtOnce(a) && H.rand() < H.weight(a) * (a.projectile ? 1 : mul) * dt) return a;
+  return null;
+}
+
+/** A reaction to start now, or null: its situation holds (`holds`), the player is in its range window, and it wins its
+ *  roll. `chance`: its plain chance (reactions ignore the group's weighting). */
+export function chooseReaction<A extends ChoiceAttack>(e: Chooser<A>, dist: number, dt: number, H: ChoiceHost<A>,
+  holds: (a: A) => boolean, chance: (a: A) => number): A | null {
+  if (!H.mayStart()) return null;
+  for (const a of e.def.attacks) if (a.when && !a.learned && !H.spent(a) && dist >= (a.minRange || 0) && dist <= a.range && holds(a)
+    && H.allows(a) && H.rand() < chance(a) * dt) return a;
+  return null;
+}

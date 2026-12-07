@@ -84,11 +84,32 @@ const assert = require('node:assert/strict');
     const far = SP.spacingSteer(body(0, 0, { bodyAhead: () => 2 }), [body(3, 0)], S, 0, 1, 'executed', [0, 0]);
     assert.ok(far[0] < 0, 'what it carries before it counts');
   }
+  // --- The choice: a basic close attack in reach strikes now; the rest roll their chance; reactions when their situation holds.
+  {
+    const jab = { id: 'jab', range: 2 }, lunge = { id: 'lunge', range: 6, minRange: 3, dash: true }, shot = { id: 'shot', range: 12, projectile: true };
+    const late = { id: 'late', range: 2, hpBelow: 0.5 }, tail = { id: 'tail', range: 3, when: 'behind' };
+    const e = { cooldown: 0, yaw: 0, hp: 100, def: { hp: 100, attacks: [jab, lunge, shot, late, tail] } };
+    let rolls = 0;
+    const H = { mayStart: () => true, allows: () => true, chanceMul: () => 1, spent: () => false, weight: a => a.dash ? 0.5 : a.projectile ? 0.3 : 1, rand: () => (rolls++, 0) };
+    const S = { inReach: [], close: [] };
+    assert.equal(A.chooseAttack(e, 1.5, 0, 1 / 60, 1, H, S), jab, 'a basic close attack in reach: now');
+    assert.equal(A.chooseAttack({ ...e, hp: 40 }, 1.5, 0, 1 / 60, 1, H, S), jab, 'the pick weighs the close ones (rand 0: the first)');
+    assert.equal(A.chooseAttack({ ...e, cooldown: 1 }, 1.5, 0, 1 / 60, 1, H, S), null, 'not while cooling down');
+    assert.equal(A.chooseAttack(e, 1.5, 2, 1 / 60, 1, H, S), null, 'not facing away');
+    assert.equal(A.chooseAttack(e, 4, 0, 1 / 60, 1, H, S), lunge, 'out of close reach: a gap closer rolls (rand 0 wins)');
+    assert.equal(A.chooseAttack(e, 4, 0, 1 / 60, 1, H, S, true), shot, 'shots only');
+    assert.equal(A.chooseAttack(e, 4, 0, 1 / 60, 1, { ...H, rand: () => 0.99 }, S), null, 'a roll lost: nothing');
+    assert.equal(A.chooseAttack({ ...e, stepIn: true, strikeFrom: 1 }, 1.5, 0, 1 / 60, 1, H, S), shot, 'stepping in: no jab until within strikeFrom; the shot still rolls');
+    assert.equal(A.chooseAttack(e, 1.5, 0, 1 / 60, 1, { ...H, spent: a => a === jab }, S), shot, 'a spent move is skipped: the shot rolls instead');
+    assert.equal(A.chooseReaction(e, 2, 1 / 60, H, a => a.when === 'behind', a => 1), tail, 'a reaction whose situation holds');
+    assert.equal(A.chooseReaction(e, 2, 1 / 60, H, () => false, a => 1), null);
+    assert.equal(A.chooseReaction(e, 5, 1 / 60, H, () => true, a => 1), null, 'out of its range');
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice passed.');
 })().catch(e => { console.error(e); process.exit(1); });

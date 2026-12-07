@@ -1001,25 +1001,26 @@ class Enemy {
   //   - otherwise each one rolls its chance per second (attackChance, times the crowd's damping, which shots ignore): gap closers,
   //     shots, and a roll-only attack or shove that reaches on its own. The first success starts.
   // Returns the attack to start now, or null. `shotsOnly`: projectiles only.
-  chooseAttack(dist, toPlayer, dt, shotsOnly = false) {
-    if (this.cooldown > 0 || Math.abs(angDiff(toPlayer, this.yaw)) >= CONFIG.enemy.attackFacing || !late.crowd.mayStart(this)) return null;
-    const inReach = this.def.attacks.filter(a => !a.when && !a.learned && !this.spent(a) && (!shotsOnly || a.projectile) && dist >= (a.minRange || 0) && dist <= a.range
-      && (!a.hpBelow || this.hp <= this.def.hp * a.hpBelow) && late.crowd.allows(this, a));   // `hpBelow` (v5.9): only once its health is that low; the turns (js/crowd.js)   // `hpBelow` (v5.9): only once its health is that low
-    const close = inReach.filter(isClose);
-    const chance = this.grouped ? groupedChance : attackChance;
-    if (close.some(strikesAtOnce) && !(this.stepIn && dist > this.strikeFrom)) return pickByChance(close, chance);
-    const mul = late.crowd.chanceMul(this);
-    for (const a of inReach) if (!strikesAtOnce(a) && Math.random() < chance(a) * (a.projectile ? 1 : mul) * dt) return a;
-    return null;
+  chooseAttack(dist, toPlayer, dt, shotsOnly = false) {   // src/sim/enemy/attacks.ts
+    return FoeAttacks.chooseAttack(this, dist, toPlayer, dt, CONFIG.enemy.attackFacing, this.choiceHost(), this.choiceScratch || (this.choiceScratch = { inReach: [], close: [] }), shotsOnly);
   }
   // Reactions (`when`, v5.3): an attack whose situation holds and whose range window holds the player rolls its chance
   // per second, cooldown and facing aside (a tail swipe at someone behind, a dagger at someone drinking). Null if none.
   react(player, dist, toPlayer, dt) {
-    if (!late.crowd.mayStart(this)) return null;
-    const rel = angDiff(toPlayer, this.yaw);
-    for (const a of this.def.attacks) if (a.when && !a.learned && !this.spent(a) && dist >= (a.minRange || 0) && dist <= a.range && REACTIONS[a.when](this, player, rel, a)
-      && late.crowd.allows(this, a) && Math.random() < attackChance(a) * dt) return a;
-    return null;
+    const H = this.choiceHost();
+    H.player = player; H.rel = angDiff(toPlayer, this.yaw);
+    const a = FoeAttacks.chooseReaction(this, dist, dt, H, H.holds, attackChance);
+    H.player = null;
+    return a;
+  }
+  // What the choice asks of the world (made once per foe): the crowd's turns, its spent moves, its chances (a boss facing
+  // a group favours its area attacks), the simulation's random source.
+  choiceHost() {
+    return this.choiceAsks || (this.choiceAsks = {
+      mayStart: () => late.crowd.mayStart(this), allows: a => late.crowd.allows(this, a), chanceMul: () => late.crowd.chanceMul(this),
+      spent: a => this.spent(a), weight: a => (this.grouped ? groupedChance : attackChance)(a), rand: () => Math.random(),
+      player: null, rel: 0, holds: a => REACTIONS[a.when](this, this.choiceAsks.player, this.choiceAsks.rel, a),   // react's situation
+    });
   }
   // `noRepeat` (v7.20): after that many of the same move in a row, it must pick another.
   // (pass 387) not against a riot's prey (js/riot.js): a foe's body doesn't step off to let it vary, so it would stand stuck
