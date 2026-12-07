@@ -446,7 +446,7 @@ const CONFIG = {
   // and its poise at least `foes.minPoise` (4 lights in a row to stagger it, not each one), and no blow in a Story level
   // takes more than `blowCap` of a full player bar ("a forward thrust ... does more than half my health"). The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
   // against the level's par (1 at or under par, 0 at `parSpan` times it), averaged, then the first of `ranks` reached.
-  storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 3, first: 'gull-rock',
+  storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 4, abilityToast: 4, first: 'gull-rock',
               foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2, goalLock: 3, wayRise: 4, skipBeat: 0.6,   // glide: a cutscene's camera back to play (pass 283); goalLock (pass 392): m a scene's goal may lie from the foe locked on and keep the lock; wayRise (pass 455): m above the player wayOn looks for the way on's floor; skipBeat (pass 455): s before interact skips a first viewing
               ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
   // (pass 389) A level's chase (js/story-chase.js, its `story.chase`): its hunter shows and holds `show` s (the tell), lowers

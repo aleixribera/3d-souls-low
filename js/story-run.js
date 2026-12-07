@@ -31,6 +31,7 @@
 // Save (version CONFIG.storyRun.saveVersion; an older one is dropped as no save, pass 262): { v, level, checkpoint: <the
 //   last lantern lit: its zone's id> | null, lit: [lantern ids lit this visit] (pass 409), cleared: [placement keys],
 //   chase (pass 389, optional: a level with no chase, or a save from before it, has none): { done: [leg ids], habits: [ways it saw you get away] },
+//   abilities (pass 513, STORY_ABILITIES): the ids of the permanent Story abilities won (one per Story boss beaten),
 //   zones: [zone ids won as of the last checkpoint, or all of them once the level is done], opened: [zone ids whose gates
 //   stand open] (pass 270; a save without it opens only `zones`), played: [cutscene ids played this visit], time, damage, done, resultSeen,
 //   best: { <level id>: { rank, time, damage } }, savedAt }. A save that is missing, unreadable or names something this
@@ -71,6 +72,8 @@ const storyRun = (() => {
     if (d.chase !== undefined && !(d.chase && strs(d.chase.done) && strs(d.chase.habits))) return null;   // (pass 389) the chase's legs run and habits seen
     if (![d.cleared, d.zones, d.played].every(strs) || !finite(d.time) || !finite(d.damage) || (d.opened !== undefined && !strs(d.opened))) return null;
     if (typeof d.done !== 'boolean' || typeof d.resultSeen !== 'boolean' || !d.best || typeof d.best !== 'object') return null;
+    if (d.abilities !== undefined && !strs(d.abilities)) return null;
+    d.abilities = storyAbilitiesOf(d.abilities).map(b => b.id);   // (pass 513) only ids this build has, each once
     return d;
   }
   function load() {
@@ -84,6 +87,8 @@ const storyRun = (() => {
     if (parsed && typeof parsed === 'object' && parsed.v === 2 && S().saveVersion === 3) {
       parsed.lit = typeof parsed.checkpoint === 'string' ? [parsed.checkpoint] : []; parsed.v = 3;
     }
+    // (pass 513) A version 3 save (before the Story abilities) carries on with none won.
+    if (parsed && typeof parsed === 'object' && parsed.v === 3 && S().saveVersion === 4) { parsed.abilities = []; parsed.v = 4; }
     // A save from an older version (the greybox frame's, before the pirate story took the title) is dropped: no save.
     if (parsed && typeof parsed === 'object' && typeof parsed.v === 'number' && parsed.v < S().saveVersion) { erase(); return; }
     data = check(parsed); status = data ? 'ok' : 'broken';
@@ -101,7 +106,7 @@ const storyRun = (() => {
       // as it does on a death, its gate open and its fighters at their posts, so a reload never skips a fight a death would not.
       cleared: [...Game.cleared], zones: run.done ? openZones() : run.zones, opened: openZones(), played: [...run.played],
       time: run.time, damage: run.damage, done: run.done, resultSeen: run.resultSeen, chase: storyChase.saved(),
-      best: data ? data.best : {}, savedAt: Date.now(),
+      best: data ? data.best : {}, abilities: data ? data.abilities : [], savedAt: Date.now(),
     };
     status = 'ok';
     return write();
@@ -160,6 +165,7 @@ const storyRun = (() => {
     } finally { restoring = false; }
     // (pass 481) A linear visit saved after its result (a Continue, a reload): the way on is the sail, as it was when the result closed.
     if (from && run.resultSeen && !online && linearNext(L)) departing = linearNext(L);
+    if (Game.player) Game.player.grantStoryAbilities(abilityIds());   // (pass 513) the held Story abilities on this level's body
     const opening = !from && !online && (L.story.cutscenes || []).find(c => c.at === 'start');
     if (opening) play(opening);
     save();
@@ -300,9 +306,19 @@ const storyRun = (() => {
     const best = { ...(data ? data.best : {}) }, was = best[def.id];
     if (!was || run.result.score > storyRank(was.time, was.damage, def.story.par).score)
       best[def.id] = { rank: run.result.rank, time: run.time, damage: run.damage };
-    if (data) data.best = best; else data = { best };
+    // (pass 513) Beating a Story boss wins its permanent ability (STORY_ABILITY_BY_BOSS): kept in the save, told once.
+    const won = STORY_ABILITY_BY_BOSS[def.story.boss], held = data ? data.abilities : [];
+    const gained = won && !held.includes(won.id) ? [...held, won.id] : held;
+    if (data) { data.best = best; data.abilities = gained; } else data = { best, abilities: gained };
+    if (gained !== held && typeof hud !== 'undefined' && hud.toast) hud.toast(`New ability: ${won.name}, ${storyAbilityText(won)}`, CONFIG.storyRun.abilityToast);
     save();
   }
+  // (pass 513) A Story ability's card line with its numbers as percentages (the save and the card read the same).
+  function storyAbilityText(b) {
+    return b.text.replace(/\{(\w+)\}/g, (_, k) => Math.round((b.mods[k] || 0) * 100) + '%');
+  }
+  // (pass 513) The Story abilities a body gets now: the held ones, on a Story level in its own save (never online, never a draft).
+  function abilityIds() { return active() && !online && !draft && data ? data.abilities : []; }
   function showResult() {
     storyResult.show(run.result, () => onward());
   }
@@ -535,6 +551,7 @@ const storyRun = (() => {
   const api = {
     step, screens, begin, end, active, holding, save, load, erase, storyRank, skip,
     get skipTo() { return skipLevel(); },   // level 0's skip: the level it goes to, while it can be taken
+    abilityIds,   // (pass 513) the Story abilities the body on this level gets (Game.spawnPlayer)
     get preload() { return preload; },      // (pass 481) the next island loading from the boss's fall, or null (a finale, none yet)
     linearNext: () => linearNext(),         // (pass 481) the next island's door of the level being played, or null
     get run() { return run; }, get data() { return data; }, get status() { return status; }, get doors() { return doors.list; },

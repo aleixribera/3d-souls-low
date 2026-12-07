@@ -388,6 +388,26 @@ function validateData({ visual = true } = {}) {
   }
   // An ability's text is only its trigger and effect, in the fewest plain words (Aleix, 2026-11-14; a {key} is one word).
   const ABILITY_TEXT_MAX = { words: 9, chars: 56 };
+  // (pass 513) Story's permanent abilities: each won from a Story boss, its mods real and its text fits the same card.
+  {
+    const storyBosses = ALL_LEVELS.filter(l => l.story && l.story.boss).map(l => l.story.boss);
+    const seen = new Set();
+    for (const b of STORY_ABILITIES) {
+      const where = `Story ability ${b.id}`, mods = Object.keys(b.mods || {});
+      need(typeof b.id === 'string' && /^[a-z0-9-]+$/.test(b.id) && !seen.has(b.id) && typeof b.name === 'string' && b.name.trim(),
+        `${where}: an id (a-z, 0-9, -) unique among Story abilities, and a name.`);
+      seen.add(b.id);
+      need(storyBosses.includes(b.boss) && !!ENEMY_BY_ID[b.boss], `${where}: its boss ${b.boss} must be the boss of a Story level.`);
+      need(mods.length > 0 && mods.every(k => ABILITY_MODS[k] && Number.isFinite(b.mods[k]) && b.mods[k] > 0 && b.mods[k] <= 1),
+        `${where}: mods are known ABILITY_MODS keys with a fraction in (0, 1].`);
+      const holes = [...(typeof b.text === 'string' ? b.text : '').matchAll(/\{(\w+)\}/g)].map(m => m[1]);
+      need(typeof b.text === 'string' && b.text.trim() && holes.every(k => mods.includes(k)) && mods.every(k => holes.includes(k)),
+        `${where}: its text needs one {placeholder} per mod, and only those.`);
+      if (typeof b.text === 'string') { const words = b.text.replace(/\{\w+\}/g, 'n').trim().split(/\s+/).length;
+        need(words <= ABILITY_TEXT_MAX.words && b.text.length <= ABILITY_TEXT_MAX.chars,
+          `${where}: its text is ${words} words and ${b.text.length} characters; at most ${ABILITY_TEXT_MAX.words} and ${ABILITY_TEXT_MAX.chars}.`); }
+    }
+  }
   const COMMON_POWERS = ['spark', 'lick', 'molten', 'lateCut', 'afterimage', 'whirl', 'thorns', 'burnHits', 'shards', 'reflect'];
   for (const b of ABILITIES) {
     const where = `Ability ${b.id}`, R = RAR[b.rarity], kinds = ['mods', 'perk', 'power'].filter(k => b[k]);

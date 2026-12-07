@@ -142,6 +142,8 @@ const Game = {
     if (this.player) this.player.rig.dispose();
     const s = this.spawn, y = world.floorY(s.x, s.z, s.y);
     this.player = new Player(PLAYER_DEF, s.x, s.z, s.yaw, Number.isFinite(y) ? y : 0);
+    // (pass 513) a fresh Story body (start or respawn) gets the Story abilities won so far; the only fresh body for Story.
+    if (typeof storyRun !== 'undefined') this.player.grantStoryAbilities(storyRun.abilityIds());
     this.deathTimer = 0; this.hitstop = 0; this.hazardTimers.clear();   // a new body: no death sequence or hit-pause carries over
     // the sparring ring runs at once: its teacher shows each drill before the player does it
     this.worldWaiting = this.kind !== 'bossBattle' && !(this.kind === 'level' && this.level && this.level.sparring);

@@ -18,6 +18,17 @@ function comboFlow(p) { return Math.min(1, ((p && p.combo) || 0) / (2.5 * CONFIG
 
 // The states the counter key cuts short at once (Player.counterPress): free, mid-blow, mid-dash, landing, a bot's guard.
 const COUNTER_FROM = new Set([PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK]);
+// Story's permanent abilities held by these ids (pass 513): the STORY_ABILITIES entries, in the order given, each once.
+// Unknown or repeated ids are dropped. Pure: the save's list and the game's both read through it.
+function storyAbilitiesOf(ids) {
+  const out = [];
+  if (!Array.isArray(ids)) return out;
+  for (const id of ids) {
+    const b = typeof id === 'string' && Object.hasOwn(STORY_ABILITY_BY_ID, id) ? STORY_ABILITY_BY_ID[id] : null;
+    if (b && !out.includes(b)) out.push(b);
+  }
+  return out;
+}
 class Player {
   constructor(def, x, z, yaw, y = 0) {
     this.def = def;
@@ -66,6 +77,17 @@ class Player {
     // (`flowLast`, so the next one differs) and the picks' own seed (the same presses pick the same moves).
     this.combo = 0; this.comboIdle = 0; this.comboSpent = 0; this.flowSince = 0; this.flowLast = []; this.flowSeed = 420;
     this.savePrev();
+  }
+  // Story's permanent abilities (pass 513, STORY_ABILITIES): their `mods` added to this body's kit. Story only (Game.spawnPlayer
+  // and js/story-run.js call it); a body takes them once, so a second call is a no-op. Health is not touched.
+  grantStoryAbilities(ids) {
+    if (this.storyHeld || !ids || !ids.length) return;
+    const held = storyAbilitiesOf(ids);
+    if (!held.length) return;
+    this.storyHeld = held;
+    const mods = { ...this.kit.mods };
+    for (const b of held) for (const k in b.mods) mods[k] = (mods[k] || 0) + b.mods[k];
+    this.kit = Object.freeze({ ...this.kit, mods: Object.freeze(mods) });
   }
   // Boss Rush's abilities (ABILITIES): the kit of the ids held (one per pick, repeated by upgrades), with the health
   // it gives, full. Called once, on a fresh body.

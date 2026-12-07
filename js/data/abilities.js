@@ -389,3 +389,15 @@ const ABILITIES = [
     perk: { when: 'ready', then: 'overcharge' }, levels: [{ damage: 0.3 }, { damage: 0.45 }, { damage: 0.6 }] },
 ];
 const ABILITY_BY_ID = Object.fromEntries(ABILITIES.map(b => [b.id, b]));
+
+// Story's permanent abilities (pass 513, PLAN S6): one won from each of three Story bosses, held for every Story run after
+// (the save's `abilities`, js/story-run.js). Story only: Boss Rush's picks never offer them, and only a Story level's
+// body gets them (Game.spawnPlayer, Player.grantStoryAbilities). `boss` is the id of a Story level's `story.boss`; `mods`
+// are ABILITY_MODS fractions (one level each, no levelling); `text` is the card line, {key} the fraction as a percentage.
+const STORY_ABILITIES = [
+  { id: 'captains-eye', name: "Captain's Eye", boss: 'pillagerCaptain', text: 'Deflect window {parryWindow} wider.', mods: { parryWindow: 0.2 } },
+  { id: 'antler-hunt', name: 'Antler Hunt', boss: 'antlered', text: 'Finishing Blow: {finisher} more damage.', mods: { finisher: 0.25 } },
+  { id: 'giants-stride', name: "Giant's Stride", boss: 'giant', text: 'Dashes refill {dashRefill} faster.', mods: { dashRefill: 0.25 } },
+];
+const STORY_ABILITY_BY_ID = Object.fromEntries(STORY_ABILITIES.map(b => [b.id, b]));
+const STORY_ABILITY_BY_BOSS = Object.fromEntries(STORY_ABILITIES.map(b => [b.boss, b]));
