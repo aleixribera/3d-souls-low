@@ -338,4 +338,32 @@ const MOSSHORN = (() => {
   };
 })();
 STORY_LEVELS.push(MOSSHORN);
+// (pass 504, R5) The Antlered One's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in
+// js/data/rush.js): the sea wharf's deck and rails on ARENA's own bounds, under the grove's misty night, with mossy
+// standing stones, gnarled trunks and the canopy's misty blocks about it. No `story`. Every box and prop sits outside
+// the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const MOSSHORN_BACKDROP = (() => {
+  const C = MOSSHORN.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the moss-grown shore either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  [[-24, -8, 9], [-23, 6, 7], [23, -5, 8], [24, 9, 10], [-9, -21, 7], [7, -22, 9], [-13, 19, 6], [13, 19, 7]]
+    .forEach(([x, z, h], i) => B.push([x, SEA_Y, z, 1.6, h - SEA_Y, 1.4, [C.rock, C.rock2, C.rock3][i % 3]]));   // standing stones, mossed at the foot
+  [[-25, -13, 10], [-26, 3, 12], [25, -13, 9], [25, 3, 11], [-12, -22, 10], [11, -21, 12]].forEach(([x, z, h]) => {
+    B.push([x, SEA_Y, z, 1.8, h - SEA_Y, 1.8, C.beam]); B.push([x, SEA_Y, z, 3.2, 0.8, 3.2, C.pile]);      // gnarled trunks, roots flared
+    B.push([x, h - 0.8, z, 7.2, 2.4, 7.2, C.weed]);                                                    // the canopy's misty block above
+  });
+  block(-27, -2, 4, 8, C.dark, 1.6, TOP);                                             // a grove's mound behind the trunks
+  B.push([-20.5, 1.2, 2, 0.35, 0.35, 0.35, C.fireGlow, true]); B.push([20.5, 1.2, -2, 0.35, 0.35, 0.35, C.fireGlow, true]);   // spores in the mist
+  P.push({ kind: 'boulders', x: -20.5, z: 0, yaw: 0.4 }, { kind: 'heap', x: 21, z: 4, yaw: 0 },
+    { kind: 'boulders', x: 19.5, z: -16, yaw: 1.2 }, { kind: 'boulders', x: -19.5, z: 17, yaw: 0.7 });
+  return { boxes: B, props: P };
+})();
+const MOSSHORN_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+  ...arena, id: 'mosshorn-boss-arena', name: 'Mosshorn, the grove',
+  description: 'The Antlered One\'s island: the sea wharf\'s deck and rails in the misty grove, with standing stones and trunks about it.',
+  help: 'The sea wharf\'s deck and rails, with Mosshorn\'s standing stones, gnarled trunks and misty canopy about it, at night.',
+  atmosphere: MOSSHORN.atmosphere, bonfires: [], dispersed: [], backdrop: MOSSHORN_BACKDROP,
+}))(ARENA);
+STORY_LEVELS.push(MOSSHORN_BOSS_ARENA);
 // (pass 400) Players reach Mosshorn through Corvel's chart (CORVEL.story.doors' 'cv-to-mosshorn'), #dev or not.

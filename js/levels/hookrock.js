@@ -239,3 +239,30 @@ const HOOKROCK = (() => {
   };
 })();
 STORY_LEVELS.push(HOOKROCK);
+// (pass 504, R5) Big Bertil's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js):
+// the sea wharf's deck and rails on ARENA's own bounds, under the storm, with the jagged sea-stacks, a wrecked pirate
+// hull and timber scaffolding about it, and chains and lanterns hung outside the rails. No `story`. Every box and prop
+// sits outside the ring (|x| > 18 or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const HOOKROCK_BACKDROP = (() => {
+  const C = HOOKROCK.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the broken seawall either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  [[-25, -4, 16, 3], [-28, 9, 11, 3], [25, -7, 14, 3], [27, 8, 18, 3], [-7, -21, 12, 3], [9, -23, 16, 3], [1, 21, 9, 3]]
+    .forEach(([x, z, h, w], i) => { B.push([x, SEA_Y, z, w, h - SEA_Y, w, [C.rock, C.rock2, C.rock3][i % 3]]); B.push([x + 0.6, h - 1.2, z - 0.4, w * 0.55, 1.4, w * 0.55, C.rock2]); });   // jagged stacks, notched
+  const hull = (x, z, len, c) => { B.push([x, SEA_Y, z, len, 2.6, 4, c]); B.push([x + 1.4, 1.3, z, 0.5, 8, 0.5, C.beam]); };
+  hull(8, -20, 14, C.plank2); B.push([8, 1, -20, 0.6, 0.6, 0.6, C.rope]);            // the wreck's hull and its broken mast
+  for (let z = -6; z <= 6; z += 3) B.push([-21.4, 0, z, 0.4, 8, 0.4, C.post]);        // timber scaffolding, a row of poles and a crossbeam
+  B.push([-21.4, 7, 0, 0.35, 0.35, 20, C.beam]);
+  for (const z of [-9, 9]) { B.push([-21.4, 3.6, z, 0.12, 3.4, 0.12, C.rope]); B.push([-21.4, 2.4, z, 0.5, 0.5, 0.5, C.fireGlow, true]); }   // chains hung from the beam, lanterns on them
+  P.push({ kind: 'wreck', x: 20.5, z: 10, yaw: 0.2 }, { kind: 'crane', x: -20.5, z: -12, yaw: Math.PI / 2 },
+    { kind: 'nets', x: 21, z: -12, yaw: 0 }, { kind: 'barrels', x: -21, z: 14, yaw: 0 });
+  return { boxes: B, props: P };
+})();
+const HOOKROCK_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+  ...arena, id: 'hookrock-boss-arena', name: 'Hook Rock, the wreck stack',
+  description: 'Big Bertil\'s island: the sea wharf\'s deck and rails in the storm, with the sea-stacks and a wrecked hull about it.',
+  help: 'The sea wharf\'s deck and rails, with Hook Rock\'s sea-stacks, a wrecked pirate hull and timber scaffolding about it, under the storm.',
+  atmosphere: HOOKROCK.atmosphere, bonfires: [], dispersed: [], backdrop: HOOKROCK_BACKDROP,
+}))(ARENA);
+STORY_LEVELS.push(HOOKROCK_BOSS_ARENA);

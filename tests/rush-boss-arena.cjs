@@ -1,7 +1,8 @@
 'use strict';
-// A boss's own boss arena (PLAN R5, passes 500 and 502): Boss Rush (alone and online) and Practice fight each of five
-// bosses on its island's arena (RUSH.arenas, js/data/rush.js): the Pillager Captain on Corvel's harbour, and the Bell
-// Warden, Old Ostrey, the Kindling Tree and Oswin on their islands. Every other boss keeps the sea wharf (ARENA). All are
+// A boss's own boss arena (PLAN R5, passes 500, 502 and 504): Boss Rush (alone and online) and Practice fight each of ten
+// bosses on its island's arena (RUSH.arenas, js/data/rush.js): the Pillager Captain on Corvel's harbour, the Bell Warden,
+// Old Ostrey, the Kindling Tree and Oswin on their islands, and (pass 504) Aurel, Hook Rock, Mosshorn, Brassdeep and the
+// Wreck Throne's Varn. Every other boss keeps the sea wharf (ARENA). All are
 // the same bounds, so the rush curve holds. The data passes the server's validation, duelArena resolves each arena, every
 // backdrop stays outside the combat ring, and a headless lobby simulation starts and steps each fight on its arena.
 // node tests/rush-boss-arena.cjs
@@ -21,15 +22,20 @@ const G = vm.runInContext('({ ENEMY_BY_ID, RUSH, ARENA, ALL_LEVELS, duelArena, v
 // The data passes the server's validation (the RUSH.arenas check included).
 assert.deepEqual([...G.validateData({ visual: false })], [], 'the data passes the server\'s validation');
 
-// The five boss arenas: each boss fights on its own island's arena, on the sea wharf's bounds.
+// The ten boss arenas: each boss fights on its own island's arena, on the sea wharf's bounds.
 const ARENAS = [
   ['pillagerCaptain', 'corvel-boss-arena'],
   ['bellWarden', 'hushfall-boss-arena'],
   ['ostrey', 'guststrait-boss-arena'],
   ['kindlingTree', 'emberisle-boss-arena'],
   ['oswin', 'confettikey-boss-arena'],
+  ['hollis', 'aurel-boss-arena'],
+  ['giant', 'hookrock-boss-arena'],
+  ['antlered', 'mosshorn-boss-arena'],
+  ['hale', 'brassdeep-boss-arena'],
+  ['varn', 'wreckthrone-boss-arena'],
 ];
-assert.deepEqual(Object.keys(G.RUSH.arenas).sort(), ARENAS.map(([id]) => id).sort(), 'RUSH.arenas lists exactly the five boss arenas');
+assert.deepEqual(Object.keys(G.RUSH.arenas).sort(), ARENAS.map(([id]) => id).sort(), 'RUSH.arenas lists exactly the ten boss arenas');
 // The combat ring, and the walls' thickness: a backdrop box must stay clear of both (its footprint, or its centre for a prop).
 const RING = { x0: -18.9, x1: 18.9, z0: -13.9, z1: 13.9 };
 const outside = (x0, x1, z0, z1) => x1 <= RING.x0 || x0 >= RING.x1 || z1 <= RING.z0 || z0 >= RING.z1;
@@ -51,7 +57,8 @@ for (const [bossId, arenaId] of ARENAS) {
 }
 
 // Another boss, with no entry in RUSH.arenas, falls back to the sea wharf.
-const bossIds = Object.keys(G.RUSH.health).filter(id => !G.RUSH.arenas[id]);
+// (a boss with its own `arena`, a test room, is not one of these)
+const bossIds = Object.values(G.ENEMY_BY_ID).filter(d => d.phases && !d.arena && !G.RUSH.arenas[d.id]).map(d => d.id);
 assert.ok(bossIds.length > 0, 'there is a boss without its own arena');
 for (const id of bossIds) assert.equal(G.duelArena(G.ENEMY_BY_ID[id]), G.ARENA, `${id} fights on the sea wharf`);
 

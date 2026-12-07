@@ -313,3 +313,32 @@ const WRECKTHRONE = (() => {
   };
 })();
 STORY_LEVELS.push(WRECKTHRONE);
+// (pass 504, R5) Varn's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under the storm's dusk, with a graveyard of shipwrecks, canted masts
+// and ribs, and a stormy sea-fort's ramparts about it. No `story`. Every box and prop sits outside the ring (|x| > 18
+// or |z| > 13, and clear of the walls). `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const WRECKTHRONE_BACKDROP = (() => {
+  const C = WRECKTHRONE.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the sunken shore either side of the deck
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  const hulk = (x, z, w, d, c, lean) => {                                             // a wreck: its hull in the sea, a mast canted on it, ribs
+    B.push([x, SEA_Y, z, w, 2.2, d, c]);
+    for (let i = 0; i < 4; i++) B.push([x + lean * i * 0.5, 0.6 + i * 2.2, z, 0.5, 2.2, 0.5, C.beam]);
+    for (let k = -1; k <= 1; k++) B.push([x + k * 0.9, SEA_Y + 0.6, z, 0.25, 2.2, d - 0.6, C.rope]);   // ribs along the hull
+  };
+  hulk(-23, 9, 3, 12, C.plank2, 0.8); hulk(26, -8, 3.4, 11, C.plank3, -0.6); hulk(-22, -14, 2.8, 8, C.plank, 0.5);
+  for (let z = -12; z <= 12; z += 4) { B.push([22.5, SEA_Y, z, 2.6, 5.2 - SEA_Y, 2.4, C.rock]); B.push([22.5, 5.2, z, 1.1, 0.8, 1.1, C.rock2]); }   // the sea-fort's rampart, crenelled
+  block(-22.5, -4, 2.6, 6, C.rock, 3.8); B.push([-22.5, 2.2, -4, 1.2, 0.8, 1.2, C.rock2]);                                                   // a broken tower of it
+  B.push([-22.5, 2.9, -4, 0.5, 0.5, 0.5, C.fireGlow, true]); B.push([22.5, 5.6, -4, 0.5, 0.5, 0.5, C.fireGlow, true]);                              // torches on the tower and the rampart
+  P.push({ kind: 'beachedBoat', x: 20.5, z: 11, yaw: 0.3 }, { kind: 'cannon', x: -20.5, z: 12, yaw: Math.PI / 2 },
+    { kind: 'nets', x: -20.5, z: -11, yaw: 0 }, { kind: 'heap', x: 19.5, z: -16, yaw: 0.4 });
+  return { boxes: B, props: P };
+})();
+const WRECKTHRONE_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+  ...arena, id: 'wreckthrone-boss-arena', name: 'Wreck Throne, the graveyard',
+  description: 'Varn\'s island: the sea wharf\'s deck and rails among the wrecks, with the sea-fort\'s ramparts about it.',
+  help: 'The sea wharf\'s deck and rails, with Wreck Throne\'s wrecks, canted masts and sea-fort ramparts about it, under a stormy sky.',
+  atmosphere: WRECKTHRONE.atmosphere, bonfires: [], dispersed: [], backdrop: WRECKTHRONE_BACKDROP,
+}))(ARENA);
+STORY_LEVELS.push(WRECKTHRONE_BOSS_ARENA);

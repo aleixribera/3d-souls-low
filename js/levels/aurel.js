@@ -344,3 +344,30 @@ const AUREL = (() => {
   };
 })();
 STORY_LEVELS.push(AUREL);
+// (pass 504, R5) Hollis's boss arena for Boss Rush (alone and online) and Practice (RUSH.arenas in js/data/rush.js): the
+// sea wharf's deck and rails on ARENA's own bounds, under Aurel's hard noon sky, with the gold colonnade, the fountain
+// court and the gilded domes about it. No `story`. Every box and prop sits outside the ring (|x| > 18 or |z| > 13, and
+// clear of the walls), so the combat floor stays clear. `boxes`: [centre x, base y, centre z, w, h, d, colour, glow?].
+const AUREL_BACKDROP = (() => {
+  const C = AUREL.harbour.colors, SEA_Y = -1.6, TOP = -0.05, B = [], P = [];
+  const block = (cx, cz, w, d, c, h = null, y = SEA_Y) => B.push([cx, y, cz, w, h === null ? TOP - SEA_Y : h, d, c]);
+  const column = (x, z, top, c) => B.push([x, SEA_Y, z, 1.2, top - SEA_Y, 1.2, c]);
+  block(0, 15.6, 48, 2.8, C.coping); block(0, -15.6, 48, 2.8, C.coping);             // the marble quay either side of the court
+  block(21.6, 0, 4.8, 28.4, C.coping); block(-21.6, 0, 4.8, 28.4, C.coping);
+  for (let x = -20; x <= 20; x += 4) { column(x, -15.6, 6, C.coping); column(x, 15.6, 6, C.coping); B.push([x, 6, -15.6, 1.6, 0.4, 1.6, C.coping]); B.push([x, 6, 15.6, 1.6, 0.4, 1.6, C.coping]); }
+  block(27, 0, 6, 9, C.wall, 1.2);                                                    // the fountain court's raised floor
+  B.push([27, -0.4, 0, 2.6, 1.4, 2.6, C.islandTop]);                                 // its gilt basin, on the court's floor
+  block(-27, -7, 6, 6, C.coping, 4); B.push([-27, 2.4, -7, 4, 1.4, 4, C.islandTop]);  // gilded domes behind the colonnade
+  block(-27, 8, 5, 5, C.coping, 3); B.push([-27, 1.4, 8, 3.2, 1.2, 3.2, C.islandTop]);
+  B.push([-20, 6.4, -15.6, 0.5, 0.5, 0.5, C.fireGlow, true]); B.push([20, 6.4, 15.6, 0.5, 0.5, 0.5, C.fireGlow, true]);   // warm plaza lamps on the capitals
+  P.push({ kind: 'gildedFountain', x: 21.5, z: 0, yaw: 0 }, { kind: 'stall', x: -21.5, z: -10, yaw: Math.PI / 2 },
+    { kind: 'awningStall', x: -21.5, z: 11, yaw: Math.PI / 2 }, { kind: 'crates', x: 21.5, z: -11, yaw: 0 });
+  return { boxes: B, props: P };
+})();
+const AUREL_BOSS_ARENA = (({ bonfires, ...arena }) => ({
+  ...arena, id: 'aurel-boss-arena', name: 'Aurel, the gilded court',
+  description: 'Hollis\'s island: the sea wharf\'s deck and rails under a white noon, with the gold colonnade and domes about it.',
+  help: 'The sea wharf\'s deck and rails, with Aurel\'s marble colonnade, fountain court and gilded domes about it, under a hard sun.',
+  atmosphere: AUREL.atmosphere, bonfires: [], dispersed: [], backdrop: AUREL_BACKDROP,
+}))(ARENA);
+STORY_LEVELS.push(AUREL_BOSS_ARENA);
