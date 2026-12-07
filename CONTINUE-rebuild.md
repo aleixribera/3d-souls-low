@@ -1,5 +1,5 @@
 # CONTINUE: rebuild 3d-souls-low on Vite + TypeScript + Three r187 (3 modes: Story, Boss Rush, Open World)
-Updated 2026-12-07 22:40 by Claude (session "Rebuild on Vite + TypeScript"). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-07 21:10 by Claude (Main rebuild session). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -102,9 +102,11 @@ Plan, in order (each step leaves main green):
   the attack choice, reactions, break-off/punish answer (attacks.ts), Boss Rush pace/par/bar shares (src/sim/rush.ts),
   holding distance, holding ground, the fan-out steer, movement while holding (spacing.ts), armour, shield, beat
   (guard.ts), phase defs and bar shares (phases.ts), per-step clocks (clocks.ts), stepping in (approach.ts), sight
-  (sight.ts), a landed blow's resonance, wounds and reaction (hit.ts). Next: the wind-up's moves (step, dash, leap,
-  blink, burrow in Enemy.step's WINDUP case), SEARCH/RETURN, beginAttack/strike/makeHitbox, then the Enemy class itself
-  as a typed instance (its fields typed, the world reached through one host object instead of `late.X`).
+  (sight.ts), a landed blow's resonance, wounds and reaction (hit.ts), state timers and the wind-up's moves (states.ts),
+  a hit's strike (attacks.ts hitStrike), SEARCH/RETURN (roam.ts), punish/break-off/regroup (answer.ts); the foe's
+  drawing split out to src/game/enemy-view.js. Next: the Enemy class itself as a typed instance (its fields typed, the
+  world reached through one host object instead of `late.X`); beginAttack/strike/makeHitbox are glue between typed
+  rules and events and move with it.
   Guard for every slice: `node tools/sim-replay-hash.cjs` here and on the commit before (git worktree add <dir> <commit>,
   link node_modules into it with mklink /J) must print the same hash.
 - Pushing: main's CI is red two runs back (pre-push refuses non-fix pushes). The fix commits are pushed (d65c196c,
