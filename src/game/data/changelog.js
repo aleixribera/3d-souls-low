@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.337.0', title: 'Open World fights that read and land', text: 'In the Open World a foe about to strike now glows blue (counter) or red (dodge), brighter as the blow nears, with a glint and a sound. Fighters have rounder bodies, outlines and real swings that blend into each other. Blows freeze the action for an instant, knock foes back and leave slashes, and an Execution slows time for a beat. Your coat is brown again.' },
   { version: 'v7.336.0', title: 'Open World: smoother new look', text: 'The new look runs smoother: sailing and big fights hold a steady 60 fps on modest laptops, and islands no longer hitch while they appear.' },
   { version: 'v7.335.0', title: 'Open World: a new look', text: 'The open world is cel-shaded now: clouds drift over a bright sky, far islands fade into the haze, the sea swells and foams with turquoise lagoons round the islands, palms and pines and bushes and flowers fill the land, and the ship moors at a real plank pier. Each ring of the sea has its own light.' },
   { version: 'v7.334.0', title: 'Open World goes live', text: 'The Open World from v7.333.0 now reaches the server: that build never made it out. Pick Open World on the title to sail between the islands.' },
