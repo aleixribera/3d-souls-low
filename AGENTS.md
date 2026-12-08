@@ -37,8 +37,10 @@ are rebuilt into the core.
     JSON, checked by the validator in `sim/data.ts` at load: a new island is a new file. Nothing from `src/game/` is
     imported. `view/` only reads the snapshot; the page is `open-world.html`, reached from the title (Practice now
     sits under More). Parts: `tools/blender/ow_parts.py`, baked by `tools/ow-pack.cjs` to `assets/ow/`. Islands build
-    in 3 ms pieces between frames. `view/grass.ts` (grass round the player), `view/sparks.ts`, `view/sfx.ts` (Web Audio,
-    no files). Co-op (`?coop` hosts, `?join=CODE` joins): `server/ow-worlds.mjs` runs shared worlds with the same
+    in 3 ms pieces between frames. `view/grass.ts` (grass round the player), `view/figures.ts` (every humanoid: toon
+    shading, ink outlines that burn blue or red on a foe winding up, keyed poses blended per figure, recoil), `view/fight.ts`
+    (poses from the snapshot, signs, hitstop, slashes, the blade's trail), `view/sparks.ts`, `view/sfx.ts` (Web Audio,
+    no files). Poses: `node tools/ow-pose-sheet.cjs` (every act on one sheet); fight frames: `node tools/ow-fight-shots.cjs`. Co-op (`?coop` hosts, `?join=CODE` joins): `server/ow-worlds.mjs` runs shared worlds with the same
     `world.ts` (Node strips the types; the Dockerfile copies `src/ow/sim`, `src/ow/data`, `src/sim/combat`), and
     `src/ow/net.ts` stands in for the Worker on the page. Hero 0's save is the world's; each friend keeps their own
     progression. Progress: `docs/open-world/progress.md`.

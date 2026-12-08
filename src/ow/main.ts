@@ -7,13 +7,14 @@
 import * as THREE from 'three';
 import { FILES } from './data/files.ts';
 import { loadData } from './sim/data.ts';
-import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
+import { FS, PS, HEAD, FOE_STRIDE, PROJ_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
 import { RemoteSim } from './net.ts';
 import type { FoeBuild } from './sim/foes.ts';
 import { heightAt, wallPush } from './sim/island.ts';
 import { levelOf, pointsLeft, cannotLearn, cannotUpgrade } from './sim/progress.ts';
 import { loadPack } from './view/pack.ts';
-import { Figures, ACT, type Look } from './view/figures.ts';
+import { Figures } from './view/figures.ts';
+import { FightView } from './view/fight.ts';
 import { Islands, makeSea, makeSky, makeStorm } from './view/islands.ts';
 import { Grass } from './view/grass.ts';
 import { Sparks } from './view/sparks.ts';
@@ -70,47 +71,24 @@ async function main(): Promise<void> {
   const storm = makeStorm(); scene.add(storm.mesh);
   const RING_SEA = [0x1f6286, 0x23495e, 0x142a46];
   const grass = new Grass(); scene.add(grass.mesh);
-  const sparks = new Sparks(); scene.add(sparks.mesh);
+  const sparks = new Sparks(); scene.add(sparks.mesh, sparks.group);
   const sfx = new Sfx();
-  // where each foe stood in the last snapshot (for a hit's sparks), its hit flash, and the hitstop (a held frame on a
-  // heavy blow: the sim's clock stops for that long, so the blow lands with weight)
-  const slotX = new Float32Array(d.tuning.world.maxActive + 1), slotY = new Float32Array(slotX.length), slotZ = new Float32Array(slotX.length);
-  const flash = new Float32Array(slotX.length);
-  let playerFlash = 0, stopUntil = 0;
-  const HITSTOP: Record<string, number> = { strike: 0, flurry: 0.02, counter: 0.06, execute: 0.11, ground: 0.09, blast: 0.09, glance: 0.03 };
-  const SPARK: Record<string, [number, number, number]> = { strike: [0xffb060, 10, 5], flurry: [0xffd080, 6, 4], counter: [0x6fc4ff, 16, 7], execute: [0xff4030, 28, 8], ground: [0xff5a40, 20, 6], blast: [0xffe0a0, 8, 9], glance: [0xffffff, 8, 6] };
-  const near = (slot: number) => { const dx = slotX[slot] - camera.position.x, dz = slotZ[slot] - camera.position.z; return Math.max(0, 1 - Math.hypot(dx, dz) / 60); };
+  // the fight on the page: poses, tells, what a landed blow does (view/fight.ts)
+  const fight = new FightView(scene, figures, sparks, sfx, d, camera);
   islands.warm(renderer, camera);
   const propMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const hull = new THREE.Mesh(geoms.get('ship-hull')!, propMat), sail = new THREE.Mesh(geoms.get('ship-sail')!, propMat);
   hull.castShadow = sail.castShadow = true;
   const ship = new THREE.Group(); ship.add(hull); sail.position.set(0, 7.4, 0.8); ship.add(sail); scene.add(ship);
   const projMesh = new THREE.InstancedMesh(geoms.get('projectile')!, propMat, 32); projMesh.count = 0; projMesh.frustumCulled = false; scene.add(projMesh);
-  // the signs over heads: blue (counter) and red (dodge); the captain's is larger
-  // the signs: a glowing blue lozenge (counter it) and a red spike (dodge it), drawn once to small textures
-  const signTex = (rgb: string, spike: boolean) => {
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const g = c.getContext('2d')!, glow = g.createRadialGradient(32, 32, 2, 32, 32, 31);
-    glow.addColorStop(0, `rgba(${rgb},0.9)`); glow.addColorStop(0.45, `rgba(${rgb},0.35)`); glow.addColorStop(1, `rgba(${rgb},0)`);
-    g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
-    g.beginPath();
-    if (spike) { g.moveTo(32, 6); g.lineTo(42, 40); g.lineTo(32, 58); g.lineTo(22, 40); } else { g.moveTo(32, 12); g.lineTo(46, 32); g.lineTo(32, 52); g.lineTo(18, 32); }
-    g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = `rgb(${rgb})`; g.stroke();
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-  };
-  const signMat = [new THREE.SpriteMaterial({ map: signTex('80,180,255', false), depthTest: false, fog: false, toneMapped: false, transparent: true }),
-    new THREE.SpriteMaterial({ map: signTex('255,70,40', true), depthTest: false, fog: false, toneMapped: false, transparent: true })];
-  const signs: THREE.Sprite[] = [];
-  for (let i = 0; i < 24; i++) { const s = new THREE.Sprite(signMat[0]); s.scale.set(0.35, 0.35, 1); s.visible = false; s.renderOrder = 10; scene.add(s); signs.push(s); }
   const targetRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }));
   targetRing.rotation.x = -Math.PI / 2; targetRing.visible = false; scene.add(targetRing);
 
   // the player's look: the same skeleton and parts as every foe
   const playerBuild: FoeBuild = { archetype: 'player', region: '', seed: 0, parts: { body: 'body-lean', outfit: 'outfit-coat', armour: 'armour-none', weapon: 'weapon-cutlass' },
-    traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x2c3e66, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 0, guardFront: false, ignoresTurns: false, keepAway: 0 };
+    traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x6b4a2e, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 0, guardFront: false, ignoresTurns: false, keepAway: 0 };
   let playerLook = figures.look(playerBuild);
-  const looks: (Look | null)[] = [], builds: (FoeBuild | null)[] = [], captainSlot: boolean[] = [];
-  const phase = new Float32Array(d.tuning.world.maxActive + 1);
+  const builds = fight.builds;
 
   const controls = new Controls(canvas);
   const hud = new Hud();
@@ -150,22 +128,8 @@ async function main(): Promise<void> {
   const onEvent = (e: WorldEvent) => {
     tally[e.type] = (tally[e.type] || 0) + 1;
     switch (e.type) {
-      case 'build': builds[e.slot] = e.build; looks[e.slot] = figures.look(e.build, e.captain ? 0.6 : 1); captainSlot[e.slot] = !!e.captain; break;
-      case 'free': builds[e.slot] = null; looks[e.slot] = null; captainSlot[e.slot] = false; break;
+      case 'build': case 'free': case 'hit': case 'kill': case 'hurt': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
       case 'captain': hud.captain(e); sfx.play('roar'); break;
-      case 'hit': {
-        const [c, n, sp] = SPARK[e.kind] || SPARK.strike, L = near(e.slot);
-        sparks.burst(slotX[e.slot], slotY[e.slot] + 1.2, slotZ[e.slot], c, n, sp);
-        flash[e.slot] = e.kind === 'glance' ? 0.3 : 1;
-        stopUntil = Math.max(stopUntil, performance.now() + (HITSTOP[e.kind] || 0) * 1000);
-        sfx.play(e.kind === 'glance' ? 'glance' : e.kind === 'counter' ? 'counter' : e.kind === 'execute' || e.kind === 'ground' ? 'execute' : e.kind === 'blast' ? 'blast' : e.kind === 'flurry' ? 'hit' : 'heavy', L);
-        break;
-      }
-      case 'kill': sfx.play('kill', near(e.slot)); stopUntil = Math.max(stopUntil, performance.now() + 40); break;
-      case 'hurt': playerFlash = 1; sfx.play('hurt'); break;
-      case 'stun': if (e.outcome === 'reel' || e.outcome === 'down') { sfx.play('stun', near(e.slot)); sparks.burst(slotX[e.slot], slotY[e.slot] + 1.7, slotZ[e.slot], 0xfff3a0, 10, 3); } break;
-      case 'deflect': sfx.play('counter', 0.7); break;
-      case 'vault': sfx.play('whoosh'); break;
       case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
@@ -266,7 +230,7 @@ async function main(): Promise<void> {
   controls.onPause = () => { onPauseWas(); if (controls.paused) drawSkills(); };
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
-  let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0, lastPst = -1;
+  let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0;
   const v3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), e3 = new THREE.Euler();
   const frames = ow.frames as number[];
   const long: { ms: number; js: number; render: number; building: boolean; sailing: boolean }[] = [];
@@ -289,31 +253,9 @@ async function main(): Promise<void> {
     return best;
   };
 
-  // a hero's pose from its state and time in it (the player's, and in co-op each friend's)
-  let actP = 0;
-  const heroAct = (pst: number, pt: number): number => {
-    let act: number = ACT.IDLE, p = 0;
-    const T = d.tuning;
-    switch (pst) {
-      case PS.FREE: case PS.ZIP: act = ACT.RUN; break;
-      case PS.STRIKE: if (pt < T.strike.hitAt) { act = ACT.WINDUP; p = pt / T.strike.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.strike.hitAt) / 0.12); } break;
-      case PS.COUNTER: case PS.WHIFF: case PS.STUN: act = ACT.STRIKE; p = Math.min(1, pt / 0.15); break;
-      case PS.FLURRY: if (pt < T.flurry.hitAt) { act = ACT.WINDUP; p = pt / T.flurry.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.flurry.hitAt) / 0.08); } break;
-      case PS.GROUND: act = ACT.EXECUTE; p = pt / T.ground.time; break;
-      case PS.DODGE: act = ACT.DODGE; p = pt / T.player.dodge.time; break;
-      case PS.VAULT: act = ACT.VAULT; p = pt / T.player.vault.time; break;
-      case PS.EXECUTE: act = ACT.EXECUTE; p = pt / T.execute.time; break;
-      case PS.BLAST: act = ACT.BLAST; p = pt / 0.6; break;
-      case PS.HURT: case PS.GLANCE: act = ACT.HURT; p = pt / 0.4; break;
-      case PS.DEAD: act = ACT.DEAD; p = pt; break;
-      case PS.SAIL: act = ACT.SAIL; break;
-    }
-    actP = p;
-    return act;
-  };
   // the friends in a co-op world wear the player's parts in another coat
   const friendLooks = [0x7a2e24, 0x2f6a3a, 0x6a5a20].map(tint => figures.look({ ...playerBuild, tint }));
-  const friendPhase = new Float32Array(4);
+  const shipAt = { x: 0, z: 0, yaw: 0, bob: 0 };
 
   const frame = (now: number) => {
     requestAnimationFrame(frame);
@@ -323,56 +265,30 @@ async function main(): Promise<void> {
     // a long frame, with what the page was doing before it (perf-bench reports these)
     if (dt > 0.018 && long.length < 200) long.push({ ms: Math.round(dt * 1000), js: +((ow.jsMs as number) || 0).toFixed(1), render: +((ow.renderMs as number) || 0).toFixed(1), building: islands.building, sailing: !!ow.sailing });
     const input = controls.read(dt);
-    const held = now < stopUntil;   // hitstop: the sim's clock waits (the press carries to the next step)
-    worker.postMessage({ type: 'frame', dt: controls.paused || held ? 0 : dt, input, buf: spare }, spare ? [spare] : []);
+    // hitstop and an Execution's slow beat: the sim's clock waits or slows (a press carries to the next step)
+    worker.postMessage({ type: 'frame', dt: controls.paused ? 0 : fight.simDt(dt, now), input, buf: spare }, spare ? [spare] : []);
     spare = null;
     if (!snap) return;
-    const S = snap, px = S[1], py = S[2], pz = S[3], pyaw = S[4], pst = S[5], pt = S[6];
+    const S = snap, px = S[1], py = S[2], pz = S[3], pyaw = S[4], pst = S[5];
     const sailing = pst === PS.SAIL;
     islands.streamer.update(px, pz, sailing ? Math.sin(S[13]) * S[14] : 0, sailing ? Math.cos(S[13]) * S[14] : 0);
 
-    // the figures
-    figures.begin();
-    let nSign = 0, nFight = 0, capFocus = false;
+    // the figures: poses, tells and blows (view/fight.ts)
+    figures.begin(dt);
+    fight.drawFoes(S, dt, now);
+    // the camera's crowd: the foes fighting near the player, and the captain
+    let nFight = 0, capFocus = false;
     const foes = S[26];
     for (let i = 0; i < foes; i++) {
-      const k = HEAD + i * FOE_STRIDE, slot = S[k], L = looks[slot], b = builds[slot];
-      if (!L || !b) continue;
-      const x = S[k + 1], y = S[k + 2], z = S[k + 3];
-      slotX[slot] = x; slotY[slot] = y; slotZ[slot] = z;
-      if (flash[slot] > 0) flash[slot] = Math.max(0, flash[slot] - dt * 7);
-      if (Math.abs(x - px) > 140 || Math.abs(z - pz) > 140) continue;
-      const st = S[k + 5], t = S[k + 6], sp = S[k + 9];
-      phase[slot] += sp * dt * 1.7;
-      const atk = S[k + 12] >= 0 ? d.movesets.get(b.moveset)!.attacks[S[k + 12]] : null;
-      let act: number = ACT.IDLE, p = 0;
-      switch (st) {
-        case FS.CIRCLE: case FS.FLEE: case FS.HOME: act = ACT.RUN; break;
-        case FS.WINDUP: act = ACT.WINDUP; p = S[k + 11]; break;
-        case FS.ACTIVE: act = ACT.STRIKE; p = atk ? t / atk.hits[0].active : 1; break;
-        case FS.FOLLOW: act = ACT.STRIKE; p = 1; break;
-        case FS.RECOVER: act = ACT.RECOVER; p = atk ? t / atk.recovery : 1; break;
-        case FS.STAGGER: act = ACT.STAGGER; p = t / 0.5; break;
-        case FS.STUN: act = ACT.STUN; p = t; break;
-        case FS.DOWN: act = ACT.DOWN; p = t; break;
-        case FS.DEAD: act = ACT.DEAD; p = t; break;
-      }
-      figures.draw(L, x, y, z, S[k + 4], act, p, phase[slot], st === FS.CIRCLE ? sp : sp, slot, flash[slot]);
-      const sign = S[k + 8];
-      if (sign !== SIGN.NONE && nSign < signs.length) {
-        figures.boneWorld('head', v3);
-        const s = signs[nSign++];
-        s.material = signMat[sign === SIGN.RED ? 1 : 0]; s.position.set(v3.x, v3.y + 0.55, v3.z); s.visible = true;
-        const big = captainSlot[slot] ? 0.75 : 0.55; s.scale.set(big, big, 1);
-      }
-      const flags = S[k + 10];
+      const k = HEAD + i * FOE_STRIDE, b = builds[S[k]];
+      if (!b) continue;
+      const x = S[k + 1], y = S[k + 2], z = S[k + 3], st = S[k + 5], flags = S[k + 10];
       if (flags & 1 && st !== FS.DEAD && nFight < camBodies.length && Math.hypot(x - px, z - pz) < 14) {
         const c = camBodies[nFight++]; c.x = x; c.y = y; c.z = z; c.radius = 0.5 * b.scale; c.height = 1.8 * b.scale; fighting.length = nFight; fighting[nFight - 1] = c;
       }
       if (flags & 4 && st !== FS.DEAD && flags & 1) { focus.x = x; focus.y = y; focus.z = z; focus.height = 2.3 * b.scale; capFocus = true; }
     }
     fighting.length = nFight;
-    for (let i = nSign; i < signs.length; i++) signs[i].visible = false;
     const tslot = S[18];
     if (tslot >= 0) {
       let found = false;
@@ -380,34 +296,15 @@ async function main(): Promise<void> {
       targetRing.visible = found;
     } else targetRing.visible = false;
 
-    // the player
-    const act = heroAct(pst, pt), p = actP;
-    const pspeed = S[19];
-    phase[phase.length - 1] += pspeed * dt * 1.6;
     // the ship (and the player at its helm while sailing)
+    const pspeed = S[19];
     const sx = S[11], sz = S[12], syaw = S[13], bob = Math.sin(time * 1.3) * 0.25;
     ship.position.set(sx, 0.2 + bob, sz); ship.rotation.set(Math.sin(time * 0.9) * 0.03, syaw, Math.sin(time * 1.1) * 0.04, 'YXZ');
     sail.scale.set(1, 1, 1 + Math.min(1, S[14] / 20) * 3);
-    if (sailing) {
-      const hx = sx - Math.sin(syaw) * 4.2, hz = sz - Math.cos(syaw) * 4.2;
-      figures.draw(playerLook, hx, 2.3 + bob, hz, syaw, act, p, 0, 0, 0);
-    } else figures.draw(playerLook, px, py, pz, pyaw, act, p, phase[phase.length - 1], pspeed, S[10], playerFlash * 0.6);
-    if (playerFlash > 0) playerFlash = Math.max(0, playerFlash - dt * 5);
-    // the other heroes (co-op): aboard, at the ship's rail; ashore, where they stand
-    const hk = HEAD + d.tuning.world.maxActive * FOE_STRIDE + MAX_PROJ * PROJ_STRIDE;
-    for (let i = 0; i < S[hk]; i++) {
-      const k = hk + 1 + i * HERO_STRIDE, hi = S[k], hst = S[k + 5], fa = heroAct(hst, S[k + 6]), L = friendLooks[(hi - 1 + 3) % 3];
-      friendPhase[i] += S[k + 8] * dt * 1.6;
-      if (hst === PS.SAIL) { const side = i % 2 ? 1 : -1; figures.draw(L, sx + Math.cos(syaw) * side * 1.4, 2.3 + bob, sz - Math.sin(syaw) * side * 1.4, syaw, fa, actP, 0, 0, 0); }
-      else figures.draw(L, S[k + 1], S[k + 2], S[k + 3], S[k + 4], fa, actP, friendPhase[i], S[k + 8], 0);
-    }
-    // the player's own sounds: a swing as a blow starts, a whoosh for a dodge
-    if (pst !== lastPst) {
-      if (pst === PS.STRIKE || pst === PS.FLURRY || pst === PS.GROUND || pst === PS.EXECUTE) sfx.play('swing');
-      else if (pst === PS.DODGE) sfx.play('whoosh', 0.7);
-      lastPst = pst;
-    }
-    sparks.update(dt);
+    // the player and co-op friends
+    shipAt.x = sx; shipAt.z = sz; shipAt.yaw = syaw; shipAt.bob = bob;
+    fight.drawHeroes(S, dt, playerLook, friendLooks, shipAt);
+    sparks.update(dt, camera);
     figures.end();
 
     // thrown spears
