@@ -78,7 +78,7 @@ export class Bot {
       if (p.stunCd <= 0 && near.stunBrace <= 0 && nd < T.stun.range && near.st === FS.CIRCLE && !near.captain && this.rng.next() < 0.1) { I.press = BTN.stun; return I; }
       if (near.rules?.stunKnocksDown && p.stunCd <= 0 && near.stunBrace <= 0 && nd < T.stun.range && near.st !== FS.DOWN) { I.press = BTN.stun; return I; }
       // a captain about to turn the next plain strike: a player who reads it stuns or vaults instead
-      if (near.captain && near.runHits >= T.captain.blockAfter && nd < T.stun.range && this.rng.next() < this.skill) {
+      if (near.captain && near.runHits >= T.captain.blockAfter && w.step - near.runAt <= T.captain.blockWindow * 60 && nd < T.stun.range && this.rng.next() < this.skill) {
         I.press = p.stunCd <= 0 && !near.rules?.stunImmune ? BTN.stun : BTN.dodge; return I;
       }
       if (nd < T.strike.range) { I.press = BTN.attack; this.wait = this.rng.int(1, 4); }
@@ -113,7 +113,7 @@ export class NewPlayer {
     if (p.st === PS.SAIL) {
       I.press = 0; I.hold = 0;
       if (o.kind === OBJ.HULL) { w.upgrade('hull'); I.mx = I.mz = 0; return I; }
-      const D = o.at >= 0 ? w.d.islands[o.at] : null;
+      const D = o.at >= 0 ? w.defs[o.at] : null;
       if (!D) { I.mx = I.mz = 0; return I; }
       // aim at the pier once the island is near enough to know where it is
       let tx = D.x, tz = D.z;

@@ -28,7 +28,7 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   const ten = readJson(S('ow-ten.json'));
   run('node', ['tools/bench/ow-bench.cjs']);
   const bench = readJson(S('ow-bench.json'));
-  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'input-binds', 'music-one-song']);
+  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'ow-bosses', 'input-binds', 'music-one-song']);
   const testOk = name => new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out) || (tests.ok && tests.out.includes(name));
   if (!FAST) {
     run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '10'], 1800000);

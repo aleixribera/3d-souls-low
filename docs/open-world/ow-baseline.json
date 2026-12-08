@@ -1,82 +1,935 @@
 {
-  "at": "2026-12-07",
-  "loadMs": 1.93,
+  "at": "2026-12-08",
+  "loadMs": 5.77,
   "generation": {
-    "grimhold": {
+    "blackspire": {
       "ms": 0.45,
+      "radius": 260,
+      "foes": 21,
+      "pois": 9,
+      "props": 67,
+      "modifiers": [
+        "war-drums",
+        "lookout-towers"
+      ],
+      "foesPerLandKm2": 99
+    },
+    "grimhold": {
+      "ms": 2.43,
       "radius": 270,
-      "foes": 34,
-      "pois": 10,
-      "props": 85,
+      "foes": 37,
+      "pois": 15,
+      "props": 90,
       "modifiers": [
         "war-drums"
       ],
-      "foesPerLandKm2": 148
+      "foesPerLandKm2": 162
     },
     "palmrest": {
-      "ms": 0.83,
+      "ms": 3.51,
       "radius": 379,
-      "foes": 29,
-      "pois": 17,
-      "props": 234,
+      "foes": 44,
+      "pois": 20,
+      "props": 237,
       "modifiers": [
         "berserk-brew",
         "war-drums",
         "wreck-shore"
       ],
-      "foesPerLandKm2": 64
+      "foesPerLandKm2": 97
     },
     "start": {
-      "ms": 0.01,
-      "radius": 14,
-      "foes": 0,
-      "pois": 0,
-      "props": 0,
+      "ms": 0.06,
+      "radius": 170,
+      "foes": 3,
+      "pois": 8,
+      "props": 49,
       "modifiers": [],
-      "foesPerLandKm2": 0
+      "foesPerLandKm2": 33
     },
     "thornkey": {
-      "ms": 0.51,
+      "ms": 3.32,
       "radius": 330,
-      "foes": 24,
-      "pois": 13,
-      "props": 173,
+      "foes": 37,
+      "pois": 18,
+      "props": 178,
       "modifiers": [
         "fog-bank",
         "old-ruins",
         "war-drums"
       ],
-      "foesPerLandKm2": 70
+      "foesPerLandKm2": 108
+    },
+    "shallows-0": {
+      "ms": 2.11,
+      "radius": 367,
+      "foes": 41,
+      "pois": 21,
+      "props": 221,
+      "modifiers": [
+        "buried-hoard",
+        "fog-bank"
+      ],
+      "foesPerLandKm2": 97
+    },
+    "shallows-1": {
+      "ms": 3.14,
+      "radius": 298,
+      "foes": 80,
+      "pois": 21,
+      "props": 114,
+      "modifiers": [
+        "buried-hoard",
+        "war-camp"
+      ],
+      "foesPerLandKm2": 286
+    },
+    "shallows-2": {
+      "ms": 1.72,
+      "radius": 322,
+      "foes": 35,
+      "pois": 15,
+      "props": 169,
+      "modifiers": [
+        "old-ruins"
+      ],
+      "foesPerLandKm2": 107
+    },
+    "shallows-3": {
+      "ms": 2.14,
+      "radius": 284,
+      "foes": 39,
+      "pois": 16,
+      "props": 101,
+      "modifiers": [
+        "fog-bank",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 154
+    },
+    "shallows-4": {
+      "ms": 1.52,
+      "radius": 318,
+      "foes": 41,
+      "pois": 15,
+      "props": 166,
+      "modifiers": [
+        "lean-season",
+        "war-camp",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 129
+    },
+    "shallows-5": {
+      "ms": 1.07,
+      "radius": 248,
+      "foes": 58,
+      "pois": 13,
+      "props": 76,
+      "modifiers": [
+        "war-camp",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 300
+    },
+    "shallows-6": {
+      "ms": 1.51,
+      "radius": 346,
+      "foes": 24,
+      "pois": 15,
+      "props": 196,
+      "modifiers": [
+        "lean-season"
+      ],
+      "foesPerLandKm2": 64
+    },
+    "ashbelt-0": {
+      "ms": 5.15,
+      "radius": 334,
+      "foes": 63,
+      "pois": 26,
+      "props": 157,
+      "modifiers": [
+        "berserk-brew",
+        "lookout-towers"
+      ],
+      "foesPerLandKm2": 179
+    },
+    "ashbelt-1": {
+      "ms": 2.43,
+      "radius": 315,
+      "foes": 30,
+      "pois": 18,
+      "props": 167,
+      "modifiers": [
+        "berserk-brew",
+        "wreck-shore"
+      ],
+      "foesPerLandKm2": 96
+    },
+    "ashbelt-2": {
+      "ms": 1.27,
+      "radius": 321,
+      "foes": 23,
+      "pois": 14,
+      "props": 169,
+      "modifiers": [
+        "berserk-brew",
+        "lean-season",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 71
+    },
+    "ashbelt-3": {
+      "ms": 1.56,
+      "radius": 280,
+      "foes": 35,
+      "pois": 16,
+      "props": 98,
+      "modifiers": [
+        "buried-hoard",
+        "fog-bank"
+      ],
+      "foesPerLandKm2": 142
+    },
+    "ashbelt-4": {
+      "ms": 1.25,
+      "radius": 266,
+      "foes": 66,
+      "pois": 15,
+      "props": 87,
+      "modifiers": [
+        "war-camp"
+      ],
+      "foesPerLandKm2": 297
+    },
+    "ashbelt-5": {
+      "ms": 3.26,
+      "radius": 314,
+      "foes": 63,
+      "pois": 25,
+      "props": 140,
+      "modifiers": [
+        "berserk-brew",
+        "buried-hoard",
+        "old-ruins"
+      ],
+      "foesPerLandKm2": 204
+    },
+    "ashbelt-6": {
+      "ms": 0.86,
+      "radius": 262,
+      "foes": 34,
+      "pois": 13,
+      "props": 82,
+      "modifiers": [
+        "old-ruins"
+      ],
+      "foesPerLandKm2": 158
+    },
+    "ashbelt-7": {
+      "ms": 0.9,
+      "radius": 289,
+      "foes": 97,
+      "pois": 17,
+      "props": 113,
+      "modifiers": [
+        "berserk-brew",
+        "war-camp"
+      ],
+      "foesPerLandKm2": 370
+    },
+    "ashbelt-8": {
+      "ms": 0.71,
+      "radius": 261,
+      "foes": 36,
+      "pois": 11,
+      "props": 80,
+      "modifiers": [
+        "war-drums"
+      ],
+      "foesPerLandKm2": 169
+    },
+    "ashbelt-9": {
+      "ms": 2.93,
+      "radius": 376,
+      "foes": 30,
+      "pois": 18,
+      "props": 232,
+      "modifiers": [
+        "berserk-brew",
+        "fog-bank",
+        "lean-season"
+      ],
+      "foesPerLandKm2": 67
+    },
+    "ashbelt-10": {
+      "ms": 2.21,
+      "radius": 324,
+      "foes": 117,
+      "pois": 24,
+      "props": 146,
+      "modifiers": [
+        "lookout-towers",
+        "war-camp",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 354
+    },
+    "ashbelt-11": {
+      "ms": 0.64,
+      "radius": 274,
+      "foes": 40,
+      "pois": 12,
+      "props": 89,
+      "modifiers": [
+        "war-drums"
+      ],
+      "foesPerLandKm2": 170
+    },
+    "deep-boss": {
+      "ms": 1.53,
+      "radius": 289,
+      "foes": 38,
+      "pois": 15,
+      "props": 101,
+      "modifiers": [
+        "old-ruins",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 145
+    },
+    "deep-0": {
+      "ms": 1.57,
+      "radius": 289,
+      "foes": 41,
+      "pois": 16,
+      "props": 102,
+      "modifiers": [
+        "fog-bank"
+      ],
+      "foesPerLandKm2": 157
+    },
+    "deep-1": {
+      "ms": 0.85,
+      "radius": 306,
+      "foes": 27,
+      "pois": 12,
+      "props": 149,
+      "modifiers": [
+        "fog-bank"
+      ],
+      "foesPerLandKm2": 92
+    },
+    "deep-2": {
+      "ms": 0.63,
+      "radius": 270,
+      "foes": 41,
+      "pois": 12,
+      "props": 86,
+      "modifiers": [
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 178
+    },
+    "deep-3": {
+      "ms": 2.38,
+      "radius": 281,
+      "foes": 49,
+      "pois": 18,
+      "props": 110,
+      "modifiers": [
+        "berserk-brew",
+        "old-ruins",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 198
+    },
+    "deep-4": {
+      "ms": 2.33,
+      "radius": 297,
+      "foes": 97,
+      "pois": 20,
+      "props": 124,
+      "modifiers": [
+        "berserk-brew",
+        "shield-wall",
+        "war-camp"
+      ],
+      "foesPerLandKm2": 349
+    },
+    "deep-5": {
+      "ms": 1.08,
+      "radius": 288,
+      "foes": 60,
+      "pois": 15,
+      "props": 112,
+      "modifiers": [
+        "berserk-brew",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 231
+    },
+    "deep-6": {
+      "ms": 0.3,
+      "radius": 244,
+      "foes": 35,
+      "pois": 12,
+      "props": 75,
+      "modifiers": [
+        "lookout-towers"
+      ],
+      "foesPerLandKm2": 187
+    },
+    "deep-7": {
+      "ms": 1.27,
+      "radius": 294,
+      "foes": 41,
+      "pois": 17,
+      "props": 107,
+      "modifiers": [
+        "buried-hoard",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 151
+    },
+    "deep-8": {
+      "ms": 3.87,
+      "radius": 312,
+      "foes": 55,
+      "pois": 24,
+      "props": 135,
+      "modifiers": [
+        "berserk-brew",
+        "buried-hoard",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 180
+    },
+    "deep-9": {
+      "ms": 1.37,
+      "radius": 339,
+      "foes": 68,
+      "pois": 18,
+      "props": 152,
+      "modifiers": [
+        "berserk-brew",
+        "fog-bank"
+      ],
+      "foesPerLandKm2": 189
+    },
+    "deep-10": {
+      "ms": 1.74,
+      "radius": 293,
+      "foes": 38,
+      "pois": 16,
+      "props": 106,
+      "modifiers": [
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 141
+    },
+    "deep-11": {
+      "ms": 0.3,
+      "radius": 260,
+      "foes": 34,
+      "pois": 12,
+      "props": 81,
+      "modifiers": [
+        "buried-hoard"
+      ],
+      "foesPerLandKm2": 160
+    },
+    "deep-12": {
+      "ms": 0.42,
+      "radius": 243,
+      "foes": 38,
+      "pois": 10,
+      "props": 72,
+      "modifiers": [
+        "fog-bank"
+      ],
+      "foesPerLandKm2": 205
+    },
+    "deep-13": {
+      "ms": 1.31,
+      "radius": 278,
+      "foes": 41,
+      "pois": 15,
+      "props": 92,
+      "modifiers": [
+        "lookout-towers",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 169
+    },
+    "stormcrown-boss": {
+      "ms": 0.87,
+      "radius": 279,
+      "foes": 45,
+      "pois": 18,
+      "props": 123,
+      "modifiers": [
+        "buried-hoard",
+        "lookout-towers",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 185
+    },
+    "stormcrown-0": {
+      "ms": 1.31,
+      "radius": 296,
+      "foes": 98,
+      "pois": 18,
+      "props": 120,
+      "modifiers": [
+        "berserk-brew",
+        "war-camp"
+      ],
+      "foesPerLandKm2": 356
+    },
+    "stormcrown-1": {
+      "ms": 2.54,
+      "radius": 303,
+      "foes": 109,
+      "pois": 22,
+      "props": 146,
+      "modifiers": [
+        "lookout-towers",
+        "war-camp"
+      ],
+      "foesPerLandKm2": 378
+    },
+    "stormcrown-2": {
+      "ms": 1.03,
+      "radius": 241,
+      "foes": 38,
+      "pois": 11,
+      "props": 72,
+      "modifiers": [
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 209
+    },
+    "stormcrown-3": {
+      "ms": 2.94,
+      "radius": 285,
+      "foes": 54,
+      "pois": 20,
+      "props": 133,
+      "modifiers": [
+        "berserk-brew",
+        "lookout-towers",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 211
+    },
+    "stormcrown-4": {
+      "ms": 3.16,
+      "radius": 308,
+      "foes": 105,
+      "pois": 21,
+      "props": 151,
+      "modifiers": [
+        "fog-bank",
+        "war-camp",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 353
+    },
+    "stormcrown-5": {
+      "ms": 1.25,
+      "radius": 287,
+      "foes": 57,
+      "pois": 19,
+      "props": 135,
+      "modifiers": [
+        "buried-hoard",
+        "fog-bank",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 220
+    },
+    "stormcrown-6": {
+      "ms": 1.71,
+      "radius": 310,
+      "foes": 62,
+      "pois": 21,
+      "props": 151,
+      "modifiers": [
+        "buried-hoard",
+        "fog-bank"
+      ],
+      "foesPerLandKm2": 205
+    },
+    "stormcrown-7": {
+      "ms": 1.73,
+      "radius": 283,
+      "foes": 87,
+      "pois": 18,
+      "props": 111,
+      "modifiers": [
+        "berserk-brew",
+        "old-ruins",
+        "war-camp"
+      ],
+      "foesPerLandKm2": 346
+    },
+    "stormcrown-8": {
+      "ms": 0.76,
+      "radius": 261,
+      "foes": 32,
+      "pois": 16,
+      "props": 88,
+      "modifiers": [
+        "buried-hoard",
+        "lookout-towers"
+      ],
+      "foesPerLandKm2": 149
+    },
+    "stormcrown-9": {
+      "ms": 2.9,
+      "radius": 328,
+      "foes": 118,
+      "pois": 22,
+      "props": 172,
+      "modifiers": [
+        "war-camp",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 349
+    },
+    "stormcrown-10": {
+      "ms": 1.3,
+      "radius": 302,
+      "foes": 95,
+      "pois": 20,
+      "props": 146,
+      "modifiers": [
+        "berserk-brew",
+        "war-camp"
+      ],
+      "foesPerLandKm2": 332
+    },
+    "stormcrown-11": {
+      "ms": 0.7,
+      "radius": 255,
+      "foes": 32,
+      "pois": 13,
+      "props": 81,
+      "modifiers": [
+        "fog-bank"
+      ],
+      "foesPerLandKm2": 157
+    },
+    "stormcrown-12": {
+      "ms": 0.99,
+      "radius": 326,
+      "foes": 63,
+      "pois": 22,
+      "props": 167,
+      "modifiers": [
+        "buried-hoard",
+        "war-drums"
+      ],
+      "foesPerLandKm2": 189
+    },
+    "stormcrown-13": {
+      "ms": 0.68,
+      "radius": 305,
+      "foes": 57,
+      "pois": 18,
+      "props": 149,
+      "modifiers": [
+        "old-ruins",
+        "shield-wall"
+      ],
+      "foesPerLandKm2": 195
     },
     "sea": {
       "km2": 256,
-      "islands": 4,
-      "islandsPerKm2": 0.016,
-      "foesPerKm2": 0.34,
-      "landKm2": 1.022
+      "islands": 54,
+      "islandsPerKm2": 0.211,
+      "foesPerKm2": 11.13,
+      "landKm2": 14.849
     },
     "bigSea": {
       "islands": 60,
-      "ms": 20,
-      "worstIslandMs": 0.75,
-      "records": 1982
+      "ms": 105,
+      "worstIslandMs": 3.63,
+      "records": 3276
     }
   },
   "density": {
+    "blackspire": {
+      "maxGap": 20.8,
+      "meanGap": 16.8,
+      "legs": 8
+    },
     "grimhold": {
-      "maxGap": 39.6,
-      "meanGap": 16.5,
-      "legs": 9
+      "maxGap": 23.8,
+      "meanGap": 16.1,
+      "legs": 14
     },
     "palmrest": {
-      "maxGap": 38.4,
-      "meanGap": 18.5,
-      "legs": 16
+      "maxGap": 31.3,
+      "meanGap": 18.7,
+      "legs": 19
+    },
+    "start": {
+      "maxGap": 15.4,
+      "meanGap": 11.4,
+      "legs": 7
     },
     "thornkey": {
-      "maxGap": 28.7,
+      "maxGap": 28,
+      "meanGap": 17.5,
+      "legs": 17
+    },
+    "shallows-0": {
+      "maxGap": 25.5,
       "meanGap": 15.6,
+      "legs": 20
+    },
+    "shallows-1": {
+      "maxGap": 22,
+      "meanGap": 15,
+      "legs": 20
+    },
+    "shallows-2": {
+      "maxGap": 30.4,
+      "meanGap": 16.8,
+      "legs": 14
+    },
+    "shallows-3": {
+      "maxGap": 22,
+      "meanGap": 15.2,
+      "legs": 15
+    },
+    "shallows-4": {
+      "maxGap": 32.9,
+      "meanGap": 17.5,
+      "legs": 14
+    },
+    "shallows-5": {
+      "maxGap": 23.8,
+      "meanGap": 16.4,
       "legs": 12
+    },
+    "shallows-6": {
+      "maxGap": 28.2,
+      "meanGap": 18,
+      "legs": 14
+    },
+    "ashbelt-0": {
+      "maxGap": 22,
+      "meanGap": 14.7,
+      "legs": 25
+    },
+    "ashbelt-1": {
+      "maxGap": 29.8,
+      "meanGap": 16.6,
+      "legs": 17
+    },
+    "ashbelt-2": {
+      "maxGap": 28.2,
+      "meanGap": 17.1,
+      "legs": 13
+    },
+    "ashbelt-3": {
+      "maxGap": 23.7,
+      "meanGap": 14.3,
+      "legs": 15
+    },
+    "ashbelt-4": {
+      "maxGap": 22.1,
+      "meanGap": 15,
+      "legs": 14
+    },
+    "ashbelt-5": {
+      "maxGap": 26.9,
+      "meanGap": 13.8,
+      "legs": 24
+    },
+    "ashbelt-6": {
+      "maxGap": 24.3,
+      "meanGap": 15.2,
+      "legs": 12
+    },
+    "ashbelt-7": {
+      "maxGap": 16.8,
+      "meanGap": 11.3,
+      "legs": 16
+    },
+    "ashbelt-8": {
+      "maxGap": 28.1,
+      "meanGap": 16.3,
+      "legs": 10
+    },
+    "ashbelt-9": {
+      "maxGap": 28.8,
+      "meanGap": 18.1,
+      "legs": 17
+    },
+    "ashbelt-10": {
+      "maxGap": 22.5,
+      "meanGap": 13,
+      "legs": 23
+    },
+    "ashbelt-11": {
+      "maxGap": 25.4,
+      "meanGap": 15.2,
+      "legs": 11
+    },
+    "deep-boss": {
+      "maxGap": 23.1,
+      "meanGap": 15.9,
+      "legs": 14
+    },
+    "deep-0": {
+      "maxGap": 25.9,
+      "meanGap": 16.1,
+      "legs": 15
+    },
+    "deep-1": {
+      "maxGap": 28.6,
+      "meanGap": 17.4,
+      "legs": 11
+    },
+    "deep-2": {
+      "maxGap": 22.1,
+      "meanGap": 14.2,
+      "legs": 11
+    },
+    "deep-3": {
+      "maxGap": 23.6,
+      "meanGap": 16.6,
+      "legs": 17
+    },
+    "deep-4": {
+      "maxGap": 19.9,
+      "meanGap": 14.3,
+      "legs": 19
+    },
+    "deep-5": {
+      "maxGap": 22.6,
+      "meanGap": 16.6,
+      "legs": 14
+    },
+    "deep-6": {
+      "maxGap": 20.4,
+      "meanGap": 13.3,
+      "legs": 11
+    },
+    "deep-7": {
+      "maxGap": 22,
+      "meanGap": 15.3,
+      "legs": 16
+    },
+    "deep-8": {
+      "maxGap": 22.1,
+      "meanGap": 14.5,
+      "legs": 23
+    },
+    "deep-9": {
+      "maxGap": 22,
+      "meanGap": 13.9,
+      "legs": 17
+    },
+    "deep-10": {
+      "maxGap": 22.5,
+      "meanGap": 16.3,
+      "legs": 15
+    },
+    "deep-11": {
+      "maxGap": 18.1,
+      "meanGap": 13.3,
+      "legs": 11
+    },
+    "deep-12": {
+      "maxGap": 24.6,
+      "meanGap": 15.7,
+      "legs": 9
+    },
+    "deep-13": {
+      "maxGap": 25.6,
+      "meanGap": 15,
+      "legs": 14
+    },
+    "stormcrown-boss": {
+      "maxGap": 23.2,
+      "meanGap": 12.8,
+      "legs": 17
+    },
+    "stormcrown-0": {
+      "maxGap": 22.2,
+      "meanGap": 12.4,
+      "legs": 17
+    },
+    "stormcrown-1": {
+      "maxGap": 23.2,
+      "meanGap": 12,
+      "legs": 21
+    },
+    "stormcrown-2": {
+      "maxGap": 19.4,
+      "meanGap": 15.4,
+      "legs": 10
+    },
+    "stormcrown-3": {
+      "maxGap": 21.9,
+      "meanGap": 12.5,
+      "legs": 19
+    },
+    "stormcrown-4": {
+      "maxGap": 29.5,
+      "meanGap": 14.8,
+      "legs": 20
+    },
+    "stormcrown-5": {
+      "maxGap": 23.6,
+      "meanGap": 12.5,
+      "legs": 18
+    },
+    "stormcrown-6": {
+      "maxGap": 21.5,
+      "meanGap": 11.9,
+      "legs": 20
+    },
+    "stormcrown-7": {
+      "maxGap": 22.1,
+      "meanGap": 12.7,
+      "legs": 17
+    },
+    "stormcrown-8": {
+      "maxGap": 20.6,
+      "meanGap": 13.7,
+      "legs": 15
+    },
+    "stormcrown-9": {
+      "maxGap": 21.2,
+      "meanGap": 13,
+      "legs": 21
+    },
+    "stormcrown-10": {
+      "maxGap": 25,
+      "meanGap": 13.9,
+      "legs": 19
+    },
+    "stormcrown-11": {
+      "maxGap": 30.1,
+      "meanGap": 16.9,
+      "legs": 12
+    },
+    "stormcrown-12": {
+      "maxGap": 18.9,
+      "meanGap": 14.3,
+      "legs": 21
+    },
+    "stormcrown-13": {
+      "maxGap": 22.5,
+      "meanGap": 12.3,
+      "legs": 17
     }
   },
   "fights": {
@@ -84,118 +937,275 @@
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 22.2,
-      "hpLeft": 106,
+      "time": 28.5,
+      "hpLeft": 136,
       "moves": {
-        "blast": 12.3,
-        "counter": 20.8,
-        "deflect": 2.5,
-        "execute": 2,
-        "fear": 10.5,
-        "flurry": 2.2,
-        "ground": 1.8,
-        "perfect": 0.7,
-        "strike": 20.8,
-        "stun": 0.5,
-        "vault": 0.7
+        "blast": 22.5,
+        "counter": 26.7,
+        "deflect": 2.3,
+        "execute": 3.2,
+        "fear": 13.2,
+        "flurry": 0.5,
+        "glance": 0.2,
+        "ground": 2.8,
+        "perfect": 1.3,
+        "strike": 22.2,
+        "stun": 0.3,
+        "vault": 1.2
       }
     },
     "horde": {
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 53.3,
-      "hpLeft": 118,
+      "time": 71.2,
+      "hpLeft": 138,
       "moves": {
-        "blast": 80.8,
-        "counter": 63.5,
-        "deflect": 6.7,
-        "execute": 5,
-        "fear": 47.7,
-        "flurry": 0.3,
+        "blast": 111.2,
+        "counter": 83.3,
+        "deflect": 8.8,
+        "execute": 6.2,
+        "fear": 63.3,
+        "flurry": 0.5,
         "ground": 6,
-        "perfect": 2.8,
-        "strike": 17,
-        "stun": 0.5,
-        "vault": 1
+        "perfect": 8.7,
+        "strike": 26.3,
+        "stun": 1.2,
+        "vault": 1.3
       }
     },
     "captain": {
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 25.7,
-      "hpLeft": 106,
+      "time": 9.1,
+      "hpLeft": 134,
       "moves": {
-        "blast": 2.5,
-        "counter": 19.3,
-        "enraged": 1,
-        "execute": 6.5,
-        "fear": 4,
-        "flurry": 2,
-        "ground": 6.2,
-        "perfect": 2.3,
-        "strike": 17.8,
-        "stun": 1.8
+        "blast": 0.8,
+        "counter": 6,
+        "deflect": 1,
+        "enraged": 0.3,
+        "execute": 2,
+        "fear": 2.8,
+        "glance": 0.3,
+        "ground": 1.7,
+        "perfect": 0.8,
+        "strike": 9.8
       }
     },
     "crowdNovice": {
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 24.7,
-      "hpLeft": 87,
+      "time": 30.3,
+      "hpLeft": 81,
       "moves": {
-        "blast": 15.2,
-        "counter": 14.3,
-        "deflect": 1.2,
-        "execute": 1.7,
-        "fear": 9.7,
-        "flurry": 1.7,
-        "ground": 3,
-        "strike": 27.2,
-        "stun": 0.7,
-        "vault": 1.5
+        "blast": 23.2,
+        "counter": 17.7,
+        "deflect": 1.3,
+        "execute": 2.3,
+        "fear": 11.2,
+        "flurry": 0.2,
+        "glance": 0.2,
+        "ground": 4,
+        "perfect": 0.5,
+        "strike": 31.5,
+        "stun": 0.5,
+        "vault": 2.2
       }
     },
     "captainNovice": {
       "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 9.4,
+      "hpLeft": 92,
+      "moves": {
+        "counter": 4,
+        "deflect": 0.3,
+        "enraged": 0.7,
+        "execute": 1.7,
+        "fear": 3.3,
+        "glance": 0.7,
+        "ground": 1,
+        "perfect": 0.7,
+        "strike": 16.3
+      }
+    },
+    "boss": {
+      "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 68.2,
+      "hpLeft": 180,
+      "moves": {
+        "blast": 5.5,
+        "counter": 32.5,
+        "deflect": 1.3,
+        "enraged": 1,
+        "execute": 25.7,
+        "fear": 4.5,
+        "flurry": 7.8,
+        "glance": 0.3,
+        "ground": 1.3,
+        "perfect": 2.5,
+        "strike": 78.3,
+        "stun": 3.2,
+        "vault": 4.5
+      }
+    },
+    "bossNovice": {
+      "trials": 6,
       "wins": 5,
       "winRate": 0.83,
-      "time": 26.6,
-      "hpLeft": 67,
+      "time": 62.3,
+      "hpLeft": 83,
       "moves": {
-        "blast": 2.3,
-        "counter": 10.7,
+        "blast": 6.7,
+        "counter": 19.2,
+        "deflect": 0.3,
         "enraged": 1,
-        "execute": 5.7,
-        "fear": 3.2,
-        "flurry": 2,
-        "ground": 6,
-        "perfect": 2.2,
-        "strike": 33.7,
-        "stun": 1.8
+        "execute": 17.5,
+        "fear": 4.7,
+        "flurry": 7.8,
+        "glance": 2.2,
+        "ground": 2.3,
+        "perfect": 1.3,
+        "strike": 92.2,
+        "stun": 3.5,
+        "vault": 5
+      }
+    },
+    "bossShallows": {
+      "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 62.6,
+      "hpLeft": 119,
+      "moves": {
+        "blast": 8.2,
+        "counter": 24,
+        "enraged": 1,
+        "execute": 20.3,
+        "fear": 3,
+        "flurry": 6.3,
+        "glance": 3,
+        "ground": 3.8,
+        "perfect": 2.8,
+        "strike": 94.8,
+        "stun": 2.5
+      }
+    },
+    "bossDeep": {
+      "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 78.9,
+      "hpLeft": 171,
+      "moves": {
+        "blast": 12.5,
+        "counter": 64.2,
+        "deflect": 0.5,
+        "enraged": 1,
+        "execute": 26.3,
+        "fear": 8.5,
+        "flurry": 2.5,
+        "glance": 2.3,
+        "ground": 3.2,
+        "perfect": 2.5,
+        "strike": 54.7,
+        "stun": 2.2,
+        "vault": 10
+      }
+    },
+    "bossStorm": {
+      "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 65.1,
+      "hpLeft": 159,
+      "moves": {
+        "blast": 10.8,
+        "counter": 41.2,
+        "deflect": 1.3,
+        "enraged": 1.2,
+        "execute": 20.3,
+        "fear": 8.2,
+        "glance": 1,
+        "ground": 5.2,
+        "perfect": 5.2,
+        "strike": 62.3,
+        "vault": 7
       }
     }
   },
   "sim": {
     "foes": 300,
-    "active": 314,
-    "alive": 314,
-    "meanMs": 0.543,
-    "p95Ms": 0.786,
-    "maxMs": 1.646,
+    "active": 323,
+    "alive": 323,
+    "meanMs": 0.504,
+    "p95Ms": 0.803,
+    "maxMs": 2.326,
     "budgetMs": 4
   },
   "checks": {
     "sim300": true,
     "density": true,
     "densityNotes": [
-      "thornkey: denser than the target (28.7 s)"
+      "blackspire: denser than the target (20.8 s)",
+      "grimhold: denser than the target (23.8 s)",
+      "start: denser than the target (15.4 s)",
+      "thornkey: denser than the target (28 s)",
+      "shallows-0: denser than the target (25.5 s)",
+      "shallows-1: denser than the target (22 s)",
+      "shallows-3: denser than the target (22 s)",
+      "shallows-5: denser than the target (23.8 s)",
+      "shallows-6: denser than the target (28.2 s)",
+      "ashbelt-0: denser than the target (22 s)",
+      "ashbelt-1: denser than the target (29.8 s)",
+      "ashbelt-2: denser than the target (28.2 s)",
+      "ashbelt-3: denser than the target (23.7 s)",
+      "ashbelt-4: denser than the target (22.1 s)",
+      "ashbelt-5: denser than the target (26.9 s)",
+      "ashbelt-6: denser than the target (24.3 s)",
+      "ashbelt-7: denser than the target (16.8 s)",
+      "ashbelt-8: denser than the target (28.1 s)",
+      "ashbelt-9: denser than the target (28.8 s)",
+      "ashbelt-10: denser than the target (22.5 s)",
+      "ashbelt-11: denser than the target (25.4 s)",
+      "deep-boss: denser than the target (23.1 s)",
+      "deep-0: denser than the target (25.9 s)",
+      "deep-1: denser than the target (28.6 s)",
+      "deep-2: denser than the target (22.1 s)",
+      "deep-3: denser than the target (23.6 s)",
+      "deep-4: denser than the target (19.9 s)",
+      "deep-5: denser than the target (22.6 s)",
+      "deep-6: denser than the target (20.4 s)",
+      "deep-7: denser than the target (22 s)",
+      "deep-8: denser than the target (22.1 s)",
+      "deep-9: denser than the target (22 s)",
+      "deep-10: denser than the target (22.5 s)",
+      "deep-11: denser than the target (18.1 s)",
+      "deep-12: denser than the target (24.6 s)",
+      "deep-13: denser than the target (25.6 s)",
+      "stormcrown-boss: denser than the target (23.2 s)",
+      "stormcrown-0: denser than the target (22.2 s)",
+      "stormcrown-1: denser than the target (23.2 s)",
+      "stormcrown-2: denser than the target (19.4 s)",
+      "stormcrown-3: denser than the target (21.9 s)",
+      "stormcrown-4: denser than the target (29.5 s)",
+      "stormcrown-5: denser than the target (23.6 s)",
+      "stormcrown-6: denser than the target (21.5 s)",
+      "stormcrown-7: denser than the target (22.1 s)",
+      "stormcrown-8: denser than the target (20.6 s)",
+      "stormcrown-9: denser than the target (21.2 s)",
+      "stormcrown-10: denser than the target (25 s)",
+      "stormcrown-12: denser than the target (18.9 s)",
+      "stormcrown-13: denser than the target (22.5 s)"
     ],
     "fights": true,
     "parityMissing": [],
     "parity": true
   },
-  "seconds": 2
+  "seconds": 4
 }

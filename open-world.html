@@ -39,6 +39,13 @@
   #ow-banner-title { font-size: clamp(22px, 4.2vw, 44px); white-space: nowrap; letter-spacing: 0.1em; } #ow-banner-sub { font-size: 16px; opacity: 0.8; margin-top: 4px; }
   #ow-captain { left: 50%; bottom: 16%; transform: translateX(-50%); width: 640px; text-align: center; background: #160a08c0; border-top: 2px solid #b8452f; padding: 12px 18px; opacity: 0; transition: opacity 0.5s; }
   #ow-captain.on { opacity: 1; }
+  #ow-entrance { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none;
+    background: radial-gradient(ellipse at center, #0000 35%, #0a0406d0 100%); opacity: 0; transition: opacity 0.35s; }
+  #ow-entrance.on { opacity: 1; pointer-events: auto; }
+  #ow-ent-title { font-size: 18px; letter-spacing: 0.35em; text-transform: uppercase; color: #e8b060; }
+  #ow-ent-name { font-size: 58px; letter-spacing: 0.06em; margin: 6px 0 10px; text-shadow: 0 3px 0 #000, 0 0 24px #b8452f; }
+  #ow-ent-line { font-size: 18px; font-style: italic; max-width: 720px; opacity: 0.9; }
+  #ow-ent-skip { position: absolute; bottom: 8%; font-size: 13px; opacity: 0.6; letter-spacing: 0.1em; }
   #ow-cap-name { font-size: 24px; color: #f0c088; } #ow-cap-line { font-size: 18px; font-style: italic; margin: 8px 0; } #ow-cap-powers { font-size: 13px; opacity: 0.85; }
   #ow-cap-bar { left: 50%; top: 4%; transform: translateX(-50%); width: 420px; display: none; }
   #ow-cap-bar.on { display: block; } #ow-cap-fill { background: #b8452f; }
@@ -125,6 +132,7 @@
 <div class="ow-hud" id="ow-toasts"></div>
 <div class="ow-hud" id="ow-banner"><div id="ow-banner-title"></div><div id="ow-banner-sub"></div></div>
 <div class="ow-hud" id="ow-cap-bar"><div class="bar"><div id="ow-cap-fill"></div></div></div>
+<div class="ow-hud" id="ow-entrance"><div id="ow-ent-title"></div><div id="ow-ent-name"></div><div id="ow-ent-line"></div><div id="ow-ent-skip">Any key to skip</div></div>
 <div class="ow-hud" id="ow-captain"><div id="ow-cap-name"></div><div id="ow-cap-line"></div><div id="ow-cap-powers"></div></div>
 <div id="ow-pause">
   <button id="ow-resume">Resume</button>

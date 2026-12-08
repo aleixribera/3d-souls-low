@@ -7,11 +7,12 @@
 // one is, never a finished copy) until the player is close: then a record wakes into one of a fixed pool of active
 // foes, built from its archetype, region variant and seed. Far records cost nothing per step.
 import { Rng, derive } from './rng.ts';
-import { reachOf, type OwData, type Moveset, type AttackDef, type CaptainDef, type ShipPart } from './data.ts';
+import { reachOf, type IslandDef, type OwData, type Moveset, type AttackDef, type CaptainDef, type ShipPart } from './data.ts';
 import { generateIsland, heightAt, onLand, coastAt, density, wallPush, route, patrolAt, PATROL_SPEED, type Island, type FoeRecord } from './island.ts';
 import { buildFoe, type FoeBuild } from './foes.ts';
 import { levelOf, rollGear, applySkills, cannotLearn, cannotUpgrade, type GearItem, type TreePoints, type Worn, type ShipLevels } from './progress.ts';
 import { bountyTier, risenDef, riseSeed, type Risen } from './nemesis.ts';
+import { makeBoss } from './boss.ts';
 import { freshMemory, greeting, remember, captainRules, captainHp, type CaptainMemory, type CaptainRules, type Outcome } from './captain.ts';
 import { MightMeter } from '../../sim/combat/might.ts';
 import { stunLanded, stunReel, braceStep, type StunDef } from '../../sim/combat/stun.ts';
@@ -59,14 +60,14 @@ export interface Save {
 export const freshSave = (): Save => ({ v: 1, xp: 0, captains: {}, chests: [], found: [], gear: [], trees: { combat: [], will: [], sea: [] } });
 
 export type WorldEvent = ({ h?: number }) & (
-  | { type: 'build'; slot: number; build: FoeBuild; captain?: string }
+  | { type: 'build'; slot: number; build: FoeBuild; captain?: string; /** a boss's attacks (drawn from the library), and his name for the entrance */ moves?: Moveset; name?: string }
   | { type: 'free'; slot: number }
   | { type: 'hit'; slot: number; dmg: number; kind: HitKind | 'glance' }
   | { type: 'kill'; slot: number }
   | { type: 'hurt'; dmg: number; slot: number }
   | { type: 'stun'; slot: number; outcome: string }
   | { type: 'perfect' } | { type: 'deflect' }
-  | { type: 'captain'; id: string; name: string; line: string; mood: string; strength: string; weakness: string; level: number; scars: number }
+  | { type: 'captain'; id: string; name: string; line: string; mood: string; strength: string; weakness: string; level: number; scars: number; /** an overlord's entrance title */ title?: string }
   | { type: 'captainDown'; id: string }
   | { type: 'enraged'; id: string; line: string }
   | { type: 'fear'; slot: number }
@@ -94,6 +95,7 @@ export type WorldEvent = ({ h?: number }) & (
   | { type: 'died' } | { type: 'respawn' }
   | { type: 'storm'; ring: number; need: 'boss' | 'hull' }
   | { type: 'ring'; ring: number }
+  | { type: 'tail'; def: IslandDef }
   | { type: 'upgraded'; part: ShipPart; level: number }
   | { type: 'save' });
 
@@ -171,6 +173,8 @@ export class Hero {
 /** Snapshot layout (Float32Array): a header, then FOE_STRIDE floats per active foe, then the projectiles. */
 /** what the HUD's objective line points at (snapshot out[32]) */
 export const OBJ = { NONE: 0, CAMP: 1, CAPTAIN: 2, CHEST: 3, SHIP: 4, SAIL: 5, BOSS: 6, HULL: 7, MARK: 8 } as const;
+/** s an overlord's entrance plays before his first blow (the page lets the player skip it) */
+export const ENTRANCE = 2.5;
 export const HEAD = 36, FOE_STRIDE = 14, PROJ_STRIDE = 4, MAX_PROJ = 32, MAX_HEROES = 4, HERO_STRIDE = 10;
 
 export interface WorldOptions { seed: number; save?: Save | null; /** where the player starts, by island id (default: the placeholder) */ start?: string }
@@ -195,6 +199,11 @@ export class World {
   events: WorldEvent[] = [];
   // the sea
   readonly islands: Island[] = [];
+  /** the sea's islands: the data's, then those the long tail has generated past the last ring (same order as `islands`) */
+  readonly defs: IslandDef[] = [];
+  /** the long tail's cells already generated, and the bosses rising there */
+  private readonly tailDone = new Set<string>();
+  private readonly tailBosses = new Map<string, CaptainDef>();
   private readonly made = new Map<string, Island>();
   readonly records: FoeRecord[] = [];
   /** per record: step it died at (-1 alive), slot it is active in (-1 asleep) */
@@ -232,7 +241,7 @@ export class World {
     for (let i = 0; i < MAX_PROJ; i++) this.proj.push({ live: false, x: 0, y: 0, z: 0, vx: 0, vz: 0, t: 0, dmg: 0, from: -1 });
     this.gNext = new Int32Array(N);
     this.ringIdx = new Int32Array(N);
-    for (const def of d.islands) this.islands.push(this.islandStub(def.id));
+    for (const def of d.islands) { this.defs.push(def); this.islands.push(this.islandStub(def.id)); }
     const start = d.islands.find(i => i.id === (o.start || '')) || d.islands.find(i => i.start) || d.islands.find(i => i.placeholder) || d.islands[0];
     const s = this.island(start.id);
     this.p.hp = this.p.maxHp = T.player.hp;
@@ -273,7 +282,7 @@ export class World {
 
   /** A cheap stand-in until the island is generated (its centre and an outer bound), for the streamer and the map. */
   private islandStub(id: string): Island {
-    const def = this.d.islands.find(i => i.id === id)!;
+    const def = this.defs.find(i => i.id === id)!;
     const R = def.placeholder ? 14 : reachOf(this.d, def) * 1.35;
     return { id, name: def.name, recipe: def.recipe || '', seed: def.seed || 0, x: def.x, z: def.z, placeholder: !!def.placeholder, radius: R, height: 0,
       coast: new Float32Array(0), bumps: new Float32Array(8), modifiers: [], look: { grass: '', sand: '', rock: '', trees: 0, rocks: 0, tree: '', fog: 0 },
@@ -284,7 +293,7 @@ export class World {
   island(id: string): Island {
     let I = this.made.get(id);
     if (I) return I;
-    I = generateIsland(this.d, this.d.islands.find(i => i.id === id)!);
+    I = generateIsland(this.d, this.defs.find(i => i.id === id)!);
     this.made.set(id, I);
     const k = this.islands.findIndex(x => x.id === id);
     this.islands[k] = I;
@@ -401,8 +410,10 @@ export class World {
     const e = this.pool[this.free.pop()!], I = this.made.get(r.island)!;
     const cid = this.capOf(r), C = cid ? this.captainDef(cid) : null;
     const mem = C ? this.memory(C) : null;
-    e.b = buildFoe(this.d, r.archetype, r.region, r.seed, I.traits, C?.weapon ? { weapon: C.weapon } : undefined);
-    e.moves = this.d.movesets.get(e.b.moveset)!;
+    e.b = buildFoe(this.d, C?.boss ? C.archetype : r.archetype, C?.boss ? C.region : r.region, C?.boss ? C.seed : r.seed, I.traits, C?.pin ? C.pin : C?.weapon ? { weapon: C.weapon } : undefined);
+    // a boss: his size and his attacks, drawn from the library (boss.ts)
+    if (C?.scale) e.b.scale = C.scale;
+    e.moves = C?.moves || this.d.movesets.get(e.b.moveset)!;
     e.live = true; e.rec = r; e.recIndex = k; e.island = I; e.captain = C;
     e.rules = C && mem ? captainRules(this.d, C, mem) : null;
     patrolAt(I, r, this.step, this.tmp);
@@ -415,7 +426,7 @@ export class World {
     if (C) e.def.stun = undefined;
     if (k >= 0) this.recSlot[k] = e.slot;
     this.active.push(e);
-    this.ev({ type: 'build', slot: e.slot, build: e.b, captain: C?.id });
+    this.ev({ type: 'build', slot: e.slot, build: e.b, captain: C?.id, moves: C?.moves, name: C?.drawn ? C.name : undefined });
     return e;
   }
 
@@ -733,7 +744,8 @@ export class World {
     p.target = e; p.st = PS.COUNTER; p.t = 0; p.iframes = T.counter.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
     this.gainMight(T.might.perCounter);
     this.endAttack(e);
-    if (!this.hurtFoe(e, T.counter.damage, 'counter')) { e.st = FS.STAGGER; e.t = -T.counter.stagger + this.T.foe.stagger; }
+    // a boss is only rocked by a counter (a short stagger), a captain or a grunt reels
+    if (!this.hurtFoe(e, T.counter.damage, 'counter')) { e.st = FS.STAGGER; e.t = e.captain?.drawn ? this.T.foe.stagger * 0.5 : -T.counter.stagger + this.T.foe.stagger; }
     this.landed();
   }
 
@@ -795,7 +807,8 @@ export class World {
     // a captain takes a share of his health (half of it from a combo's Execution); anyone else dies
     const share = (e.rules?.executeShare ?? this.T.execute.captainShare) * (e.rules?.shareMul ?? 1) * (byCombo ? T.execute.comboCaptainMul : 1);
     this.hurtFoe(e, e.captain ? e.maxHp * share / (e.rules?.damageTaken ?? 1) : e.hp + 1, 'execute');
-    if (e.alive()) { e.st = FS.DOWN; e.t = 0; e.stunFor = T.foe.knockdown; }
+    // a boss stands his ground: an Execution staggers him, never floors him
+    if (e.alive()) { if (e.captain?.drawn) { e.st = FS.STAGGER; e.t = 0; } else { e.st = FS.DOWN; e.t = 0; e.stunFor = T.foe.knockdown; } }
     else this.terrify(e.x, e.z, T.fear.execute, T.fear.radius);
     this.landed();
     return true;
@@ -809,7 +822,7 @@ export class World {
     for (const e of this.active) {
       if (!e.alive() || Math.hypot(e.x - p.x, e.z - p.z) > T.blast.range) continue;
       this.endAttack(e);
-      if (!this.hurtFoe(e, T.blast.damage, 'blast')) { e.st = FS.DOWN; e.t = 0; e.stunFor = T.blast.knockdown; }
+      if (!this.hurtFoe(e, T.blast.damage, 'blast')) { if (e.captain?.drawn) { e.st = FS.STAGGER; e.t = 0; } else { e.st = FS.DOWN; e.t = 0; e.stunFor = T.blast.knockdown; } }
     }
     this.terrify(p.x, p.z, T.fear.blast, T.fear.radius);
     return true;
@@ -981,8 +994,12 @@ export class World {
       const a = Math.atan2(nx - I.x, nz - I.z), r = Math.hypot(nx - I.x, nz - I.z), keep = coastAt(I, a) + 7;
       if (r < keep) { nx = I.x + Math.sin(a) * keep; nz = I.z + Math.cos(a) * keep; s.speed *= 0.9; }
     }
-    // the rings: rough water turns the ship back from a ring it may not sail yet, and the last ring is the sea's edge
-    const open = this.ringOpen(), edge = this.d.rings[open.ring].radius - 30, r = Math.hypot(nx, nz);
+    // the rings: rough water turns the ship back from a ring it may not sail yet; past the last ring's boss the sea goes
+    // on for ever (the long tail), and without one the last ring is the sea's edge
+    const open = this.ringOpen(), last = this.d.rings.length - 1, tail = this.d.tuning.world.longTail;
+    const free = !!tail && open.ring === last && !open.need && this.bossBeaten(last);
+    const edge = free ? Infinity : this.d.rings[open.ring].radius - 30, r = Math.hypot(nx, nz);
+    if (free && this.step % 30 === 0 && r > this.d.rings[last].radius - tail!.near) this.growTail(nx, nz);
     if (r > edge) {
       nx *= edge / r; nz *= edge / r; s.speed *= 0.6;
       if (open.need && this.step - this.stormAt > 180) this.ev({ type: 'storm', ring: open.ring + 1, need: open.need });
@@ -994,6 +1011,43 @@ export class World {
     p.x = s.x; p.z = s.z; p.y = 1.6; p.yaw = s.yaw; p.vx = Math.sin(s.yaw) * s.speed; p.vz = Math.cos(s.yaw) * s.speed;
     p.island = this.nearestIsland(p.x, p.z);
     void input;
+  }
+
+  /**
+   * The long tail (PLAN: "the sea is generated past the last ring for as long as anyone plays"): a grid of cells past
+   * the last ring, each with an island by chance, made from the last ring's recipes and region by the cell's own seed,
+   * so every world finds the same sea. Every few islands one holds a boss drawn from the library, stronger the further
+   * out. A new island is announced with a `tail` event (the view adds it to its map and streamer).
+   */
+  growTail(x: number, z: number): void {
+    const L = this.d.tuning.world.longTail, last = this.d.rings[this.d.rings.length - 1];
+    if (!L || !last.islands) return;
+    const c = L.cell, r0 = last.radius, n = Math.ceil(L.near / c);
+    const ci = Math.floor(x / c), cj = Math.floor(z / c);
+    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
+      const key = i + ':' + j;
+      if (this.tailDone.has(key)) continue;
+      const cx = (i + 0.5) * c, cz = (j + 0.5) * c;
+      if (Math.hypot(cx - x, cz - z) > L.near + c) continue;
+      this.tailDone.add(key);
+      if (Math.hypot(cx, cz) < r0 + c * 0.6) continue;
+      const rng = new Rng(derive(last.seed || 1, 'tail', (i * 92821) ^ (j * 68917)));
+      if (rng.next() > L.chance) continue;
+      const boss = rng.int(1, Math.max(1, L.bossEvery)) === 1;
+      const recipes = boss ? Object.fromEntries(Object.entries(last.islands.recipes).filter(([id]) => this.d.recipes.get(id)?.fort)) : last.islands.recipes;
+      const recipe = rng.weighted(Object.keys(recipes).length ? recipes : last.islands.recipes);
+      const ix = Math.round(cx + rng.range(-0.25, 0.25) * c), iz = Math.round(cz + rng.range(-0.25, 0.25) * c);
+      const N = this.d.names.islands, id = `tail-${i}-${j}`;
+      const def: IslandDef = { id, name: rng.pick(N.head) + rng.pick(N.tail), recipe, seed: Math.floor(rng.next() * 1e9), x: ix, z: iz, region: last.region, ring: this.d.rings.length - 1 };
+      if (boss && this.d.recipes.get(recipe)?.fort) {
+        const km = (Math.hypot(ix, iz) - r0) / 1000, lastBoss = last.boss ? this.d.captains.get(last.boss) : undefined;
+        const B = makeBoss(this.d, 'tail-boss', id, last.region || this.d.recipes.get(recipe)!.region, def.seed!, (lastBoss?.level ?? 10) + Math.round(km * L.dangerPerKm * 10));
+        B.hpMul *= 1 + km * L.dangerPerKm;
+        this.tailBosses.set(B.id, B); def.captain = B.id; def.bossDef = B;
+      }
+      this.defs.push(def); this.islands.push(this.islandStub(id));
+      this.ev({ type: 'tail', def });
+    }
   }
 
   private land(I: Island): void {
@@ -1272,12 +1326,12 @@ export class World {
     if (kind === OBJ.NONE || kind === OBJ.SHIP) {
       const o = this.ringOpen(), sx = this.ship.x, sz = this.ship.z;
       let sail = -1, sd = Infinity;
-      this.d.islands.forEach((D, i) => {
+      this.defs.forEach((D, i) => {
         if (D.placeholder || D.start || this.ws.found.includes(D.id) || (D.ring ?? 0) > o.ring) return;
         const dd = Math.hypot(D.x - sx, D.z - sz); if (dd < sd) { sd = dd; sail = i; }
       });
-      if (sail < 0 && o.need === 'boss') { const b = this.d.rings[o.ring].boss; sail = this.d.islands.findIndex(D => D.captain === b); }
-      if (kind === OBJ.NONE && sail >= 0) { const D = this.d.islands[sail]; kind = this.ws.found.includes(D.id) ? OBJ.BOSS : OBJ.SAIL; x = D.x; z = D.z; at = sail; }
+      if (sail < 0 && o.need === 'boss') { const b = this.d.rings[o.ring].boss; sail = this.defs.findIndex(D => D.captain === b); }
+      if (kind === OBJ.NONE && sail >= 0) { const D = this.defs[sail]; kind = this.ws.found.includes(D.id) ? OBJ.BOSS : OBJ.SAIL; x = D.x; z = D.z; at = sail; }
       else if (kind === OBJ.NONE && o.need === 'hull') kind = OBJ.HULL;
       else if (kind === OBJ.SHIP) at = sail;   // back aboard, then on to that island (-1: nowhere new)
     }
@@ -1386,7 +1440,7 @@ export class World {
 
   /** A captain by id: hand-made (captains/*.json) or generated with an island already made. */
   captainDef(id: string): CaptainDef {
-    const C = this.d.captains.get(id);
+    const C = this.d.captains.get(id) || this.tailBosses.get(id);
     if (C) return C;
     const done = this.risenDefs.get(id);
     if (done) return done;
@@ -1413,7 +1467,10 @@ export class World {
       this.fights.push({ foe: e, id: C.id });
       m.meetings++;
       const S = this.d.powers.get(C.strength)!, W = this.d.powers.get(C.weakness)!;
-      this.ev({ type: 'captain', id: C.id, name: C.name, line: g.line, mood: g.mood, strength: [S, ...(C.also || []).map(id => this.d.powers.get(id)!)].map(x => x.desc).join(' '), weakness: W.desc, level: m.level, scars: m.scars });
+      // an overlord's entrance (Shadow of War's: a short reveal, skippable): he holds his first blow while it plays
+      const ring = C.drawn ? this.d.rings.findIndex(g => g.boss === C.id) : -1, title = !C.drawn ? undefined : ring >= 0 ? `Overlord of ${this.d.rings[ring].name}` : 'Overlord of the far sea';
+      if (title) e.cd = Math.max(e.cd, ENTRANCE);
+      this.ev({ type: 'captain', id: C.id, name: C.name, line: g.line, mood: g.mood, strength: [S, ...(C.also || []).map(id => this.d.powers.get(id)!)].map(x => x.desc).join(' '), weakness: W.desc, level: m.level, scars: m.scars, title });
     }
     // the camp hears it
     for (const o of this.active) if (o !== e && !o.alert && o.alive() && o.calm <= 0 && o.rec && e.rec && o.rec.camp === e.rec.camp && o.island === e.island && Math.hypot(o.x - e.x, o.z - e.z) < 30) {
@@ -1547,15 +1604,23 @@ export class World {
         if (gd > 0.4) { mvx = gx / gd; mvz = gz / gd; sp = Math.min(e.b.speed * (gd > 6 ? 1 : T.crowd.slotSpeed), gd / DT); }
         const reach = e.moves.range + e.radius;
         const ranged = e.b.keepAway > 0;
-        if (e.cd <= 0 && (ranged ? d < e.moves.range : d < reach + 2.5) && this.mayAttack(e)) this.startAttack(e, ranged && d > 3);
+        if (e.cd <= 0 && (ranged ? d < e.moves.range : d < reach + 2.5) && this.mayAttack(e)) {
+          // a boss with something to throw throws it now and then when the player stands off
+          const hurl = !ranged && !!e.captain?.drawn && d > 4.5 && e.moves.attacks.some(a => a.projectile) && this.rng.next() < 0.5;
+          this.startAttack(e, (ranged && d > 3) || hurl);
+        }
         break;
       }
       case FS.WINDUP: {
         const h = e.atk!.hits[e.hit], up = h.startup / e.b.attackRate;
         // tracks the player through most of the wind-up, then commits; steps in to reach
         if (e.t < up * 0.75) e.yaw = turnTo(e.yaw, toP, F.turn * DT);
-        if (!e.atk!.projectile && d > h.reach * 0.8) { mvx = dx / d; mvz = dz / d; sp = Math.min(e.b.speed * 1.2, (d - h.reach * 0.7) / Math.max(DT, up - e.t)); }
-        if (e.t >= up) { e.st = FS.ACTIVE; e.t = 0; e.landed = false; if (e.atk!.projectile) this.throwAt(e); }
+        if (!e.atk!.projectile && d > h.reach * 0.8) { mvx = dx / d; mvz = dz / d; sp = Math.min(e.atk!.leap ?? e.b.speed * 1.2, (d - h.reach * 0.7) / Math.max(DT, up - e.t)); }
+        if (e.t >= up) {
+          e.st = FS.ACTIVE; e.t = 0; e.landed = false;
+          if (e.atk!.projectile) for (let v = 0, n = e.atk!.volley ?? 1; v < n; v++) this.throwAt(e, (v - (n - 1) / 2) * 0.22);
+          if (e.atk!.summon && e.hit === 0) this.summon(e, e.atk!.summon);
+        }
         break;
       }
       case FS.ACTIVE: {
@@ -1617,14 +1682,39 @@ export class World {
     if (!e.b.ignoresTurns && !e.captain && !atk.projectile) { this.h.sinceStart = 0; this.h.attackers++; }
   }
 
-  private throwAt(e: Foe): void {
+  /** A boss calls `n` of his island's foes to him (a war cry): records like any, woken at his side and alerted. At most
+   *  `n` of his summoned stand at once. */
+  private summon(e: Foe, n: number): void {
+    const I = e.island, R = this.d.recipes.get(I.recipe);
+    if (!R) return;
+    const mine = this.active.filter(o => o.alive() && o.rec && o.rec.camp === -9000 - e.slot).length;
+    const want = Math.min(n - mine, this.free.length);
+    if (want <= 0) return;
+    const rng = new Rng(derive(this.seed, 'summon', this.step)), base = this.records.length;
+    for (let j = 0; j < want; j++) {
+      const a = e.yaw + Math.PI + (j - (want - 1) / 2) * 0.9;
+      let x = e.x + Math.sin(a) * 5, z = e.z + Math.cos(a) * 5;
+      if (!onLand(I, x, z, 2)) { x = e.x; z = e.z; }
+      this.records.push({ id: `${I.id}:summon${this.step}:${j}`, island: I.id, archetype: rng.weighted(R.archetypes), region: e.b.region, seed: derive(this.seed, 'summoned', this.step * 8 + j), x, z, camp: -9000 - e.slot });
+    }
+    const dead = new Int32Array(this.records.length).fill(-1), slot = new Int16Array(this.records.length).fill(-1), beaten = new Uint8Array(this.records.length);
+    dead.set(this.recDead); slot.set(this.recSlot); beaten.set(this.recBeaten); this.recDead = dead; this.recSlot = slot; this.recBeaten = beaten;
+    for (let k = base; k < this.records.length && this.free.length; k++) {
+      const o = this.activate(this.records[k], k);
+      (this.records[k] as FoeRecord & { _k?: number })._k = k;
+      o.alert = true; o.tgt = e.tgt; o.st = FS.CIRCLE; o.cd = 1.0;
+    }
+  }
+
+  private throwAt(e: Foe, spread = 0): void {
     const p = this.p, F = this.T.foe;
     const q = this.proj.find(x => !x.live);
     if (!q) return;
     // aimed where the player will be
     const d = Math.hypot(p.x - e.x, p.z - e.z), lead = d / F.projectileSpeed;
     const tx = p.x + p.vx * lead * 0.6, tz = p.z + p.vz * lead * 0.6, dd = Math.hypot(tx - e.x, tz - e.z) || 1;
-    q.live = true; q.x = e.x; q.y = e.y + 1.6; q.z = e.z; q.vx = (tx - e.x) / dd * F.projectileSpeed; q.vz = (tz - e.z) / dd * F.projectileSpeed;
+    const ux = (tx - e.x) / dd, uz = (tz - e.z) / dd, c = Math.cos(spread), sn = Math.sin(spread);
+    q.live = true; q.x = e.x; q.y = e.y + 1.6 * e.b.scale; q.z = e.z; q.vx = (ux * c + uz * sn) * F.projectileSpeed; q.vz = (uz * c - ux * sn) * F.projectileSpeed;
     q.t = 0; q.dmg = e.atk!.hits[e.hit].damage; q.from = e.slot;
   }
 

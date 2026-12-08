@@ -198,6 +198,56 @@ for x in (-1, 1):
         fort.cyl(2.2, 1.9, 7.0, (x * 15, y * 15, 0), STONE, seg=8).cyl(2.4, 0.2, 2.6, (x * 15, y * 15, 7.0), (0.5, 0.2, 0.15), seg=8)
 fort.box((5, 4, 3.2), (0, 6, 1.6), DARK_WOOD).box((5.4, 4.4, 1.6), (0, 6, 4.0), (0.5, 0.2, 0.15), taper=(1, 0.1)).done()
 
+# ---- the big library (2026-12-08, the ring bosses): more armour, outfits and weapons that any foe, captain or boss can
+# draw, and the player can loot. A boss is never a model of its own (Aleix, 2026-12-08: "bosses just grab some to be a
+# cool new boss, without needing to write a new one"): the boss recipe draws a big body and these pieces from the pools.
+BONE = (0.86, 0.82, 0.7); CORAL = (0.86, 0.42, 0.36); BARNACLE = (0.62, 0.6, 0.52); FUR = (0.36, 0.3, 0.24)
+GLOW = (0.45, 0.9, 1.0); STORM = (0.55, 0.62, 0.95); OBSIDIAN = (0.16, 0.14, 0.17)
+# outfits (white where the region tints)
+Piece('outfit-cape').cyl(0.17, 0.2, 0.08, (0, 0.02, 0.06), CLOTH, seg=10, scale=(1.25, 0.9)) \
+    .box((0.5, 0.04, 1.05), (0, 0.17, -0.48), CLOTH, rot=(-0.12, 0, 0), taper=(1.35, 1)) \
+    .box((0.08, 0.05, 0.08), (0.17, -0.12, 0.08), BRASS).box((0.08, 0.05, 0.08), (-0.17, -0.12, 0.08), BRASS).done()   # collar, the cape down the back, clasps
+Piece('outfit-mantle').ball(0.3, (0, 0.02, 0.1), FUR, (1.25, 0.95, 0.5), seg=10, rings=6) \
+    .cyl(0.28, 0.33, 0.5, (0, 0.03, -0.5), CLOTH, seg=10, scale=(1.1, 0.85)).done()   # a fur mantle over the shoulders, a jerkin under it
+Piece('outfit-robe').cyl(0.24, 0.24, 0.5, (0, 0, -0.06), CLOTH, seg=10, scale=(1.1, 0.82)) \
+    .cyl(0.42, 0.24, 0.82, (0, 0.01, -0.86), CLOTH, seg=12, scale=(1.05, 0.9)) \
+    .cyl(0.25, 0.25, 0.07, (0, 0, -0.1), LEATHER, seg=10, scale=(1.12, 0.84)).done()   # a long robe to the ankles, belted
+# armour (its own colours)
+Piece('armour-horned').ball(0.17, (0, 0, 0.16), DARK_STEEL, (1, 1.05, 0.92), seg=10, rings=6) \
+    .cyl(0.05, 0.0, 0.32, (0.14, 0, 0.2), BONE, rot=(0, 0.95, 0), seg=7).cyl(0.05, 0.0, 0.32, (-0.14, 0, 0.2), BONE, rot=(0, -0.95, 0), seg=7) \
+    .box((0.22, 0.04, 0.05), (0, -0.165, 0.16), OBSIDIAN).done()   # a dark helm with two curling horns, a visor slit
+Piece('armour-spike').ball(0.14, (0, 0, -0.01), DARK_STEEL, (1.2, 1.1, 0.8), seg=8, rings=5) \
+    .cyl(0.04, 0.0, 0.2, (0, 0, 0.05), STEEL, seg=6).cyl(0.035, 0.0, 0.16, (0, 0.06, 0.02), STEEL, rot=(-0.6, 0, 0), seg=6).done()   # a spiked pauldron
+Piece('armour-warplate').ball(0.24, (0, -0.01, -0.03), DARK_STEEL, (1.2, 0.82, 1.05), seg=10, rings=6) \
+    .cyl(0.21, 0.22, 0.14, (0, 0, -0.32), OBSIDIAN, seg=10, scale=(1.1, 0.82)).ball(0.06, (0, -0.2, 0.02), EMBER).done()   # a black breastplate with a burning heart
+Piece('armour-crown').cyl(0.15, 0.16, 0.06, (0, 0, 0.27), BRASS, seg=10) \
+    .cyl(0.025, 0.0, 0.12, (0.12, 0, 0.32), BRASS, seg=5).cyl(0.025, 0.0, 0.14, (-0.12, 0, 0.32), BRASS, seg=5) \
+    .cyl(0.03, 0.0, 0.18, (0, -0.13, 0.32), BRASS, seg=5).cyl(0.025, 0.0, 0.12, (0, 0.13, 0.32), BRASS, seg=5).ball(0.03, (0, -0.15, 0.3), GLOW).done()   # a crown of points with a glowing stone
+Piece('armour-coral').ball(0.12, (0.0, 0.0, 0.0), BARNACLE, (1.3, 1.1, 0.8), seg=8, rings=5) \
+    .cyl(0.035, 0.015, 0.22, (0.05, 0.02, 0.05), CORAL, rot=(0.2, 0.3, 0), seg=6).cyl(0.03, 0.012, 0.18, (-0.05, 0.0, 0.05), CORAL, rot=(-0.2, -0.4, 0), seg=6) \
+    .ball(0.035, (0.08, -0.06, 0.02), BARNACLE).ball(0.03, (-0.07, -0.05, -0.03), BARNACLE).done()   # a crust of barnacles and coral on a shoulder
+Piece('armour-ribcage').cyl(0.24, 0.22, 0.04, (0, 0, -0.02), BONE, seg=10, scale=(1.1, 0.8)) \
+    .cyl(0.23, 0.2, 0.04, (0, 0, -0.12), BONE, seg=10, scale=(1.08, 0.78)).cyl(0.21, 0.18, 0.04, (0, 0, -0.22), BONE, seg=10, scale=(1.05, 0.76)) \
+    .box((0.05, 0.03, 0.36), (0, -0.19, -0.1), BONE).done()   # a cage of whale ribs strapped over the chest
+# weapons (in the right hand, along its -Z)
+Piece('weapon-anchor').cyl(0.035, 0.035, 1.3, (0, 0, -1.2), DARK_STEEL, seg=8).cyl(0.09, 0.09, 0.05, (0, 0, 0.04), DARK_STEEL, rot=(math.pi / 2, 0, 0), seg=10) \
+    .box((0.75, 0.09, 0.08), (0, 0, -1.18), DARK_STEEL).box((0.1, 0.09, 0.32), (0.36, 0, -1.07), DARK_STEEL, rot=(0, -0.5, 0), taper=(0.2, 1)) \
+    .box((0.1, 0.09, 0.32), (-0.36, 0, -1.07), DARK_STEEL, rot=(0, 0.5, 0), taper=(0.2, 1)).ball(0.04, (0.2, 0.05, -0.6), BARNACLE).ball(0.03, (-0.1, -0.04, -0.85), CORAL).done()   # an anchor swung as a maul
+Piece('weapon-greataxe').cyl(0.03, 0.032, 1.2, (0, 0, -1.05), DARK_WOOD, seg=8) \
+    .box((0.42, 0.04, 0.32), (0.17, 0, -0.95), STEEL, taper=(1.6, 1)).box((0.42, 0.04, 0.32), (-0.17, 0, -0.95), STEEL, taper=(1.6, 1)) \
+    .cyl(0.04, 0.0, 0.16, (0, 0, -1.07), DARK_STEEL, rot=(math.pi, 0, 0), seg=6).done()   # a double-bitted great axe
+Piece('weapon-hammer').cyl(0.03, 0.03, 1.1, (0, 0, -0.98), WOOD, seg=8).box((0.36, 0.2, 0.22), (0, 0, -0.95), STONE) \
+    .box((0.4, 0.22, 0.05), (0, 0, -0.84), DARK_STEEL).box((0.4, 0.22, 0.05), (0, 0, -1.06), DARK_STEEL).done()   # a stone war-hammer
+Piece('weapon-glaive').cyl(0.022, 0.022, 1.8, (0, 0, -1.2), OBSIDIAN, seg=8) \
+    .box((0.13, 0.02, 0.5), (0.03, 0, -1.4), EMBER, rot=(0, -0.15, 0), taper=(0.15, 1)).box((0.06, 0.03, 0.06), (0, 0, -1.2), BRASS).done()   # a black glaive with a burning blade
+Piece('weapon-trident').cyl(0.02, 0.02, 1.8, (0, 0, -1.15), DARK_STEEL, seg=8).box((0.36, 0.035, 0.04), (0, 0, -1.15), STEEL) \
+    .cyl(0.03, 0.0, 0.3, (0, 0, -1.15), STEEL, rot=(math.pi, 0, 0), seg=6).cyl(0.025, 0.0, 0.22, (0.16, 0, -1.15), STEEL, rot=(math.pi, 0, 0), seg=6) \
+    .cyl(0.025, 0.0, 0.22, (-0.16, 0, -1.15), STEEL, rot=(math.pi, 0, 0), seg=6).ball(0.035, (0, 0, -1.1), GLOW).done()   # a trident with a glowing stone
+Piece('weapon-greatsword').cyl(0.026, 0.026, 0.26, (0, 0, -0.12), LEATHER, seg=8).box((0.3, 0.05, 0.05), (0, 0, -0.14), DARK_STEEL) \
+    .box((0.11, 0.02, 1.1), (0, 0, -0.72), STEEL, taper=(0.4, 1)).box((0.03, 0.025, 1.0), (0, 0, -0.66), STORM).done()   # a great sword with a storm-blue fuller
+Piece('weapon-hooksword').cyl(0.022, 0.022, 0.14, (0, 0, -0.07), LEATHER, seg=8).box((0.12, 0.04, 0.03), (0, 0, -0.1), BRASS) \
+    .box((0.06, 0.016, 0.6), (0, 0, -0.42), STEEL).box((0.12, 0.016, 0.05), (0.04, 0, -0.73), STEEL, rot=(0, -0.6, 0), taper=(0.3, 1)).done()   # a long hooked sword
+
 # ---- the sea: the ship, the raft ----------------------------------------------------------------------------------------
 ship = Piece('ship-hull')
 PAINT = (0.42, 0.14, 0.1); GOLD = (0.78, 0.62, 0.3)
