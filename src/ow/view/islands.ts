@@ -27,6 +27,8 @@ export class Islands {
   readonly built = new Map<string, Island>();
   /** The longest piece of island building done in one go (ms): the build yields to frames between pieces. */
   longestSlice = 0;
+  /** set once the page is up: builds started before (the start island, under the loading screen) are not counted */
+  counting = false;
   /** True while an island is being built. */
   building = false;
 
@@ -49,12 +51,12 @@ export class Islands {
   }
 
   private async buildSliced(id: string): Promise<IslandScene> {
-    const t0 = performance.now();
+    const t0 = performance.now(), count = this.counting;
     let t = performance.now();
     const step = async () => {
       const now = performance.now();
       if (now - t < SLICE_MS) return;
-      this.longestSlice = Math.max(this.longestSlice, now - t);
+      if (count) this.longestSlice = Math.max(this.longestSlice, now - t);
       await new Promise(r => setTimeout(r, 0));
       t = performance.now();
     };
@@ -88,7 +90,7 @@ export class Islands {
       const dock = this.pier(I); group.add(dock);
     }
     this.scene.add(group);
-    this.longestSlice = Math.max(this.longestSlice, performance.now() - t);
+    if (count) this.longestSlice = Math.max(this.longestSlice, performance.now() - t);
     this.loadMs[id] = performance.now() - t0;
     return { group, island: I };
   }
