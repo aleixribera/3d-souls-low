@@ -7,7 +7,7 @@ WORKDIR /src
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
-COPY combat-arena-3d.html alone.html index.html vite.config.mts tsconfig.json ./
+COPY combat-arena-3d.html alone.html open-world.html index.html vite.config.mts tsconfig.json ./
 COPY src ./src
 COPY tools/vite ./tools/vite
 COPY server/engine-bundle.mjs ./server/
