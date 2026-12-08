@@ -1,12 +1,24 @@
-// The islands and the sea, drawn: each island's land is a mesh built from the same generator the sim uses (its
-// coastline, heights, beaches, paths and places), its props one instanced mesh per kind. Islands stream in and out with
-// the salvaged IslandStreamer (src/world/streaming.ts): built ahead of the ship's course, dropped well behind.
+// The islands, drawn: each island's land is a mesh built from the same generator the sim uses (its coastline,
+// heights, beaches, paths and places), its props one instanced mesh per kind. All of it is cel-shaded on the shared
+// ramp (atmosphere.ts). The land's shader adds what a vertex colour cannot: a soft colour noise so no field is one
+// flat tone, wet sand and a foam line that laps at the waterline, and the shallows' turquoise and caustics under the
+// see-through sea. Bushes and flowers are scattered by the view alone (the sim never sees them). Islands stream in and
+// out with the salvaged IslandStreamer (src/world/streaming.ts): built ahead of the ship's course, dropped well behind.
 //
 // View code: reads the generated island, never the sim's state.
 import * as THREE from 'three';
 import { IslandStreamer, type IslandEntry } from '../../world/streaming.ts';
 import { generateIsland, heightAt, coastAt, type Island } from '../sim/island.ts';
 import { reachOf, type OwData } from '../sim/data.ts';
+import { toonRamp, type SeaColours } from './atmosphere.ts';
+import * as P from './props.ts';
+
+/** Shared by the land: value noise, two octaves. */
+const NOISE = `float owHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float owNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(owHash(i), owHash(i + vec2(1.0, 0.0)), f.x), mix(owHash(i + vec2(0.0, 1.0)), owHash(i + vec2(1.0, 1.0)), f.x), f.y); }`;
+/** Flower heads, picked per clump. */
+const BLOOMS = [0xffe066, 0xff7aa8, 0xfff4e8, 0xff9a3c, 0xb79cff, 0xff5a5a];
 
 /** m between the land mesh's vertices. */
 const CELL = 4;
@@ -21,10 +33,12 @@ export class Islands {
   private readonly scene: THREE.Scene;
   private readonly geoms: Map<string, THREE.BufferGeometry>;
   private readonly d: OwData;
-  private readonly land = new THREE.MeshLambertMaterial({ vertexColors: true });
-  private readonly props = new THREE.MeshLambertMaterial({ vertexColors: true });
-  private readonly plank = new THREE.MeshLambertMaterial({ color: 0x6a4a2c });
+  private readonly land: THREE.MeshToonMaterial;
+  private readonly props = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
+  private readonly time = { value: 0 };
   readonly built = new Map<string, Island>();
+  /** each built island's farthest coast from its centre (m) */
+  private readonly reach = new Map<string, number>();
   /** The longest piece of island building done in one go (ms): the build yields to frames between pieces. */
   longestSlice = 0;
   /** which build and piece that was (island id, piece number, ms since the build started): for the test's message */
@@ -34,8 +48,42 @@ export class Islands {
   /** True while an island is being built. */
   building = false;
 
-  constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData) {
-    this.scene = scene; this.geoms = geoms; this.d = d;
+  constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData, sea: SeaColours) {
+    this.scene = scene; this.d = d;
+    // the plants and rocks are built here (props.ts); the places (camps, forts, towers) still come from the pack
+    this.geoms = new Map(geoms);
+    this.geoms.set('prop-palm', P.palm()); this.geoms.set('prop-pine', P.pine()); this.geoms.set('prop-rock', P.rock());
+    this.geoms.set('deco-bush', P.bush()); this.geoms.set('deco-flowers', P.flowers());
+    this.land = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
+    this.land.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { uTime: this.time, uShallow: { value: sea.shallow }, uDeep: { value: sea.deep }, uFoam: { value: sea.foam } });
+      sh.vertexShader = 'varying vec3 vWp; varying float vSlope;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vWp = (modelMatrix * vec4(position, 1.0)).xyz;
+        vSlope = length(normal.xz) / max(normal.y, 0.05);`);
+      sh.fragmentShader = 'uniform float uTime; uniform vec3 uShallow, uDeep, uFoam; varying vec3 vWp; varying float vSlope;\n' + NOISE + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          vec2 q = vWp.xz;
+          // two noises break every field into patches, lighter and darker
+          float n = owNoise(q * 0.09) * 0.6 + owNoise(q * 0.37) * 0.4;
+          diffuseColor.rgb *= 0.88 + n * 0.24;
+          // the tide: the waterline creeps up and down the sand, a little out of step along the shore
+          float tide = sin(uTime * 0.7 + owNoise(q * 0.05) * 9.0) * 0.14;
+          float y = vWp.y - tide;
+          diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(0.7, 0.1, y) * step(-0.1, y);
+          // under the sea: turquoise over sand, deepening to the open water's colour, with caustics in the shallows
+          float under = smoothstep(0.0, -0.4, y);
+          vec3 lagoon = mix(diffuseColor.rgb * uShallow * 2.2, uDeep * 0.8, smoothstep(-1.0, -7.0, y));
+          float c1 = owNoise(q * 0.45 + uTime * 0.25), c2 = owNoise(q * 0.45 - uTime * 0.21 + 3.1);
+          float cd = c1 - c2, cm = abs(cd) / max(fwidth(cd), 1e-4) * length(fwidth(q));   // metres off the caustic's line
+          lagoon += uFoam * (1.0 - smoothstep(0.1, 0.25, cm)) * 0.3 * smoothstep(-4.0, -0.5, y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, lagoon, under);
+          // the foam line where the wave breaks on the sand, about a metre wide however flat the shore (the slope
+          // turns the height off the waterline into metres), broken up along the shore
+          float band = 1.0 - smoothstep(0.6, 1.2, abs(y + 0.02) / max(vSlope, 0.02));
+          float br = step(0.35, owNoise(q * 0.6 + vec2(uTime * 0.3, 0.0)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, uFoam, band * br * 0.9);
+        }`);
+    };
     const entries: IslandEntry[] = d.islands.map(i => ({ id: i.id, x: i.x, z: i.z, radius: i.placeholder ? 16 : reachOf(d, i) * 1.3 }));
     this.streamer = new IslandStreamer<IslandScene>(entries, {
       load: e => this.build(e.id),
@@ -90,6 +138,7 @@ export class Islands {
         group.add(im);
         await step();
       }
+      const deco = await this.decorate(I, step); for (const m of deco) group.add(m);
       const dock = this.pier(I); group.add(dock);
     }
     this.scene.add(group);
@@ -102,10 +151,11 @@ export class Islands {
   private async landMesh(I: Island, step: () => Promise<void>): Promise<THREE.BufferGeometry> {
     let reach = 0;
     for (let a = 0; a < 64; a++) reach = Math.max(reach, coastAt(I, a / 64 * Math.PI * 2));
+    this.reach.set(I.id, reach);
     reach = reach * 1.25 + 24;
     const N = Math.ceil(reach * 2 / CELL), x0 = I.x - N * CELL / 2, z0 = I.z - N * CELL / 2;
     const n = (N + 1) * (N + 1), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-    const grass = new THREE.Color(I.look.grass), sand = new THREE.Color(I.look.sand), rock = new THREE.Color(I.look.rock), dirt = new THREE.Color('#8a6e4a'), wet = new THREE.Color('#5e6a5a');
+    const grass = new THREE.Color(I.look.grass), sand = new THREE.Color(I.look.sand), rock = new THREE.Color(I.look.rock), dirt = new THREE.Color('#8a6e4a');
     const dry = grass.clone().lerp(new THREE.Color('#b8a65a'), 0.45), lush = grass.clone().multiplyScalar(0.72), tone = new THREE.Color();
     const c = new THREE.Color();
     const segs: number[] = [];
@@ -123,7 +173,7 @@ export class Islands {
       const y = heightAt(I, x, z);
       pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
       const slope = Math.abs(heightAt(I, x + 1.5, z) - y) + Math.abs(heightAt(I, x, z + 1.5) - y);
-      if (y < 0) c.copy(wet).lerp(sand, Math.max(0, 1 + y / 3));
+      if (y < 0) c.copy(sand);
       else if (y < 0.9) c.copy(sand).lerp(grass, Math.max(0, (y - 0.6) / 0.3));
       else {
         // meadow patches: two slow noises shift the grass between lush, dark and dry, so a field is never one flat tone
@@ -179,113 +229,99 @@ export class Islands {
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3));
     const land = new THREE.Mesh(g, this.land), im = new THREE.InstancedMesh(g, this.props, 1);
-    const pier = new THREE.Mesh(g, this.plank);
-    land.receiveShadow = im.receiveShadow = im.castShadow = pier.receiveShadow = pier.castShadow = true;
-    const tmp = new THREE.Scene(); tmp.add(land, im, pier);
+    const pier = new THREE.Mesh(g, this.props), deco = new THREE.InstancedMesh(g, this.props, 1);
+    deco.setColorAt(0, new THREE.Color(1, 1, 1));
+    land.receiveShadow = im.receiveShadow = im.castShadow = pier.receiveShadow = pier.castShadow = deco.receiveShadow = deco.castShadow = true;
+    const tmp = new THREE.Scene(); tmp.add(land, im, pier, deco);
     for (const l of this.scene.children) if (l instanceof THREE.Light) tmp.add(l.clone());
     tmp.fog = this.scene.fog;
     renderer.compile(tmp, camera);
-    g.dispose(); im.dispose();
+    g.dispose(); im.dispose(); deco.dispose();
   }
 
-  /** A plank pier from the dock out to where the ship moors. */
+  /** A plank pier on posts from the shore out to where the ship moors (props.ts). */
   private pier(I: Island): THREE.Mesh {
     const dock = I.pois.find(p => p.kind === 'dock')!, len = Math.hypot(I.dock.x - dock.x, I.dock.z - dock.z) + 4;
-    const g = new THREE.BoxGeometry(3, 0.3, len), m = new THREE.Mesh(g, this.plank);
-    m.position.set((I.dock.x + dock.x) / 2, 0.7, (I.dock.z + dock.z) / 2);
-    m.rotation.y = Math.atan2(I.dock.x - dock.x, I.dock.z - dock.z);
+    const yaw = Math.atan2(I.dock.x - dock.x, I.dock.z - dock.z);
+    const m = new THREE.Mesh(P.pier(len, I.seed), this.props);
+    m.position.set(dock.x - Math.sin(yaw) * 2, 0.73, dock.z - Math.cos(yaw) * 2);
+    m.rotation.y = yaw;
+    m.castShadow = m.receiveShadow = true;
     m.userData.own = true;
     return m;
   }
-}
 
-/** The sky: a dome with a gradient from the haze at the horizon to deep blue overhead, and a warm glow round the sun. */
-export function makeSky(haze: THREE.Color): THREE.Mesh {
-  const g = new THREE.SphereGeometry(3500, 32, 16);
-  const m = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uHaze: { value: haze }, uTop: { value: new THREE.Color(0x3f7fc0) }, uSun: { value: new THREE.Vector3(-0.55, 0.75, 0.38).normalize() } },
-    vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }',
-    fragmentShader: `uniform vec3 uHaze; uniform vec3 uTop; uniform vec3 uSun; varying vec3 vDir;
-      void main(){ float h = max(vDir.y, 0.0); vec3 c = mix(uHaze, uTop, pow(h, 0.55));
-        float s = max(dot(normalize(vDir), uSun), 0.0); c += vec3(1.0, 0.85, 0.6) * (pow(s, 8.0) * 0.25 + pow(s, 400.0) * 1.5);
-        gl_FragColor = vec4(c, 1.0); }`,
-  });
-  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = -1;
-  mesh.onBeforeRender = (_r, _s, cam) => { mesh.position.copy(cam.position); };
-  return mesh;
-}
+  /**
+   * Bushes round the trees' feet and in the open, and flowers in patches on green land: the view's own dressing,
+   * seeded by the island so it is the same every visit. Kept off the beach, steep ground, the places and the fort.
+   */
+  private async decorate(I: Island, step: () => Promise<void>): Promise<THREE.InstancedMesh[]> {
+    const g = new THREE.Color(I.look.grass), green = g.g > g.r * 1.12;
+    let s = (I.seed ^ 0x9e3779b9) >>> 0;
+    const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    const ok = (x: number, z: number) => {
+      const y = heightAt(I, x, z);
+      if (y < 1.2 || Math.abs(heightAt(I, x + 1, z) - y) + Math.abs(heightAt(I, x, z + 1) - y) > 0.8) return false;
+      if (I.fort && Math.hypot(x - I.fort.x, z - I.fort.z) < I.fort.r + 4) return false;
+      for (const q of I.pois) if (Math.abs(q.x - x) < 8 && Math.abs(q.z - z) < 8) return false;
+      for (const p of I.paths) for (let k = 0; k < p.pts.length; k += 6) if (Math.abs(p.pts[k] - x) < 3 && Math.abs(p.pts[k + 1] - z) < 3) return false;
+      return true;
+    };
+    type Spot = { x: number; z: number; s: number; c: number };
+    const bushes: Spot[] = [], blooms: Spot[] = [];
+    const tint = new THREE.Color(), leaf = g.clone().lerp(new THREE.Color(0x3f8a36), green ? 0.5 : 0.15);
+    for (const p of I.props) if (p.kind !== 'prop-rock' && !p.kind.startsWith('poi-') && rnd() < 0.45) {
+      const a = rnd() * 6.283, r = 1.8 + rnd() * 2;
+      const x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
+      if (ok(x, z)) bushes.push({ x, z, s: 0.7 + rnd() * 0.7, c: tint.copy(leaf).multiplyScalar(0.85 + rnd() * 0.35).getHex() });
+      await step();
+    }
+    const area = Math.PI * I.radius * I.radius;
+    for (let k = 0, n = Math.min(500, area / 900); k < n; k++) {
+      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * I.radius * 0.85, x = I.x + Math.sin(a) * r, z = I.z + Math.cos(a) * r;
+      if (ok(x, z)) bushes.push({ x, z, s: 0.6 + rnd() * 0.8, c: tint.copy(leaf).multiplyScalar(0.85 + rnd() * 0.35).getHex() });
+      await step();
+    }
+    if (green) for (let k = 0, n = Math.min(90, area / 4000); k < n; k++) {
+      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * I.radius * 0.85, cx = I.x + Math.sin(a) * r, cz = I.z + Math.cos(a) * r;
+      const c = BLOOMS[Math.floor(rnd() * BLOOMS.length)];
+      for (let j = 0, m = 4 + Math.floor(rnd() * 7); j < m; j++) {
+        const x = cx + (rnd() - 0.5) * 7, z = cz + (rnd() - 0.5) * 7;
+        if (ok(x, z)) blooms.push({ x, z, s: 0.8 + rnd() * 0.6, c });
+      }
+      await step();
+    }
+    const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+    const out: THREE.InstancedMesh[] = [];
+    for (const [kind, list, shadow] of [['deco-bush', bushes, false], ['deco-flowers', blooms, false]] as const) {
+      if (!list.length) continue;
+      const im = new THREE.InstancedMesh(this.geoms.get(kind)!, this.props, list.length);
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        q.setFromAxisAngle(up, (p.x * 7.13 + p.z * 3.7) % 6.283); v.set(p.x, heightAt(I, p.x, p.z) - 0.05, p.z); sc.setScalar(p.s);
+        mtx.compose(v, q, sc); im.setMatrixAt(i, mtx); im.setColorAt(i, col.setHex(p.c));
+        if ((i & 127) === 127) await step();
+      }
+      im.computeBoundingSphere();
+      im.castShadow = shadow; im.receiveShadow = true;
+      out.push(im);
+      await step();
+    }
+    return out;
+  }
 
-/** The sea: one big plane that follows the camera, its waves in the vertex shader, fogged into the sky. */
-export function makeSea(): { mesh: THREE.Mesh; update(x: number, z: number, t: number): void; tint(c: number): void } {
-  const g = new THREE.PlaneGeometry(6000, 6000, 120, 120);
-  g.rotateX(-Math.PI / 2);
-  // Phong for the sun's glint on the swell (Lambert's sea read as flat paint)
-  const mat = new THREE.MeshPhongMaterial({ color: 0x1f6286, specular: 0x3a5866, shininess: 160 });
-  const uniforms = { uTime: { value: 0 }, uOff: { value: new THREE.Vector2() } };
-  mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = 'uniform float uTime; uniform vec2 uOff;\nvarying float vH;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
-      vec3 transformed = vec3(position);
-      vec2 w = position.xz + uOff;
-      float h = sin(w.x * 0.05 + uTime * 0.9) * 0.35 + sin(w.y * 0.07 - uTime * 1.1) * 0.3 + sin((w.x + w.y) * 0.13 + uTime * 1.7) * 0.12;
-      transformed.y += h; vH = h;`).replace('#include <beginnormal_vertex>', `
-      vec2 wn = position.xz + uOff;
-      float dx = cos(wn.x * 0.05 + uTime * 0.9) * 0.0175 + cos((wn.x + wn.y) * 0.13 + uTime * 1.7) * 0.0156;
-      float dz = cos(wn.y * 0.07 - uTime * 1.1) * 0.021 + cos((wn.x + wn.y) * 0.13 + uTime * 1.7) * 0.0156;
-      vec3 objectNormal = normalize(vec3(-dx, 1.0, -dz));`);
-    sh.fragmentShader = 'varying float vH;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
-      gl_FragColor.rgb += vec3(0.6, 0.7, 0.75) * smoothstep(0.4, 0.75, vH) * 0.45;
-      #include <dithering_fragment>`);
-  };
-  const mesh = new THREE.Mesh(g, mat);
-  mesh.frustumCulled = false;
-  const want = new THREE.Color(0x1f6286);
-  return {
-    mesh,
-    /** the water's colour eases toward `c` (each ring of the sea has its own) */
-    tint(c) { want.setHex(c); mat.color.lerp(want, 0.02); },
-    update(x, z, t) {
-      // snapped to the grid's cell so the waves never swim under the camera
-      const cell = 6000 / 120, sx = Math.round(x / cell) * cell, sz = Math.round(z / cell) * cell;
-      mesh.position.set(sx, 0, sz); uniforms.uOff.value.set(sx, sz); uniforms.uTime.value = t;
-    },
-  };
-}
+  /** Writes the built island nearest (x, z) into `out` as (x, z, its farthest coast); w = 0 when none is built. */
+  nearest(x: number, z: number, out: THREE.Vector4): void {
+    out.set(0, 0, 0, 0);
+    let best = Infinity;
+    for (const I of this.built.values()) {
+      if (I.placeholder || this.streamer.state(I.id) !== 'ready') continue;
+      const r = this.reach.get(I.id)!, d = Math.hypot(I.x - x, I.z - z) - r;
+      if (d < best) { best = d; out.set(I.x, I.z, r, 1); }
+    }
+  }
 
-/** The storm at the edge of the sea the ship may sail: a ring of dark squalls at `radius` from the start, rain streaking
- *  down it, lightning now and then. Drawn without the scene's fog so it shows from far off, fading in by its own. */
-export function makeStorm(): { mesh: THREE.Mesh; update(radius: number, t: number): void } {
-  const g = new THREE.CylinderGeometry(1, 1, 1, 256, 1, true);
-  g.translate(0, 0.5, 0);
-  const uniforms = { uTime: { value: 0 }, uFlash: { value: 0 } };
-  const m = new THREE.ShaderMaterial({
-    uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
-    vertexShader: `varying vec3 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uTime; uniform float uFlash; varying vec3 vW; varying vec2 vUv;
-      float h(float n){ return fract(sin(n) * 43758.5453); }
-      void main(){
-        float a = vUv.x * 900.0, y = vUv.y;
-        float rain = smoothstep(0.55, 1.0, sin(a * 7.0 + h(floor(a * 2.0)) * 6.28) * 0.5 + 0.5) * smoothstep(0.2, 0.9, fract(y * 3.0 + uTime * 1.6 + h(floor(a * 7.0)))) ;
-        float cloud = 0.6 + 0.4 * sin(a * 0.9 + uTime * 0.2) * sin(a * 0.37 - uTime * 0.13 + y * 3.0);
-        float d = length(vW.xz - cameraPosition.xz);
-        float fade = 1.0 - smoothstep(900.0, 2600.0, d);
-        vec3 c = mix(vec3(0.13, 0.15, 0.19), vec3(0.32, 0.35, 0.42), cloud * y) + rain * 0.08 + uFlash * vec3(0.55, 0.6, 0.75) * y;
-        float alpha = (0.55 + 0.3 * cloud) * smoothstep(0.0, 0.12, y) * (1.0 - smoothstep(0.75, 1.0, y) * 0.6) * fade;
-        gl_FragColor = vec4(c, clamp(alpha + rain * 0.15 * fade, 0.0, 0.92));
-      }`,
-  });
-  const mesh = new THREE.Mesh(g, m);
-  mesh.frustumCulled = false; mesh.position.y = -5;
-  let flash = 0, next = 3;
-  return {
-    mesh,
-    update(radius, t) {
-      mesh.visible = radius > 0;
-      mesh.scale.set(radius, 300, radius);
-      if (t > next) { flash = 1; next = t + 2 + ((t * 7.13) % 5); }
-      flash = Math.max(0, flash - 0.08);
-      uniforms.uTime.value = t; uniforms.uFlash.value = flash > 0.5 ? flash : flash * 0.3;
-    },
-  };
+  /** Once a frame: the clock the shore's tide and caustics run on. */
+  tick(t: number): void { this.time.value = t; }
+
 }
