@@ -1,6 +1,6 @@
 {
   "name": "combat-arena-lobby",
-  "version": "7.342.0",
+  "version": "7.343.0",
   "private": true,
   "description": "One public co-op lobby and static game host",
   "engines": {
