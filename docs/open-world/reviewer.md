@@ -11,8 +11,15 @@ and the latest `ow-ten.cjs` output: its JSON, contact sheet and clips. Optionall
 2. **Shadow of War drift (a warning, never a grade):** for each system the evidence shows, say how Shadow of War does
    it (the parity map in `PLAN.md`) and flag where this game drifts from it, unless the vision says otherwise. List
    these under "## Drift from Shadow of War".
-3. Name the three worst problems in the game as a new player would meet them, worst first, each with its evidence.
-4. Say what you could not judge and why.
+3. **The bar (row 21).** You also get two sets of fight frames labelled only A and B: one from the Open World
+   (`ow-ten-page.cjs`), one from a Story fight (`tools/play-look-check.cjs` or any Story run's frames), in random order.
+   Say which fight reads, lands and looks better, with Shadow of War's fights in mind (from what you know of them; no
+   frames of it are kept in the repo), and why, with the frames. Grade row 21 Met only if the Open World is the better
+   one; then the builder tells you which was which.
+4. **New library pieces:** for each part, prop or biome added since the last review, say whether its frame in the game,
+   next to the best models, looks finished ("Met") or not ("Fails"), with the frame.
+5. Name the three worst problems in the game as a new player would meet them, worst first, each with its evidence.
+6. Say what you could not judge and why.
 
 **You do not** suggest fixes, read the builder's notes or soften a grade because work is in progress. Aleix, on the
 game: "The game isn't good ... I think the agents working on it should know that too."
