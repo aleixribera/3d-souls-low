@@ -4,6 +4,7 @@
 //
 // Each frame: read the controls, post them to the Worker with the time passed, draw the newest snapshot the Worker sent
 // back. The Worker owns every rule; this file only draws and listens.
+import { bountyTier } from './sim/nemesis.ts';
 import * as THREE from 'three';
 import { FILES } from './data/files.ts';
 import { loadData } from './sim/data.ts';
@@ -89,6 +90,7 @@ async function main(): Promise<void> {
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
   let save = loadSave();
+  let bountyName = bountyTier(d.nemesis, save?.bounty || 0).name;
   // the player wears the same parts the foes do: what the save says he has on, over the starting look
   const dressPlayer = () => {
     const parts = { ...playerBuild.parts };
@@ -137,6 +139,11 @@ async function main(): Promise<void> {
         hud.banner('Rough water', e.need === 'boss' ? `Beat ${boss?.name ?? 'the ring\'s boss'} to sail into ${g.name}` : `Upgrade the hull to sail into ${g.name} (Esc)`); break; }
       case 'ring': if (e.ring > 0) hud.banner(d.rings[e.ring].name, 'The sea grows more dangerous'); break;
       case 'upgraded': { const L = d.progression.ship[e.part][e.level - 1]; hud.banner('Ship upgraded', L.desc); queueMicrotask(drawSkills); break; }
+      case 'promoted': hud.banner(`${e.name} rises`, e.why === 'killed' ? 'The one who cut you down is a captain now' : 'A new captain takes the fallen one\'s place'); break;
+      case 'bounty': bountyName = e.tier; hud.banner(`Bounty: ${e.tier}`, 'Hunters will come looking'); break;
+      case 'held': hud.banner(`${e.name} holds the island`, 'It stays yours, and pays its tribute'); break;
+      case 'band': hud.banner(e.kind === 'hunter' ? 'Bounty hunters' : 'A rival crew', `${e.name} came for you`); sfx.play('roar', 0.7); break;
+      case 'tribute': hud.toast(`Tribute: +${e.salvage} salvage`); break;
       case 'ambush': hud.banner('Raiders', 'A patrol has found you'); sfx.play('roar', 0.5); break;
       case 'mark': hud.toast(`Found: ${MARK_NAME[e.kind] ?? 'a landmark'}`); break;
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
@@ -355,7 +362,7 @@ async function main(): Promise<void> {
     // the HUD
     const hp = S[7], maxHp = S[8], might = S[9], combo = S[10], level = S[15];
     hud.width('ow-hp-fill', hp / maxHp); hud.width('ow-might-fill', might); hud.show('ow-might', might >= 0.999);
-    hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ' · Execution (F)' : ''}` : ''); hud.set('ow-level', `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
+    hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ' · Execution (F)' : ''}` : ''); hud.set('ow-level', bountyName && bountyName !== d.nemesis.bounty.tiers[0].name ? `Level ${level}  ·  ${bountyName}` : `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
     const prompt = S[23];
     hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : prompt === 4 ? 'T  Recruit him  ·  or strike him down' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;

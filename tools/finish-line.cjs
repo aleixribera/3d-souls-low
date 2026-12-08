@@ -28,7 +28,7 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   const ten = readJson(S('ow-ten.json'));
   run('node', ['tools/bench/ow-bench.cjs']);
   const bench = readJson(S('ow-bench.json'));
-  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'input-binds', 'music-one-song']);
+  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'input-binds', 'music-one-song']);
   const testOk = name => new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out) || (tests.ok && tests.out.includes(name));
   if (!FAST) {
     run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '10', '--speed', '4'], 1800000);
@@ -87,9 +87,8 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   row(4, 'Combat feel and look', [reviewer(4)]);
   row(5, 'Foes', [{ met: testOk('ow-sim'), why: 'ow-sim' }, reviewer(5)]);
   row(6, 'Nemesis and crew', [
-    { met: /promot/i.test(fs.readFileSync(path.join(root, 'src/ow/sim/captain.ts'), 'utf8')) && testOk('ow-sim'), why: 'captains promoted (captain.ts) and tested' },
-    { met: /bounty/i.test(fs.readFileSync(path.join(root, 'src/ow/sim/world.ts'), 'utf8')), why: 'the bounty sends hunters (world.ts)' },
-    { met: /holds?\b.*island|island.*held/i.test(fs.readFileSync(path.join(root, 'src/ow/sim/world.ts'), 'utf8')), why: 'a recruit holds an island' },
+    { met: testOk('ow-nemesis'), why: 'ow-nemesis: a killer rises to captain, a camp-mate succeeds a fallen captain, a recruit holds a beaten island, the bounty sends hunters and rival crews, the crew works the sails' },
+    reviewer(6),
   ]);
   const ringBosses = d.rings.filter(g => g.boss).length;
   row(7, 'The sea', [

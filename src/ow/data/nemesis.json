@@ -1,0 +1,16 @@
+{
+  "note": "The nemesis system's rules (mechanics only, PLAN milestone 4): who rises to captain, what the player's bounty sends after him, what a held island gives, and what the crew does aboard. Change a number here and every world follows.",
+  "promote": { "onKill": 1, "succession": 1, "perIsland": 3 },
+  "bounty": {
+    "kill": 1, "captain": 12, "held": 20,
+    "tiers": [
+      { "at": 0, "name": "Unknown" },
+      { "at": 40, "name": "Wanted", "hunters": 2, "every": 160 },
+      { "at": 120, "name": "Notorious", "hunters": 3, "every": 120, "rivals": 1 },
+      { "at": 300, "name": "Infamous", "hunters": 4, "every": 90, "rivals": 1 }
+    ]
+  },
+  "held": { "tribute": 15, "tributeEvery": 300 },
+  "crew": { "sail": 0.05, "sailMax": 4 },
+  "rivals": { "cooldown": 240, "size": [3, 4], "region": "ironcoast" }
+}

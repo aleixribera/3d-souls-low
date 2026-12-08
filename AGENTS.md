@@ -33,7 +33,7 @@ are rebuilt into the core.
   - `src/world/`: Open World parts: floating origin, island streaming with hysteresis, spatial grid, instancing.
   - `src/ow/`: the Open World mode's typed core. `sim/` is its Worker sim (fixed 1/60 s step, seeded, no DOM or
     Three; `world.ts` the core, `island.ts` the generator, `foes.ts` archetype → region → seed, `captain.ts` the
-    captain's memory, `bot.ts` the test bot, `worker.ts` the Worker host). `data/` holds every piece of content as
+    captain's memory, `nemesis.ts` the nemesis rules (risen captains, the bounty's hunters and rival crews, held islands; numbers in `data/nemesis.json`), `bot.ts` the test bot, `worker.ts` the Worker host). `data/` holds every piece of content as
     JSON, checked by the validator in `sim/data.ts` at load: a new island is a new file. Nothing from `src/game/` is
     imported. `view/` only reads the snapshot; the page is `open-world.html`, reached from the title (Practice now
     sits under More). Parts: `tools/blender/ow_parts.py`, baked by `tools/ow-pack.cjs` to `assets/ow/`. Islands build
