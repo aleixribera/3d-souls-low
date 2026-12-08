@@ -148,9 +148,9 @@ const GUSTSTRAIT = (() => {
     enemies: [{ enemy: 'ostrey', spawn: { x: OSTREY[0], y: OSTREY[1], z: OSTREY[2], yaw: r3(face(OSTREY[0], OSTREY[2], GATE_IN)) } }] };
 
   // A cold, bright, windy noon: a high white sun, a deep blue sky, clouds racing; the water bright teal and blue.
-  const atmosphere = { background: 0xcfe4f2, fog: 0xd4e6f0, fogDensity: 0.0026,
-    moon: { color: 0xfff4e0, intensity: 3.4, position: [-40, 70, -30] }, ambient: { color: 0xc4d4e4, intensity: 1.3 },
-    hemi: { sky: 0xe4f0fa, ground: 0x5a6a70, intensity: 0.8 }, exposure: 0.6, rim: 0xf4f8ff,
+  const atmosphere = { background: 0xa4bcd2, fog: 0xb0c6da, fogDensity: 0.0026,   // (darkening, 2026-12-09) the strait's clear air drawn to storm-grey
+    moon: { color: 0xfff4e0, intensity: 3.4, position: [-40, 70, -30] }, ambient: { color: 0xacbcd0, intensity: 1.3 },
+    hemi: { sky: 0xc0d4e8, ground: 0x5a6a70, intensity: 0.8 }, exposure: 0.6, rim: 0xf4f8ff,
     front: { color: 0xd8e4f4, intensity: 0.7 },
     grade: { shadowTint: [0.92, 0.98, 1.08], highlightTint: [1.04, 1.02, 0.98], saturation: 1.15 },
     sky: { zenith: 0x3a78c0, sun: 0xfff0d0, sunDir: [-0.4, 0.8, -0.3] }, embers: 0, dust: 0.02,

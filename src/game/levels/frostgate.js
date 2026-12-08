@@ -233,9 +233,9 @@ const FROSTGATE = (() => {
     enemies: [{ enemy: 'kingsBlade', spawn: { x: BLADE[0], y: BLADE[1], z: BLADE[2], yaw: r3(face(BLADE[0], BLADE[2], [42, 290])) } }] };
 
   // A low winter sun from the south-west over snow and blue ice: clear, cold, bright, never blown out.
-  const atmosphere = { background: 0xcfe0ee, fog: 0xd4e2ee, fogDensity: 0.0032,
-    moon: { color: 0xfff0dc, intensity: 3.0, position: [-60, 30, -40] }, ambient: { color: 0xb8c8dc, intensity: 1.35 },
-    hemi: { sky: 0xdceaf6, ground: 0x5a6070, intensity: 0.8 }, exposure: 0.6, rim: 0xffe8c8,
+  const atmosphere = { background: 0xa9c0d8, fog: 0xb0c4d8, fogDensity: 0.0032,   // (darkening, 2026-12-09) the ice daylight drawn to moonlight
+    moon: { color: 0xfff0dc, intensity: 3.0, position: [-60, 30, -40] }, ambient: { color: 0xa0b2c8, intensity: 1.35 },
+    hemi: { sky: 0xbcd0e4, ground: 0x5a6070, intensity: 0.8 }, exposure: 0.6, rim: 0xffe8c8,
     front: { color: 0xc8d8ec, intensity: 0.8 },
     grade: { shadowTint: [0.9, 0.96, 1.1], highlightTint: [1.04, 1.02, 0.96], saturation: 1.08 },
     sky: { zenith: 0x6a9ad0, sun: 0xfff0c8, sunDir: [-0.6, 0.25, -0.5] }, embers: 0, dust: 0.03,

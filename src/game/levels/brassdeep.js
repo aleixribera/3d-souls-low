@@ -151,9 +151,9 @@ const BRASSDEEP = (() => {
     ] };
 
   // A white overcast noon: a high pale sun through cloud, the sea bright sea-green, brass and verdigris catching it.
-  const atmosphere = { background: 0xd8e2de, fog: 0xd0dcd6, fogDensity: 0.003,
-    moon: { color: 0xfff6e8, intensity: 3.0, position: [30, 80, -40] }, ambient: { color: 0xc8d4cc, intensity: 1.35 },
-    hemi: { sky: 0xeef2ee, ground: 0x4a6a60, intensity: 0.85 }, exposure: 0.6, rim: 0xfff0d0,
+  const atmosphere = { background: 0xa9bcb8, fog: 0xa4b6b0, fogDensity: 0.003,   // (darkening, 2026-12-09) the pale day drawn to storm-grey over the water
+    moon: { color: 0xfff6e8, intensity: 3.0, position: [30, 80, -40] }, ambient: { color: 0xa8bcb4, intensity: 1.35 },
+    hemi: { sky: 0xccdcd6, ground: 0x4a6a60, intensity: 0.85 }, exposure: 0.6, rim: 0xfff0d0,
     front: { color: 0xe0e8e4, intensity: 0.75 },
     grade: { shadowTint: [0.92, 1.02, 1.0], highlightTint: [1.04, 1.02, 0.96], saturation: 1.12 },
     sky: { zenith: 0x9ab4b8, sun: 0xfff8e8, sunDir: [0.3, 0.85, -0.3] }, embers: 0, dust: 0.02,

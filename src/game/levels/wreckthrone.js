@@ -235,9 +235,9 @@ const WRECKTHRONE = (() => {
     enemies: [{ enemy: 'varn', spawn: { x: ALDRIC[0], y: ALDRIC[1], z: ALDRIC[2], yaw: r3(face(ALDRIC[0], ALDRIC[2], PLANKS.crown.to)) } }] };
 
   // Sunset through sea haze: a low red-gold sun from the west over the graveyard, the star's gold on the throne.
-  const atmosphere = { background: 0xd89a6a, fog: 0xc8906a, fogDensity: 0.0036,
-    moon: { color: 0xffc888, intensity: 3.0, position: [-80, 30, 40] }, ambient: { color: 0x9a88a0, intensity: 1.3 },
-    hemi: { sky: 0xf0c098, ground: 0x3a2a24, intensity: 0.7 }, exposure: 0.62, rim: 0xffc070,
+  const atmosphere = { background: 0xb57e54, fog: 0xa87452, fogDensity: 0.0036,   // (darkening, 2026-12-09) the sunset drawn under storm over the wrecks
+    moon: { color: 0xffc888, intensity: 3.0, position: [-80, 30, 40] }, ambient: { color: 0x8a7890, intensity: 1.3 },
+    hemi: { sky: 0xd0a078, ground: 0x3a2a24, intensity: 0.7 }, exposure: 0.62, rim: 0xffc070,
     front: { color: 0xd8c8e0, intensity: 0.8 },
     grade: { shadowTint: [0.95, 0.9, 1.08], highlightTint: [1.08, 1.0, 0.88], saturation: 1.1 },
     sky: { zenith: 0x5a6a9a, sun: 0xffb060, sunDir: [-0.85, 0.18, 0.3] }, embers: 0, dust: 0.04,

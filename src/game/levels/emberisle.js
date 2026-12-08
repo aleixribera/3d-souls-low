@@ -185,9 +185,9 @@ const EMBERISLE = (() => {
     enemies: [{ enemy: 'kindlingTree', spawn: { x: TREE[0], y: TREE[1], z: TREE[2], yaw: r3(face(TREE[0], TREE[2], SPANS.caldera.to)) } }] };
 
   // A hot hazy afternoon under the volcano's ash plume: warm gold light, ember sparks in the air, steam over the springs.
-  const atmosphere = { background: 0xe8c8a0, fog: 0xd8b896, fogDensity: 0.0036,
-    moon: { color: 0xffd8a0, intensity: 3.3, position: [-60, 40, -50] }, ambient: { color: 0xc8a890, intensity: 1.35 },
-    hemi: { sky: 0xf0d8b8, ground: 0x3a2a24, intensity: 0.75 }, exposure: 0.64, rim: 0xffb070,
+  const atmosphere = { background: 0xc99a72, fog: 0xba9270, fogDensity: 0.0036,   // (darkening, 2026-12-09) the warm day drawn to ash-light over the crater
+    moon: { color: 0xffd8a0, intensity: 3.3, position: [-60, 40, -50] }, ambient: { color: 0xb09478, intensity: 1.35 },
+    hemi: { sky: 0xd4b494, ground: 0x3a2a24, intensity: 0.75 }, exposure: 0.64, rim: 0xffb070,
     front: { color: 0xe8d0c0, intensity: 0.8 },
     grade: { shadowTint: [1.04, 0.94, 0.92], highlightTint: [1.08, 1.0, 0.88], saturation: 1.15 },
     sky: { zenith: 0x6a90b8, sun: 0xffc880, sunDir: [-0.6, 0.35, -0.5] }, embers: 0.6, dust: 0.05,

@@ -239,9 +239,9 @@ const AUREL = (() => {
     enemies: [{ enemy: 'hollis', spawn: { x: HOLLIS[0], y: HOLLIS[1], z: HOLLIS[2], yaw: r3(face(HOLLIS[0], HOLLIS[2], [24, 400])) } }] };
 
   // Hard desert noon: a high white sun, deep blue shadows, a pale hot sky; the gold everywhere catches it.
-  const atmosphere = { background: 0xf0dcb0, fog: 0xead8b4, fogDensity: 0.0024,
+  const atmosphere = { background: 0xd9b98c, fog: 0xd3b188, fogDensity: 0.0024,   // (darkening, 2026-12-09) the desert noon drawn to late gold
     moon: { color: 0xfff0d0, intensity: 3.4, position: [40, 70, -30] }, ambient: { color: 0x9cb0d8, intensity: 1.3 },
-    hemi: { sky: 0xb8d4f4, ground: 0x8a6a40, intensity: 0.7 }, exposure: 0.58, rim: 0xfff0c8,
+    hemi: { sky: 0x9cb8dc, ground: 0x8a6a40, intensity: 0.7 }, exposure: 0.58, rim: 0xfff0c8,
     front: { color: 0xc8d8f8, intensity: 0.8 },
     grade: { shadowTint: [0.82, 0.9, 1.2], highlightTint: [1.08, 1.0, 0.88], saturation: 1.15 },
     sky: { zenith: 0x3a7ad0, sun: 0xfff4d0, sunDir: [0.3, 0.8, -0.4] }, embers: 0, dust: 0.08,

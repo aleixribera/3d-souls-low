@@ -33,13 +33,13 @@ const CORVEL = (() => {
   const townAir = { dust: 0.1, debris: 0.1 };
   const town = { townLook: { patterns: ['ends', 'cross', 'rail'], oriels: 0.4, dormers: 0.45 } };
   const dayAir = { ...townAir,
-    background: 0x8ec4f0, fog: 0x8ec4f0, fogDensity: 0.0022,   // (pass 229) thinner: the harbour is seen across the water; (pass 263) the sky's blue, not a milky white
-    moon: { color: 0xfff0d8, intensity: 3.4, position: [40, 62, 26] }, ambient: { color: 0xa8b4d0, intensity: 1.35 },
-    hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 0.7 }, exposure: 0.6, rim: 0xfff0c0,   // (pass 263) less fill, so shadows keep their bands
+    background: 0x6f9ccb, fog: 0x6f9ccb, fogDensity: 0.0022,   // (darkening, 2026-12-09) the noon blue dimmed to dusk; (pass 229) thinner: the harbour is seen across the water
+    moon: { color: 0xfff0d8, intensity: 3.4, position: [40, 62, 26] }, ambient: { color: 0x96a4c4, intensity: 1.35 },
+    hemi: { sky: 0x84aed8, ground: 0x6a4c30, intensity: 0.7 }, exposure: 0.6, rim: 0xfff0c0,   // (pass 263) less fill, so shadows keep their bands
     // (pass 276) exposure 0.9 to 0.6: Aleix, 2026-12-04, "too much
     // brightness all over the map, icons, UI, and enemy glowing weapons were not easily visible". tools/brightness-check.cjs.
     grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 },
-    sky: { zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: [0.6, 0.55, 0.2] }, embers: 0.6,
+    sky: { zenith: 0x2458a8, sun: 0xfff2c8, sunDir: [0.6, 0.55, 0.2] }, embers: 0.6,
     surface: { moss: 0.1, grime: 0.45 }, banners: [0xc83a2a, 0x2a5ab0],
     // (pass 234) Smoke a light warm grey: the night town's near-black read as smudges from above under the noon sky.
     smoke: { color: 0x9c98a4, light: 0xffb27a, opacity: 0.5 } };
