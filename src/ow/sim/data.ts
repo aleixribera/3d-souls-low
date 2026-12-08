@@ -97,7 +97,30 @@ export interface IslandDef {
   region?: string;
   /** the danger ring it lies in (set when the data loads) */
   ring?: number;
+  /** where a new game starts */
+  start?: boolean;
+  /** a hand-made island: its shape and places laid out by hand (the recipe still gives its look and its foes) */
+  layout?: Layout;
 }
+
+/** A hand-made island's layout. Places are metres from the island's centre, x east and z north. */
+export interface Layout {
+  radius: number; height: number;
+  /** the coast's in and out round the island, from north clockwise, as shares of the radius (smoothed between) */
+  coast?: number[];
+  /** the dock's bearing in degrees from north, clockwise */
+  dock: number;
+  places: { kind: 'camp' | 'chest' | 'landmark' | 'fort' | 'tower' | 'wreck' | 'ruin' | 'totem'; at: [number, number]; size?: number; archetypes?: Record<string, number> }[];
+  /** its modifiers, chosen by hand (none if left out) */
+  modifiers?: string[];
+  /** generated captains leading its camps: [min, max] (none if left out) */
+  captains?: [number, number];
+  /** its own colours or tree cover over the recipe's */
+  look?: Partial<Recipe['look']>;
+}
+
+/** How far out an island reaches, before it is generated (for spacing and streaming). */
+export const reachOf = (d: OwData, i: IslandDef): number => i.placeholder ? 30 : i.layout ? i.layout.radius * 1.15 : d.recipes.get(i.recipe!)?.radius[1] ?? 0;
 
 /** A danger ring of the sea (rings.json): from the ring before's radius out to its own. */
 export interface Ring {
@@ -248,7 +271,7 @@ export function ringIslands(d: OwData, errs: string[]): void {
       if (!R) { errs.push(`ring ${g.id}: unknown recipe ${recipe}`); return; }
       const edge = R.radius[1] * 1.4 + 200, a = rng.next() * Math.PI * 2, r = rng.range(inner + edge, g.radius - edge);
       const x = Math.round(Math.sin(a) * r), z = Math.round(Math.cos(a) * r);
-      const reach = (o: IslandDef) => Math.max(g.islands!.gap, (R.radius[1] + (o.placeholder ? 30 : d.recipes.get(o.recipe!)?.radius[1] ?? 0)) * 1.3 + 150);
+      const reach = (o: IslandDef) => Math.max(g.islands!.gap, (R.radius[1] + reachOf(d, o)) * 1.3 + 150);
       if (d.islands.some(o => Math.hypot(o.x - x, o.z - z) < reach(o))) continue;
       let name = '';
       for (let t = 0; t < 20 && (!name || used.has(name)); t++) name = rng.pick(N.head) + rng.pick(N.tail);
@@ -367,9 +390,20 @@ export function validate(d: OwData, errs: string[]): void {
       if (!Number.isInteger(i.seed)) errs.push(`island ${i.id}: seed must be a whole number`);
     }
     if (i.captain && !d.captains.has(i.captain)) errs.push(`island ${i.id}: unknown captain ${i.captain}`);
+    const L = i.layout;
+    if (L) {
+      if (!pos(L.radius) || !num(L.height) || !num(L.dock)) errs.push(`island ${i.id}: layout radius, height and dock`);
+      for (const q of L.places || []) {
+        if (!Array.isArray(q.at) || !num(q.at[0]) || !num(q.at[1]) || Math.hypot(q.at[0], q.at[1]) > L.radius * 0.85) errs.push(`island ${i.id}: place ${q.kind} at ${q.at} is off the land`);
+        for (const a of Object.keys(q.archetypes || {})) if (!d.archetypes.has(a)) errs.push(`island ${i.id}: unknown archetype ${a}`);
+      }
+      for (const k of ['grass', 'sand', 'rock'] as const) if (L.look?.[k] !== undefined && !colour(L.look[k])) errs.push(`island ${i.id}: layout look.${k}`);
+      for (const m of L.modifiers || []) if (!d.modifiers.has(m)) errs.push(`island ${i.id}: unknown modifier ${m}`);
+      if (i.captain && !L.places.some(q => q.kind === 'fort')) errs.push(`island ${i.id}: its captain needs a fort among its places`);
+    }
   }
   for (let a = 0; a < d.islands.length; a++) for (let b = a + 1; b < d.islands.length; b++) {
-    const A = d.islands[a], B = d.islands[b], ra = A.placeholder ? 30 : d.recipes.get(A.recipe!)?.radius[1] ?? 0, rb = B.placeholder ? 30 : d.recipes.get(B.recipe!)?.radius[1] ?? 0;
+    const A = d.islands[a], B = d.islands[b], ra = reachOf(d, A), rb = reachOf(d, B);
     if (Math.hypot(A.x - B.x, A.z - B.z) < (ra + rb) * 1.3 + 150) errs.push(`islands ${A.id} and ${B.id} overlap (move one further out)`);
   }
   for (const c of d.captains.values()) {

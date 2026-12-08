@@ -1,1 +1,30 @@
-{ "id": "blackspire", "name": "Blackspire", "recipe": "rock-fort", "region": "ashsea", "seed": 6620, "x": -2900, "z": 3900, "captain": "vorga", "note": "The Ash Belt boss: beat Vorga to open the Deep." }
+{
+  "id": "blackspire",
+  "name": "Blackspire",
+  "recipe": "rock-fort",
+  "region": "ashsea",
+  "seed": 6620,
+  "x": -2900,
+  "z": 3900,
+  "captain": "vorga",
+  "note": "The Ash Belt's boss island (goal 6, hand-made): a black crag. The pier faces the Shallows; the path climbs past two war camps and a lieutenant to Vorga's fort on the summit, watched by two towers. Beat Vorga to open the Deep.",
+  "layout": {
+    "radius": 260,
+    "height": 46,
+    "coast": [0.06, -0.08, 0.1, 0.02, -0.1, 0.12, 0.04, -0.06, 0.08, -0.12, 0.05, 0.0],
+    "dock": 143,
+    "places": [
+      { "kind": "fort", "at": [0, 15] },
+      { "kind": "camp", "at": [95, -125], "size": 6 },
+      { "kind": "camp", "at": [-55, -95], "size": 5 },
+      { "kind": "tower", "at": [135, -35] },
+      { "kind": "tower", "at": [-125, 55] },
+      { "kind": "chest", "at": [-160, -25] },
+      { "kind": "chest", "at": [40, 150] },
+      { "kind": "ruin", "at": [105, 115] }
+    ],
+    "modifiers": ["war-drums", "lookout-towers"],
+    "captains": [1, 1],
+    "look": { "grass": "#3a3732", "sand": "#5e564c", "rock": "#2a2828", "trees": 0.2 }
+  }
+}

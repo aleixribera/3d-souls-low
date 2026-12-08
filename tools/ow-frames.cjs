@@ -22,6 +22,11 @@ const GL = args.includes('--software') ? ['--use-angle=swiftshader', '--enable-u
     await page.waitForFunction(() => window.__ow && window.__ow.ready, null, { timeout: 60000 });
     const shot = async name => { await page.screenshot({ path: path.join(out, name + '.jpg'), type: 'jpeg', quality: 82 }); console.log('  ' + name); };
     await page.waitForTimeout(1500);
+    await shot('0-start');
+    // up the path from the pier on Firstlight Isle (hand-made, goal 6), then back aboard
+    await page.keyboard.down('KeyW'); await page.waitForTimeout(3500); await page.keyboard.up('KeyW'); await page.waitForTimeout(600);
+    await shot('0-start-inland');
+    await page.evaluate(() => window.__ow.teleport('start')); await page.waitForTimeout(1200);
     await page.keyboard.press('KeyT'); await page.waitForTimeout(400);
     await page.keyboard.down('KeyW'); await page.waitForTimeout(9000); await page.keyboard.up('KeyW');
     await shot('0-sailing');

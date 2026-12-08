@@ -85,7 +85,8 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     const d2 = loadData(f);
     for (const def of d.islands.filter(i => !i.placeholder)) {
       const a = generateIsland(d, def), b = generateIsland(d2, def);
-      if (def.recipe === 'green-isle') assert.ok(b.pois.filter(p => p.kind === 'camp').length > a.pois.filter(p => p.kind === 'camp').length, `${def.id} gets more camps`);
+      if (def.layout) assert.deepEqual(b.pois, a.pois, `${def.id} is hand-made: its places stay where they were laid`);
+      else if (def.recipe === 'green-isle') assert.ok(b.pois.filter(p => p.kind === 'camp').length > a.pois.filter(p => p.kind === 'camp').length, `${def.id} gets more camps`);
       else assert.deepEqual(b.pois, a.pois, `${def.id} is another recipe: unchanged`);
     }
   }

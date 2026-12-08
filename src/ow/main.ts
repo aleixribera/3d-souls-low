@@ -197,6 +197,8 @@ async function main(): Promise<void> {
     if (!ready) { ready = true; }
   };
   worker.onerror = e => console.error('open world worker: ' + e.message);
+  // a new game: where to go first on Firstlight Isle
+  if (!save && coop === null) setTimeout(() => hud.banner(d.islands.find(i => i.start)?.name ?? '', 'Raiders camp west of the ruin. The ship waits at the pier (T).'), 1200);
   worker.postMessage({ type: 'init', seed: Number(params.get('seed') || 1), save: save || freshSave(), start: params.get('start') || undefined });
 
   // ---- pause ------------------------------------------------------------------------------------------------------------

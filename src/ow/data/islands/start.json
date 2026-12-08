@@ -1,1 +1,25 @@
-{ "id": "start", "name": "Driftwood Raft", "placeholder": true, "x": 0, "z": 0, "note": "The tiny placeholder start at sea: a raft and the ship. Hand-made start island comes in a later goal." }
+{
+  "id": "start",
+  "name": "Firstlight Isle",
+  "start": true,
+  "recipe": "green-isle",
+  "seed": 101,
+  "x": 0,
+  "z": 0,
+  "note": "The hand-made start (goal 6): a small green isle. Off the pier, a chest on the beach; up the path, the old ruin on the hill; west, a camp of three raiders for the first fight; east, a lookout tower with the sea in view; south, a wreck on the far beach. The pier faces Palmrest.",
+  "layout": {
+    "radius": 170,
+    "height": 16,
+    "coast": [0.04, 0.08, -0.06, 0.1, 0.05, -0.04, 0.12, 0.06, -0.1, 0.05, 0.0, -0.05],
+    "dock": 36,
+    "places": [
+      { "kind": "chest", "at": [55, 92] },
+      { "kind": "ruin", "at": [5, 20] },
+      { "kind": "camp", "at": [-72, -38], "size": 3, "archetypes": { "raider": 1 } },
+      { "kind": "tower", "at": [82, -55] },
+      { "kind": "chest", "at": [-98, 42] },
+      { "kind": "wreck", "at": [-18, -132] },
+      { "kind": "chest", "at": [-30, -110] }
+    ]
+  }
+}
