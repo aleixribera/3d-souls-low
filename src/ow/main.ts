@@ -139,7 +139,10 @@ async function main(): Promise<void> {
     document.getElementById('ow-coop-link')!.textContent = st.state === 'open' && !st.hero ? `Invite: ${link}` : '';
   };
   ow.coop = worker instanceof RemoteSim ? worker.status : null;
-  document.getElementById('ow-friends')!.style.display = coop !== null ? 'none' : '';
+  // co-op needs the game's own server (its /api/lobby answers): elsewhere (a static preview) the button stays hidden
+  const friends = document.getElementById('ow-friends')!;
+  friends.style.display = 'none';
+  if (coop === null) fetch('/api/lobby', { cache: 'no-store' }).then(r => { if (r.ok && (r.headers.get('content-type') || '').includes('json')) friends.style.display = ''; }).catch(() => {});
   document.getElementById('ow-friends')!.addEventListener('click', () => { const q = new URLSearchParams(location.search); q.delete('fresh'); q.set('coop', ''); location.search = q.toString(); });
   let snap: Float32Array | null = null, spare: ArrayBuffer | null = null, ready = false;
   const tally: Record<string, number> = {};
