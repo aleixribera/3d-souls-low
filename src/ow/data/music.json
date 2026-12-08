@@ -1,0 +1,74 @@
+{
+  "note": "The Open World's songs (finish-line row 13): each ring's own and its boss's (rings.json `song` and `bossSong`), played by the shared music director (src/systems/music) with crossfades. Made with tools/music/make-music.py from the prompts in tools/music/tracks.json. fade: s a ring's song takes to cross into the next; bossFadeIn: s a boss's song takes to come in (it starts from its top); bossHold: s the boss's song holds after he stops fighting you; bossRange: m within which a boss engaging you starts his song. Any other captain's fight is the shared encounter layer, as Shadow of War scores a captain: a sting as he shows himself (view/sfx.ts) and the ring's song lifted while he fights you (minibossLift, louder; minibossTempo, a touch faster; minibossDrums, a beat layer on its tempo).",
+  "volume": 0.55,
+  "fade": 3.5,
+  "bossFadeIn": 1.4,
+  "bossRange": 30,
+  "bossHold": 6,
+  "moods": {
+    "pause": 0.35,
+    "death": 0.4
+  },
+  "tracks": {
+    "ow-shallows": {
+      "file": "ow-shallows.mp3",
+      "gain": 0.8,
+      "bpm": 104,
+      "title": "ow-shallows"
+    },
+    "ow-ashbelt": {
+      "file": "ow-ashbelt.mp3",
+      "gain": 0.8,
+      "bpm": 116,
+      "title": "ow-ashbelt"
+    },
+    "ow-deep": {
+      "file": "ow-deep.mp3",
+      "gain": 0.8,
+      "bpm": 80,
+      "title": "ow-deep"
+    },
+    "ow-ring-4": {
+      "file": "ow-ring-4.mp3",
+      "gain": 0.8,
+      "bpm": 100,
+      "title": "ow-ring-4"
+    },
+    "ow-boss-skarn": {
+      "file": "ow-boss-skarn.mp3",
+      "gain": 1.0,
+      "bpm": 140,
+      "title": "ow-boss-skarn"
+    },
+    "ow-boss-vorga": {
+      "file": "ow-boss-vorga.mp3",
+      "gain": 1.0,
+      "bpm": 152,
+      "title": "ow-boss-vorga"
+    },
+    "ow-boss-deep": {
+      "file": "ow-boss-deep.mp3",
+      "gain": 1.0,
+      "bpm": 146,
+      "title": "ow-boss-deep"
+    },
+    "ow-boss-ring-4": {
+      "file": "ow-boss-ring-4.mp3",
+      "gain": 1.0,
+      "bpm": 160,
+      "title": "ow-boss-ring-4"
+    }
+  },
+  "cues": {
+    "title": "ow-shallows",
+    "level": "ow-shallows",
+    "boss": "ow-boss-skarn",
+    "arena": "ow-shallows"
+  },
+  "levels": {},
+  "bossLevels": {},
+  "minibosses": [],
+  "minibossLift": 1.2,
+  "minibossTempo": 1.03,
+  "minibossDrums": 0.35
+}

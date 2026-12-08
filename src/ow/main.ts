@@ -23,6 +23,8 @@ import { Sparks } from './view/sparks.ts';
 import { Sfx } from './view/sfx.ts';
 import { Controls } from './view/input.ts';
 import { Hud } from './view/hud.ts';
+import { RingMusic, ringMusicView, type CaptainNear } from './view/music.ts';
+import { Entrance } from './view/entrance.ts';
 import { CameraRig, type CamBody } from '../systems/camera/rig.ts';
 
 declare global { interface Window { __ow?: Record<string, unknown> } }
@@ -64,6 +66,13 @@ async function main(): Promise<void> {
   const grass = new Grass(); scene.add(grass.mesh);
   const sparks = new Sparks(); scene.add(sparks.mesh, sparks.group);
   const sfx = new Sfx();
+  // each ring's song and each ring boss's, crossed by the shared music director (view/music.ts)
+  const music = new RingMusic(d, () => sfx.bus());
+  // a captain's short, skippable entrance (view/entrance.ts)
+  const entrance = new Entrance();
+  let entranceDue: { id: string; first: boolean } | null = null;
+  /** which captain stands in each foe slot (from 'build' events): the music keys off who is fighting */
+  const slotCaptain: (string | undefined)[] = [];
   // the fight on the page: poses, tells, what a landed blow does (view/fight.ts)
   const fight = new FightView(scene, figures, sparks, sfx, d, camera);
   islands.warm(renderer, camera);
@@ -120,8 +129,16 @@ async function main(): Promise<void> {
   const onEvent = (e: WorldEvent) => {
     tally[e.type] = (tally[e.type] || 0) + 1;
     switch (e.type) {
-      case 'build': case 'free': case 'hit': case 'kill': case 'hurt': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
-      case 'captain': hud.captain(e); sfx.play('roar'); break;
+      case 'build': case 'free': slotCaptain[e.slot] = e.type === 'build' ? e.captain : undefined; fight.onEvent(e, performance.now()); break;
+      case 'hit': case 'kill': case 'hurt': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
+      case 'captain': {
+        hud.captain(e); sfx.play('roar', 0.6);
+        const ring = d.rings.find(g => g.boss === e.id);
+        sfx.play(ring ? 'stingBoss' : 'sting');
+        if (ring) hud.banner(e.name, `The boss of ${ring.name}`);
+        entranceDue = { id: e.id, first: e.mood === 'first' };
+        break;
+      }
       case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
@@ -262,6 +279,15 @@ async function main(): Promise<void> {
    *  frames that was no cut (m, per 1/60 s); frames closer than 1.6 m */
   const cam = { frames: 0, blocked: 0, blockedNow: 0, blockedMost: 0, maxJump: 0, close: 0, cut: true, lx: 0, ly: 0, lz: 0 };
 
+  const solo = !(worker instanceof RemoteSim);
+  const captainsNear: CaptainNear[] = [];
+  let entranceAt: { x: number; y: number; z: number; lx: number; ly: number; lz: number } | null = null, entranceShown = false;
+  const showEntrance = (on: boolean) => {
+    if (on === entranceShown) return;
+    entranceShown = on; hud.show('ow-skip', on && solo); document.getElementById('ow-bars')!.classList.toggle('on', on && solo);
+  };
+  ow.entrance = entrance;
+  ow.music = () => music.state();
   const frame = (now: number) => {
     requestAnimationFrame(frame);
     const start = performance.now();
@@ -270,8 +296,12 @@ async function main(): Promise<void> {
     // a long frame, with what the page was doing before it (perf-bench reports these)
     if (dt > 0.018 && long.length < 200) long.push({ ms: Math.round(dt * 1000), js: +((ow.jsMs as number) || 0).toFixed(1), render: +((ow.renderMs as number) || 0).toFixed(1), building: islands.building, sailing: !!ow.sailing });
     const input = controls.read(dt);
+    // a captain's entrance: alone, the fight waits while it plays and the press that skips it goes nowhere else
+    const holding = entrance.update(controls.paused ? 0 : dt, !controls.paused && input.press !== 0) && solo;
+    if (holding) input.press = 0;
+    showEntrance(entrance.on);
     // hitstop and an Execution's slow beat: the sim's clock waits or slows (a press carries to the next step)
-    worker.postMessage({ type: 'frame', dt: controls.paused ? 0 : fight.simDt(dt, now), input, buf: spare }, spare ? [spare] : []);
+    worker.postMessage({ type: 'frame', dt: controls.paused || holding ? 0 : fight.simDt(dt, now), input, buf: spare }, spare ? [spare] : []);
     spare = null;
     if (!snap) return;
     const S = snap, px = S[1], py = S[2], pz = S[3], pyaw = S[4], pst = S[5];
@@ -335,7 +365,27 @@ async function main(): Promise<void> {
     });
     first = false;
     controls.yaw = shot.yaw;
-    camera.position.set(shot.x, Math.max(shot.y, groundAt(shot.x, shot.z) + 0.4, 0.6), shot.z); camera.lookAt(shot.lx, shot.ly, shot.lz);
+    // the entrance's shot: in front of the captain, a little to the side, at his face, pushing in slowly; blended
+    // from and back to the rig's shot so the camera never cuts
+    if (entranceDue && S[21] >= 0) {
+      entrance.start(S[21], d.rings.some(g => g.boss === entranceDue!.id), entranceDue.first); entranceDue = null;
+      entranceAt = null;
+    } else if (entranceDue && S[21] < 0) entranceDue = null;
+    const eb = solo ? entrance.blend() : 0;
+    if (entrance.on) for (let i = 0; i < foes; i++) {
+      const k = HEAD + i * FOE_STRIDE;
+      if (S[k] !== entrance.slot) continue;
+      // in front of him, where he faces (he turns to the player as he wakes), to the player's side of that
+      const sc = S[k + 13] || 1, cx = S[k + 1], cy = S[k + 2], cz = S[k + 3], ux = Math.sin(S[k + 4]), uz = Math.cos(S[k + 4]);
+      const push = 1 - 0.18 * Math.min(1, entrance.t / entrance.dur), dist = (2.6 + 1.6 * sc) * push;
+      entranceAt = { x: cx + ux * dist - uz * 1.4 * sc, y: cy + 1.5 * sc, z: cz + uz * dist + ux * 1.4 * sc, lx: cx, ly: cy + 1.55 * sc, lz: cz };
+      entranceAt.y = Math.max(entranceAt.y, groundAt(entranceAt.x, entranceAt.z) + 0.5);
+    }
+    if (eb > 0.001 && entranceAt) {
+      const E = entranceAt, mix = (a: number, b: number) => a + (b - a) * eb;
+      camera.position.set(mix(shot.x, E.x), mix(Math.max(shot.y, groundAt(shot.x, shot.z) + 0.4, 0.6), E.y), mix(shot.z, E.z));
+      camera.lookAt(mix(shot.lx, E.lx), mix(shot.ly, E.ly), mix(shot.lz, E.lz));
+    } else camera.position.set(shot.x, Math.max(shot.y, groundAt(shot.x, shot.z) + 0.4, 0.6), shot.z), camera.lookAt(shot.lx, shot.ly, shot.lz);
     // the camera's own numbers for the bench (finish-line row 12): the player hidden from it, a jump, too close
     {
       const tx = sailing ? sx : px, ty = (sailing ? 1.5 : py) + 1.4, tz = sailing ? sz : pz, cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
@@ -364,8 +414,17 @@ async function main(): Promise<void> {
     islands.tick(time);
     grass.update(px, pz, !sailing && isl && islands.streamer.state(isl.id) === 'ready' ? islands.built.get(isl.id) ?? null : null, time);
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
+    // the songs: the ring's, or the boss's while he fights you; pause and death duck them
+    captainsNear.length = 0;
+    for (let i = 0; i < foes; i++) {
+      const k = HEAD + i * FOE_STRIDE, flags = S[k + 10], id = slotCaptain[S[k]];
+      if (!(flags & 4) || flags & 8 || !id) continue;
+      captainsNear.push({ id, x: S[k + 1], z: S[k + 3], alive: S[k + 5] !== FS.DEAD, fighting: !!(flags & 1) });
+    }
+    sfx.mood = controls.paused ? 'pause' : pst === PS.DEAD ? 'death' : 'open';
+    music.tick(dt, ringMusicView(d, ringNow, sailing ? { x: S[11], z: S[12] } : { x: px, z: pz }, captainsNear, controls.paused));
     hud.set('ow-where', isl ? (sailing ? `At sea  ·  ${d.rings[S[29]]?.name ?? ''}` : isl.name) : '');
-    hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);
+    hud.show('ow-cap-bar', S[21] >= 0 && !entrance.on); hud.width('ow-cap-fill', capHp);
     compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz, sailing ? -1 : S[20]);
     goal(S, controls.yaw, sailing ? sx : px, sailing ? sz : pz);
     hud.tick(dt);

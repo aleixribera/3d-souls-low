@@ -52,6 +52,12 @@
   #ow-pause .ow-node.have { border-color: #e6b23c; background: #e6b23c22; } #ow-pause .ow-node.can { border-color: #7fb6d9; }
   #ow-pause .ow-node.no { opacity: 0.45; cursor: default; }
   #ow-keys { font-size: 13px; opacity: 0.8; max-width: 560px; text-align: center; line-height: 1.6; }
+  /* a captain's entrance: bars close in from top and bottom, a small hint says it can be skipped */
+  #ow-bars::before, #ow-bars::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height 0.35s ease-out; pointer-events: none; z-index: 4; }
+  #ow-bars::before { top: 0; } #ow-bars::after { bottom: 0; }
+  #ow-bars.on::before, #ow-bars.on::after { height: 9vh; }
+  #ow-skip { right: 3%; bottom: 3%; font-size: 13px; opacity: 0; transition: opacity 0.3s; z-index: 5; }
+  #ow-skip.on { opacity: 0.75; }
 </style>
 </head>
 <body>
@@ -71,6 +77,7 @@
 <div class="ow-hud" id="ow-toasts"></div>
 <div class="ow-hud" id="ow-banner"><div id="ow-banner-title"></div><div id="ow-banner-sub"></div></div>
 <div class="ow-hud" id="ow-cap-bar"><div class="bar"><div id="ow-cap-fill"></div></div></div>
+<div id="ow-bars"></div><div class="ow-hud" id="ow-skip">Any key to skip</div>
 <div class="ow-hud" id="ow-captain"><div id="ow-cap-name"></div><div id="ow-cap-line"></div><div id="ow-cap-powers"></div></div>
 <div id="ow-pause">
   <button id="ow-resume">Resume</button>

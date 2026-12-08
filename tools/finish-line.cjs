@@ -28,7 +28,7 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   const ten = readJson(S('ow-ten.json'));
   run('node', ['tools/bench/ow-bench.cjs']);
   const bench = readJson(S('ow-bench.json'));
-  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'input-binds', 'music-one-song']);
+  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'input-binds', 'music-one-song', 'ow-music']);
   const testOk = name => new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out) || (tests.ok && tests.out.includes(name));
   if (!FAST) {
     run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '10', '--speed', '4'], 1800000);
@@ -111,10 +111,10 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
       why: `player hidden ${(page.cam.blockedShare * 100).toFixed(1)}% of frames (longest ${page.cam.blockedMostS} s), biggest jump ${page.cam.maxJumpM} m` } : { met: false, why: 'no page run' },
     reviewer(12),
   ]);
-  const songs = d.rings.filter(g => g.song).length, bossSongs = d.rings.filter(g => g.boss && d.captains.get(g.boss)?.song).length;
+  const songs = d.rings.filter(g => g.song).length, bossSongs = d.rings.filter(g => g.boss && g.bossSong).length;
   row(13, 'Music and story', [
     { met: songs >= d.rings.length && bossSongs >= ringBosses && ringBosses > 0, why: `songs: ${songs}/${d.rings.length} rings, ${bossSongs}/${ringBosses} bosses` },
-    { met: testOk('music-one-song'), why: 'music-one-song' },
+    { met: testOk('ow-music'), why: 'ow-music: ring and boss songs play where they should, cross with no cut; entrances short and skippable' },
     reviewer(13),
   ]);
   row(14, 'Co-op', [{ met: testOk('ow-coop') && testOk('ow-sim'), why: 'ow-coop + ow-sim' }]);
