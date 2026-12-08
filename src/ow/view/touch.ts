@@ -56,6 +56,7 @@ export class TouchPad {
   private scale = 1;
   private state = { might: -1, prompt: '' };
   private stickAt = 0;
+  private sign = 0;
 
   constructor() {
     const root = this.root = document.createElement('div');
@@ -102,8 +103,14 @@ export class TouchPad {
     this.ptrs.clear(); this.move.x = this.move.y = 0; this.base.classList.remove('on');
   }
 
-  /** What the HUD knows each frame: Might (0..1) lights the Execution and the Blast; the hand shows with its word. */
-  update(might: number, prompt: string): void {
+  /** What the HUD knows each frame: Might (0..1) lights the Execution and the Blast; the hand shows with its word; a
+   *  blow's sign (1 blue, 2 red) lights the button that answers it. */
+  update(might: number, prompt: string, sign = 0): void {
+    if (sign !== this.sign) {   // the blow coming now: the counter glows blue on a blue sign, the dodge red on a red one
+      this.sign = sign;
+      this.buttons.get('counter')!.classList.toggle('cue', sign === 1);
+      this.buttons.get('dodge')!.classList.toggle('cue', sign === 2);
+    }
     const full = might >= 0.999;
     if (full !== this.state.might >= 0.999 || this.state.might < 0) {
       this.buttons.get('execute')!.classList.toggle('ready', full);

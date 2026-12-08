@@ -381,7 +381,7 @@ async function main(): Promise<void> {
     const prompt = S[23];
     const ik = controls.key('interact'), act = prompt === 1 ? 'Land' : prompt === 2 ? 'Board' : prompt === 3 ? 'Open' : prompt === 4 ? 'Recruit' : '';
     hud.set('ow-prompt', ik && act ? `${ik}  ${prompt === 2 ? 'Board the ship' : prompt === 3 ? 'Open the chest' : prompt === 4 ? 'Recruit him  ·  or strike him down' : act}` : '');
-    if (controls.touch.enabled) controls.touch.update(might, act);
+    if (controls.touch.enabled) controls.touch.update(might, act, fight.signNear);
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
     // the air eases to the ring's mood; the sun's shadow box follows the player (or the ship)
     air.update(ringNow, sailing ? S[11] : px, sailing ? S[12] : pz, dt, time, isl && !sailing ? islands.built.get(isl.id)?.look.fog ?? 0 : 0);
