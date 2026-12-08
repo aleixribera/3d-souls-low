@@ -58,7 +58,7 @@ const KNOWN = [/^Model "lancerOfAsh" has \d+ triangles/,   // warnings the game 
     // GL while the page was still loading (Firstlight Isle, 2026-12-08), and nobody sails then.
     // The bound catches a build done in one go (150+ ms) without failing on a busy software-GL runner, where a garbage
     // collection inside one 3 ms piece measured 25 ms (CI, 2026-12-07); the laptop's longest piece is about 5 ms.
-    assert.ok(slice < 50, `an island builds in pieces, not in one go (longest ${slice.toFixed(1)} ms)`);
+    assert.ok(slice < 50, `an island builds in pieces, not in one go (longest ${slice.toFixed(1)} ms: ${await page.evaluate(() => window.__ow.longestAt)})`);
     console.log(`built-browser: island builds ${JSON.stringify(await page.evaluate(() => window.__ow.islandLoadMs))}, longest piece ${slice.toFixed(1)} ms`);
     console.log('built-browser: the built page boots clean in the players\' order; the alone frame builds its simulation; the open world opens from the title and fights on all three islands');
   } finally {

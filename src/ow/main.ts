@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { FILES } from './data/files.ts';
 import { loadData } from './sim/data.ts';
-import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
+import { FS, PS, SIGN, OBJ, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
 import { RemoteSim } from './net.ts';
 import type { FoeBuild } from './sim/foes.ts';
 import { heightAt, wallPush } from './sim/island.ts';
@@ -273,9 +273,16 @@ async function main(): Promise<void> {
   const boomFit = (x: number, y: number, z: number, ox: number, oy: number, oz: number) => {
     for (let i = 1; i <= 6; i++) {
       const f = i / 6, px = x + ox * f, py = y + oy * f, pz = z + oz * f;
-      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz)) return (i - 1) / 6;
+      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz) || inShip(px, py, pz)) return (i - 1) / 6;
     }
     return 1;
+  };
+  // ashore, the moored ship stops the boom too: from the pier the camera sat inside its hull, under the sail (2026-12-08)
+  let onShip = false;
+  const inShip = (x: number, y: number, z: number) => {
+    if (onShip) return false;
+    const dx = x - ship.position.x, dz = z - ship.position.z, c = Math.cos(ship.rotation.y), s = Math.sin(ship.rotation.y);
+    return y < 11 && Math.abs(dx * c - dz * s) < 2.6 && Math.abs(dx * s + dz * c) < 8.5;
   };
   // the fort's walls stop the camera's boom as the ground does (wallPush with no radius: inside the wall's thickness)
   const wallTmp = { x: 0, z: 0 };
@@ -329,6 +336,7 @@ async function main(): Promise<void> {
     if (!snap) return;
     const S = snap, px = S[1], py = S[2], pz = S[3], pyaw = S[4], pst = S[5], pt = S[6];
     const sailing = pst === PS.SAIL;
+    onShip = sailing;
     islands.streamer.update(px, pz, sailing ? Math.sin(S[13]) * S[14] : 0, sailing ? Math.cos(S[13]) * S[14] : 0);
 
     // the figures
@@ -454,7 +462,8 @@ async function main(): Promise<void> {
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     hud.set('ow-where', isl ? (sailing ? `At sea  ·  ${d.rings[S[29]]?.name ?? ''}` : isl.name) : '');
     hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);
-    compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz);
+    compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz, sailing ? -1 : S[20]);
+    goal(S, controls.yaw, sailing ? sx : px, sailing ? sz : pz);
     hud.tick(dt);
 
     const js = performance.now() - start;
@@ -468,14 +477,34 @@ async function main(): Promise<void> {
   const marks = new Map<string, HTMLElement>();
   const compassEl = document.getElementById('ow-compass')!;
   for (const i of d.islands) { const m = document.createElement('div'); m.className = 'mark'; m.textContent = i.name; compassEl.appendChild(m); marks.set(i.id, m); }
-  const compass = (yaw: number, x: number, z: number) => {
-    for (const i of d.islands) {
+  const compass = (yaw: number, x: number, z: number, here: number) => {
+    for (const [k, i] of d.islands.entries()) {
       const m = marks.get(i.id)!, a = Math.atan2(Math.sin(Math.atan2(i.x - x, i.z - z) - yaw), Math.cos(Math.atan2(i.x - x, i.z - z) - yaw));
       const dist = Math.hypot(i.x - x, i.z - z);
-      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500;   // the near islands only: the outer rings would crowd the bar
+      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500 && k !== here;   // not the island you stand on   // the near islands only: the outer rings would crowd the bar
       m.style.display = on ? '' : 'none';
       if (on) { m.style.left = (50 - a / 1.2 * 45).toFixed(1) + '%'; m.textContent = `${i.name} ${dist > 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}`; }
     }
+  };
+
+  // the objective: one line under the compass, and a mark on it, saying what to do next (the sim picks it: World.objective)
+  const goalMark = document.createElement('div'); goalMark.className = 'mark goal'; goalMark.textContent = '◆'; compassEl.appendChild(goalMark);
+  const far = (m: number) => m > 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 5) * 5 + ' m';
+  const goal = (S: Float32Array, yaw: number, x: number, z: number) => {
+    const kind = S[32], gx = S[33], gz = S[34], D = d.islands[S[35]], dist = Math.hypot(gx - x, gz - z);
+    const boss = D?.captain ? d.captains.get(D.captain)?.name : undefined;
+    hud.set('ow-goal',
+      kind === OBJ.CAMP ? `Clear the raiders' camp  ·  ${far(dist)}`
+      : kind === OBJ.CAPTAIN ? `Beat the captain who holds this island  ·  ${far(dist)}`
+      : kind === OBJ.CHEST ? `Open the chest  ·  ${far(dist)}`
+      : kind === OBJ.SHIP ? (D ? `Back to the ship, then sail for ${D.name}` : 'Back to the ship')
+      : kind === OBJ.SAIL ? `Sail for ${D?.name}  ·  ${far(dist)}`
+      : kind === OBJ.BOSS ? `Beat ${boss ?? 'the captain'} at ${D?.name}  ·  ${far(dist)}`
+      : kind === OBJ.HULL ? 'Upgrade the hull to sail further out (Esc)' : '');
+    const a = Math.atan2(Math.sin(Math.atan2(gx - x, gz - z) - yaw), Math.cos(Math.atan2(gx - x, gz - z) - yaw));
+    const on = kind !== OBJ.NONE && kind !== OBJ.HULL && dist > 6;
+    goalMark.style.display = on ? '' : 'none';
+    if (on) goalMark.style.left = (50 - Math.max(-1.2, Math.min(1.2, a)) / 1.2 * 45).toFixed(1) + '%';
   };
 
   // test and dev hooks: what a driver (tools/perf-bench.cjs --only ow, tests) reads and does
@@ -485,6 +514,7 @@ async function main(): Promise<void> {
   ow.resetFrames = () => { frames.length = 0; long.length = 0; };
   ow.long = long;
   Object.defineProperty(ow, 'longestSlice', { get: () => islands.longestSlice });
+  Object.defineProperty(ow, 'longestAt', { get: () => islands.longestAt });
   ow.bot = (on: boolean) => worker.postMessage({ type: 'bot', on });
   ow.crowd = (n: number) => worker.postMessage({ type: 'crowd', n });
   requestAnimationFrame(frame);
