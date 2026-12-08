@@ -31,7 +31,7 @@ def generate(tracks, ids, takes, ace, offload=False, plan=True):
     from acestep.llm_inference import LLMHandler
     from acestep.inference import GenerationParams, GenerationConfig, generate_music
     dit = AceStepHandler()
-    msg, ok = dit.initialize_service(project_root=ace, config_path='acestep-v15-turbo', device='auto', offload_to_cpu=offload)
+    msg, ok = dit.initialize_service(project_root=ace, config_path='acestep-v15-turbo', device='auto', offload_to_cpu=offload, offload_dit_to_cpu=offload)
     if not ok:
         sys.exit(f'DiT failed: {msg}')
     lm = None
