@@ -3,7 +3,8 @@
 The Open World is finished at this level when every row reads **Met** on the live build, each with its check's output
 from the current version. Rows come from `VISION.md` and `PLAN.md` (its "Shadow of War parity" map); their quotes bind. A row is met only by its check.
 `node tools/finish-line.cjs` runs the automated ones and prints this table (to be built in milestone 1). A row marked
-"reviewer" needs two fresh reviews in a row grading it Met (`reviewer.md`).
+"reviewer" needs two fresh reviews in a row grading it Met (`reviewer.md`). Rows 4, 11, 12 and 21 are the foundation:
+until all four are Met, breadth is frozen (PLAN, "Quality before breadth").
 
 When every row is Met, write level 2 below it: the same rows with stricter targets, the vision unchanged, each with its
 reason, and keep going (Aleix, 2026-12-08: "Continue polishing, but with way higher standards ...").
@@ -27,8 +28,9 @@ State on 2026-12-08, v7.337.0. "No check" means the check does not exist yet.
 | 13 | **Music and story:** a song per ring and per boss, crossfades, no abrupt cuts; entrances short and skippable | a music test + reviewer | Not met: no music |
 | 14 | **Co-op:** up to four friends join a world; nothing gets harder because more joined | `ow-coop` + ow-sim | Met |
 | 15 | **Speed:** 60 fps on Normal on the Fedora laptop, 1% lows 57+ (or the blank page's floor), every load under 3 s, no stutter | `tools/perf-headed.sh --only ow` | Close: the fort fight 1% low 54.2 against a floor of 55.9 |
-| 16 | **Phone:** fully playable on a phone in landscape, touch controls, home-screen install, same feel | a phone-emulated run of `ow-ten.cjs` + reviewer | Not met: no touch controls |
-| 17 | **UI:** plain English, clear HUD, menus that pass the design-audit rules at desktop and phone width | design audit | No check |
+| 16 | **Controller first:** a PS4 or Xbox pad plays everything with Shadow of War's layout; every prompt and the menu follow the pad in use (Xbox or PlayStation names); keyboard and mouse as Shadow of War's PC keys | `tests/ow-input.cjs` + reviewer | Partly: pad play, prompts, menu and rumble built; no per-device test yet |
+| 17 | **UI:** plain English, clear HUD, menus that pass the design-audit rules at desktop widths and with a pad | design audit | No check |
 | 18 | **Health of the code:** typecheck, the Node group, smoke tests green; Story, Boss Rush and Practice green in CI | CI | Met |
 | 19 | **Aleix's notes:** every note in `playtest-log.md` closed with evidence | the log | Open: one general note |
 | 20 | **Live:** the latest release is live on the homelab and the preview link | the version shown at the play link | Met (v7.337.0) |
+| 21 | **Beats the bar:** an Open World fight beats a Story fight in the fresh reviewer's blind side-by-side, with Shadow of War in mind (PLAN, "Quality before breadth") | reviewer, two reviews running | Not met: not graded yet |

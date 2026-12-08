@@ -194,7 +194,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     check(!!walk.at, `clear ground for the walk near (${walk.home.x.toFixed(1)}, ${walk.home.z.toFixed(1)})${walk.at ? ` at (${walk.at.x.toFixed(1)}, ${walk.at.z.toFixed(1)})` : ': none'}`);
     let a, b, walked = 0, sw;
     await idle(); await reset(); a = await pos();
-    await page.keyboard.down('KeyS'); await gameWait(1); await page.keyboard.up('KeyS');
+    await page.keyboard.down('KeyS'); await gameWait(1.5); await page.keyboard.up('KeyS');   // (2026-12-08) 1 s walked 0.75 m on a slow runner: the walk eases in, so give it time
     b = await pos(); walked = Math.hypot(b.x - a.x, b.z - a.z); sw = await seen();
     check(walked > 0.8, `S moves (${walked.toFixed(2)} m from (${a.x.toFixed(1)}, ${a.z.toFixed(1)}), camera yaw ${a.yaw.toFixed(2)}; states ${sw.states.join(' ')})`);
     await idle();

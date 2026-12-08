@@ -38,6 +38,8 @@ const LOOK_X = 0.0068, LOOK_Y = 0.0045;
 type Ptr = { kind: 'stick'; x0: number; y0: number } | { kind: 'look'; x: number; y: number } | { kind: 'button'; el: HTMLElement };
 
 export class TouchPad {
+  /** the game is not for phones (Aleix, 2026-12-08): set, the pad never shows */
+  static disabled = false;
   enabled = false;
   /** the stick: x right, y forward, length 0..1 */
   readonly move = { x: 0, y: 0 };
@@ -90,6 +92,7 @@ export class TouchPad {
   }
 
   enable(on: boolean): void {
+    if (on && TouchPad.disabled) return;
     if (on === this.enabled) return;
     this.enabled = on;
     document.documentElement.classList.toggle('touch', on);

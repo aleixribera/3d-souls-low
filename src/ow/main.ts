@@ -89,7 +89,7 @@ async function main(): Promise<void> {
 
   // the player's look: the same skeleton and parts as every foe
   const playerBuild: FoeBuild = { archetype: 'player', region: '', seed: 0, parts: { body: 'body-lean', outfit: 'outfit-coat', armour: 'armour-none', weapon: 'weapon-cutlass' },
-    traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x2456a8, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 0, guardFront: false, ignoresTurns: false, keepAway: 0 };
+    traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x6b4a2e, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 0, guardFront: false, ignoresTurns: false, keepAway: 0 };
   let playerLook = figures.look(playerBuild);
   const builds = fight.builds;
 
@@ -100,7 +100,7 @@ async function main(): Promise<void> {
   ow.touch = controls.touch.stats;
   Object.defineProperty(ow, 'yaw', { get: () => controls.yaw });
   const hud = new Hud();
-  const rig = new CameraRig({ distance: 4.6, crowdWide: 1.6, crowdPull: 0.35, maxPull: 3.5 });
+  const rig = new CameraRig({ distance: 4.6, crowdWide: 1.6, crowdPull: 0.35, maxPull: 3.5, followAfter: 0.8, followRate: 1.8, followMax: 2.6 });   // a turn back on the open map: the view is round behind him in about 1.5 s (the third review: the camera faced him on long walks)
   const camBodies: CamBody[] = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, radius: 0.5, height: 1.8 }));
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
@@ -137,10 +137,12 @@ async function main(): Promise<void> {
   const onEvent = (e: WorldEvent) => {
     tally[e.type] = (tally[e.type] || 0) + 1;
     switch (e.type) {
-      case 'hurt': if (controls.device === 'touch' && navigator.vibrate) try { navigator.vibrate(22); } catch { /* not yet allowed */ }
+      case 'hurt': controls.rumble(0.55, 0.35, 140);
+        fight.onEvent(e, performance.now()); break;
+      case 'hit': if (e.kind === 'execute' || e.kind === 'ground') controls.rumble(0.9, 0.6, 220); else if (e.kind === 'counter') controls.rumble(0.25, 0.45, 70);
         fight.onEvent(e, performance.now()); break;
       case 'build': case 'free': slotCaptain[e.slot] = e.type === 'build' ? e.captain : undefined; fight.onEvent(e, performance.now()); break;
-      case 'hit': case 'kill': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
+      case 'kill': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
       case 'captain': {
         // an overlord or warchief gets the entrance card; any captain the sting and the camera's short entrance
         const ring = d.rings.find(g => g.boss === e.id);
@@ -149,7 +151,7 @@ async function main(): Promise<void> {
         entranceDue = { id: e.id, first: e.mood === 'first', big: !!ring || !!e.title };
         break;
       }
-      case 'captainDown': hud.captainGone(); hud.banner('Captain beaten', 'He will remember this.'); break;
+      case 'captainDown': controls.rumble(1, 0.8, 350); hud.captainGone(); hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
@@ -262,7 +264,9 @@ async function main(): Promise<void> {
   const TOUCH_HELP = 'Left thumb: move anywhere on the left. Right thumb: drag to turn the camera. Attack is the big button; Counter (shield) on a blue sign; Dodge toward a foe to vault; Stun (bolt); Execution and Might Blast light up at full Might; the hand lands, boards and opens chests.';
   installOffer(document.getElementById('ow-install') as HTMLButtonElement, document.getElementById('ow-install-how')!);
   const onPauseWas = controls.onPause;
-  controls.onPause = () => { onPauseWas(); if (controls.paused) { keysEl.textContent = controls.device === 'touch' ? TOUCH_HELP : keysText; drawSkills(); } };
+  void keysText; void TOUCH_HELP;
+  controls.onPause = () => { onPauseWas(); if (controls.paused) { keysEl.textContent = controls.help(); drawSkills(); } };
+  controls.onDevice = () => { if (controls.paused) keysEl.textContent = controls.help(); };
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
   let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0;
@@ -478,15 +482,20 @@ async function main(): Promise<void> {
   const marks = new Map<string, HTMLElement>();
   const compassEl = document.getElementById('ow-compass')!;
   for (const i of d.islands) { const m = document.createElement('div'); m.className = 'mark'; m.textContent = i.name; compassEl.appendChild(m); marks.set(i.id, m); }
+  // labels never overlap: nearest islands first, and a label too close to one already shown is left out
+  const shown: number[] = [];
   const compass = (yaw: number, x: number, z: number, here: number) => {
-    for (const [k, i] of d.islands.entries()) {
+    const order = d.islands.map((i, k) => ({ i, k, dist: Math.hypot(i.x - x, i.z - z) })).sort((a, b) => a.dist - b.dist);
+    shown.length = 0;
+    for (const { i, k, dist } of order) {
       let m = marks.get(i.id)!;
       if (!m) { m = document.createElement('div'); m.className = 'mark'; compassEl.appendChild(m); marks.set(i.id, m); }   // a long-tail island, found as the ship sails
       const a = Math.atan2(Math.sin(Math.atan2(i.x - x, i.z - z) - yaw), Math.cos(Math.atan2(i.x - x, i.z - z) - yaw));
-      const dist = Math.hypot(i.x - x, i.z - z);
-      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500 && k !== here;   // not the island you stand on   // the near islands only: the outer rings would crowd the bar
+      const left = 50 - a / 1.2 * 45;
+      // not the island you stand on, the near ones only, and room for the label (about 16% of the bar)
+      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500 && k !== here && shown.every(l => Math.abs(l - left) > 16);
       m.style.display = on ? '' : 'none';
-      if (on) { m.style.left = (50 - a / 1.2 * 45).toFixed(1) + '%'; m.textContent = `${i.name} ${dist > 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}`; }
+      if (on) { shown.push(left); m.style.left = left.toFixed(1) + '%'; m.textContent = `${i.name} ${dist > 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}`; }
     }
   };
 

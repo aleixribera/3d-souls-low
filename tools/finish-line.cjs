@@ -2,13 +2,16 @@
 // The finish line (docs/open-world/finish-line.md): runs every automated check and prints each row's state with its
 // evidence. A row is Met only by its checks; a row that needs the fresh reviewer is Met only when the last two reviews
 // in docs/open-world/reviews/ both grade it Met.
-//   node tools/finish-line.cjs [--level 1] [--fast] [--json out.json]
-// --fast skips the page runs (ow-ten-page, phone) and reads their last reports from .scratch if there are any.
+//   node tools/finish-line.cjs [--level 1] [--page] [--json out.json]
+// Cheap by default (seconds): the headless benches and the Open World tests; the page runs are read from their last
+// reports in .scratch. --page also runs them (a 3-minute page run, about 3 minutes of a browser at full CPU): at most once per release, in the cloud container only (AGENTS.md, Bench budget).
 // Needs `npm run build` for the page runs. Exits 0 only when every row of the level is Met.
+// It also picks the next pass ("## Next pass"): while a foundation row (beating the bar, feel, look, camera) is not Met,
+// breadth is frozen and the pass takes a foundation row (docs/open-world/PLAN.md, "Quality before breadth").
 const fs = require('node:fs'), path = require('node:path'), { execFileSync, spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const FAST = args.includes('--fast'), LEVEL = Number(opt('level', 1));
+const FAST = !args.includes('--page'), LEVEL = Number(opt('level', 1));
 const S = p => path.join(root, '.scratch', p);
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const run = (cmd, a, timeout = 900000) => { const r = spawnSync(cmd, a, { cwd: root, encoding: 'utf8', timeout, env: process.env }); return { ok: r.status === 0, out: (r.stdout || '') + (r.stderr || '') }; };
@@ -23,18 +26,18 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
 
 (async () => {
   // ---- the measures ----------------------------------------------------------------------------------------------------
-  console.error('finish-line: measuring (ow-ten, ow-bench, the Node tests' + (FAST ? '' : ', the page and phone runs') + ')');
+  console.error('finish-line: measuring (ow-ten, ow-bench, the Node tests' + (FAST ? '' : ', the page run') + ')');
   run('node', ['tools/bench/ow-ten.cjs', '--seeds', '3']);
   const ten = readJson(S('ow-ten.json'));
   run('node', ['tools/bench/ow-bench.cjs']);
   const bench = readJson(S('ow-bench.json'));
-  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'ow-bosses', 'input-binds', 'music-one-song', 'ow-music']);
-  const testOk = name => new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out) || (tests.ok && tests.out.includes(name));
+  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'ow-bosses', 'ow-input', 'input-binds', 'music-one-song', 'ow-music']);
+  const summary = (() => { try { return fs.readFileSync(S('test-logs/summary.txt'), 'utf8'); } catch { return ''; } })();
+  const testOk = name => new RegExp(`(^|\\n)${name}\\s+pass\\b`).test(summary) || new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out);
   if (!FAST) {
-    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '10'], 1800000);
-    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '3', '--phone'], 900000);
+    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '3'], 900000);
   }
-  const page = readJson(S('ow-ten-page/report.json')), phone = readJson(S('ow-ten-phone/report.json'));
+  const page = readJson(S('ow-ten-page/report.json'));
   const { loadData } = await import('../src/ow/sim/data.ts');
   const { readData } = require('./bench/ow-data.cjs');
   const d = loadData(readData());
@@ -76,7 +79,7 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   ]);
   row(2, 'Combat kit on every device', [
     bench ? { met: bench.checks.parity, why: `ow-bench parity ${bench.checks.parity ? 'ok' : 'missing ' + bench.checks.parityMissing.join(' ')}` } : { met: false, why: 'no bench' },
-    fs.existsSync(path.join(root, 'tests/ow-input.cjs')) ? { met: testOk('ow-input'), why: 'ow-input: every move on keyboard alone, keyboard and mouse, controller, touch' } : { met: false, why: 'no per-device input test (tests/ow-input.cjs)' },
+    fs.existsSync(path.join(root, 'tests/ow-input.cjs')) ? { met: testOk('ow-input'), why: 'ow-input: every move on keyboard alone, keyboard and mouse, and a pad' } : { met: false, why: 'no per-device input test (tests/ow-input.cjs)' },
   ]);
   row(3, 'Fair but challenging', [
     { met: !!bench && fightRate('crowd') === 1 && fightRate('horde') === 1 && fightRate('captain') === 1, why: `skilled bot: crowd ${F.crowd?.wins}/${F.crowd?.trials}, horde ${F.horde?.wins}/${F.horde?.trials}, captain ${F.captain?.wins}/${F.captain?.trials}` },
@@ -125,10 +128,8 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
     perf ? { met: perf.version === version && perf.pass, why: `laptop ${perf.version}: ${perf.summary}` } : { met: false, why: 'no laptop run for this version (docs/open-world/perf-latest.json)' },
     page ? { met: page.loadMs <= L.loadMs, why: `open world load ${page.loadMs} ms (${L.loadMs})` } : { met: false, why: 'no page run' },
   ]);
-  row(16, 'Phone', [
-    phone ? { met: phone.errors.length === 0 && (phone.events.hit || 0) > 0, why: `phone run: ${phone.errors.length} errors, ${phone.events.hit || 0} blows landed` } : { met: false, why: 'no phone run' },
-    phone && phone.touch ? { met: !!phone.touch.ok, why: `touch: walked ${phone.touch.walkedM} m, turned ${phone.touch.turnedRad} rad, ${phone.touch.presses} presses, menu ${phone.touch.menu ? 'ok' : 'failed'}, buttons ${phone.touch.buttonsFit ? 'fit' : 'do not fit'}` } : { met: false, why: 'no touch drive in the phone run' },
-    { met: (() => { try { const m = JSON.parse(fs.readFileSync(path.join(root, 'assets/app/open-world.webmanifest'), 'utf8')); return m.orientation === 'landscape' && /open-world\.html/.test(m.start_url) && /open-world\.webmanifest/.test(fs.readFileSync(path.join(root, 'open-world.html'), 'utf8')); } catch { return false; } })(), why: 'home-screen app: its manifest, landscape' },
+  row(16, 'Controller first', [
+    fs.existsSync(path.join(root, 'tests/ow-input.cjs')) ? { met: testOk('ow-input'), why: 'ow-input: a pad (Xbox and PlayStation) plays every move, names its own buttons and drives the menu; keyboard and mouse as Shadow of War\'s PC keys' } : { met: false, why: 'no per-device input test (tests/ow-input.cjs)' },
     reviewer(16),
   ]);
   row(17, 'UI', [reviewer(17)]);
@@ -137,15 +138,34 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   row(18, 'Health of the code', [ci ? { met: ci.length > 0 && ci.every(c => c.conclusion === 'success' || c.conclusion === 'skipped'), why: `main CI: ${ci.filter(c => c.conclusion === 'success').length}/${ci.length} green` } : { met: false, why: 'CI not reachable' }]);
   const log = fs.readFileSync(path.join(root, 'docs/open-world/playtest-log.md'), 'utf8').split('\n').filter(l => /^\|\s*\d{4}-/.test(l));
   const open = log.filter(l => /\|\s*Open\b[^|]*\|\s*$/.test(l));
+  const steering = open.filter(l => !/\|\s*Open:\s*general/.test(l));   // a general note steers the whole plan; it never takes a pass of its own
   row(19, "Aleix's notes", [{ met: open.length === 0, why: `${open.length} open of ${log.length}` }]);
   const live = readJson(path.join(root, 'docs/open-world/live.json'));
   row(20, 'Live', [live ? { met: live.image === version && live.preview === version, why: `image ${live.image}, preview ${live.preview}, this build ${version}` } : { met: false, why: 'no live record (docs/open-world/live.json)' }]);
+
+  // Beats the bar (PLAN.md, "Quality before breadth"): the fresh reviewer's blind A/B of an Open World fight against a
+  // Story fight, and its knowledge of Shadow of War; Met only when it picks the Open World in two reviews running.
+  row(21, 'Beats the bar', [reviewer(21)]);
 
   // ---- the table -----------------------------------------------------------------------------------------------------
   const met = rows.filter(r => r.state === 'Met').length;
   console.log(`Finish line, level ${LEVEL}: ${met}/${rows.length} rows Met (v${version}, ${new Date().toISOString().slice(0, 16)}Z)\n`);
   console.log('| # | Row | State | Evidence |\n|---|---|---|---|');
   for (const r of rows) console.log(`| ${r.n} | ${r.name} | ${r.state} | ${r.evidence.join('; ').replace(/\|/g, '/')} |`);
-  if (opt('json')) fs.writeFileSync(path.resolve(root, opt('json')), JSON.stringify({ level: LEVEL, version, rows }, null, 2) + '\n');
+  // ---- the next pass ------------------------------------------------------------------------------------------------
+  // Aleix's open notes first; then, while any foundation row is not Met, only foundation rows (breadth is frozen); then
+  // the first row not Met. Bug fixes players hit are always allowed.
+  const FOUNDATION = [21, 4, 11, 12];
+  const openFound = FOUNDATION.map(n => rows.find(r => r.n === n)).filter(r => r && r.state !== 'Met');
+  const frozen = openFound.length > 0;
+  const firstOpen = rows.find(r => r.state !== 'Met');
+  const pick = steering.length ? { n: 19, why: `Aleix's open note: ${steering[0].split('|')[3].trim()}` }
+    : frozen ? { n: openFound[0].n, why: `${openFound[0].name}: ${openFound[0].evidence.join('; ')}` }
+    : firstOpen ? { n: firstOpen.n, why: `${firstOpen.name}: ${firstOpen.evidence.join('; ')}` } : null;
+  console.log('\n## Next pass\n');
+  console.log(frozen ? `Breadth is frozen: ${openFound.map(r => `row ${r.n} (${r.name})`).join(', ')} not Met. No new rings, islands, bosses, captain ranks, nemesis events, progression or gear: only foundation rows, Aleix's notes and bug fixes players hit.`
+    : 'Breadth is open: every foundation row is Met.');
+  console.log(pick ? `Take row ${pick.n}. ${pick.why}` : 'Every row is Met: raise the bar (finish-line.md).');
+  if (opt('json')) fs.writeFileSync(path.resolve(root, opt('json')), JSON.stringify({ level: LEVEL, version, rows, frozen, next: pick }, null, 2) + '\n');
   process.exit(met === rows.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
