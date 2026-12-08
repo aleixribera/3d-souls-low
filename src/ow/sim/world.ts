@@ -82,6 +82,7 @@ export type WorldEvent = ({ h?: number }) & (
   | { type: 'chest'; poi: string; gear: GearItem }
   | { type: 'mark'; poi: string; kind: string }
   | { type: 'ambush'; n: number }
+  | { type: 'alarm'; n: number }
   | { type: 'promoted'; id: string; name: string; island: string; why: Risen['why'] }
   | { type: 'bounty'; bounty: number; tier: string }
   | { type: 'held'; island: string; id: string; name: string }
@@ -95,7 +96,7 @@ export type WorldEvent = ({ h?: number }) & (
   | { type: 'save' });
 
 /** Events about one hero (whose screen shows them): tagged with its index `h` in co-op. */
-const HERO_EVENTS = new Set(['hurt', 'died', 'respawn', 'perfect', 'deflect', 'xp', 'level', 'learned', 'worn', 'loot', 'chest', 'mark', 'ambush', 'bounty', 'tribute', 'board', 'land', 'storm', 'ring', 'save']);
+const HERO_EVENTS = new Set(['hurt', 'died', 'respawn', 'perfect', 'deflect', 'xp', 'level', 'learned', 'worn', 'loot', 'chest', 'mark', 'ambush', 'alarm', 'bounty', 'tribute', 'board', 'land', 'storm', 'ring', 'save']);
 
 /** How a blow landed: a plain strike, a counter, a flurry hit on a stunned foe, an Execution (by Might or by combo), a
  *  Might Blast, or a ground execution on a foe that is down. */
@@ -119,6 +120,8 @@ export class Foe {
   flurried = 0; guardOff = 0; scared = 0; enraged = false;
   /** a coward that has run once and been caught or come back: it fights to the end now */
   nerve = false;
+  /** a captain's run of plain strikes taken, and the step of the last */
+  runHits = 0; runAt = 0;
   /** a captain beaten to his knees (recruit him or finish him); an ally fights for the player */
   broken = false; ally = false; foeOf: Foe | null = null;
   /** the hero it fights (co-op: the one it noticed; alone, always the player) */
@@ -153,6 +156,8 @@ export class Hero {
   quiet = 0;
   /** seconds ashore since the bounty's hunters last came */
   hunt = 0;
+  /** seconds the current fight has gone on, and whether it has called for help yet */
+  fightT = 0; called = false;
   readonly p = {
     x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hp: 0, maxHp: 0, st: PS.FREE as number, t: 0, dur: 0,
     target: null as Foe | null, dirX: 0, dirZ: 1, combo: 0, sinceLanded: 99, landedThis: false, iframes: 0, sinceHurt: 99, stunCd: 0, dodgeCd: 0,
@@ -342,7 +347,7 @@ export class World {
       p.sinceLanded += DT;
       if (p.sinceLanded > T.strike.comboWindow) p.combo = p.comboSpent = 0;
     }
-    if (this.step % 15 === 2) for (const h of H) { this.h = h; this.discover(); this.ambush(); this.hunt(); }
+    if (this.step % 15 === 2) for (const h of H) { this.h = h; this.discover(); this.ambush(); this.hunt(); this.alarm(); }
     this.h = host;
     for (let i = this.active.length - 1; i >= 0; i--) { const e = this.active[i]; if (e.st === FS.DEAD && e.t > 6) this.sleep(e); }
     for (const e of this.reborn.splice(0)) if (e.live && !e.captain) this.sleep(e);   // he wakes again as a captain
@@ -397,11 +402,11 @@ export class World {
     e.rules = C && mem ? captainRules(this.d, C, mem) : null;
     patrolAt(I, r, this.step, this.tmp);
     e.x = this.tmp.x; e.z = this.tmp.z; e.y = heightAt(I, e.x, e.z); e.yaw = this.rng.next() * Math.PI * 2; e.vx = e.vz = 0;
-    e.maxHp = e.hp = C && mem ? captainHp(C, mem, e.b.hp) : e.b.hp;
+    e.maxHp = e.hp = C && mem ? Math.round(captainHp(C, mem, e.b.hp) * this.T.captain.hp) : e.b.hp;
     e.radius = 0.45 * e.b.scale * (C ? 1.2 : 1);
     e.st = FS.IDLE; e.t = 0; e.atk = null; e.cd = this.rng.range(0.3, 1.5); e.alert = false; e.calm = 0; e.engaged = false;
     e.stunBrace = 0; e.stunFor = 0; e.def = { hp: e.maxHp, stun: C ? { after: 0.0001 } : e.b.hp >= 80 ? { after: 0.5 } : undefined }; e.blows = 0; e.sinceStrike = 99;
-    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false; e.nerve = false; e.broken = false; e.ally = false; e.foeOf = null;
+    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false; e.nerve = false; e.runHits = 0; e.broken = false; e.ally = false; e.foeOf = null;
     if (C) e.def.stun = undefined;
     if (k >= 0) this.recSlot[k] = e.slot;
     this.active.push(e);
@@ -678,11 +683,25 @@ export class World {
     if ((e.st === FS.WINDUP || e.st === FS.CIRCLE || e.st === FS.RECOVER) && !e.captain && e.b.hp < 80) { e.st = FS.STAGGER; e.t = 0; this.endAttack(e); }
   }
 
-  /** A shielded foe facing the player, steady on its feet, turns a blow. */
+  /** A shielded foe facing the player, steady on its feet, turns a blow; a captain turns a run of plain strikes. */
   private guards(e: Foe): boolean {
+    if (e.captain && !e.ally && !e.broken && this.captainBlocks(e)) return true;
     if (!e.b.guardFront || e.guardOff > 0 || e.st === FS.STUN || e.st === FS.DOWN || e.st === FS.STAGGER || e.st === FS.ACTIVE) return false;
     const to = Math.atan2(this.p.x - e.x, this.p.z - e.z);
     return Math.abs(angDiff(to, e.yaw)) < 1.1;
+  }
+
+  /** Shadow of War's captains do not stand for button-mashing: after `blockAfter` plain strikes in a row he turns the
+   *  next one aside (any other move resets the run) and swings back quickly. */
+  private captainBlocks(e: Foe): boolean {
+    const C = this.T.captain;
+    if (e.st === FS.STUN || e.st === FS.DOWN || e.st === FS.STAGGER || e.st === FS.ACTIVE || e.st === FS.WINDUP) { e.runHits = 0; return false; }
+    if (this.step - e.runAt > C.blockWindow * 60) e.runHits = 0;
+    e.runAt = this.step;
+    if (++e.runHits <= C.blockAfter) return false;
+    e.runHits = 0;
+    if (e.st === FS.CIRCLE || e.st === FS.RECOVER) { e.cd = Math.min(e.cd, C.riposte); e.st = FS.CIRCLE; }
+    return true;
   }
 
   private counter(): void {
@@ -854,6 +873,27 @@ export class World {
       e.alert = true; e.tgt = h; e.st = FS.CIRCLE; e.t = 0; n++;
     }
     if (n) this.ev({ type: 'ambush', n });
+  }
+
+  /** Shadow of War's alarm: a fight that drags on calls the nearest band that has not joined (a camp or a patrol
+   *  within reach), and it runs in. Once a fight. Fights were over in seconds and nothing pushed back (review, 2026-12-08). */
+  private alarm(): void {
+    const A = this.T.alarm, p = this.p, h = this.h;
+    let n = 0, camp = -1;
+    for (const e of this.active) if (e.alert && e.alive() && !e.ally && (e.tgt || this.heroes[0]) === h) { n++; if (e.rec && e.rec.camp >= 0) camp = e.rec.camp; }
+    if (!n || p.st === PS.SAIL || p.st === PS.DEAD) { h.fightT = 0; h.called = false; return; }
+    if ((h.fightT += 15 * DT) < A.after || h.called) return;
+    h.called = true;
+    let best = -1, bd = A.radius;
+    for (const e of this.active) {
+      if (e.alert || !e.alive() || e.ally || !e.rec || e.rec.camp < 0 || e.rec.camp === camp || e.island !== p.island || e.calm > 0) continue;
+      const dd = Math.hypot(e.x - p.x, e.z - p.z);
+      if (dd < bd) { bd = dd; best = e.rec.camp; }
+    }
+    if (best < 0) return;
+    let k = 0;
+    for (const e of this.active) if (!e.alert && e.alive() && e.rec && e.rec.camp === best && e.island === p.island) { e.tgt = h; this.alertFoe(e); k++; }
+    if (k) this.ev({ type: 'alarm', n: k });
   }
 
   /** A landmark walked up to (a tower, a wreck, a ruin, a totem): found, with a little xp, once per world. */

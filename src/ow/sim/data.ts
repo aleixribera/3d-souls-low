@@ -184,6 +184,11 @@ export interface Tuning {
   ground: { time: number; reach: number; captainShare: number };
   fear: { radius: number; execute: number; blast: number; captain: number; time: [number, number] };
   enrage: { below: number; attackRate: number; damage: number };
+  /** Shadow of War's captains: tougher (hp times this), and a run of `blockAfter` plain strikes within `blockWindow` s
+   *  is turned aside and answered `riposte` s later: stun him, vault him, counter or execute instead */
+  captain: { hp: number; blockAfter: number; blockWindow: number; riposte: number };
+  /** Shadow of War's alarm: a fight `after` s old calls the nearest other band within `radius` m */
+  alarm: { after: number; radius: number };
   recruit: { below: number; time: number; ashore: number; damage: number; attackEvery: number };
   blast: { range: number; knockdown: number; damage: number };
   crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
@@ -295,7 +300,7 @@ const range = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0]) &&
 const colour = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** Every reference resolves, every number is a number, every pool can be drawn from. */
-const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'recruit', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
+const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'captain', 'alarm', 'recruit', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
 
 export function validate(d: OwData, errs: string[]): void {
   // tuning: every block the sim reads is there, and every leaf is a number

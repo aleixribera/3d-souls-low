@@ -161,9 +161,11 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     const cap = w.active.find(e => e.captain && e.captain.id === 'skarn');
     cap.hp = cap.maxHp * 0.2; cap.alert = true; cap.st = FS.CIRCLE;
     w.p.x = cap.x - 1.5; w.p.z = cap.z; w.p.yaw = Math.PI / 2; w.p.iframes = 99;
+    // (a captain turns every fourth plain strike in a row: tuning.captain.blockAfter, so this takes a little longer)
     const ev = [];
-    for (let i = 0; i < 60 && !cap.broken; i++) { w.tick({ mx: 1, mz: 0, press: i % 15 === 0 ? BTN.attack : 0, hold: 0 }); ev.push(...w.events); w.events.length = 0; w.p.x = cap.x - 1.5; w.p.z = cap.z; }
+    for (let i = 0; i < 300 && !cap.broken; i++) { w.tick({ mx: 1, mz: 0, press: i % 15 === 0 ? BTN.attack : 0, hold: 0 }); ev.push(...w.events); w.events.length = 0; w.p.x = cap.x - 1.5; w.p.z = cap.z; }
     assert.ok(cap.broken && cap.st === FS.DOWN && cap.hp > 0, 'beaten low, he kneels');
+    for (let i = 0; i < 30; i++) { w.tick(idle); ev.push(...w.events); w.events.length = 0; }   // the last blow done
     w.tick({ ...idle, press: BTN.interact }); for (let i = 0; i < 25; i++) { ev.push(...w.events); w.events.length = 0; w.tick(idle); }
     assert.ok(ev.some(e => e.type === 'recruited' && e.id === 'skarn'), 'T recruits him');
     assert.deepEqual(w.save.crew, [{ id: 'skarn', island: 'grimhold' }], 'the save keeps him in the crew');

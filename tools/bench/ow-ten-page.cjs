@@ -1,7 +1,7 @@
 'use strict';
 // The first ten minutes on the real page: the built game in a browser, the new-player bot playing from a fresh save,
-// the sim sped up. Needs `npm run build` first.
-//   node tools/bench/ow-ten-page.cjs [--minutes 10] [--speed 4] [--every 30] [--out .scratch/ow-ten-page] [--gpu]
+// the sim at its own speed (sped up, the camera's springs fall behind and the frames lie: the first review judged a hero drawn far off and half hidden). Needs `npm run build` first.
+//   node tools/bench/ow-ten-page.cjs [--minutes 10] [--speed 1] [--every 30] [--out .scratch/ow-ten-page] [--gpu]
 //                                    [--phone]
 // Writes <out>/report.json (load time, console errors, the camera's numbers, frame times, what happened when) and
 // <out>/sheet.jpg (a contact sheet: a frame every `--every` game seconds, plus a burst in the first fight), and the
@@ -12,7 +12,7 @@ const { chromium, devices } = require('playwright');
 const { createServer } = require('../../server/index.cjs');
 const root = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const MINUTES = Number(opt('minutes', 10)), SPEED = Number(opt('speed', 4)), EVERY = Number(opt('every', 30));
+const MINUTES = Number(opt('minutes', 10)), SPEED = Number(opt('speed', 1)), EVERY = Number(opt('every', 30));
 const PHONE = args.includes('--phone');
 const out = path.resolve(root, opt('out', PHONE ? '.scratch/ow-ten-phone' : '.scratch/ow-ten-page'));
 const GL = args.includes('--gpu') ? ['--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

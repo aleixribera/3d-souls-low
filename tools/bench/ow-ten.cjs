@@ -31,7 +31,7 @@ const TARGET = { firstFight: 60, quietMost: 60, stallMost: 20 };
     const seed = 1 + s * 977;
     const w = new World(d, { seed }), bot = new NewPlayer(11 + s * 31, SKILL);
     const r = { seed, firstFight: null, quietMost: 0, quietAt: 0, stallMost: 0, stallAt: 0, stallWhat: '', deaths: 0, kills: 0, captains: 0, captainsBeaten: 0,
-      chests: 0, landed: [], level: 0, xp: 0, timeline: [] };
+      chests: 0, landed: [], level: 0, xp: 0, timeline: [], hurt: 0, counters: 0, fightS: 0 };
     let lastLively = 0, stallFrom = 0, bestD = Infinity, objKey = '';
     const note = (t, what) => r.timeline.push(`${t.toFixed(0).padStart(4)}s ${what}`);
     const steps = MINUTES * 60 * 60;
@@ -46,6 +46,8 @@ const TARGET = { firstFight: 60, quietMost: 60, stallMost: 20 };
         if ((e.type === 'hit' || e.type === 'hurt') && r.firstFight === null) { r.firstFight = +t.toFixed(1); note(t, 'first blow'); }
         if (e.type === 'died') { r.deaths++; note(t, `died on ${p.home}`); }
         if (e.type === 'kill') r.kills++;
+        if (e.type === 'hurt') r.hurt++;
+        if (e.type === 'hit' && e.kind === 'counter') r.counters++;
         if (e.type === 'chest') r.chests++;
         if (e.type === 'captain') { r.captains++; note(t, `captain ${e.name} (level ${e.level})`); }
         if (e.type === 'captainDown') { r.captainsBeaten++; note(t, `captain ${e.id} down`); }
@@ -60,6 +62,7 @@ const TARGET = { firstFight: 60, quietMost: 60, stallMost: 20 };
       const o = w.objective(), key = `${o.kind}:${o.at}:${Math.round(o.x)}:${Math.round(o.z)}`;
       if (key !== objKey) { if (TRACE) note(t, `objective ${OBJN[o.kind]} ${o.at >= 0 ? d.islands[o.at].id : ''}`); objKey = key; bestD = Infinity; stallFrom = t; }
       const fighting = w.active.some(e => e.alive() && e.alert && Math.hypot(e.x - p.x, e.z - p.z) < 25);
+      if (fighting) r.fightS += 1 / 60;
       const od = p.st === PS.SAIL && o.at >= 0 ? Math.hypot(d.islands[o.at].x - p.x, d.islands[o.at].z - p.z) : Math.hypot(o.x - p.x, o.z - p.z);
       if (fighting || p.st === PS.DEAD || o.kind === OBJ.NONE || od < bestD - 0.5) { if (od < bestD - 0.5) bestD = od; stallFrom = t; }
       else if (t - stallFrom > r.stallMost) {
@@ -82,6 +85,7 @@ const TARGET = { firstFight: 60, quietMost: 60, stallMost: 20 };
   console.log(`ow-ten: ${SEEDS} new players, ${MINUTES} min each, skill ${SKILL} (${out.seconds}s)`);
   for (const r of runs) {
     console.log(`  seed ${r.seed}: first fight ${r.firstFight ?? 'never'} s, most quiet ${r.quietMost} s (from ${r.quietAt} s), most stuck ${r.stallMost} s (from ${r.stallAt} s${r.stallWhat ? ': ' + r.stallWhat : ''})`);
+    console.log(`           fighting ${r.fightS.toFixed(0)} s: blows taken ${r.hurt} (${(r.hurt / Math.max(1, r.fightS) * 60).toFixed(1)}/min), counters ${r.counters} (${(r.counters / Math.max(1, r.fightS) * 60).toFixed(1)}/min)`);
     console.log(`           deaths ${r.deaths}, kills ${r.kills}, chests ${r.chests}, captains ${r.captainsBeaten}/${r.captains}, level ${r.level}, landed ${r.landed.join(' ') || 'nowhere'}`);
     if (TRACE || !(r.met.firstFight && r.met.quiet && r.met.stall)) for (const l of r.timeline) console.log('           ' + l);
   }

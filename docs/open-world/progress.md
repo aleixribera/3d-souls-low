@@ -200,3 +200,21 @@ a camp-mate while the player sails; an island whose captains are all beaten is h
 captains and held islands, and its tiers send hunter bands ashore and rival crews to the islands the player lands on;
 the crew aboard works the sails. Several captains can fight at once now (a risen grunt beside his old captain), each
 remembering his own outcome.
+
+## Pass 3 (2026-12-08): the first review's worst three
+
+Pass 3: the first fresh review (`reviews/2026-12-08-a.md`) named a hero drawn half missing, a camera inside tents and
+bushes while its check said it never was, and fights that never push back; follows Shadow of War's camera (it never
+sits inside the world), its captains (who turn button-mashing aside and take real work to bring down) and its alarm
+(a fight that drags on brings the next band in); done when the page bench's camera counts props and a captain fight
+takes 30 to 60 s for the skilled bot.
+- The half-missing hero was the bench's own doing: the page ran four times faster than real, so the camera's springs
+  fell tens of metres behind. The page bench now runs at real speed.
+- The camera's boom stops at tents, towers, ruins, wrecks, totems, trunks and rocks (`view/solids.ts`); bushes
+  dissolve near the camera and the player. The camera numbers now count those too.
+- Captains: twice the health, a run of three plain strikes and the fourth is turned aside and answered (stun him,
+  vault him, counter or execute instead); an Execution takes 12% of a captain (his weakness can raise it). Grunts take
+  half again as many blows; Palmrest's camps hold 4 to 7; a fight that lasts 7 s sounds the horn and the nearest band
+  comes running; the player has 150 health.
+- Bench after: skilled crowd 31 s, captain (Skarn's fort) 49 s, Ash Belt boss 75 s (was 40.5, now inside 45 to 90);
+  the new player wins every crowd and 2 of 6 fort captains. Ten minutes: fighting 108 to 157 s (was 79 to 113).
