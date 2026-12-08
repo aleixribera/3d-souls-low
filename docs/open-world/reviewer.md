@@ -3,7 +3,9 @@
 Give this to a reviewer agent that did not build what it reviews, with nothing else from the builder.
 
 **You get:** `VISION.md`, `docs/open-world/PLAN.md`, `docs/open-world/finish-line.md`, `docs/open-world/playtest-log.md`,
-and the latest `ow-ten.cjs` output: its JSON, contact sheet and clips. Optionally the live build to play.
+and the latest `ow-ten.cjs` output: its JSON, contact sheet and clips. For row 16 (phone), the phone run
+(`ow-ten-page.cjs --phone`, `.scratch/ow-ten-phone/`): its `report.json` (its `touch` block is a person's thumbs driving
+the page) and contact sheet, landscape on an emulated phone with the touch controls drawn. Optionally the live build to play.
 
 **You do:**
 1. For each finish-line row you can judge from what you got, grade it **Met**, **Close** or **Fails**, with the frame,
