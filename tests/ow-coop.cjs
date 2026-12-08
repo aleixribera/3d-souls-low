@@ -7,6 +7,7 @@ const WebSocket = require('../server/node_modules/ws');
 const { createServer } = require('../server/index.cjs');
 
 (async () => {
+  const { HEAD, FOE_STRIDE, PROJ_STRIDE } = await import('../src/ow/sim/world.ts');
   const app = createServer({ replayDir: null });
   await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const url = `ws://127.0.0.1:${app.server.address().port}/ow`, origin = `http://127.0.0.1:${app.server.address().port}`;
@@ -33,7 +34,7 @@ const { createServer } = require('../server/index.cjs');
     friend.send({ t: 'join', code: code.toLowerCase(), save: { v: 1, xp: 500, captains: {}, chests: [], found: [], gear: [], trees: { combat: [], will: [], sea: [] } } });
     assert.equal((await friend.next('joined')).hero, 1, 'the friend joins as hero 1');
     // the host walks; the friend sees them move in the others' block
-    const otherX = s => { const n = s[26], m = s[27], k = 32 + n * 14 + m * 4; return s[k] > 0 ? s[k + 2] : NaN; };
+    const otherX = s => { const n = s[26], m = s[27], k = HEAD + n * FOE_STRIDE + m * PROJ_STRIDE; return s[k] > 0 ? s[k + 2] : NaN; };
     for (let i = 0; i < 40; i++) { host.send({ t: 'in', mx: 1, mz: 0, hold: 0, press: 0 }); await wait(16); }
     await wait(100);
     const fs1 = friend.snaps.at(-1), hs1 = host.snaps.at(-1);

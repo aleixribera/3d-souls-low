@@ -6,7 +6,7 @@ const { readData } = require('../tools/bench/ow-data.cjs');
 
 (async () => {
   const { loadData } = await import('../src/ow/sim/data.ts');
-  const { World, PS, FS, BTN } = await import('../src/ow/sim/world.ts');
+  const { World, PS, FS, BTN, OBJ, HEAD } = await import('../src/ow/sim/world.ts');
   const { Bot } = await import('../src/ow/sim/bot.ts');
   const d = loadData(readData());
   const idle = { mx: 0, mz: 0, press: 0, hold: 0 };
@@ -26,6 +26,14 @@ const { readData } = require('../tools/bench/ow-data.cjs');
   {
     const w = new World(d, { seed: 1 });
     assert.equal(w.p.island.id, 'start', 'the player starts on Firstlight Isle');
+    // the HUD's objective: the start island's camp first; at sea, an island not yet found
+    {
+      const out = new Float32Array(w.bufferSize()); w.snapshot(out);
+      assert.equal(out[32], OBJ.CAMP, 'a new game points at the raiders\' camp');
+      const o = new World(d, { seed: 1 }); o.sailAt(0, -900, 0); o.tick(idle); o.snapshot(out);
+      const D = d.islands[out[35]];
+      assert.ok(out[32] === OBJ.SAIL && D && !D.start, `at sea it points at a new island (${out[32]}, ${D && D.id})`);
+    }
     // the camera sits ~5 m behind the player: at 10 m from the moored ship it was inside the hull (2026-12-08)
     const shipGap = Math.hypot(w.p.x - w.ship.x, w.p.z - w.ship.z);
     assert.ok(shipGap > 14 && shipGap < d.tuning.ship.boardRange, `the player starts clear of the ship and in boarding range (${shipGap.toFixed(1)} m)`);

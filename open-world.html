@@ -32,6 +32,9 @@
   #ow-cap-bar { left: 50%; top: 4%; transform: translateX(-50%); width: 420px; display: none; }
   #ow-cap-bar.on { display: block; } #ow-cap-fill { background: #b8452f; }
   #ow-compass { left: 15%; right: 15%; top: 14px; height: 22px; }
+  #ow-goal { left: 50%; top: 40px; transform: translateX(-50%); font-size: 15px; color: #f3d98a; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+  #ow-goal:empty { display: none; }
+  #ow-compass .mark.goal { color: #f3d98a; font-size: 12px; top: 17px; opacity: 1; }
   #ow-compass .mark { position: absolute; transform: translateX(-50%); font-size: 13px; white-space: nowrap; opacity: 0.85; }
   #ow-loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b1620; font-size: 22px; letter-spacing: 0.1em; transition: opacity 0.4s; }
   #ow-loading.gone { opacity: 0; pointer-events: none; }
@@ -55,6 +58,7 @@
 <canvas id="ow-view"></canvas>
 <div class="ow-hud" id="ow-where"></div>
 <div class="ow-hud" id="ow-compass"></div>
+<div class="ow-hud" id="ow-goal"></div>
 <div class="ow-hud" id="ow-bars">
   <div id="ow-level"></div>
   <div class="bar" id="ow-xp"><div id="ow-xp-fill"></div></div>

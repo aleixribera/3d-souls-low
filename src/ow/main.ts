@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { FILES } from './data/files.ts';
 import { loadData } from './sim/data.ts';
-import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
+import { FS, PS, SIGN, OBJ, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
 import { RemoteSim } from './net.ts';
 import type { FoeBuild } from './sim/foes.ts';
 import { heightAt, wallPush } from './sim/island.ts';
@@ -462,7 +462,8 @@ async function main(): Promise<void> {
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     hud.set('ow-where', isl ? (sailing ? `At sea  ·  ${d.rings[S[29]]?.name ?? ''}` : isl.name) : '');
     hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);
-    compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz);
+    compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz, sailing ? -1 : S[20]);
+    goal(S, controls.yaw, sailing ? sx : px, sailing ? sz : pz);
     hud.tick(dt);
 
     const js = performance.now() - start;
@@ -476,14 +477,34 @@ async function main(): Promise<void> {
   const marks = new Map<string, HTMLElement>();
   const compassEl = document.getElementById('ow-compass')!;
   for (const i of d.islands) { const m = document.createElement('div'); m.className = 'mark'; m.textContent = i.name; compassEl.appendChild(m); marks.set(i.id, m); }
-  const compass = (yaw: number, x: number, z: number) => {
-    for (const i of d.islands) {
+  const compass = (yaw: number, x: number, z: number, here: number) => {
+    for (const [k, i] of d.islands.entries()) {
       const m = marks.get(i.id)!, a = Math.atan2(Math.sin(Math.atan2(i.x - x, i.z - z) - yaw), Math.cos(Math.atan2(i.x - x, i.z - z) - yaw));
       const dist = Math.hypot(i.x - x, i.z - z);
-      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500;   // the near islands only: the outer rings would crowd the bar
+      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500 && k !== here;   // not the island you stand on   // the near islands only: the outer rings would crowd the bar
       m.style.display = on ? '' : 'none';
       if (on) { m.style.left = (50 - a / 1.2 * 45).toFixed(1) + '%'; m.textContent = `${i.name} ${dist > 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}`; }
     }
+  };
+
+  // the objective: one line under the compass, and a mark on it, saying what to do next (the sim picks it: World.objective)
+  const goalMark = document.createElement('div'); goalMark.className = 'mark goal'; goalMark.textContent = '◆'; compassEl.appendChild(goalMark);
+  const far = (m: number) => m > 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 5) * 5 + ' m';
+  const goal = (S: Float32Array, yaw: number, x: number, z: number) => {
+    const kind = S[32], gx = S[33], gz = S[34], D = d.islands[S[35]], dist = Math.hypot(gx - x, gz - z);
+    const boss = D?.captain ? d.captains.get(D.captain)?.name : undefined;
+    hud.set('ow-goal',
+      kind === OBJ.CAMP ? `Clear the raiders' camp  ·  ${far(dist)}`
+      : kind === OBJ.CAPTAIN ? `Beat the captain who holds this island  ·  ${far(dist)}`
+      : kind === OBJ.CHEST ? `Open the chest  ·  ${far(dist)}`
+      : kind === OBJ.SHIP ? (D ? `Back to the ship, then sail for ${D.name}` : 'Back to the ship')
+      : kind === OBJ.SAIL ? `Sail for ${D?.name}  ·  ${far(dist)}`
+      : kind === OBJ.BOSS ? `Beat ${boss ?? 'the captain'} at ${D?.name}  ·  ${far(dist)}`
+      : kind === OBJ.HULL ? 'Upgrade the hull to sail further out (Esc)' : '');
+    const a = Math.atan2(Math.sin(Math.atan2(gx - x, gz - z) - yaw), Math.cos(Math.atan2(gx - x, gz - z) - yaw));
+    const on = kind !== OBJ.NONE && kind !== OBJ.HULL && dist > 6;
+    goalMark.style.display = on ? '' : 'none';
+    if (on) goalMark.style.left = (50 - Math.max(-1.2, Math.min(1.2, a)) / 1.2 * 45).toFixed(1) + '%';
   };
 
   // test and dev hooks: what a driver (tools/perf-bench.cjs --only ow, tests) reads and does

@@ -137,7 +137,9 @@ export class Hero {
 }
 
 /** Snapshot layout (Float32Array): a header, then FOE_STRIDE floats per active foe, then the projectiles. */
-export const HEAD = 32, FOE_STRIDE = 14, PROJ_STRIDE = 4, MAX_PROJ = 32, MAX_HEROES = 4, HERO_STRIDE = 10;
+/** what the HUD's objective line points at (snapshot out[32]) */
+export const OBJ = { NONE: 0, CAMP: 1, CAPTAIN: 2, CHEST: 3, SHIP: 4, SAIL: 5, BOSS: 6, HULL: 7 } as const;
+export const HEAD = 36, FOE_STRIDE = 14, PROJ_STRIDE = 4, MAX_PROJ = 32, MAX_HEROES = 4, HERO_STRIDE = 10;
 
 export interface WorldOptions { seed: number; save?: Save | null; /** where the player starts, by island id (default: the placeholder) */ start?: string }
 
@@ -938,6 +940,42 @@ export class World {
     return k < 0 ? this.d.rings.length - 1 : k;
   }
 
+  /**
+   * What to do next, for the HUD (out[32..35]: kind, x, z, island index). Ashore: the nearest camp with foes standing,
+   * then the nearest unopened chest, then back to the ship. Afloat, or the island done: the nearest island not yet
+   * found in the open rings, then the ring's boss, then the hull. The first minutes had nothing pulling you on (2026-12-08).
+   */
+  private objective(out: Float32Array): void {
+    const p = this.p, I = p.st === PS.SAIL ? null : p.island;
+    let kind: number = OBJ.NONE, x = 0, z = 0, at = -1, best = Infinity;
+    const take = (k: number, qx: number, qz: number, i: number) => { const dd = Math.hypot(qx - p.x, qz - p.z); if (dd < best) { best = dd; kind = k; x = qx; z = qz; at = i; } };
+    if (I && !I.placeholder) {
+      const ii = this.islands.indexOf(I);
+      for (const r of I.foes) {
+        const k = this.recIndexOf(r);
+        if (this.recDead[k] >= 0) continue;
+        if (r.captain) { const m = this.ws.captains[r.captain]; if (m && (m.losses > 0 || m.last === 'recruited')) continue; }
+        const camp = I.pois.find(q => q.camp === r.camp && (q.kind === 'camp' || q.kind === 'fort'));
+        take(r.captain ? OBJ.CAPTAIN : OBJ.CAMP, camp ? camp.x : r.x, camp ? camp.z : r.z, ii);
+      }
+      if (kind === OBJ.NONE) for (const q of I.pois) if (q.kind === 'chest' && !this.ws.chests.includes(q.id)) take(OBJ.CHEST, q.x, q.z, ii);
+      if (kind === OBJ.NONE) take(OBJ.SHIP, this.ship.x, this.ship.z, ii);
+    }
+    if (kind === OBJ.NONE || kind === OBJ.SHIP) {
+      const o = this.ringOpen(), sx = this.ship.x, sz = this.ship.z;
+      let sail = -1, sd = Infinity;
+      this.d.islands.forEach((D, i) => {
+        if (D.placeholder || D.start || this.ws.found.includes(D.id) || (D.ring ?? 0) > o.ring) return;
+        const dd = Math.hypot(D.x - sx, D.z - sz); if (dd < sd) { sd = dd; sail = i; }
+      });
+      if (sail < 0 && o.need === 'boss') { const b = this.d.rings[o.ring].boss; sail = this.d.islands.findIndex(D => D.captain === b); }
+      if (kind === OBJ.NONE && sail >= 0) { const D = this.d.islands[sail]; kind = this.ws.found.includes(D.id) ? OBJ.BOSS : OBJ.SAIL; x = D.x; z = D.z; at = sail; }
+      else if (kind === OBJ.NONE && o.need === 'hull') kind = OBJ.HULL;
+      else if (kind === OBJ.SHIP) at = sail;   // back aboard, then on to that island (-1: nowhere new)
+    }
+    out[32] = kind; out[33] = x; out[34] = z; out[35] = at;
+  }
+
   /** Whether ring k's boss is beaten (or recruited). */
   bossBeaten(k: number): boolean {
     const b = this.d.rings[k]?.boss, m = b ? this.ws.captains[b] : null;
@@ -1329,6 +1367,7 @@ export class World {
     out[24] = this.active.length; out[25] = p.dur;
     out[28] = this.executeReady() ? 1 : 0;
     { const o = this.ringOpen(); out[29] = this.ringAt(Math.hypot(p.x, p.z)); out[30] = o.ring; out[31] = o.need === 'boss' ? 1 : o.need === 'hull' ? 2 : 0; }
+    this.objective(out);
     let k = HEAD, n = 0;
     const nA = this.active.length, nAll = Math.min(T.world.maxActive, nA + this.allies.length);
     for (let j = 0; j < nAll; j++) {
