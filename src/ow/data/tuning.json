@@ -12,6 +12,7 @@
   "recruit": { "below": 0.15, "time": 8, "ashore": 2, "damage": 9, "attackEvery": 1.1 },
   "enrage": { "below": 0.5, "attackRate": 1.35, "damage": 1.2 },
   "captain": { "hp": 2.0, "blockAfter": 3, "blockWindow": 1.4, "riposte": 0.25 },
+  "siege": { "ward": 0.2, "floor": 0.4, "guards": 2, "guardHp": 1.6 },
   "blast": { "range": 6.0, "knockdown": 2.0, "damage": 10 },
   "crowd": { "attackers": 2, "gap": 0.35, "ringNear": 3.2, "ringFar": 6.5, "engaged": 6, "slotSpeed": 0.7 },
   "foe": { "sight": 24, "leash": 60, "turn": 8, "stagger": 0.5, "knockdown": 2.0, "cooldown": [0.8, 2.0], "projectileSpeed": 22 },

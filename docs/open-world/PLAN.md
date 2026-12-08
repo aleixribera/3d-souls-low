@@ -139,10 +139,10 @@ How each Shadow of War system maps here (the audit of 2026-12-08; a gap is work 
 | Skill tree: each skill unlocks a move, and each move has upgrades of which one is chosen | Three trees of nodes | Upgrade choices on each skill (3) |
 | Gear: rarities, perks, sets with set bonuses, gems, legendary gear from captains | Rarities, perks, legendary captain weapons | Sets and gems (3) |
 | The Nemesis army: captains with strengths, weaknesses, fears and immunities, who remember, cheat death and come back scarred | Strengths, weaknesses, memory, scars | Fears and immunities as power kinds, a cheated death showing a changed look (3, 4) |
-| Hierarchy: captains, warchiefs with bodyguards, an overlord per region in his fortress | Captains only | Warchiefs and a ring overlord drawn from the ring's captains, who are the ring's boss (4, 5) |
+| Hierarchy: captains, warchiefs with bodyguards, an overlord per region in his fortress | Captains, drawn warchiefs (2 or 3 a ring) with bodyguards, a drawn overlord per ring | Promotion of captains into warchief seats (4) |
 | Promotions: killing the player, succession, duels and feuds between captains, ambushes on the player, betrayal | Killing the player, succession, ambushes by patrols | Duels and feuds while the player is away, a captain's ambush, a follower's betrayal (4) |
 | Followers: dominated captains fight beside the player, as bodyguards, hold garrisons, can betray | Recruits fight, man the ship, hold an island | Bodyguard summons, betrayal (4) |
-| Fortress sieges: break the warchiefs, siege the overlord's fortress, assign an overlord of your own | Captain forts; ring bosses gate rings | The ring boss is the overlord fought after his warchiefs and a siege; the player names a follower overlord (5) |
+| Fortress sieges: break the warchiefs, siege the overlord's fortress, assign an overlord of your own | Captain forts; warchiefs ward the overlord until they fall; ring bosses gate rings | The ring boss is the overlord fought after his warchiefs and a siege; the player names a follower overlord (5) |
 | Region bosses are overlords and warchiefs drawn from the system, few authored bosses | Two authored captains (Skarn, Vorga) | Every ring boss a draw from the library with a boss size and more abilities (5) |
 | Mounts and big beasts | Not built | Sea beasts and island beasts to ride, later (after 8) |
 | Traversal: climbing and vaulting everywhere | Vault over foes | Climbing and ledges (3) |
@@ -172,8 +172,8 @@ the order is the default when nothing else ranks higher.
 5. **Four rings and their overlords.** The Deep's and a fourth ring; 50+ islands; each ring's boss is its overlord,
    drawn from the library like any captain (a boss size, more abilities, a fortress and warchiefs), fought after a
    siege; the long tail past the last ring. First pass done (pass 3 in `progress.md`): four rings, 54 islands, the
-   four overlords drawn from the library with an entrance, the long tail with bosses rising in it; sieges and
-   bodyguards still to come.
+   four overlords drawn from the library with an entrance, the long tail with bosses rising in it. Pass 7: warchiefs
+   drawn per ring, bodyguards, and the overlord warded until his warchiefs fall. Naming a follower overlord is next.
 6. **Music and the light story.** A song per ring and per boss with crossfades; short, skippable entrances.
 7. **Controller first.** PS4 and Xbox pads with Shadow of War's layout, button prompts and menus for the pad in use,
    rumble; keyboard and mouse as Shadow of War's PC keys. (Was the phone, dropped 2026-12-08.)
