@@ -129,7 +129,7 @@ ok). It adds a 40-foe horde: won 6/6 in 53 s. The 16-foe crowd takes 22 s (was 1
 | 3 | ow-bench: 300 foes within the step budget, density on all three islands | Done. 0.41 ms a step against 4 ms. |
 | 4 | 60 fps on Normal on the Fedora laptop, 1% lows 57+, loads under 3 s | Sailing passes, loads pass, the fight is 1.7 fps short of the machine's floor (below). |
 | 5 | Typecheck, the Node group and smoke tests green | Done. Node group 155/155. |
-| 6 | This note, then his yes or no | Done. |
+| 6 | This note | Done. |
 
 ## Bench numbers (`node tools/bench/ow-bench.cjs`, baseline in `ow-baseline.json`)
 
@@ -170,8 +170,7 @@ or the floor's if lower, as the tour's P1 gate uses (`docs/speed.md`).
   and keeps only the nearest 6 engaged, so 300 foes stay cheap.
 - The camera rig and island streamer are reused with a terrain and wall check added in the open world's own code.
 
-## Next (goal 2 candidates)
+## Next
 
-- Feel: tune after Aleix plays it. Crowd fights may be too quick.
-- Look: real figure art, materials and a closer look at the camera in tight yards.
-- More islands, recipes and captains, and the three trees spending points.
+The finish line is `finish-line.md`; each pass is picked as `PLAN.md` says, its reason written here first.
+First up: milestone 1, the measuring kit (`ow-ten.cjs`, `finish-line.cjs`, the reviewer's first run).

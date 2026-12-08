@@ -33,9 +33,17 @@ result must be excellent.
 
 ## The game
 
-An action game in the browser with Souls-like bosses, that Aleix plays with his friends, who are new to the genre. It has two main modes, built
-side by side, and each should feel like the main event.
+An action game in the browser with Souls-like bosses, that Aleix plays with his friends, who are new to the genre. Its main event is the Open World; Story and Boss Rush, built
+before it, remain as test beds.
 
+- **The Open World is the game** (Aleix, 2026-12-07 grilling; 2026-12-08, picking "Open World is the game"): one huge
+  streamed sea of islands with Shadow of War's mechanics in a One Piece spirit, its islands mostly made from a seed and
+  a recipe. Its decisions, quoted, are in `docs/open-world/PLAN.md` and bind like this file; its finish line is
+  `docs/open-world/finish-line.md`. Story, Boss Rush and Practice below are now test beds for foes and bosses, kept
+  working, not polished. Where an older line below is about Story or Boss Rush (no levelling; Boss Rush the only mode
+  played together), it holds for those modes only: the Open World has levels, skill trees and gear, and friends join a
+  world. Everything else here (the world, the feel, the bar, the look, music, speed, phone) holds for the Open World.
+  Nothing waits on Aleix: "a playable build is never a stopping point"; he plays when he wants and his notes steer.
 - **The world** (Aleix, 2026-12-03): "less castle/souls and more pirate/one piece". The whole world feels like
   islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
   style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,

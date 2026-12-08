@@ -1,5 +1,8 @@
 # Goal 1: the open world's foundation slice
 
+> Done and merged (v7.333 on). Kept as a record. Its step 6 ("stop and wait for his yes or no") no longer applies:
+> nothing waits on Aleix (`PLAN.md`, What keeps the work going).
+
 Paste the block below as a `/goal`. It is sized for 15 to 25 hours of work. Expect it to run as 2 or 3 sessions: when
 a session ends, start the next one with the same goal, and it picks up from `docs/open-world/progress.md`.
 
