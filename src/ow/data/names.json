@@ -9,5 +9,9 @@
     "fled": ["Ran last time. Legs tired yet?", "The coward returns! Stay a while this time.", "You left in a hurry. My camp still jokes about it."],
     "stronger": ["Beating you made me hungry for more.", "I've had time to sharpen everything.", "Word of my win spread. So did my crew."],
     "enraged": ["Now you've made me angry.", "Enough! No more games!", "Blood for blood!"]
+  },
+  "islands": {
+    "head": ["Cinder", "Ash", "Gall", "Brine", "Scald", "Gloom", "Rust", "Hollow", "Grave", "Salt", "Ember", "Wreck"],
+    "tail": ["maw", "holt", "reach", "spit", "fang", "crag", "mere", "rock", "hold", "wick", "scar", "barrow"]
   }
 }

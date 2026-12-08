@@ -24,6 +24,25 @@ Frames: [sailing](frames/0-sailing.jpg) ·
 They come from `node tools/ow-frames.cjs` on software GL, so the look is placeholder: mannequin-like figures and flat
 colours. Goal 1 is about mechanics.
 
+## Goal 4: the ship and the rings
+
+- **Rings** (`rings.json`): the Shallows (to 3.2 km), the Ash Belt (to 6 km) and the Deep (to 9 km). Each outer ring
+  generates its islands from its seed and recipes (6 and 8 islands, named from `names.json`), and its foes come from
+  the ring's region: the Ash Belt's are 35% tougher, with berserkers and plate; the Deep's 75%.
+- **The storm wall:** a ring of squalls and lightning marks the edge the ship may sail. Rough water turns the ship back
+  and says why: beat the ring's boss, or upgrade the hull. The sea darkens ring by ring.
+- **The Ash Belt boss:** Vorga Ashmantle holds Blackspire's fort, 4.9 km out. Counter-proof, hard-hitting, and a
+  warlord (Executions and finishers take a fifth of what they take from other captains). Beating or recruiting him
+  opens the Deep, with the second hull level.
+- **Ship upgrades** (pause screen, Ship column): hull (2 levels, each opens a ring), sails (3, speed and turning),
+  crew (2, more of the crew ashore and harder hitting). Paid in salvage, which chests, foes, captains and new islands
+  give.
+- **Bench:** a boss fight with a seven-point player. The skilled bot wins 6/6 in about 42 s; a new player's about half.
+
+Frames: [the storm](frames/ring-storm.jpg) · [Blackspire landing](frames/blackspire-landing.jpg),
+[fight](frames/blackspire-fight.jpg) · [an Ash Belt island](frames/ashbelt-0-landing.jpg),
+[fight](frames/ashbelt-0-fight.jpg).
+
 ## Look and feel pass 1 (after Aleix: "the current state of the game is terrible")
 
 - Light: one sun shadow map following the player (Normal and High), a sky dome with a sun glow, ACES tone mapping.

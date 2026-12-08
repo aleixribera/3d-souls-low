@@ -160,5 +160,40 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     assert.ok(gen.length >= 1 && gen.every(c => c.name && d.powers.has(c.strength) && d.powers.has(c.weakness)), 'a recipe with captains generates them, whole');
     assert.deepEqual(new World(d, { seed: 9 }).island('palmrest').captains.map(c => c.name), gen.map(c => c.name), 'the same island gives the same captains');
   }
+  // The ship and the rings (goal 4): rough water turns the ship back from a ring until the ring before's boss is
+  // beaten and the hull is strong enough; salvage upgrades it. Each outer ring generates its islands from its seed.
+  {
+    const ring1 = d.islands.filter(i => i.ring === 1), ring2 = d.islands.filter(i => i.ring === 2);
+    assert.ok(ring1.length >= 6 && ring2.length >= 6 && ring1.some(i => i.id === 'blackspire'), 'the outer rings have their islands');
+    assert.deepEqual(loadData(readData()).islands.map(i => i.name), d.islands.map(i => i.name), 'the same every load');
+    const sailOut = w => {
+      w.tick({ ...idle, press: BTN.interact });
+      const ev = [], I = w.islands.find(i => i.id === 'blackspire'), r = Math.hypot(I.x, I.z);
+      w.ship.x = I.x / r * 2800; w.ship.z = I.z / r * 2800;   // open water inside the Shallows, clear of Thornkey
+      for (let i = 0; i < 60 * 260 && w.p.st === PS.SAIL; i++) {
+        const dx = I.dock.x - w.ship.x, dz = I.dock.z - w.ship.z, dd = Math.hypot(dx, dz);
+        const near = w.generated('blackspire') && w.dockNear(w.ship.x, w.ship.z)?.id === 'blackspire';
+        w.tick(near ? { ...idle, press: BTN.interact } : { mx: dx / dd, mz: dz / dd, press: 0, hold: 0 });
+        ev.push(...w.events); w.events.length = 0;
+      }
+      return ev;
+    };
+    let ev = sailOut(new World(d, { seed: 1 }));
+    assert.ok(ev.some(e => e.type === 'storm' && e.ring === 1 && e.need === 'boss'), 'the Ash Belt turns the ship back while Skarn stands');
+    const save = new World(d, { seed: 1 }).save;
+    save.captains.skarn = { meetings: 1, last: 'lost', scars: 1, wins: 0, losses: 1, level: 3 };
+    ev = sailOut(new World(d, { seed: 1, save }));
+    assert.ok(ev.some(e => e.type === 'storm' && e.need === 'hull'), 'then the hull is too weak');
+    const w = new World(d, { seed: 1, save });
+    assert.equal(w.upgrade('hull'), false, 'no salvage, no upgrade');
+    w.save.salvage = 130;
+    assert.ok(w.upgrade('hull') && w.save.salvage === 10 && w.T.ship.hull === 1, 'salvage buys the hull');
+    ev = sailOut(w);
+    assert.equal(w.p.island.id, 'blackspire', 'and the ship reaches the Ash Belt');
+    assert.ok(ev.some(e => e.type === 'ring' && e.ring === 1), 'crossing into it');
+    w.save.salvage = 500;
+    assert.ok(w.upgrade('crew') && w.T.recruit.ashore === d.tuning.recruit.ashore + 1, 'crew bunks bring one more ashore');
+    assert.ok(w.save.salvage < 500 && new World(d, { seed: 1, save: w.save }).T.ship.hull === 1, 'and the save keeps the ship');
+  }
   console.log('ow-sim: ok');
 })().catch(e => { console.error(e); process.exit(1); });

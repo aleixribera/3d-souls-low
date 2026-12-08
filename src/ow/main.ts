@@ -10,10 +10,10 @@ import { loadData } from './sim/data.ts';
 import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
 import type { FoeBuild } from './sim/foes.ts';
 import { heightAt, wallPush } from './sim/island.ts';
-import { levelOf, pointsLeft, cannotLearn } from './sim/progress.ts';
+import { levelOf, pointsLeft, cannotLearn, cannotUpgrade } from './sim/progress.ts';
 import { loadPack } from './view/pack.ts';
 import { Figures, ACT, type Look } from './view/figures.ts';
-import { Islands, makeSea, makeSky } from './view/islands.ts';
+import { Islands, makeSea, makeSky, makeStorm } from './view/islands.ts';
 import { Grass } from './view/grass.ts';
 import { Sparks } from './view/sparks.ts';
 import { Sfx } from './view/sfx.ts';
@@ -66,6 +66,8 @@ async function main(): Promise<void> {
   const figures = new Figures(scene, geoms, d);
   const islands = new Islands(scene, geoms, d);
   const sea = makeSea(); scene.add(sea.mesh);
+  const storm = makeStorm(); scene.add(storm.mesh);
+  const RING_SEA = [0x1f6286, 0x23495e, 0x142a46];
   const grass = new Grass(); scene.add(grass.mesh);
   const sparks = new Sparks(); scene.add(sparks.mesh);
   const sfx = new Sfx();
@@ -158,7 +160,11 @@ async function main(): Promise<void> {
       case 'recruited': hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
       case 'loot': hud.toast(`Picked up: ${e.gear.rarity} ${e.gear.part.replace(/^\w+-/, '')}`); break;
       case 'learned': { const n = d.progression.trees.flatMap(t => t.nodes).find(x => x.id === e.id); hud.toast(`Learned: ${n?.name ?? e.id}`); queueMicrotask(drawSkills); break; }
-      case 'xp': hud.toast(`+${e.amount} xp  ${e.why}`); break;
+      case 'xp': { const sv = d.progression.salvage[(e.why === 'recruited' ? 'captain' : e.why) as keyof typeof d.progression.salvage]; hud.toast(`+${e.amount} xp${sv ? `  +${sv} salvage` : ''}  ${e.why}`); break; }
+      case 'storm': { const g = d.rings[e.ring], boss = d.captains.get(d.rings[e.ring - 1]?.boss || '');
+        hud.banner('Rough water', e.need === 'boss' ? `Beat ${boss?.name ?? 'the ring\'s boss'} to sail into ${g.name}` : `Upgrade the hull to sail into ${g.name} (Esc)`); break; }
+      case 'ring': if (e.ring > 0) hud.banner(d.rings[e.ring].name, 'The sea grows more dangerous'); break;
+      case 'upgraded': { const L = d.progression.ship[e.part][e.level - 1]; hud.banner('Ship upgraded', L.desc); queueMicrotask(drawSkills); break; }
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
       case 'died': hud.banner('You fell', 'Back to the last landing'); break;
       case 'board': hud.toast('Aboard. Steer with the move keys, T to land near a dock.'); break;
@@ -203,7 +209,23 @@ async function main(): Promise<void> {
         col.append(b);
       }
       return col;
-    }), gearColumn(sv));
+    }), shipColumn(sv), gearColumn(sv));
+  };
+  const SHIP_PARTS = [['hull', 'Hull', 'Opens the outer rings.'], ['sails', 'Sails', 'Speed at sea.'], ['crew', 'Crew', 'How many of the crew come ashore.']] as const;
+  const shipColumn = (sv: Save) => {
+    const col = document.createElement('div'); col.className = 'ow-tree ow-ship';
+    const h = document.createElement('h3'); h.textContent = 'Ship'; const p = document.createElement('p'); p.textContent = `${sv.salvage || 0} salvage. Chests, foes, captains and new islands give it.`;
+    col.append(h, p);
+    for (const [part, name, what] of SHIP_PARTS) {
+      const L = d.progression.ship[part], at = sv.ship?.[part] || 0, why = cannotUpgrade(d.progression, sv.ship || {}, sv.salvage || 0, part), b = document.createElement('button');
+      b.className = 'ow-node ' + (why === 'fully upgraded' ? 'have' : why ? 'no' : 'can');
+      const t = document.createElement('b'); t.textContent = `${name} ${at}/${L.length}` + (at < L.length ? ` · ${L[at].cost} salvage` : '');
+      const desc = document.createElement('span'); desc.textContent = (at < L.length ? L[at].desc : what + ' Fully upgraded.') + (why && why !== 'fully upgraded' ? ` · ${why}` : '');
+      b.append(t, desc);
+      if (!why) b.addEventListener('click', () => worker.postMessage({ type: 'upgrade', part }));
+      col.append(b);
+    }
+    return col;
   };
   const gearColumn = (sv: Save) => {
     const col = document.createElement('div'); col.className = 'ow-tree ow-gear';
@@ -376,6 +398,10 @@ async function main(): Promise<void> {
     camera.position.set(shot.x, Math.max(shot.y, groundAt(shot.x, shot.z) + 0.4, 0.6), shot.z); camera.lookAt(shot.lx, shot.ly, shot.lz);
     if (Math.abs(camera.fov - shot.fov) > 0.01) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
     sea.update(camera.position.x, camera.position.z, time);
+    // the rings: the sea darkens outward, and a storm walls off the rings the ship may not sail yet
+    const ringNow = S[29], ringOpen = S[30];
+    sea.tint(RING_SEA[Math.min(ringNow, RING_SEA.length - 1)]);
+    storm.update(ringOpen < d.rings.length - 1 ? d.rings[ringOpen].radius : 0, time);
     // the sun's shadow box follows the player, snapped to its texels so shadow edges do not crawl
     { const fx = sailing ? S[11] : px, fz = sailing ? S[12] : pz, snapTo = 90 / 2048, sx = Math.round(fx / snapTo) * snapTo, sz = Math.round(fz / snapTo) * snapTo;
       sun.target.position.set(sx, 0, sz); sun.position.set(sx + SUN.x * 150, SUN.y * 150, sz + SUN.z * 150); }
@@ -389,7 +415,7 @@ async function main(): Promise<void> {
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
     grass.update(px, pz, !sailing && isl && islands.streamer.state(isl.id) === 'ready' ? islands.built.get(isl.id) ?? null : null, time);
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
-    hud.set('ow-where', isl ? (sailing ? 'At sea' : isl.name) : '');
+    hud.set('ow-where', isl ? (sailing ? `At sea  ·  ${d.rings[S[29]]?.name ?? ''}` : isl.name) : '');
     hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);
     compass(controls.yaw, sailing ? sx : px, sailing ? sz : pz);
     hud.tick(dt);
@@ -409,7 +435,7 @@ async function main(): Promise<void> {
     for (const i of d.islands) {
       const m = marks.get(i.id)!, a = Math.atan2(Math.sin(Math.atan2(i.x - x, i.z - z) - yaw), Math.cos(Math.atan2(i.x - x, i.z - z) - yaw));
       const dist = Math.hypot(i.x - x, i.z - z);
-      const on = Math.abs(a) < 1.2 && dist > 120;
+      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500;   // the near islands only: the outer rings would crowd the bar
       m.style.display = on ? '' : 'none';
       if (on) { m.style.left = (50 - a / 1.2 * 45).toFixed(1) + '%'; m.textContent = `${i.name} ${dist > 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}`; }
     }
@@ -417,6 +443,7 @@ async function main(): Promise<void> {
 
   // test and dev hooks: what a driver (tools/perf-bench.cjs --only ow, tests) reads and does
   ow.teleport = (id: string, poi?: string) => worker.postMessage({ type: 'teleport', island: id, poi });
+  ow.sailAt = (x: number, z: number, yaw: number) => worker.postMessage({ type: 'sailAt', x, z, yaw });
   ow.islandLoadMs = islands.loadMs;
   ow.resetFrames = () => { frames.length = 0; long.length = 0; };
   ow.long = long;

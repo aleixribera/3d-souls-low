@@ -1,0 +1,21 @@
+{
+  "id": "vorga",
+  "name": "Vorga Ashmantle",
+  "archetype": "soldier",
+  "region": "ashsea",
+  "seed": 9113,
+  "level": 6,
+  "hpMul": 4.5,
+  "strength": "counter-proof",
+  "also": ["warlord", "hard-hitter"],
+  "weakness": "vault-dizzy",
+  "weapon": "weapon-spear",
+  "lines": {
+    "first": "The Shallows sent me a little hero. I will send back a lesson.",
+    "won": "You fell at my feet once. The ash remembers.",
+    "scarred": "You cut me. Nobody cuts me twice.",
+    "fled": "You turned your sail at the sight of my tower. Wise, once.",
+    "stronger": "Every fool who reaches the Belt makes me stronger.",
+    "enraged": "Burn, then. Burn with the rest of them."
+  }
+}
