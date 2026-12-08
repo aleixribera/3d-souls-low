@@ -114,6 +114,12 @@
   #ow-turn { position: fixed; inset: 0; z-index: 9; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; background: #0b1620; font-size: 22px; text-align: center; }
   #ow-turn svg { width: 72px; height: 72px; fill: none; stroke: #efe6cf; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   @media (orientation: portrait) { html.touch #ow-turn { display: flex; } }
+  /* a captain's entrance: bars close in from top and bottom, a small hint says it can be skipped */
+  #ow-letterbox::before, #ow-letterbox::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height 0.35s ease-out; pointer-events: none; z-index: 4; }
+  #ow-letterbox::before { top: 0; } #ow-letterbox::after { bottom: 0; }
+  #ow-letterbox.on::before, #ow-letterbox.on::after { height: 9vh; }
+  #ow-skip { right: 3%; bottom: 3%; font-size: 13px; opacity: 0; transition: opacity 0.3s; z-index: 5; }
+  #ow-skip.on { opacity: 0.75; }
 </style>
 </head>
 <body>
@@ -134,6 +140,7 @@
 <div class="ow-hud" id="ow-banner"><div id="ow-banner-title"></div><div id="ow-banner-sub"></div></div>
 <div class="ow-hud" id="ow-cap-bar"><div class="bar"><div id="ow-cap-fill"></div></div></div>
 <div class="ow-hud" id="ow-entrance"><div id="ow-ent-title"></div><div id="ow-ent-name"></div><div id="ow-ent-line"></div><div id="ow-ent-skip">Any key to skip</div></div>
+<div id="ow-letterbox"></div><div class="ow-hud" id="ow-skip">Any key to skip</div>
 <div class="ow-hud" id="ow-captain"><div id="ow-cap-name"></div><div id="ow-cap-line"></div><div id="ow-cap-powers"></div></div>
 <div id="ow-pause">
   <button id="ow-resume">Resume</button>

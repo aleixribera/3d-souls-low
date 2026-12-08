@@ -4,7 +4,7 @@
 //
 // View code.
 
-export type Sound = 'swing' | 'hit' | 'heavy' | 'counter' | 'glance' | 'whoosh' | 'execute' | 'blast' | 'hurt' | 'kill' | 'stun' | 'roar' | 'tell' | 'tellRed' | 'finisher';
+export type Sound = 'swing' | 'hit' | 'heavy' | 'counter' | 'glance' | 'whoosh' | 'execute' | 'blast' | 'hurt' | 'kill' | 'stun' | 'roar' | 'tell' | 'tellRed' | 'finisher' | 'sting' | 'stingBoss';
 
 export class Sfx {
   private ctx: AudioContext | null = null;
@@ -12,6 +12,10 @@ export class Sfx {
   private noise: AudioBuffer | null = null;
   private sea: GainNode | null = null;
   private readonly volume: number;
+  /** the music's own input to the mix (the song player plays into it: view/music.ts) */
+  private musicIn: GainNode | null = null;
+  /** the song's mood: 'pause' and 'death' duck it */
+  mood: 'open' | 'pause' | 'death' = 'open';
 
   constructor() {
     let v = 0.8;
@@ -22,11 +26,12 @@ export class Sfx {
   }
 
   private start(): void {
-    if (this.ctx || !this.volume) return;
+    if (this.ctx) return;   // with the sounds muted it still starts: the songs play into it
     try { this.ctx = new AudioContext(); } catch { return; }
     const c = this.ctx;
     this.out = c.createGain(); this.out.gain.value = this.volume * 0.7;
     const comp = c.createDynamicsCompressor(); this.out.connect(comp); comp.connect(c.destination);
+    this.musicIn = c.createGain(); this.musicIn.connect(comp);
     // one second of white noise, reused by every sound
     this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
     const d = this.noise.getChannelData(0); let s = 7;
@@ -38,6 +43,11 @@ export class Sfx {
     const lfo = c.createOscillator(), lfoGain = c.createGain(); lfo.frequency.value = 0.13; lfoGain.gain.value = 0.05;
     lfo.connect(lfoGain); lfoGain.connect(this.sea.gain); lfo.start();
     src.connect(lp); lp.connect(this.sea); this.sea.connect(this.out); src.start();
+  }
+
+  /** The sound engine as the song player wants it: null until the first key starts the audio. */
+  bus(): { ctx: AudioContext | null; mix: AudioNode | null; offline: boolean; mood: string; masterLevel(): number } | null {
+    return this.ctx ? { ctx: this.ctx, mix: this.musicIn, offline: false, mood: this.mood, masterLevel: () => 1 } : null;
   }
 
   /** How loud the sea is (0..1): full at sea and on the shore, softer inland. */
@@ -74,6 +84,13 @@ export class Sfx {
       case 'finisher':
         this.tone(t, 0.3, 95 * pitch, 30, 1.0 * L); this.burst(t, 0.1, 2400, 700, 1, 0.65 * L);
         this.burst(t, 0.3, 1100, 120, 0.7, 0.8 * L, 'lowpass'); this.tone(t, 0.25, 600 * pitch, 560 * pitch, 0.06 * L, 'triangle'); break;
+      // a captain shows himself: a low drum hit under a brass-like stab (a ring's boss: a bigger, darker one)
+      case 'sting': case 'stingBoss': {
+        const big = s === 'stingBoss', root = big ? 73.4 : 98;
+        this.tone(t, big ? 1.2 : 0.7, 90, 34, 0.9 * L); this.burst(t, big ? 0.9 : 0.5, 700, 90, 0.7, 0.6 * L, 'lowpass');
+        for (const r of big ? [1, 1.189, 1.414, 2] : [1, 1.189, 1.5]) this.tone(t + 0.02, big ? 1.6 : 0.9, root * r * 2, root * r * 1.96, 0.09 * L, 'sawtooth');
+        break;
+      }
       case 'counter':
         for (const h of [1, 2.76, 5.4]) this.tone(t, 0.55 / h + 0.12, 820 * h * pitch, 800 * h * pitch, 0.14 * L, 'triangle');
         this.burst(t, 0.06, 5000, 3000, 2, 0.35 * L); this.tone(t, 0.14, 170, 60, 0.6 * L); this.burst(t, 0.14, 800, 180, 0.8, 0.45 * L, 'lowpass'); break;

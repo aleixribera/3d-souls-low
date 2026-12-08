@@ -8,6 +8,7 @@
 import { validateNemesis, type Nemesis } from './nemesis.ts';
 import { drawBosses, makeBoss } from './boss.ts';
 import { Rng, derive } from './rng.ts';
+import { validateMusicData, type MusicData } from '../../systems/music/director.ts';
 
 export type Vec3 = [number, number, number];
 export type Weights = Record<string, number>;
@@ -161,8 +162,11 @@ export interface Ring {
   bossIsland?: string;
   /** warchiefs drawn for the ring, each in a fort of its islands with bodyguards; while one stands the overlord is warded */
   warchiefs?: number;
-  song?: string; bossSong?: string;
   region?: string; seed?: number;
+  /** the ring's own song (a track id in music.json): it plays ashore and at sea anywhere in the ring */
+  song: string;
+  /** its boss's song, for the fight with him (whoever is drawn as the ring's boss: the song is the ring's) */
+  bossSong: string;
   /** islands generated across the ring: how many, the least gap between any two, and the recipes they draw from */
   islands?: { count: number; gap: number; recipes: Record<string, number> };
 }
@@ -265,6 +269,8 @@ export interface OwData {
   tuning: Tuning;
   /** the nemesis system's rules: promotions, the bounty, held islands, rival crews */
   nemesis: Nemesis;
+  /** the songs and how they cross (music.json): the shared music director's data */
+  music: MusicData;
 }
 
 export type DataFiles = Record<string, unknown>;
@@ -311,6 +317,7 @@ export function loadData(files: DataFiles): OwData {
     progression: file(files, 'progression.json') as Progression,
     tuning: file(files, 'tuning.json') as Tuning,
     nemesis: file(files, 'nemesis.json') as Nemesis,
+    music: file(files, 'music.json') as MusicData,
   };
   if (!errs.length) validateBosses(d, errs);
   if (!errs.length) drawBosses(d);
@@ -487,6 +494,21 @@ export function validate(d: OwData, errs: string[]): void {
     if (g.region && !d.regions.has(g.region)) errs.push(`ring ${g.id}: unknown region ${g.region}`);
   });
   if (!d.rings.length) errs.push('rings.json: at least one ring');
+  // the music: a song for every ring and every ring's boss, each its own (finish-line row 13)
+  if (d.music?.tracks) {
+    for (const e of validateMusicData(d.music)) errs.push(e);
+    const songs = new Map<string, string>(), own = (who: string, id: string | undefined) => {
+      if (!id) return;
+      if (!d.music.tracks[id]) errs.push(`${who}: song ${id} is not in music.json`);
+      else if (songs.has(id)) errs.push(`${who}: song ${id} is already ${songs.get(id)}'s`);
+      else songs.set(id, who);
+    };
+    d.rings.forEach(g => {
+      if (!g.song) errs.push(`ring ${g.id}: no song`);
+      if (!g.bossSong) errs.push(`ring ${g.id}: no bossSong for its boss`);
+      own(`ring ${g.id}`, g.song); own(`ring ${g.id}'s boss`, g.bossSong);
+    });
+  } else errs.push('music.json: no tracks');
   for (const i of d.islands) {
     if (i.region && !d.regions.has(i.region)) errs.push(`island ${i.id}: unknown region ${i.region}`);
     if (!num(i.x) || !num(i.z)) errs.push(`island ${i.id}: position`);

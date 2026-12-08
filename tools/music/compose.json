@@ -1,0 +1,95 @@
+{
+  "note": "The Open World's songs as code (tools/music/compose.py). chords: scale degrees per bar (0 the key's root, 3 the fourth, 4 the fifth, 5 the sixth, 6 the seventh, 2 the third); hold: bars a chord pad holds; sections: bars and the layers that play (an 'instrument:melody' layer plays that melody); drums: beats in the bar each drum hits on. seed draws the melodies.",
+  "songs": {
+    "ow-shallows": { "file": "ow-shallows.mp3", "key": "A", "scale": "major", "bpm": 104, "seed": 101, "bars": 40,
+      "chords": [0, 4, 5, 3, 0, 3, 4, 0], "bass": "walk", "fill": "tom",
+      "melodies": { "a": { "rhythm": "folk", "octave": 0, "pan": -0.15 }, "b": { "rhythm": "call", "octave": 1, "v": 0.7, "pan": 0.35 } },
+      "drums": { "kick": [0, 2], "snare": [1, 3], "tamb": [0.5, 1.5, 2.5, 3.5] },
+      "sections": [
+        { "bars": 4, "layers": ["pluck", "bass", "waves", "pad"], "v": 0.8 },
+        { "bars": 8, "layers": ["pluck", "bass", "pad", "kick", "tamb", "accordion:a", "waves"] },
+        { "bars": 8, "layers": ["pluck", "bass", "strings", "drums", "accordion:a", "whistle:b", "crash"] },
+        { "bars": 8, "layers": ["pluck", "bass", "pad", "kick", "tamb", "fiddle:a", "waves"], "v": 0.9 },
+        { "bars": 12, "layers": ["pluck", "bass", "strings", "drums", "accordion:a", "whistle:b", "crash", "fills"] }
+      ] },
+    "ow-ashbelt": { "file": "ow-ashbelt.mp3", "key": "C", "scale": "minor", "bpm": 116, "seed": 202, "bars": 48,
+      "chords": [0, 5, 6, 0, 0, 3, 5, 4], "bass": "eighths", "fill": "taiko", "ostShape": "pulse",
+      "melodies": { "a": { "rhythm": "long", "octave": 0, "pan": 0.2 }, "b": { "rhythm": "call", "octave": -1, "v": 0.8 } },
+      "drums": { "taiko": [0, 2.5], "tom": [3, 3.5], "hat": [1, 3] },
+      "sections": [
+        { "bars": 8, "layers": ["drone", "ostinato", "taiko", "embers"], "v": 0.8 },
+        { "bars": 8, "layers": ["drone", "ostinato", "bass", "taiko", "hat", "fiddle:a", "embers"] },
+        { "bars": 8, "layers": ["drone", "ostinato", "bass", "drums", "strings", "horn:b", "crash", "embers"] },
+        { "bars": 8, "layers": ["drone", "pad", "taiko", "fiddle:a", "embers"], "v": 0.85 },
+        { "bars": 16, "layers": ["drone", "ostinato", "bass", "drums", "strings", "horn:b", "fiddle:a", "crash", "fills", "embers"] }
+      ] },
+    "ow-deep": { "file": "ow-deep.mp3", "key": "D", "scale": "dorian", "bpm": 80, "seed": 303, "bars": 32, "hold": 2,
+      "chords": [0, 0, 5, 5, 3, 3, 4, 4], "bass": "slow", "fill": "timpani",
+      "melodies": { "a": { "rhythm": "long", "octave": -1, "pan": -0.2 }, "b": { "rhythm": "long", "octave": 1, "v": 0.6, "pan": 0.4 } },
+      "drums": { "kick": [0, 0.5], "timpani": [2] },
+      "reverb": 3.5,
+      "sections": [
+        { "bars": 4, "layers": ["pad", "harp", "kick"], "v": 0.8 },
+        { "bars": 8, "layers": ["pad", "harp", "bass", "kick", "horn:a"] },
+        { "bars": 8, "layers": ["choir", "harp", "bass", "kick", "timpani", "horn:a", "bell"] },
+        { "bars": 4, "layers": ["pad", "bell", "kick"], "v": 0.8 },
+        { "bars": 8, "layers": ["choir", "strings", "harp", "bass", "drums", "brass:a", "bell", "fills"] }
+      ] },
+    "ow-ring-4": { "file": "ow-ring-4.mp3", "key": "B", "scale": "minor", "bpm": 100, "seed": 404, "bars": 40,
+      "chords": [0, 5, 2, 6, 0, 5, 3, 4], "bass": "gallop", "fill": "taiko",
+      "melodies": { "a": { "rhythm": "drive", "octave": 0, "pan": 0.25 }, "b": { "rhythm": "long", "octave": 0, "v": 0.9, "pan": -0.2 } },
+      "drums": { "taiko": [0, 2], "tom": [1.5, 3.5], "snare": [1, 3], "hat": [0.5, 1.5, 2.5, 3.5] },
+      "sections": [
+        { "bars": 4, "layers": ["strings", "thunder", "taiko"], "v": 0.8 },
+        { "bars": 8, "layers": ["strings", "bass", "taiko", "tom", "fiddle:a", "thunder"] },
+        { "bars": 8, "layers": ["strings", "choir", "bass", "drums", "brass:b", "accordion:a", "crash"] },
+        { "bars": 8, "layers": ["pad", "bass", "taiko", "fiddle:a", "thunder"], "v": 0.85 },
+        { "bars": 12, "layers": ["strings", "choir", "bass", "drums", "brass:b", "fiddle:a", "crash", "fills", "thunder"] }
+      ] },
+    "ow-boss-skarn": { "file": "ow-boss-skarn.mp3", "key": "E", "scale": "phrygian", "bpm": 140, "seed": 505, "bars": 48,
+      "chords": [0, 0, 1, 0, 0, 0, 5, 6], "bass": "eighths", "fill": "tom", "ostShape": "pulse",
+      "melodies": { "a": { "rhythm": "riff", "octave": -1, "span": 3 }, "b": { "rhythm": "call", "octave": 1, "v": 0.75, "pan": 0.4 } },
+      "drums": { "kick": [0, 1.5, 2, 3.5], "snare": [1, 3], "taiko": [0], "hat": [0.5, 1.5, 2.5, 3.5] },
+      "sections": [
+        { "bars": 4, "layers": ["taiko", "kick", "anvil", "crash", "brass:a"] },
+        { "bars": 12, "layers": ["bass", "drums", "brass:a", "anvil", "ostinato"] },
+        { "bars": 8, "layers": ["bass", "drums", "brass:a", "fiddle:b", "anvil", "crash", "strings"] },
+        { "bars": 8, "layers": ["bass", "taiko", "kick", "horn:a", "anvil"], "v": 0.9 },
+        { "bars": 16, "layers": ["bass", "drums", "brass:a", "fiddle:b", "anvil", "crash", "strings", "ostinato", "fills"] }
+      ] },
+    "ow-boss-vorga": { "file": "ow-boss-vorga.mp3", "key": "G", "scale": "harmonic", "bpm": 152, "seed": 606, "bars": 48,
+      "chords": [0, 5, 2, 6, 0, 5, 3, 4], "bass": "eighths", "fill": "snare", "ostStep": 0.25, "ostShape": "pulse",
+      "melodies": { "a": { "rhythm": "call", "octave": 0, "pan": -0.2 }, "b": { "rhythm": "drive", "octave": 1, "v": 0.7, "pan": 0.35 } },
+      "drums": { "taiko": [0, 2], "snare": [1, 3, 3.75], "kick": [0, 0.75, 2, 2.75], "hat": [0.5, 1.5, 2.5, 3.5] },
+      "sections": [
+        { "bars": 4, "layers": ["ostinato", "taiko", "snare", "crash"] },
+        { "bars": 12, "layers": ["ostinato", "bass", "drums", "horn:a", "strings"] },
+        { "bars": 8, "layers": ["ostinato", "bass", "drums", "brass:a", "choir", "fiddle:b", "crash"] },
+        { "bars": 8, "layers": ["choir", "bass", "taiko", "horn:a"], "v": 0.9 },
+        { "bars": 16, "layers": ["ostinato", "bass", "drums", "brass:a", "choir", "fiddle:b", "crash", "fills"] }
+      ] },
+    "ow-boss-deep": { "file": "ow-boss-deep.mp3", "key": "C#", "scale": "harmonic", "bpm": 146, "seed": 707, "bars": 48, "hold": 2,
+      "chords": [0, 0, 5, 5, 3, 3, 4, 4], "bass": "eighths", "fill": "timpani", "ostShape": "arp",
+      "melodies": { "a": { "rhythm": "long", "octave": -1 }, "b": { "rhythm": "riff", "octave": 1, "v": 0.6, "pan": 0.4 } },
+      "drums": { "timpani": [0, 2], "kick": [0, 1, 2, 3], "snare": [1, 3], "hat": [0.5, 1.5, 2.5, 3.5] },
+      "reverb": 3.0,
+      "sections": [
+        { "bars": 4, "layers": ["organ", "timpani", "crash"] },
+        { "bars": 12, "layers": ["organ", "bass", "drums", "brass:a", "harp"] },
+        { "bars": 8, "layers": ["choir", "organ", "bass", "drums", "brass:a", "bell:b", "harp", "crash"] },
+        { "bars": 8, "layers": ["choir", "timpani", "kick", "harp", "horn:a"], "v": 0.9 },
+        { "bars": 16, "layers": ["choir", "organ", "bass", "drums", "brass:a", "ostinato", "harp", "crash", "fills"] }
+      ] },
+    "ow-boss-ring-4": { "file": "ow-boss-ring-4.mp3", "key": "D", "scale": "minor", "bpm": 160, "seed": 808, "bars": 56,
+      "chords": [0, 5, 6, 0, 3, 5, 4, 4], "bass": "gallop", "fill": "taiko", "ostStep": 0.25, "ostShape": "arp",
+      "melodies": { "a": { "rhythm": "long", "octave": 0 }, "b": { "rhythm": "drive", "octave": 1, "v": 0.75, "pan": 0.35 } },
+      "drums": { "kick": [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], "snare": [1, 3], "taiko": [0, 2], "hat": [0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75] },
+      "sections": [
+        { "bars": 4, "layers": ["strings", "taiko", "thunder", "crash"] },
+        { "bars": 12, "layers": ["ostinato", "bass", "drums", "brass:a", "strings", "thunder"] },
+        { "bars": 8, "layers": ["ostinato", "bass", "drums", "brass:a", "choir", "fiddle:b", "crash"] },
+        { "bars": 8, "layers": ["choir", "taiko", "horn:a", "thunder"], "v": 0.9 },
+        { "bars": 24, "layers": ["ostinato", "bass", "drums", "brass:a", "choir", "fiddle:b", "crash", "fills", "thunder"] }
+      ] }
+  }
+}
