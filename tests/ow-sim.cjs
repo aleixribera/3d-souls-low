@@ -73,7 +73,8 @@ const { readData } = require('../tools/bench/ow-data.cjs');
       const I = w.island('grimhold'), fort = I.pois.find(p => p.kind === 'fort');
       w.teleport('grimhold', fort.x + 6, fort.z);
       let greet = null;
-      for (let i = 0; i < 120 && !greet; i++) { w.tick(idle); greet = w.events.find(e => e.type === 'captain') || null; w.events.length = 0; }
+      // (a garrison foe who killed the player may have risen to captain too: Skarn's greeting is the one)
+      for (let i = 0; i < 120 && !greet; i++) { w.tick(idle); greet = w.events.find(e => e.type === 'captain' && e.id === 'skarn') || null; w.events.length = 0; }
       return { w, greet };
     };
     const a = meet(null);
@@ -91,9 +92,9 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     assert.equal(b.greet.mood, 'stronger', 'he remembers winning');
     assert.equal(b.greet.level, save1.captains.skarn.level);
     // the player beats him
-    const cap = b.w.active.find(e => e.captain);
-    const strong = b.w.active.find(e => e.captain).maxHp;
-    assert.ok(strong > a.w.pool.find(e => e.captain)?.maxHp - 1, 'a stronger captain has more health');
+    const cap = b.w.active.find(e => e.captain && e.captain.id === 'skarn');
+    const strong = cap.maxHp;
+    assert.ok(strong > a.w.pool.find(e => e.captain?.id === 'skarn')?.maxHp - 1, 'a stronger captain has more health');
     cap.hp = 1;
     b.w.p.target = cap; b.w.p.x = cap.x + 1.5; b.w.p.z = cap.z;
     for (let i = 0; i < 60 * 10 && cap.st !== FS.DEAD; i++) { b.w.tick({ mx: -1, mz: 0, press: i % 20 === 0 ? BTN.attack : 0, hold: 0 }); b.w.events.length = 0; b.w.p.hp = b.w.p.maxHp; }

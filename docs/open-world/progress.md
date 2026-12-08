@@ -188,3 +188,15 @@ player back across the island to camps that had refilled. Fixed in the same pass
 any living foe takes a blow; a beaten camp leaves the line; patrols walk the long trails and one comes looking after
 30 s of quiet ashore; landmarks are found by walking up to them; the generator fills empty middles. After: first
 fight 33 s, most quiet 39 s, never stuck over 5 s. Finish line after the pass: 3/20 rows Met.
+
+## Pass 2 (2026-12-08): the nemesis and the crew (milestone 4)
+
+Pass 2: finish-line row 6 was Not met (no promotions, no held islands, no bounty), because nothing in the sim did
+them; done when `tests/ow-nemesis.cjs` proves each. Built in `src/ow/sim/nemesis.ts` with its numbers in
+`data/nemesis.json`, all procedural (a risen captain is made from his island's recipe and a seed, like any generated
+captain): a foe who kills the player rises to captain and greets him by his new name; a camp whose captain fell raises
+a camp-mate while the player sails; an island whose captains are all beaten is held by a recruit who holds none yet
+(its camps stay empty, it pays tribute on landing, its holder meets the player); the bounty grows with kills,
+captains and held islands, and its tiers send hunter bands ashore and rival crews to the islands the player lands on;
+the crew aboard works the sails. Several captains can fight at once now (a risen grunt beside his old captain), each
+remembering his own outcome.

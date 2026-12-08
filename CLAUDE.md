@@ -2,6 +2,16 @@
 
 Read `AGENTS.md` (the engineering guide), `VISION.md` and `PLAN.md` first. The Open World plan is in `docs/open-world/PLAN.md`.
 
+## Shadow of War first
+
+The goal is a game as close to Middle-earth: Shadow of War as possible, in a One Piece style and world (Aleix,
+2026-12-08: "the goal is to make this game as close to Shadow of War with a One Piece style and world"). Before
+designing any system, check how Shadow of War does it and follow that, unless `VISION.md` says otherwise; mechanics
+only, never its names, characters, art or story. Content is never standalone: bosses, captains, islands and loot are
+drawn procedurally from one shared library of parts, moves, abilities, traits and sizes (Aleix: "bosses just grab some
+to be a cool new boss, without needing to write a new one"). The map from its systems to ours is
+`docs/open-world/PLAN.md`, "Shadow of War parity".
+
 ## Agents do everything themselves
 
 Aleix does nothing by hand (Aleix, 2026-12-07: "I don't do anything manually, all claude agents should do everything by

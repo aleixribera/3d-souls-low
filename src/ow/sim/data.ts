@@ -5,6 +5,7 @@
 //
 // Simulation code: no DOM, no Three.
 
+import { validateNemesis, type Nemesis } from './nemesis.ts';
 import { Rng } from './rng.ts';
 
 export type Vec3 = [number, number, number];
@@ -209,6 +210,8 @@ export interface OwData {
   powers: Map<string, Power>;
   progression: Progression;
   tuning: Tuning;
+  /** the nemesis system's rules: promotions, the bounty, held islands, rival crews */
+  nemesis: Nemesis;
 }
 
 export type DataFiles = Record<string, unknown>;
@@ -252,9 +255,11 @@ export function loadData(files: DataFiles): OwData {
     names: file(files, 'names.json') as Names,
     progression: file(files, 'progression.json') as Progression,
     tuning: file(files, 'tuning.json') as Tuning,
+    nemesis: file(files, 'nemesis.json') as Nemesis,
   };
   if (!errs.length) ringIslands(d, errs);
   validate(d, errs);
+  validateNemesis(d.nemesis, new Set(d.regions.keys()), errs);
   if (errs.length) throw new Error('open world data:\n  ' + errs.join('\n  '));
   return d;
 }
