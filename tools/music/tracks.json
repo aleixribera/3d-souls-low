@@ -296,6 +296,70 @@
       "seconds": 100,
       "seed": 11001,
       "end": 96.62
+    },
+    "ow-shallows": {
+      "file": "ow-shallows.mp3",
+      "caption": "bright instrumental open sea sailing adventure, wind in the sails over warm shallow turquoise water, accordion and fiddle trading a hopeful melody, tin whistle, plucked mandolin, stomping folk drums, rolling waves rhythm, swelling strings, cheerful, free, anime pirate adventure game soundtrack",
+      "bpm": 104,
+      "key": "A major",
+      "seconds": 120,
+      "seed": 20101
+    },
+    "ow-ashbelt": {
+      "file": "ow-ashbelt.mp3",
+      "caption": "tense instrumental sailing music on a grey sea of drifting ash and burning islands, hurdy gurdy drone, low string ostinato, slow pounding war drums, smouldering brass swells, crackling embers, a lonely bowed fiddle melody, smoky and dangerous, dark pirate adventure game soundtrack",
+      "bpm": 116,
+      "key": "C minor",
+      "seconds": 120,
+      "seed": 20201
+    },
+    "ow-deep": {
+      "file": "ow-deep.mp3",
+      "caption": "vast dark instrumental music for a black open ocean far from land at night, slow deep heartbeat drums, huge low brass like a sea creature calling, glassy harp and celesta, distant wordless choir, cold undertow strings, lonely and menacing, deep sea fantasy adventure game soundtrack",
+      "bpm": 80,
+      "key": "D minor",
+      "seconds": 120,
+      "seed": 20301
+    },
+    "ow-ring-4": {
+      "file": "ow-ring-4.mp3",
+      "caption": "wild instrumental music for the storm at the edge of the known sea, thunder and rain, frantic fiddle and accordion against crashing waves, galloping war drums, a soaring heroic brass theme breaking through, wordless choir, majestic and lonely, epic pirate adventure game soundtrack",
+      "bpm": 100,
+      "key": "B minor",
+      "seconds": 120,
+      "seed": 20401
+    },
+    "ow-boss-skarn": {
+      "file": "ow-boss-skarn.mp3",
+      "caption": "heavy instrumental boss battle against a huge brutish pirate with a giant axe on an iron rock, stomping war drums, grinding low brass, anvil and chain hits, a jeering cocky fiddle riff, cymbal crashes, crude and mighty, swashbuckling anime action game soundtrack",
+      "bpm": 140,
+      "key": "E minor",
+      "seconds": 100,
+      "seed": 21101
+    },
+    "ow-boss-vorga": {
+      "file": "ow-boss-vorga.mp3",
+      "caption": "fierce instrumental boss battle against a warlord with a spear atop a burning tower in a sea of ash, martial snare rolls, driving taiko, sweeping urgent strings, aggressive horns, war choir, fire roar, proud and relentless, epic anime action game soundtrack",
+      "bpm": 152,
+      "key": "G minor",
+      "seconds": 100,
+      "seed": 21201
+    },
+    "ow-boss-deep": {
+      "file": "ow-boss-deep.mp3",
+      "caption": "crushing instrumental boss battle in the dark deep sea, a pirate lord of the abyss, pipe organ and pounding timpani, roaring low brass, frantic harp runs, huge wordless choir, tidal surges, dread and fury, dark fantasy action game soundtrack",
+      "bpm": 146,
+      "key": "C# minor",
+      "seconds": 100,
+      "seed": 21301
+    },
+    "ow-boss-ring-4": {
+      "file": "ow-boss-ring-4.mp3",
+      "caption": "climactic instrumental final boss battle at the stormy edge of the world sea, thunder, the fastest war drums, full choir, soaring heroic brass against menacing low strings, wild fiddle, a desperate and triumphant finale, epic anime pirate action game soundtrack",
+      "bpm": 160,
+      "key": "D minor",
+      "seconds": 100,
+      "seed": 21401
     }
   }
 }
