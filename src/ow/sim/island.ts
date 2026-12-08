@@ -5,7 +5,8 @@
 //
 // Simulation code: no DOM, no Three. Pure.
 import { Rng, derive, ringNoise, sampleRing } from './rng.ts';
-import type { OwData, IslandDef, Recipe, Modifier, Weights } from './data.ts';
+import type { OwData, IslandDef, Recipe, Modifier, Weights, CaptainDef } from './data.ts';
+import { makeCaptain } from './captain.ts';
 
 export type PoiKind = 'dock' | 'camp' | 'chest' | 'landmark' | 'fort' | 'tower' | 'wreck' | 'ruin' | 'totem';
 export interface Poi { id: string; kind: PoiKind; x: number; z: number; /** worth stopping for (the density check) */ worth: boolean; camp?: number }
@@ -30,6 +31,8 @@ export interface Island {
   props: Prop[];
   dock: { x: number; z: number; yaw: number };
   captain?: string;
+  /** captains generated for this island (their memories are in the save by id) */
+  captains: CaptainDef[];
   /** A fort's walled yard: centre, wall radius, the gate's bearing (atan2(dx, dz) from the centre) and the yard's level. */
   fort?: { x: number; z: number; r: number; gate: number; h: number };
 }
@@ -46,7 +49,7 @@ function placeholder(def: IslandDef): Island {
     id: def.id, name: def.name, recipe: '', seed: 0, x: def.x, z: def.z, placeholder: true, radius: PLACEHOLDER_R, height: 0.4,
     coast: new Float32Array([0]), bumps: new Float32Array(8), modifiers: [], sight: 1, attackRate: 1, traits: {},
     look: { grass: '#8a6a44', sand: '#8a6a44', rock: '#6a5a44', trees: 0, rocks: 0, tree: '', fog: 0 },
-    pois: [], paths: [], foes: [], props: [], dock: { x: def.x, z: def.z + PLACEHOLDER_R + 4, yaw: 0 },
+    pois: [], paths: [], foes: [], props: [], captains: [], dock: { x: def.x, z: def.z + PLACEHOLDER_R + 4, yaw: 0 },
   };
 }
 
@@ -146,7 +149,7 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
     modifiers: mods.map(m => m.id), traits,
     look: { ...R.look, fog: mods.reduce((f, m) => Math.max(f, m.fog ?? 0), 0) },
     sight: mods.reduce((s, m) => s * (m.sight ?? 1), 1), attackRate: mods.reduce((s, m) => s * (m.attackRate ?? 1), 1),
-    pois: [], paths: [], foes: [], props: [], dock: { x: 0, z: 0, yaw: 0 }, captain: def.captain,
+    pois: [], paths: [], foes: [], props: [], dock: { x: 0, z: 0, yaw: 0 }, captain: def.captain, captains: [],
   };
   // The dock: on the coast facing the start of the sea (0, 0), so the first landfall is on the near side.
   const toStart = Math.atan2(-def.x, -def.z) + shape.range(-0.4, 0.4), dc = coastAt(I, toStart);
@@ -216,6 +219,16 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
     if (def.captain) {
       const C = d.captains.get(def.captain)!;
       I.foes.push({ id: `${def.id}:captain:${C.id}`, island: def.id, archetype: C.archetype, region: C.region, seed: C.seed, x: fort.x, z: fort.z + 3, camp: 999, captain: C.id });
+    }
+  }
+  // Generated captains: each leads the biggest camps, one camp each
+  if (R.captains) {
+    const cr = new Rng(derive(seed, 'captains')), n = cr.int(R.captains[0], R.captains[1]);
+    const camps = P.filter(p => p.kind === 'camp').sort((a, b) => a.camp! - b.camp!);
+    for (let k = 0; k < Math.min(n, camps.length); k++) {
+      const c = camps[Math.floor(k * camps.length / Math.max(1, n))], C = makeCaptain(d, R, def.id, seed, k);
+      I.captains.push(C);
+      I.foes.push({ id: `${def.id}:captain:${C.id}`, island: def.id, archetype: C.archetype, region: C.region, seed: C.seed, x: c.x + 2, z: c.z + 2, camp: c.camp!, captain: C.id });
     }
   }
   // Props: trees and rocks scattered on the land, kept off the places and paths' ends.

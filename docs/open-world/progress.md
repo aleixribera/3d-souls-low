@@ -34,6 +34,18 @@ colours. Goal 1 is about mechanics.
   so it stays deterministic), and sound made in Web Audio (`src/ow/view/sfx.ts`): thuds, a ringing counter, the sea.
 - Signs: a glowing blue lozenge to counter, a red spike to dodge.
 
+## Goal 3: progression, first layer
+
+- **Skill trees:** Combat, Will, and Sea and traversal hold 15 skills in `progression.json`. Each level gives a point,
+  spent on the pause screen (Esc). A skill is an effect on the player's own copy of the tuning, such as
+  `flurry.hits +3`. The validator checks that every path exists.
+- **Gear:** chests, foes (4%) and beaten captains drop parts. A beaten captain drops his own weapon, at legendary
+  rarity. Wearing a part changes the look; its perks change the tuning, and armour turns a share of each blow.
+- **Generated captains:** a recipe with `captains: [min, max]` gives each island captains made from its seed. Each
+  gets a name and lines from `names.json` and a strength and a weakness from `powers.json`. Their memories are saved by id.
+- **Recruiting:** a captain beaten under 15% kneels. T recruits him, and he leaves his island for good. Up to two of
+  the crew come ashore with the player and fight at his side (they cannot fall yet).
+
 ## Goal 2: Shadow of War combat parity
 
 New moves, all numbers in `src/ow/data/tuning.json`:

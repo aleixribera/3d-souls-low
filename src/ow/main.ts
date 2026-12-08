@@ -10,7 +10,7 @@ import { loadData } from './sim/data.ts';
 import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
 import type { FoeBuild } from './sim/foes.ts';
 import { heightAt, wallPush } from './sim/island.ts';
-import { levelOf } from './sim/progress.ts';
+import { levelOf, pointsLeft, cannotLearn } from './sim/progress.ts';
 import { loadPack } from './view/pack.ts';
 import { Figures, ACT, type Look } from './view/figures.ts';
 import { Islands, makeSea, makeSky } from './view/islands.ts';
@@ -105,7 +105,7 @@ async function main(): Promise<void> {
   // the player's look: the same skeleton and parts as every foe
   const playerBuild: FoeBuild = { archetype: 'player', region: '', seed: 0, parts: { body: 'body-lean', outfit: 'outfit-coat', armour: 'armour-none', weapon: 'weapon-cutlass' },
     traits: [], moveset: 'blade', hp: 0, speed: 0, scale: 1.0, guard: 0, tint: 0x2c3e66, skin: 0xd8a882, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 0, guardFront: false, ignoresTurns: false, keepAway: 0 };
-  const playerLook = figures.look(playerBuild);
+  let playerLook = figures.look(playerBuild);
   const looks: (Look | null)[] = [], builds: (FoeBuild | null)[] = [], captainSlot: boolean[] = [];
   const phase = new Float32Array(d.tuning.world.maxActive + 1);
 
@@ -116,6 +116,13 @@ async function main(): Promise<void> {
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
   let save = loadSave();
+  // the player wears the same parts the foes do: what the save says he has on, over the starting look
+  const dressPlayer = () => {
+    const parts = { ...playerBuild.parts };
+    for (const id of Object.values(save?.wear || {})) { const g = save!.gear.find(x => x.id === id), P = g && d.parts.get(g.part); if (P && P.slot !== 'body') parts[P.slot] = P.id; }
+    playerLook = figures.look({ ...playerBuild, parts });
+  };
+  dressPlayer();
 
   // ---- the Worker ----------------------------------------------------------------------------------------------------
   const worker = new Worker(new URL('./sim/worker.ts', import.meta.url), { type: 'module' });
@@ -145,7 +152,12 @@ async function main(): Promise<void> {
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
-      case 'level': hud.banner(`Level ${e.level}`, 'Skill points come with goal 3'); break;
+      case 'level': hud.banner(`Level ${e.level}`, 'A skill point to spend (Esc)'); break;
+      case 'worn': queueMicrotask(() => { dressPlayer(); drawSkills(); }); break;
+      case 'broken': hud.banner('He kneels', 'T to recruit him, or finish him'); sfx.play('roar', 0.6); break;
+      case 'recruited': hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
+      case 'loot': hud.toast(`Picked up: ${e.gear.rarity} ${e.gear.part.replace(/^\w+-/, '')}`); break;
+      case 'learned': { const n = d.progression.trees.flatMap(t => t.nodes).find(x => x.id === e.id); hud.toast(`Learned: ${n?.name ?? e.id}`); queueMicrotask(drawSkills); break; }
       case 'xp': hud.toast(`+${e.amount} xp  ${e.why}`); break;
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
       case 'died': hud.banner('You fell', 'Back to the last landing'); break;
@@ -172,6 +184,46 @@ async function main(): Promise<void> {
     if (controls.paused) document.exitPointerLock?.();
   };
   document.getElementById('ow-resume')!.addEventListener('click', () => controls.onPause!());
+  // the skill trees: one column a tree, a node a button; learned in gold, learnable in blue
+  const treesEl = document.getElementById('ow-trees')!, pointsEl = document.getElementById('ow-points')!;
+  const drawSkills = () => {
+    const sv = save || freshSave(), P = d.progression, left = pointsLeft(P, sv.xp, sv.trees);
+    pointsEl.textContent = left > 0 ? `${left} skill point${left > 1 ? 's' : ''} to spend` : 'Skill points come with each level';
+    treesEl.replaceChildren(...P.trees.map(tree => {
+      const col = document.createElement('div'); col.className = 'ow-tree';
+      const h = document.createElement('h3'); h.textContent = tree.name; const p = document.createElement('p'); p.textContent = tree.desc;
+      col.append(h, p);
+      for (const n of tree.nodes) {
+        const why = cannotLearn(P, sv.xp, sv.trees, n.id), b = document.createElement('button');
+        b.className = 'ow-node ' + (why === 'learned' ? 'have' : why ? 'no' : 'can');
+        const name = document.createElement('b'); name.textContent = `${n.name} (${n.cost})`;
+        const desc = document.createElement('span'); desc.textContent = n.desc + (why && why !== 'learned' ? ` · ${why}` : '');
+        b.append(name, desc);
+        if (!why) b.addEventListener('click', () => worker.postMessage({ type: 'learn', id: n.id }));
+        col.append(b);
+      }
+      return col;
+    }), gearColumn(sv));
+  };
+  const gearColumn = (sv: Save) => {
+    const col = document.createElement('div'); col.className = 'ow-tree ow-gear';
+    const h = document.createElement('h3'); h.textContent = 'Gear'; const p = document.createElement('p'); p.textContent = sv.gear.length ? 'Click to wear or take off.' : 'Chests, foes and beaten captains drop the parts they wear.';
+    col.append(h, p);
+    const worn = new Set(Object.values(sv.wear || {}));
+    for (const g of [...sv.gear].reverse().slice(0, 12)) {
+      const P = d.parts.get(g.part); if (!P) continue;
+      const b = document.createElement('button'), on = worn.has(g.id);
+      b.className = 'ow-node ' + (on ? 'have' : 'can');
+      const name = document.createElement('b'); name.textContent = `${g.rarity} ${g.part.replace(/^\w+-/, '')} · ${P.slot}`;
+      const desc = document.createElement('span'); desc.textContent = (g.perks.map(k => d.progression.perks.find(x => x.id === k)?.desc).filter(Boolean).join(' ') || 'No perks.') + (P.guard ? ` Turns ${Math.round(P.guard * 100)}% of blows.` : '');
+      b.append(name, desc);
+      b.addEventListener('click', () => worker.postMessage(on ? { type: 'wear', id: '', slot: P.slot } : { type: 'wear', id: g.id }));
+      col.append(b);
+    }
+    return col;
+  };
+  const onPauseWas = controls.onPause;
+  controls.onPause = () => { onPauseWas(); if (controls.paused) drawSkills(); };
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
   let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0, lastPst = -1;
@@ -333,9 +385,9 @@ async function main(): Promise<void> {
     hud.width('ow-hp-fill', hp / maxHp); hud.width('ow-might-fill', might); hud.show('ow-might', might >= 0.999);
     hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ' · Execution (F)' : ''}` : ''); hud.set('ow-level', `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
     const prompt = S[23];
-    hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : sailing ? '' : '');
+    hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : prompt === 4 ? 'T  Recruit him  ·  or strike him down' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
-    grass.update(px, pz, !sailing && isl ? islands.built.get(isl.id) ?? null : null, time);
+    grass.update(px, pz, !sailing && isl && islands.streamer.state(isl.id) === 'ready' ? islands.built.get(isl.id) ?? null : null, time);
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     hud.set('ow-where', isl ? (sailing ? 'At sea' : isl.name) : '');
     hud.show('ow-cap-bar', S[21] >= 0); hud.width('ow-cap-fill', capHp);

@@ -71,6 +71,8 @@ export interface Modifier {
 
 export interface Recipe {
   id: string; region: string; danger: number;
+  /** generated captains on each island of this recipe: [min, max] (a hand-made one, as a fort's, comes on top) */
+  captains?: [number, number];
   radius: [number, number]; height: number; coastNoise: number;
   look: { grass: string; sand: string; rock: string; trees: number; rocks: number; tree: string };
   spacing: number;
@@ -80,6 +82,8 @@ export interface Recipe {
   fort?: boolean;
   modifiers: { pool: string[]; count: [number, number] };
 }
+
+export interface Names { first: string[]; epithet: string[]; lines: Record<'first' | 'won' | 'scarred' | 'fled' | 'stronger' | 'enraged', string[]> }
 
 export interface IslandDef { id: string; name: string; recipe?: string; seed?: number; x: number; z: number; placeholder?: boolean; captain?: string }
 
@@ -94,13 +98,18 @@ export interface CaptainDef {
   lines: { first: string; won: string; scarred: string; fled: string; stronger: string; enraged?: string };
 }
 
-export interface TreeNode { id: string; cost: number; unlocks: Record<string, unknown>; after: string[] }
+/** A skill: learned with points (one a level), after the nodes it needs. Its effect changes the player's tuning:
+ *  `mul` multiplies and `add` adds to the numbers at the given paths (as `counter.damage`). */
+export interface TreeNode { id: string; name: string; desc: string; cost: number; after: string[]; effect: { mul?: Record<string, number>; add?: Record<string, number> } }
 export interface Progression {
   xp: { base: number; growth: number; maxLevel: number };
   rewards: Record<'kill' | 'captain' | 'captainRepeat' | 'discover' | 'chest' | 'landmark', number>;
   trees: { id: string; name: string; desc: string; nodes: TreeNode[] }[];
   rarities: { id: string; perks: number; weight: number }[];
-  perks: { id: string; desc: string; [k: string]: unknown }[];
+  /** A gear perk: an effect on the wearer's tuning, as a skill's. */
+  perks: { id: string; desc: string; effect: TreeNode['effect'] }[];
+  /** A foe's chance to drop a piece of what it wears; a beaten captain's weapon drops at this rarity. */
+  drops: { foe: number; captainRarity: string };
 }
 
 /** The fight and travel numbers (tuning.json). Loosely typed: each system reads its own block. */
@@ -115,6 +124,7 @@ export interface Tuning {
   ground: { time: number; reach: number; captainShare: number };
   fear: { radius: number; execute: number; blast: number; captain: number; time: [number, number] };
   enrage: { below: number; attackRate: number; damage: number };
+  recruit: { below: number; time: number; ashore: number; damage: number; attackEvery: number };
   blast: { range: number; knockdown: number; damage: number };
   crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
   foe: { sight: number; leash: number; turn: number; stagger: number; knockdown: number; cooldown: [number, number]; projectileSpeed: number };
@@ -134,6 +144,8 @@ export interface OwData {
   recipes: Map<string, Recipe>;
   islands: IslandDef[];
   captains: Map<string, CaptainDef>;
+  /** generated captains' names and lines */
+  names: Names;
   powers: Map<string, Power>;
   progression: Progression;
   tuning: Tuning;
@@ -176,6 +188,7 @@ export function loadData(files: DataFiles): OwData {
     recipes: byId(folder(files, 'recipes') as Recipe[], 'recipes', errs),
     islands: [...byId(folder(files, 'islands') as IslandDef[], 'islands', errs).values()],
     captains: byId(folder(files, 'captains') as CaptainDef[], 'captains', errs),
+    names: file(files, 'names.json') as Names,
     progression: file(files, 'progression.json') as Progression,
     tuning: file(files, 'tuning.json') as Tuning,
   };
@@ -190,7 +203,7 @@ const range = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0]) &&
 const colour = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** Every reference resolves, every number is a number, every pool can be drawn from. */
-const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
+const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'recruit', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
 
 export function validate(d: OwData, errs: string[]): void {
   // tuning: every block the sim reads is there, and every leaf is a number
@@ -302,4 +315,14 @@ export function validate(d: OwData, errs: string[]): void {
   for (const t of P?.trees || []) for (const n of t.nodes) { if (nodes.has(n.id)) errs.push(`progression: node ${n.id} twice`); nodes.add(n.id); }
   for (const t of P?.trees || []) for (const n of t.nodes) for (const a of n.after) if (!nodes.has(a)) errs.push(`progression: ${n.id} after unknown ${a}`);
   if ((P?.trees || []).length !== 3) errs.push('progression: three trees (combat, will, sea)');
+  const N = d.names;
+  if (!N || !(N.first?.length && N.epithet?.length) || !N.lines || !['first', 'won', 'scarred', 'fled', 'stronger', 'enraged'].every(k => N.lines[k as keyof Names['lines']]?.length)) errs.push('names.json: first, epithet and every line kind');
+  // every effect names a number the tuning has (a skill's or a perk's)
+  const effects: [string, TreeNode['effect']][] = [...(P?.trees || []).flatMap(t => t.nodes.map(n => [n.id, n.effect] as [string, TreeNode['effect']])), ...(P?.perks || []).map(k => [k.id, k.effect] as [string, TreeNode['effect']])];
+  const at = (path: string) => path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), d.tuning);
+  for (const [id, eff] of effects) for (const [kind, m] of Object.entries(eff || {})) for (const [path, v] of Object.entries(m || {})) {
+    if (!num(at(path))) errs.push(`progression: ${id} ${kind}s ${path}, which tuning.json does not have`);
+    if (!num(v)) errs.push(`progression: ${id} ${kind} ${path}: not a number`);
+  }
+  if (P && !(P.drops && num(P.drops.foe) && P.rarities.some(r => r.id === P.drops.captainRarity))) errs.push('progression: drops.foe and a known drops.captainRarity');
 }

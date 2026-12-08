@@ -2,7 +2,7 @@
 // made of the same parts the foes wear). All numbers come from progression.json.
 //
 // Simulation code: no DOM, no Three. Pure.
-import type { OwData, Progression } from './data.ts';
+import type { OwData, Progression, Tuning, TreeNode } from './data.ts';
 import type { Rng } from './rng.ts';
 
 /** Experience needed to go from `level` to the next. */
@@ -21,13 +21,53 @@ export interface GearItem { id: string; part: string; rarity: string; perks: str
 /** Points spent in the three trees (goal 3 spends them). Each level gives one. */
 export interface TreePoints { combat: string[]; will: string[]; sea: string[] }
 
-/** Rolls a gear drop from `parts` (ids) with the progression's rarities and perks. */
-export function rollGear(d: OwData, rng: Rng, parts: readonly string[], id: string): GearItem {
+/** What the player wears, by slot: a gear id each (none: the starting look). */
+export type Worn = Partial<Record<'outfit' | 'armour' | 'weapon', string>>;
+
+/** Rolls a gear drop from `parts` (ids) with the progression's rarities and perks (`rarity` forces one). */
+export function rollGear(d: OwData, rng: Rng, parts: readonly string[], id: string, force?: string): GearItem {
   const part = parts[Math.floor(rng.next() * parts.length)];
   const w: Record<string, number> = {};
   for (const r of d.progression.rarities) w[r.id] = r.weight;
-  const rarity = rng.weighted(w), n = d.progression.rarities.find(r => r.id === rarity)!.perks, perks: string[] = [];
+  const rolled = rng.weighted(w), rarity = force || rolled, n = d.progression.rarities.find(r => r.id === rarity)!.perks, perks: string[] = [];
   const pool = d.progression.perks.map(p => p.id);
   for (let i = 0; i < n && pool.length; i++) perks.push(pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
   return { id, part, rarity, perks };
+}
+
+/** Every node learned, in the order of the trees. */
+export const learnedNodes = (P: Progression, t: TreePoints): TreeNode[] =>
+  P.trees.flatMap(tree => tree.nodes.filter(n => (t[tree.id as keyof TreePoints] || []).includes(n.id)));
+
+/** Points left to spend: one a level past the first, less what the learned nodes cost. */
+export function pointsLeft(P: Progression, xp: number, t: TreePoints): number {
+  return levelOf(P, xp).level - 1 - learnedNodes(P, t).reduce((s, n) => s + n.cost, 0);
+}
+
+/** Why `id` cannot be learned now, or null if it can. */
+export function cannotLearn(P: Progression, xp: number, t: TreePoints, id: string): string | null {
+  const tree = P.trees.find(tr => tr.nodes.some(n => n.id === id));
+  if (!tree) return 'no such skill';
+  const n = tree.nodes.find(x => x.id === id)!, have = learnedNodes(P, t).map(x => x.id);
+  if (have.includes(id)) return 'learned';
+  if (!n.after.every(a => have.includes(a))) return 'needs ' + n.after.filter(a => !have.includes(a)).join(', ');
+  if (pointsLeft(P, xp, t) < n.cost) return `needs ${n.cost} point${n.cost > 1 ? 's' : ''}`;
+  return null;
+}
+
+/** The tuning with the learned nodes' effects and the worn gear's perks on it: a fresh copy, the data's own never changes. */
+export function applySkills(base: Tuning, P: Progression, t: TreePoints, perks: readonly string[] = []): Tuning {
+  const T = structuredClone(base) as unknown as Record<string, unknown>;
+  const edit = (path: string, f: (v: number) => number) => {
+    const keys = path.split('.'), last = keys.pop()!;
+    let o = T;
+    for (const k of keys) o = o[k] as Record<string, unknown>;
+    o[last] = f(o[last] as number);
+  };
+  const effects = [...learnedNodes(P, t).map(n => n.effect), ...perks.map(id => P.perks.find(k => k.id === id)?.effect).filter(e => !!e)];
+  for (const e of effects) {
+    for (const [path, v] of Object.entries(e!.mul || {})) edit(path, x => x * v);
+    for (const [path, v] of Object.entries(e!.add || {})) edit(path, x => x + v);
+  }
+  return T as unknown as Tuning;
 }

@@ -89,6 +89,7 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     const save2 = JSON.parse(JSON.stringify(b.w.save));
     assert.equal(save2.captains.skarn.last, 'lost');
     assert.equal(save2.captains.skarn.scars, 1, 'a beaten captain is scarred');
+    assert.ok(save2.gear.some(g => g.rarity === 'legendary' && g.part === cap.b.parts.weapon), 'a beaten captain drops his weapon, legendary');
     assert.ok(save2.xp > save1.xp, 'beating a captain gives experience');
     const c = meet(save2);
     assert.equal(c.greet.mood, 'scarred', 'he comes back scarred, and says so');
@@ -117,6 +118,47 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     at(v); const ev = press(BTN.execute, 60);
     assert.ok(ev.some(x => x.type === 'hit' && x.kind === 'execute') && v.st === FS.DEAD, 'the Execution kills');
     assert.ok(ev.some(x => x.type === 'fear' && x.slot === coward.slot), 'and terrifies the coward beside him');
+  }
+  // Skills (goal 3): a level's point buys a node; its effect changes this player's tuning, never the data's; a node
+  // waits for the ones before it.
+  {
+    const w = new World(d, { seed: 2 });
+    assert.equal(w.learn('long-flurry'), false, 'no points at level 1');
+    w.save.xp = 1e4;
+    assert.equal(w.learn('swift-finisher'), false, 'a node waits for the ones before it');
+    assert.ok(w.learn('long-flurry') && w.learn('iron-will'), 'points buy nodes');
+    assert.equal(w.T.flurry.hits, d.tuning.flurry.hits + 3, 'Long flurry adds three blows');
+    assert.equal(w.p.maxHp, d.tuning.player.hp + 40, 'Iron will adds health at once');
+    assert.equal(new World(d, { seed: 2, save: w.save }).T.flurry.hits, d.tuning.flurry.hits + 3, 'and the save keeps it');
+  }
+  // Gear (goal 3): worn parts' perks change the wearer's tuning; worn armour turns a share of each blow.
+  {
+    const w = new World(d, { seed: 2 });
+    w.save.gear.push({ id: 'g1', part: 'armour-helm', rarity: 'fine', perks: ['tough'] });
+    assert.ok(w.wear('g1'), 'gear can be worn');
+    assert.equal(w.p.maxHp, d.tuning.player.hp + 15, 'a tough helm adds health');
+    assert.ok(w.wear('', 'armour') && w.p.maxHp === d.tuning.player.hp, 'and taking it off takes it away');
+  }
+  // Recruiting (goal 3): a captain beaten low kneels; T recruits him; he fights at the player's side and is gone from
+  // his island for good. Every island of a recipe with captains has generated ones, the same from the same seed.
+  {
+    const w = new World(d, { seed: 4 }), I = w.island('grimhold'), fort = I.pois.find(p => p.kind === 'fort');
+    w.teleport('grimhold', fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);
+    for (let i = 0; i < 20; i++) { w.tick(idle); w.events.length = 0; }
+    const cap = w.active.find(e => e.captain && e.captain.id === 'skarn');
+    cap.hp = cap.maxHp * 0.2; cap.alert = true; cap.st = FS.CIRCLE;
+    w.p.x = cap.x - 1.5; w.p.z = cap.z; w.p.yaw = Math.PI / 2; w.p.iframes = 99;
+    const ev = [];
+    for (let i = 0; i < 60 && !cap.broken; i++) { w.tick({ mx: 1, mz: 0, press: i % 15 === 0 ? BTN.attack : 0, hold: 0 }); ev.push(...w.events); w.events.length = 0; w.p.x = cap.x - 1.5; w.p.z = cap.z; }
+    assert.ok(cap.broken && cap.st === FS.DOWN && cap.hp > 0, 'beaten low, he kneels');
+    w.tick({ ...idle, press: BTN.interact }); for (let i = 0; i < 25; i++) { ev.push(...w.events); w.events.length = 0; w.tick(idle); }
+    assert.ok(ev.some(e => e.type === 'recruited' && e.id === 'skarn'), 'T recruits him');
+    assert.deepEqual(w.save.crew, [{ id: 'skarn', island: 'grimhold' }], 'the save keeps him in the crew');
+    assert.equal(w.allies.length, 1, 'he stands at the player\'s side');
+    assert.ok(!w.active.some(e => e.captain && e.captain.id === 'skarn'), 'and is gone from his fort');
+    const gen = w.island('palmrest').captains;
+    assert.ok(gen.length >= 1 && gen.every(c => c.name && d.powers.has(c.strength) && d.powers.has(c.weakness)), 'a recipe with captains generates them, whole');
+    assert.deepEqual(new World(d, { seed: 9 }).island('palmrest').captains.map(c => c.name), gen.map(c => c.name), 'the same island gives the same captains');
   }
   console.log('ow-sim: ok');
 })().catch(e => { console.error(e); process.exit(1); });

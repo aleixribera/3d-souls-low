@@ -36,6 +36,16 @@
   #ow-pause { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
   #ow-pause.on { display: flex; }
   #ow-pause a, #ow-pause button { font: inherit; font-size: 22px; color: #efe6cf; background: none; border: none; cursor: pointer; text-decoration: none; }
+  #ow-skills { width: min(980px, 94vw); }
+  #ow-points { text-align: center; font-size: 16px; margin-bottom: 8px; color: #f0c088; }
+  #ow-trees { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-height: 70vh; overflow-y: auto; }
+  #ow-skills { width: min(1180px, 96vw) !important; }
+  .ow-tree h3 { margin: 0 0 6px; font-weight: normal; font-size: 19px; letter-spacing: 0.06em; }
+  .ow-tree p { margin: 0 0 8px; font-size: 13px; opacity: 0.7; }
+  #ow-pause .ow-node { display: block; width: 100%; text-align: left; font-size: 14px; padding: 7px 10px; margin-bottom: 6px; border: 1px solid #ffffff2a; background: #ffffff0d; border-radius: 3px; }
+  #ow-pause .ow-node b { font-weight: normal; font-size: 15px; color: #fff; } #ow-pause .ow-node span { display: block; opacity: 0.75; font-size: 12px; }
+  #ow-pause .ow-node.have { border-color: #e6b23c; background: #e6b23c22; } #ow-pause .ow-node.can { border-color: #7fb6d9; }
+  #ow-pause .ow-node.no { opacity: 0.45; cursor: default; }
   #ow-keys { font-size: 13px; opacity: 0.8; max-width: 560px; text-align: center; line-height: 1.6; }
 </style>
 </head>
@@ -58,6 +68,7 @@
 <div id="ow-pause">
   <button id="ow-resume">Resume</button>
   <a href="combat-arena-3d.html">Back to the title</a>
+  <div id="ow-skills"><div id="ow-points"></div><div id="ow-trees"></div></div>
   <div id="ow-keys">Move WASD · Attack J or left mouse · Counter L or right mouse (on a blue sign) · Dodge Space (toward a foe: vault) · Stun E · Execution F and Might Blast G (full Might) · Interact T (board, land, chests) · Click to steer the camera with the mouse</div>
 </div>
 <div id="ow-loading">The sea is filling in…</div>

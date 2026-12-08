@@ -1,0 +1,13 @@
+{
+  "note": "What a generated captain is made of: his name's parts and his lines. {name} is his name. All original. A new line or syllable here reaches every generated captain the next time an island is generated.",
+  "first": ["Brak", "Odo", "Vesk", "Mur", "Tal", "Garr", "Ruk", "Hes", "Dun", "Korv", "Sela", "Imm", "Pell", "Yorr", "Bastian", "Crell"],
+  "epithet": ["the Salted", "Saltjaw", "Gullbane", "the Drowned", "Rope-Neck", "Tidecaller", "the Barnacle", "Blackwake", "Old Anchor", "the Grin", "Splitoar", "Reefbreaker", "the Hook", "Brineblood"],
+  "lines": {
+    "first": ["Fresh meat off the tide. {name} thanks the sea.", "You walked onto {name}'s beach. Nobody walks off.", "Another wanderer. I'll make it quick. Probably."],
+    "won": ["You again? I still have your blood on my boots.", "Back for another beating from {name}?", "I told the camp how you fell. They laughed."],
+    "scarred": ["You gave me this. I've been waiting.", "Every night I trace this scar and think of you.", "{name} doesn't forget a face. Or a wound."],
+    "fled": ["Ran last time. Legs tired yet?", "The coward returns! Stay a while this time.", "You left in a hurry. My camp still jokes about it."],
+    "stronger": ["Beating you made me hungry for more.", "I've had time to sharpen everything.", "Word of my win spread. So did my crew."],
+    "enraged": ["Now you've made me angry.", "Enough! No more games!", "Blood for blood!"]
+  }
+}
