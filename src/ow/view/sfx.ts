@@ -4,7 +4,7 @@
 //
 // View code.
 
-export type Sound = 'swing' | 'hit' | 'heavy' | 'counter' | 'glance' | 'whoosh' | 'execute' | 'blast' | 'hurt' | 'kill' | 'stun' | 'roar';
+export type Sound = 'swing' | 'hit' | 'heavy' | 'counter' | 'glance' | 'whoosh' | 'execute' | 'blast' | 'hurt' | 'kill' | 'stun' | 'roar' | 'tell' | 'tellRed' | 'finisher';
 
 export class Sfx {
   private ctx: AudioContext | null = null;
@@ -62,19 +62,32 @@ export class Sfx {
     if (!this.ctx || !this.out || level <= 0.02) return;
     const t = this.ctx.currentTime, L = level, pitch = 0.92 + Math.random() * 0.16;
     switch (s) {
-      case 'swing': this.burst(t, 0.16, 900 * pitch, 2600 * pitch, 1.2, 0.18 * L); break;
+      // a blow: a body thump (low, short), the crack of contact (bright noise) and, for blades, a slice on top
+      case 'swing': this.burst(t, 0.14, 700 * pitch, 3200 * pitch, 1.4, 0.2 * L); break;
       case 'whoosh': this.burst(t, 0.28, 500, 1800, 0.8, 0.22 * L); break;
-      case 'hit': this.tone(t, 0.12, 150 * pitch, 60, 0.6 * L); this.burst(t, 0.09, 2000 * pitch, 700, 1.5, 0.35 * L); break;
-      case 'heavy': this.tone(t, 0.22, 110 * pitch, 40, 0.8 * L); this.burst(t, 0.16, 1400, 400, 1, 0.45 * L); break;
+      case 'hit':
+        this.tone(t, 0.1, 170 * pitch, 55, 0.7 * L); this.burst(t, 0.05, 3200 * pitch, 1200, 1.2, 0.45 * L);
+        this.burst(t, 0.12, 600, 200, 0.9, 0.5 * L, 'lowpass'); break;
+      case 'heavy':
+        this.tone(t, 0.2, 120 * pitch, 38, 0.95 * L); this.burst(t, 0.07, 2600 * pitch, 900, 1.1, 0.55 * L);
+        this.burst(t, 0.18, 900, 160, 0.8, 0.7 * L, 'lowpass'); this.burst(t + 0.01, 0.09, 6000, 3500, 2, 0.15 * L); break;
+      case 'finisher':
+        this.tone(t, 0.3, 95 * pitch, 30, 1.0 * L); this.burst(t, 0.1, 2400, 700, 1, 0.65 * L);
+        this.burst(t, 0.3, 1100, 120, 0.7, 0.8 * L, 'lowpass'); this.tone(t, 0.25, 600 * pitch, 560 * pitch, 0.06 * L, 'triangle'); break;
       case 'counter':
-        for (const h of [1, 2.76, 5.4]) this.tone(t, 0.5 / h + 0.1, 820 * h * pitch, 800 * h * pitch, 0.12 * L, 'triangle');
-        this.burst(t, 0.06, 5000, 3000, 2, 0.3 * L); this.tone(t, 0.12, 160, 70, 0.4 * L); break;
+        for (const h of [1, 2.76, 5.4]) this.tone(t, 0.55 / h + 0.12, 820 * h * pitch, 800 * h * pitch, 0.14 * L, 'triangle');
+        this.burst(t, 0.06, 5000, 3000, 2, 0.35 * L); this.tone(t, 0.14, 170, 60, 0.6 * L); this.burst(t, 0.14, 800, 180, 0.8, 0.45 * L, 'lowpass'); break;
       case 'glance': for (const h of [1, 2.3, 4.1]) this.tone(t, 0.35 / h, 1200 * h * pitch, 1150 * h * pitch, 0.08 * L, 'triangle'); break;
-      case 'execute': this.tone(t, 0.45, 90, 30, 1.0 * L); this.burst(t, 0.3, 1200, 200, 0.8, 0.6 * L, 'lowpass'); this.burst(t + 0.02, 0.1, 3500, 1500, 1.5, 0.3 * L); break;
+      case 'execute':
+        this.tone(t, 0.55, 85, 26, 1.1 * L); this.burst(t, 0.4, 1300, 120, 0.8, 0.8 * L, 'lowpass'); this.burst(t + 0.02, 0.12, 3500, 1400, 1.5, 0.4 * L);
+        this.tone(t, 0.7, 220, 200, 0.08 * L, 'sawtooth'); break;
       case 'blast': this.tone(t, 0.7, 70, 25, 1.0 * L); this.burst(t, 0.6, 2500, 150, 0.6, 0.7 * L, 'lowpass'); break;
-      case 'hurt': this.tone(t, 0.18, 200, 90, 0.5 * L, 'sawtooth'); this.burst(t, 0.12, 900, 400, 1, 0.3 * L); break;
-      case 'kill': this.tone(t, 0.3, 95, 45, 0.5 * L); break;
+      case 'hurt': this.tone(t, 0.18, 200, 80, 0.6 * L, 'sawtooth'); this.burst(t, 0.12, 900, 300, 1, 0.45 * L, 'lowpass'); this.burst(t, 0.04, 2500, 1500, 1.2, 0.3 * L); break;
+      case 'kill': this.tone(t, 0.3, 95, 40, 0.6 * L); this.burst(t + 0.05, 0.25, 500, 120, 0.7, 0.35 * L, 'lowpass'); break;
       case 'stun': this.tone(t, 0.25, 300, 120, 0.35 * L, 'square'); this.burst(t, 0.1, 1800, 600, 2, 0.25 * L); break;
+      // a foe near you starts a blow: a bright ring (counter it), or a low rising growl (dodge it)
+      case 'tell': this.tone(t, 0.16, 1900 * pitch, 2300 * pitch, 0.07 * L, 'triangle'); this.tone(t, 0.12, 3800 * pitch, 4400 * pitch, 0.03 * L, 'sine'); break;
+      case 'tellRed': this.tone(t, 0.32, 110, 190, 0.3 * L, 'sawtooth'); this.burst(t, 0.3, 400, 1400, 1.5, 0.18 * L); break;
       case 'roar': this.tone(t, 0.9, 140, 70, 0.5 * L, 'sawtooth'); this.burst(t, 0.9, 700, 300, 0.7, 0.4 * L); break;
     }
   }
