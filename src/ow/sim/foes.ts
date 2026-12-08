@@ -18,7 +18,7 @@ export interface FoeBuild {
   /** 0xrrggbb */
   tint: number; skin: number;
   /** Behaviour, folded from the traits (later traits win where they override). */
-  attackRate: number; redChance: number; fleeBelow: number; fleeWhenAlone: number;
+  attackRate: number; redChance: number; fleeBelow: number; fleeWhenAlone: number; fearMul: number;
   guardFront: boolean; ignoresTurns: boolean; keepAway: number;
 }
 
@@ -63,7 +63,7 @@ export function buildFoe(d: OwData, archetype: string, region: string, seed: num
   for (const s of SLOTS) { const p = d.parts.get(parts[s])!; hp += p.hp || 0; guard += p.guard || 0; speed *= p.speed || 1; }
   const b: FoeBuild = {
     archetype, region, seed, parts, traits, moveset, hp: 0, speed: 0, scale: 0, guard: Math.min(0.6, guard),
-    tint, skin, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, guardFront: false, ignoresTurns: false,
+    tint, skin, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 1, guardFront: false, ignoresTurns: false,
     keepAway: isRangedOnly(d.movesets.get(moveset)!) ? 9 : 0,
   };
   for (const id of traits) {
@@ -73,6 +73,7 @@ export function buildFoe(d: OwData, archetype: string, region: string, seed: num
     if (T.redChance !== undefined) b.redChance = T.redChance;
     if (T.fleeBelow !== undefined) b.fleeBelow = T.fleeBelow;
     if (T.fleeWhenAlone !== undefined) b.fleeWhenAlone = T.fleeWhenAlone;
+    if (T.fearMul !== undefined) b.fearMul *= T.fearMul;
     if (T.guardFront) b.guardFront = true;
     if (T.ignoresTurns) b.ignoresTurns = true;
     if (T.keepAway !== undefined) b.keepAway = T.keepAway;

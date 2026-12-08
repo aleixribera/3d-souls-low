@@ -24,6 +24,30 @@ Frames: [sailing](frames/0-sailing.jpg) ·
 They come from `node tools/ow-frames.cjs` on software GL, so the look is placeholder: mannequin-like figures and flat
 colours. Goal 1 is about mechanics.
 
+## Look and feel pass 1 (after Aleix: "the current state of the game is terrible")
+
+- Light: one sun shadow map following the player (Normal and High), a sky dome with a sun glow, ACES tone mapping.
+- Ground: meadow colour patches, and a ring of swaying grass round the player (`src/ow/view/grass.ts`).
+- Figures: rebuilt chunkier in `tools/blender/ow_parts.py` (shoulders, fists, boots, jaw, brow, hair, sleeves).
+  Camp tents smaller. The camera sits closer (4.6 m boom).
+- Impact: sparks coloured by the blow, a white flash on the figure hit, hitstop on heavy blows (the sim's clock waits,
+  so it stays deterministic), and sound made in Web Audio (`src/ow/view/sfx.ts`): thuds, a ringing counter, the sea.
+- Signs: a glowing blue lozenge to counter, a red spike to dodge.
+
+## Goal 2: Shadow of War combat parity
+
+New moves, all numbers in `src/ow/data/tuning.json`:
+- **Flurry:** attack a stunned foe for quick blows that keep him reeling, up to 7, the last knocking him clear.
+- **Execution by combo:** 8 hits in a row ready an Execution without Might (F). On a captain it takes less.
+- **Ground execution:** attack beside a foe that is down to finish him there. It is slow and leaves you open.
+- **Vault over a shield:** landing behind a shielded foe leaves his back open for 1.6 s.
+- **Fear:** an Execution, a Might Blast or a fallen captain can terrify the foes near it. Each trait sets how readily
+  (cowards 2.5x, brutes 0.3x, berserkers never). A terrified foe runs for 3 to 6 s, then comes back.
+- **Enraged captain:** under half health he fights faster and hits harder, and says so.
+
+ow-bench now counts every move the bot uses per fight and checks that a skilled crowd fight uses them all (parity
+ok). It adds a 40-foe horde: won 6/6 in 53 s. The 16-foe crowd takes 22 s (was 18), the captain 25 s (was 32).
+
 ## Done conditions
 
 | # | Condition | State |

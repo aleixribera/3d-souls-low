@@ -1,10 +1,10 @@
 {
   "note": "Traits decide how a foe behaves. Every field is optional; a foe's traits multiply or override in order. Change one here and every foe with it changes the next time it is generated.",
   "traits": [
-    { "id": "brute", "desc": "Big and slow; its heavy blows can't be countered.", "hpMul": 1.6, "speedMul": 0.85, "attackRateMul": 0.8, "redChance": 0.35, "scaleMul": 1.1 },
-    { "id": "coward", "desc": "Runs when its friends fall or it is hurt.", "hpMul": 0.8, "fleeBelow": 0.45, "fleeWhenAlone": 2, "speedMul": 1.1 },
+    { "id": "brute", "desc": "Big and slow; its heavy blows can't be countered.", "hpMul": 1.6, "fearMul": 0.3, "speedMul": 0.85, "attackRateMul": 0.8, "redChance": 0.35, "scaleMul": 1.1 },
+    { "id": "coward", "desc": "Runs when its friends fall or it is hurt.", "hpMul": 0.8, "fearMul": 2.5, "fleeBelow": 0.45, "fleeWhenAlone": 2, "speedMul": 1.1 },
     { "id": "shielded", "desc": "Turns frontal blows; stun it or vault over it.", "guardFront": true, "hpMul": 1.1, "needs": ["armour-shield"] },
-    { "id": "berserker", "desc": "Attacks fast and never waits its turn.", "attackRateMul": 1.6, "ignoresTurns": true, "speedMul": 1.15, "hpMul": 0.9 },
+    { "id": "berserker", "desc": "Attacks fast and never waits its turn.", "attackRateMul": 1.6, "fearMul": 0, "ignoresTurns": true, "speedMul": 1.15, "hpMul": 0.9 },
     { "id": "thrower", "desc": "Keeps away and throws from range.", "keepAway": 10, "needsMoveset": "thrown", "hpMul": 0.7 }
   ]
 }

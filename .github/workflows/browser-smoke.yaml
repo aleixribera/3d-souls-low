@@ -64,7 +64,9 @@ jobs:
           elif [ "${{ matrix.part }}" = input-schemes ]; then
             node tests/run-all.cjs --bail --timeout 5 input-schemes-browser
           else
-            node tests/run-all.cjs --bail --timeout 3 reconnect-browser rush-alone-browser
+            # reconnect-browser: 2m10-2m32 on CI by 2026-12-07 (73 s locally), so its 3-minute cap failed runs that were
+            # only slow (run 47946598545 timed out on its last step, twice); 4 minutes leaves headroom.
+            node tests/run-all.cjs --bail --timeout 4 reconnect-browser rush-alone-browser
             node tests/solo-browser.cjs 'Story: a new game saves at the level start'
           fi
       - name: Upload browser smoke logs

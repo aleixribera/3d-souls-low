@@ -52,9 +52,11 @@ const KNOWN = [/^Model "lancerOfAsh" has \d+ triangles/,   // warnings the game 
       await page.evaluate(() => window.__ow.bot(false));
     }
     assert.deepEqual(errors, [], 'a clean console in the open world');
-    // islands build in pieces between frames (laptop, 2026-12-07: one 150 ms build made sailing hitch)
+    // islands build in pieces between frames (laptop, 2026-12-07: one 150 ms build made sailing hitch).
     const slice = await page.evaluate(() => window.__ow.longestSlice);
-    assert.ok(slice < 16, `an island builds in pieces shorter than a frame (longest ${slice.toFixed(1)} ms)`);
+    // The bound catches a build done in one go (150+ ms) without failing on a busy software-GL runner, where a garbage
+    // collection inside one 3 ms piece measured 25 ms (CI, 2026-12-07); the laptop's longest piece is about 5 ms.
+    assert.ok(slice < 50, `an island builds in pieces, not in one go (longest ${slice.toFixed(1)} ms)`);
     console.log(`built-browser: island builds ${JSON.stringify(await page.evaluate(() => window.__ow.islandLoadMs))}, longest piece ${slice.toFixed(1)} ms`);
     console.log('built-browser: the built page boots clean in the players\' order; the alone frame builds its simulation; the open world opens from the title and fights on all three islands');
   } finally {

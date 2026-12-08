@@ -1,9 +1,9 @@
 {
   "at": "2026-12-07",
-  "loadMs": 1.17,
+  "loadMs": 1.93,
   "generation": {
     "grimhold": {
-      "ms": 0.49,
+      "ms": 0.45,
       "radius": 270,
       "foes": 34,
       "pois": 10,
@@ -14,7 +14,7 @@
       "foesPerLandKm2": 148
     },
     "palmrest": {
-      "ms": 0.49,
+      "ms": 0.83,
       "radius": 379,
       "foes": 29,
       "pois": 17,
@@ -27,7 +27,7 @@
       "foesPerLandKm2": 64
     },
     "start": {
-      "ms": 0,
+      "ms": 0.01,
       "radius": 14,
       "foes": 0,
       "pois": 0,
@@ -36,7 +36,7 @@
       "foesPerLandKm2": 0
     },
     "thornkey": {
-      "ms": 0.37,
+      "ms": 0.51,
       "radius": 330,
       "foes": 24,
       "pois": 13,
@@ -57,8 +57,8 @@
     },
     "bigSea": {
       "islands": 60,
-      "ms": 13,
-      "worstIslandMs": 0.61,
+      "ms": 20,
+      "worstIslandMs": 0.75,
       "records": 1982
     }
   },
@@ -84,38 +84,107 @@
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 18,
-      "hpLeft": 102
+      "time": 22.2,
+      "hpLeft": 106,
+      "moves": {
+        "blast": 12.3,
+        "counter": 20.8,
+        "deflect": 2.5,
+        "execute": 2,
+        "fear": 10.5,
+        "flurry": 2.2,
+        "ground": 1.8,
+        "perfect": 0.7,
+        "strike": 20.8,
+        "stun": 0.5,
+        "vault": 0.7
+      }
+    },
+    "horde": {
+      "trials": 6,
+      "wins": 6,
+      "winRate": 1,
+      "time": 53.3,
+      "hpLeft": 118,
+      "moves": {
+        "blast": 80.8,
+        "counter": 63.5,
+        "deflect": 6.7,
+        "execute": 5,
+        "fear": 47.7,
+        "flurry": 0.3,
+        "ground": 6,
+        "perfect": 2.8,
+        "strike": 17,
+        "stun": 0.5,
+        "vault": 1
+      }
     },
     "captain": {
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 32,
-      "hpLeft": 108
+      "time": 25.7,
+      "hpLeft": 106,
+      "moves": {
+        "blast": 2.5,
+        "counter": 19.3,
+        "enraged": 1,
+        "execute": 6.5,
+        "fear": 4,
+        "flurry": 2,
+        "ground": 6.2,
+        "perfect": 2.3,
+        "strike": 17.8,
+        "stun": 1.8
+      }
     },
     "crowdNovice": {
       "trials": 6,
       "wins": 6,
       "winRate": 1,
-      "time": 18,
-      "hpLeft": 69
+      "time": 24.7,
+      "hpLeft": 87,
+      "moves": {
+        "blast": 15.2,
+        "counter": 14.3,
+        "deflect": 1.2,
+        "execute": 1.7,
+        "fear": 9.7,
+        "flurry": 1.7,
+        "ground": 3,
+        "strike": 27.2,
+        "stun": 0.7,
+        "vault": 1.5
+      }
     },
     "captainNovice": {
       "trials": 6,
-      "wins": 3,
-      "winRate": 0.5,
-      "time": 27.6,
-      "hpLeft": 45
+      "wins": 5,
+      "winRate": 0.83,
+      "time": 26.6,
+      "hpLeft": 67,
+      "moves": {
+        "blast": 2.3,
+        "counter": 10.7,
+        "enraged": 1,
+        "execute": 5.7,
+        "fear": 3.2,
+        "flurry": 2,
+        "ground": 6,
+        "perfect": 2.2,
+        "strike": 33.7,
+        "stun": 1.8
+      }
     }
   },
   "sim": {
     "foes": 300,
-    "active": 312,
-    "alive": 312,
-    "meanMs": 0.409,
-    "p95Ms": 0.578,
-    "maxMs": 5.263,
+    "active": 314,
+    "alive": 314,
+    "meanMs": 0.543,
+    "p95Ms": 0.786,
+    "maxMs": 1.646,
     "budgetMs": 4
   },
   "checks": {
@@ -124,7 +193,9 @@
     "densityNotes": [
       "thornkey: denser than the target (28.7 s)"
     ],
-    "fights": true
+    "fights": true,
+    "parityMissing": [],
+    "parity": true
   },
-  "seconds": 1
+  "seconds": 2
 }

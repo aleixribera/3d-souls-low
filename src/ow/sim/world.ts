@@ -25,7 +25,7 @@ export interface Input { mx: number; mz: number; press: number; hold: number }
 /** A foe's state. */
 export const FS = { IDLE: 0, CIRCLE: 1, WINDUP: 2, ACTIVE: 3, FOLLOW: 4, RECOVER: 5, STAGGER: 6, STUN: 7, DOWN: 8, FLEE: 9, DEAD: 10, HOME: 11 } as const;
 /** The player's state. */
-export const PS = { FREE: 0, ZIP: 1, STRIKE: 2, COUNTER: 3, DODGE: 4, VAULT: 5, STUN: 6, EXECUTE: 7, BLAST: 8, HURT: 9, DEAD: 10, SAIL: 11, WHIFF: 12, GLANCE: 13 } as const;
+export const PS = { FREE: 0, ZIP: 1, STRIKE: 2, COUNTER: 3, DODGE: 4, VAULT: 5, STUN: 6, EXECUTE: 7, BLAST: 8, HURT: 9, DEAD: 10, SAIL: 11, WHIFF: 12, GLANCE: 13, FLURRY: 14, GROUND: 15 } as const;
 /** The sign over a foe's head: none, blue (counter it), red (dodge it). */
 export const SIGN = { NONE: 0, BLUE: 1, RED: 2 } as const;
 
@@ -43,13 +43,16 @@ export const freshSave = (): Save => ({ v: 1, xp: 0, captains: {}, chests: [], f
 export type WorldEvent =
   | { type: 'build'; slot: number; build: FoeBuild; captain?: string }
   | { type: 'free'; slot: number }
-  | { type: 'hit'; slot: number; dmg: number; kind: 'strike' | 'counter' | 'execute' | 'blast' | 'glance' }
+  | { type: 'hit'; slot: number; dmg: number; kind: HitKind | 'glance' }
   | { type: 'kill'; slot: number }
   | { type: 'hurt'; dmg: number; slot: number }
   | { type: 'stun'; slot: number; outcome: string }
   | { type: 'perfect' } | { type: 'deflect' }
   | { type: 'captain'; id: string; name: string; line: string; mood: string; strength: string; weakness: string; level: number; scars: number }
   | { type: 'captainDown'; id: string }
+  | { type: 'enraged'; id: string; line: string }
+  | { type: 'fear'; slot: number }
+  | { type: 'vault'; slot: number }
   | { type: 'xp'; amount: number; why: string }
   | { type: 'level'; level: number }
   | { type: 'found'; island: string; name: string; modifiers: string[] }
@@ -57,6 +60,10 @@ export type WorldEvent =
   | { type: 'board' } | { type: 'land'; island: string }
   | { type: 'died' } | { type: 'respawn' }
   | { type: 'save' };
+
+/** How a blow landed: a plain strike, a counter, a flurry hit on a stunned foe, an Execution (by Might or by combo), a
+ *  Might Blast, or a ground execution on a foe that is down. */
+export type HitKind = 'strike' | 'counter' | 'flurry' | 'execute' | 'blast' | 'ground';
 
 /** An active foe: one of the pool's fixed slots, reused as records wake and sleep. */
 export class Foe {
@@ -72,6 +79,8 @@ export class Foe {
   cd = 0; alert = false; calm = 0;
   ang = 0; ring = 3; engaged = false;
   stunBrace = 0; stunFor = 0;
+  /** flurry hits taken in this stun; s its shield stays turned after a vault; s left terrified; enraged once (captains) */
+  flurried = 0; guardOff = 0; scared = 0; enraged = false;
   def: { hp: number; stun?: StunDef } = { hp: 1 };
   sinceStrike = 99;
   constructor(slot: number) { this.slot = slot; }
@@ -110,7 +119,7 @@ export class World {
   readonly p = {
     x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hp: 0, maxHp: 0, st: PS.FREE as number, t: 0, dur: 0,
     target: null as Foe | null, dirX: 0, dirZ: 1, combo: 0, sinceLanded: 99, landedThis: false, iframes: 0, sinceHurt: 99, stunCd: 0, dodgeCd: 0,
-    queued: 0, queuedT: 0, home: '' as string, island: null as Island | null, fromX: 0, fromZ: 0, toX: 0, toZ: 0,
+    queued: 0, queuedT: 0, comboSpent: 0, home: '' as string, island: null as Island | null, fromX: 0, fromZ: 0, toX: 0, toZ: 0,
   };
   readonly might: MightMeter;
   readonly ship = { x: 0, z: 0, yaw: 0, speed: 0, moored: '' as string };
@@ -214,7 +223,7 @@ export class World {
     p.sinceHurt += DT;
     if (p.st !== PS.DEAD && p.sinceHurt > T.player.regen.wait && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + T.player.regen.rate * DT);
     p.sinceLanded += DT;
-    if (p.sinceLanded > T.strike.comboWindow) p.combo = 0;
+    if (p.sinceLanded > T.strike.comboWindow) p.combo = p.comboSpent = 0;
     for (let i = this.active.length - 1; i >= 0; i--) { const e = this.active[i]; if (e.st === FS.DEAD && e.t > 6) this.sleep(e); }
   }
 
@@ -267,6 +276,7 @@ export class World {
     e.radius = 0.45 * e.b.scale * (C ? 1.2 : 1);
     e.st = FS.IDLE; e.t = 0; e.atk = null; e.cd = this.rng.range(0.3, 1.5); e.alert = false; e.calm = 0; e.engaged = false;
     e.stunBrace = 0; e.stunFor = 0; e.def = { hp: e.maxHp, stun: C ? { after: 0.0001 } : e.b.hp >= 80 ? { after: 0.5 } : undefined }; e.blows = 0; e.sinceStrike = 99;
+    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false;
     if (C) e.def.stun = undefined;
     this.recSlot[k] = e.slot;
     this.active.push(e);
@@ -370,9 +380,13 @@ export class World {
     if (b & BTN.blast) { if (this.blast()) return; }
     if (b & BTN.stun && p.stunCd <= 0) { this.stun(); return; }
     if (b & BTN.attack) {
+      if (this.groundExecute()) return;
       const t = zipTarget(p, this.active, { has, x: p.dirX, z: p.dirZ },
         { range: T.strike.range, angleWeight: T.strike.angleWeight, levelGap: 4, heldReach: 3, heldCone: 0.5 }, noWall);
-      if (t) { p.target = t; p.st = PS.ZIP; p.t = 0; p.landedThis = false; }
+      if (t && t.st === FS.STUN && t.flurried < T.flurry.hits && Math.hypot(t.x - p.x, t.z - p.z) < T.strike.reach + t.radius + 1.2) {
+        // a stunned foe: a flurry of quick blows that keeps him reeling, up to `hits`
+        p.target = t; p.st = PS.FLURRY; p.t = 0; p.landedThis = false; p.yaw = Math.atan2(t.x - p.x, t.z - p.z);
+      } else if (t) { p.target = t; p.st = PS.ZIP; p.t = 0; p.landedThis = false; }
       else { p.target = null; p.st = PS.STRIKE; p.t = T.strike.hitAt * 0.5; p.landedThis = true; }   // a swing at the air
     }
   }
@@ -395,6 +409,11 @@ export class World {
         if (!p.landedThis && p.t >= T.strike.hitAt) { p.landedThis = true; if (e && e.alive()) this.strike(e); }
         if (p.t >= T.strike.time) p.st = PS.FREE;
         else if (p.t >= T.strike.hitAt && p.queued & BTN.attack) p.st = PS.FREE;   // freeflow: the next press chains now
+        break;
+      case PS.FLURRY:
+        p.vx = p.vz = 0;
+        if (!p.landedThis && p.t >= T.flurry.hitAt) { p.landedThis = true; if (e && e.alive()) this.flurryHit(e); }
+        if (p.t >= T.flurry.time) p.st = PS.FREE;
         break;
       case PS.COUNTER:
         p.vx = p.vz = 0;
@@ -425,15 +444,63 @@ export class World {
   }
 
   /** Damage `dmg` to foe `e` (its guard and a captain's hide taken off). Returns whether it died. */
-  private hurtFoe(e: Foe, dmg: number, kind: 'strike' | 'counter' | 'execute' | 'blast'): boolean {
-    const cut = kind === 'execute' ? 0 : e.b.guard;
+  private hurtFoe(e: Foe, dmg: number, kind: HitKind): boolean {
+    const cut = kind === 'execute' || kind === 'ground' ? 0 : e.b.guard;
     const stunned = e.st === FS.STUN || e.st === FS.DOWN ? 1.3 : 1;
     const n = Math.max(1, Math.round(dmg * (1 - cut) * stunned * (e.rules?.damageTaken ?? 1)));
     e.hp -= n;
     this.events.push({ type: 'hit', slot: e.slot, dmg: n, kind });
     this.alertFoe(e);
     if (e.hp <= 0) { this.kill(e); return true; }
+    // a captain pushed past half his health turns savage: faster, harder blows
+    const R = this.d.tuning.enrage;
+    if (e.captain && e.rules && !e.enraged && e.hp < e.maxHp * R.below) {
+      e.enraged = true;
+      e.b = { ...e.b, attackRate: e.b.attackRate * R.attackRate };
+      e.rules = { ...e.rules, damageDealt: e.rules.damageDealt * R.damage };
+      this.events.push({ type: 'enraged', id: e.captain.id, line: e.captain.lines.enraged || e.captain.lines.first });
+    }
     return false;
+  }
+
+  /** Foes near (x, z) may break and run: `chance` times each one's fearMul. Captains never do. */
+  private terrify(x: number, z: number, chance: number, radius: number): void {
+    const F = this.d.tuning.fear;
+    for (const o of this.active) {
+      if (!o.alive() || !o.alert || o.captain || o.st === FS.FLEE || Math.abs(o.x - x) > radius || Math.abs(o.z - z) > radius) continue;
+      if (Math.hypot(o.x - x, o.z - z) > radius || this.rng.next() >= chance * o.b.fearMul) continue;
+      this.endAttack(o); o.st = FS.FLEE; o.t = 0; o.scared = this.rng.range(F.time[0], F.time[1]);
+      this.events.push({ type: 'fear', slot: o.slot });
+    }
+  }
+
+  /** One flurry blow on a stunned foe: it keeps him reeling until the flurry's last. */
+  private flurryHit(e: Foe): void {
+    const T = this.d.tuning;
+    if (e.st !== FS.STUN) { this.strike(e); return; }
+    e.flurried++;
+    if (this.hurtFoe(e, T.flurry.damage, 'flurry')) { this.landed(); return; }
+    this.landed();
+    if (e.flurried >= T.flurry.hits) { e.st = FS.STAGGER; e.t = 0; }   // the last blow knocks him clear
+    else e.stunFor = Math.max(e.stunFor, e.t + 0.45);
+  }
+
+  /** Attack beside a foe that is down: finish him on the ground (slow, and open to the rest). */
+  private groundExecute(): boolean {
+    const T = this.d.tuning, p = this.p;
+    let best: Foe | null = null, bd = T.ground.reach;
+    for (const e of this.active) {
+      if (!e.alive() || e.st !== FS.DOWN) continue;
+      const d = Math.hypot(e.x - p.x, e.z - p.z) - e.radius;
+      if (d < bd) { bd = d; best = e; }
+    }
+    if (!best) return false;
+    const e = best;
+    p.target = e; p.st = PS.GROUND; p.t = 0; p.dur = T.ground.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
+    if (e.captain) this.hurtFoe(e, e.maxHp * T.ground.captainShare / (e.rules?.damageTaken ?? 1), 'ground');
+    else if (this.hurtFoe(e, e.hp + 1, 'ground')) this.terrify(e.x, e.z, T.fear.execute * 0.5, T.fear.radius);
+    this.landed();
+    return true;
   }
 
   private kill(e: Foe): void {
@@ -445,6 +512,7 @@ export class World {
       const m = this.memory(e.captain);
       this.xp(m.losses ? R.captainRepeat : R.captain, 'captain');
       this.endCaptainFight('lost');
+      this.terrify(e.x, e.z, this.d.tuning.fear.captain, this.d.tuning.fear.radius * 2);
     } else this.xp(R.kill, 'kill');
     if (this.p.target === e) this.p.target = null;
   }
@@ -464,7 +532,7 @@ export class World {
 
   /** A shielded foe facing the player, steady on its feet, turns a blow. */
   private guards(e: Foe): boolean {
-    if (!e.b.guardFront || e.st === FS.STUN || e.st === FS.DOWN || e.st === FS.STAGGER || e.st === FS.ACTIVE) return false;
+    if (!e.b.guardFront || e.guardOff > 0 || e.st === FS.STUN || e.st === FS.DOWN || e.st === FS.STAGGER || e.st === FS.ACTIVE) return false;
     const to = Math.atan2(this.p.x - e.x, this.p.z - e.z);
     return Math.abs(angDiff(to, e.yaw)) < 1.1;
   }
@@ -506,6 +574,8 @@ export class World {
       const I = this.p.island!;
       if (!onLand(I, tx, tz, 0.8)) { tx = p.x; tz = p.z; }
       p.toX = tx; p.toZ = tz; p.yaw = Math.atan2(e.x - tx, e.z - tz);
+      if (e.b.guardFront) e.guardOff = T.player.vault.guardOff;   // landed behind: his shield is the wrong way round
+      this.events.push({ type: 'vault', slot: e.slot });
       if (e.rules?.vaultStuns && e.stunBrace <= 0) { stunReel(e, T.stun.time, T.stun); e.st = FS.STUN; e.t = 0; this.endAttack(e); this.events.push({ type: 'stun', slot: e.slot, outcome: 'reel' }); }
       this.alertFoe(e);
       return;
@@ -530,20 +600,27 @@ export class World {
     if (e.rules?.stunKnocksDown) { stunReel(e, T.foe.knockdown, T.stun); e.st = FS.DOWN; e.t = 0; this.endAttack(e); this.events.push({ type: 'stun', slot: e.slot, outcome: 'down' }); this.landed(); return; }
     const out = stunLanded(e, T.stun);
     this.events.push({ type: 'stun', slot: e.slot, outcome: out });
-    if (out === 'reel') { e.st = FS.STUN; e.t = 0; this.endAttack(e); this.landed(); }
+    if (out === 'reel') { e.st = FS.STUN; e.t = 0; e.flurried = 0; this.endAttack(e); this.landed(); }
     else if (e.st === FS.WINDUP) { e.st = FS.STAGGER; e.t = 0; this.endAttack(e); }
   }
 
+  /** An Execution is ready: full Might, or a combo of `execute.combo` hits since the last one by combo. */
+  executeReady(): boolean { return this.might.full || this.p.combo - this.p.comboSpent >= this.d.tuning.execute.combo; }
+
   private execute(): boolean {
     const T = this.d.tuning, p = this.p;
-    if (!this.might.full) return false;
+    if (!this.executeReady()) return false;
     const e = zipTarget(p, this.active, { has: true, x: p.dirX, z: p.dirZ }, { range: T.execute.range, angleWeight: 2, levelGap: 4, heldReach: 1, heldCone: 0.6 }, noWall);
     if (!e) return false;
-    this.might.spend();
+    const byCombo = p.combo - p.comboSpent >= T.execute.combo;
+    if (byCombo) p.comboSpent = p.combo; else this.might.spend();   // the combo first: Might keeps
     p.target = e; p.st = PS.EXECUTE; p.t = 0; p.dur = T.execute.time; p.iframes = T.execute.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
     this.endAttack(e);
-    this.hurtFoe(e, e.captain ? e.maxHp * (e.rules?.executeShare ?? 0.3) / (e.rules?.damageTaken ?? 1) : e.hp + 1, 'execute');
+    // a captain takes a share of his health (half of it from a combo's Execution); anyone else dies
+    const share = (e.rules?.executeShare ?? this.d.tuning.execute.captainShare) * (byCombo ? T.execute.comboCaptainMul : 1);
+    this.hurtFoe(e, e.captain ? e.maxHp * share / (e.rules?.damageTaken ?? 1) : e.hp + 1, 'execute');
     if (e.alive()) { e.st = FS.DOWN; e.t = 0; e.stunFor = T.foe.knockdown; }
+    else this.terrify(e.x, e.z, T.fear.execute, T.fear.radius);
     this.landed();
     return true;
   }
@@ -558,6 +635,7 @@ export class World {
       this.endAttack(e);
       if (!this.hurtFoe(e, T.blast.damage, 'blast')) { e.st = FS.DOWN; e.t = 0; e.stunFor = T.blast.knockdown; }
     }
+    this.terrify(p.x, p.z, T.fear.blast, T.fear.radius);
     return true;
   }
 
@@ -565,7 +643,7 @@ export class World {
   private hurtPlayer(dmg: number, from: Foe | null): void {
     const T = this.d.tuning, p = this.p;
     const n = Math.round(dmg * (from?.rules?.damageDealt ?? 1));
-    p.hp -= n; p.sinceHurt = 0; p.combo = 0;
+    p.hp -= n; p.sinceHurt = 0; p.combo = p.comboSpent = 0;
     this.gainMight(T.might.perTaken);
     this.events.push({ type: 'hurt', dmg: n, slot: from ? from.slot : -1 });
     if (p.hp <= 0) {
@@ -756,6 +834,7 @@ export class World {
     e.t += DT; e.stateTime = e.t; e.sinceStrike += DT;
     braceStep(e, DT);
     if (e.calm > 0) e.calm -= DT;
+    if (e.guardOff > 0) e.guardOff -= DT;
     if (e.st === FS.DEAD) return;
     const dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz), toP = Math.atan2(dx, dz);
     const playerHere = p.st !== PS.SAIL && p.st !== PS.DEAD && p.island === e.island;
@@ -773,7 +852,11 @@ export class World {
         break;
       }
       case FS.FLEE: {
-        if (d > 32) { e.alert = false; e.st = FS.IDLE; e.calm = 12; break; }
+        // terrified (not a coward's flight): runs a few seconds, then its nerve comes back
+        if (e.scared > 0) {
+          if ((e.scared -= DT) <= 0) { e.st = FS.CIRCLE; e.t = 0; e.cd = Math.max(e.cd, 0.5); break; }
+          if (d > 18) break;
+        } else if (d > 32) { e.alert = false; e.st = FS.IDLE; e.calm = 12; break; }
         mvx = -dx / (d || 1); mvz = -dz / (d || 1); sp = e.b.speed * 1.15;
         break;
       }
@@ -932,6 +1015,7 @@ export class World {
     out[22] = this.captainFight ? this.captainFight.foe.hp / this.captainFight.foe.maxHp : 0;
     out[23] = p.st === PS.SAIL ? (this.dockNear(s.x, s.z) ? 1 : 0) : (Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange ? 2 : this.chestNear() ? 3 : 0);
     out[24] = this.active.length; out[25] = p.dur;
+    out[28] = this.executeReady() ? 1 : 0;
     let k = HEAD, n = 0;
     for (const e of this.active) {
       out[k] = e.slot; out[k + 1] = e.x; out[k + 2] = e.y; out[k + 3] = e.z; out[k + 4] = e.yaw; out[k + 5] = e.st;

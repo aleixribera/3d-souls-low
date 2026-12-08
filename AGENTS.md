@@ -37,7 +37,8 @@ are rebuilt into the core.
     JSON, checked by the validator in `sim/data.ts` at load: a new island is a new file. Nothing from `src/game/` is
     imported. `view/` only reads the snapshot; the page is `open-world.html`, reached from the title (Practice now
     sits under More). Parts: `tools/blender/ow_parts.py`, baked by `tools/ow-pack.cjs` to `assets/ow/`. Islands build
-    in 3 ms pieces between frames. Progress: `docs/open-world/progress.md`.
+    in 3 ms pieces between frames. `view/grass.ts` (grass round the player), `view/sparks.ts`, `view/sfx.ts` (Web Audio,
+    no files). Progress: `docs/open-world/progress.md`.
   - `src/legacy/`: the bridges between the old game's `Game` and the new systems.
 - **`src/game/`, the old game as modules** (plain JS, moved from `js/` by `tools/migrate/to-modules.mjs`):
   - each file imports what it uses from the files before it. A name used before its file loads (a cycle), or written
