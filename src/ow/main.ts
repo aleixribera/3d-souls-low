@@ -458,7 +458,8 @@ async function main(): Promise<void> {
     const js = performance.now() - start;
     renderer.render(scene, camera);
     ow.jsMs = js; ow.renderMs = performance.now() - start - js; ow.calls = renderer.info.render.calls; ow.tris = renderer.info.render.triangles;
-    if (!ow.ready && ready) { ow.ready = true; islands.counting = true; ow.loadMs = Math.round(performance.now() - t0); ow.readyAt = Math.round(performance.now()); document.getElementById('ow-loading')!.classList.add('gone'); }
+    // the loading screen lifts once the island underfoot is drawn (it builds in pieces, so it can land a few frames late)
+    if (!ow.ready && ready && (!isl || islands.streamer.state(isl.id) === 'ready')) { ow.ready = true; islands.counting = true; ow.loadMs = Math.round(performance.now() - t0); ow.readyAt = Math.round(performance.now()); document.getElementById('ow-loading')!.classList.add('gone'); }
     ow.state = pst; ow.x = px; ow.z = pz; ow.island = isl?.id; ow.sailing = sailing; ow.hp = hp; ow.foes = foes; ow.level = level; ow.xp = levelOf(d.progression, save?.xp ?? 0);
   };
 

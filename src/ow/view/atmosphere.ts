@@ -121,7 +121,7 @@ export class Atmosphere {
         float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
-        float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; } return v; }
+        float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ v += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; } return v; }
         void main(){
           vec3 d = normalize(vDir); float h = max(d.y, 0.0);
           vec3 c = mix(uHorizon, uTop, pow(h, 0.5));
@@ -129,12 +129,11 @@ export class Atmosphere {
           float s = max(dot(d, uSun), 0.0);
           c += uSunCol * (pow(s, 6.0) * 0.18 + smoothstep(0.9985, 0.9992, s) * 1.6 + pow(s, 64.0) * 0.25);
           // clouds on a plane overhead, seen in perspective; cel-banded: a lit body, a shaded underside, a bright rim
-          if (d.y > 0.0) {
+          if (d.y > 0.02) {
             vec2 p = d.xz / (d.y + 0.08) * 1.4 + vec2(uTime * 0.012, uTime * 0.004);
             float n = fbm(p), cov = 1.0 - uCover;
             float body = smoothstep(cov, cov + 0.04, n), core = smoothstep(cov + 0.1, cov + 0.14, n);
-            float under = smoothstep(cov + 0.03, cov + 0.07, fbm(p + vec2(0.06, 0.02)));
-            vec3 cl = mix(uCloudShade, uCloud, mix(0.35, 1.0, core) * (1.0 - under * 0.25));
+            vec3 cl = mix(uCloudShade, uCloud, mix(0.35, 1.0, core));
             cl += uSunCol * pow(s, 4.0) * 0.25;
             float fade = smoothstep(0.02, 0.22, d.y);
             c = mix(c, cl, body * fade * 0.95);
