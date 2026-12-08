@@ -9,14 +9,18 @@ The order of work under `VISION.md`, from Aleix's grillings on 2026-12-03 and hi
 - **Weapons behave** (Aleix): a weapon check on every new or changed figure at the game
   camera: grip, swing angle, the hit where the weapon is.
 - **The story is a starting point** ("allow it to deviate"), its island list a draft (VISION).
-- **Feel and look in play are Aleix's** to judge, as he plays.
+- **Feel and look:** judged by the bench and a fresh reviewer; Aleix's notes, when he plays, steer and rank first
+  (`docs/open-world/PLAN.md`).
 
 ## Now
 
-**The Open World comes first** (Aleix, 2026-12-07 grilling): a new mode built from scratch in the typed core, with
-Shadow of War's mechanics in a One Piece spirit and procedural islands. Its plan and goals: `docs/open-world/PLAN.md`.
-Story, Boss Rush and Practice stay as test beds for foes and bosses, kept green but not polished. The items below are
-the old modes' backlog.
+**The Open World is the game** (Aleix, 2026-12-07 grilling; 2026-12-08: "Open World is the game"): a mode built from
+scratch in the typed core, with Shadow of War's mechanics in a One Piece spirit and procedural islands. Its plan,
+milestones and how passes are picked: `docs/open-world/PLAN.md`; its finish line: `docs/open-world/finish-line.md`.
+Story, Boss Rush and Practice stay as test beds for foes and bosses, kept green but not polished.
+
+**Everything below is the old modes' backlog, paused.** It is kept as a record and is not worked on unless a test bed
+breaks. Its "#1" labels date from before the Open World and no longer rank anything.
 
 Done: P, P1, S1-S3, S4a, S4c, S7, R1-R5, S6 (v7.328), Auto-lanterns, Music 1/level+boss + crossfades (v7.321), Linear Story + no scorecard (v7.321), Enemy draw 200 m + Miniboss bar + Slow-drip regen + Boss blue/red signs + Lantern kneel (v7.320), Corvel CLEAR + SoW HUD (v7.323), Windup/squash/hitstop/slowmo audio + Camera slider (v7.330-331).
 **#1 BUG (urgent): Music randomly switches to boss track mid-level & miniboss rhythm missing** (Aleix, 2026-12-07:

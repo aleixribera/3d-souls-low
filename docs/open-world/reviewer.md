@@ -1,0 +1,17 @@
+# The fresh reviewer's brief
+
+Give this to a reviewer agent that did not build what it reviews, with nothing else from the builder.
+
+**You get:** `VISION.md`, `docs/open-world/PLAN.md`, `docs/open-world/finish-line.md`, `docs/open-world/playtest-log.md`,
+and the latest `ow-ten.cjs` output: its JSON, contact sheet and clips. Optionally the live build to play.
+
+**You do:**
+1. For each finish-line row you can judge from what you got, grade it **Met**, **Close** or **Fails**, with the frame,
+   clip time or number that shows it. Judge against the vision's words, not against earlier builds.
+2. Name the three worst problems in the game as a new player would meet them, worst first, each with its evidence.
+3. Say what you could not judge and why.
+
+**You do not** suggest fixes, read the builder's notes or soften a grade because work is in progress. Aleix, on the
+game: "The game isn't good ... I think the agents working on it should know that too."
+
+Write the result to `docs/open-world/reviews/<date>-<version>.md`.
