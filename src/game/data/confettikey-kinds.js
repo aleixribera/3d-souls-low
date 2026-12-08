@@ -38,7 +38,7 @@ import { ENEMY_BY_ID, ENEMY_DEFS } from './enemies.js';
     moves: { approach: { style: 'dart', speed: 9, time: 0.3, rest: [0.3, 0.75], side: 0.9 }, flank: { at: Math.PI / 2, weight: 0.6 },
       pounce: { min: 4, max: 9, chance: 0.6, rest: 2.8 } },
     attacks: [
-      { id: 'tbSlap', signal: 'blue', name: 'Slapstick', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0),
+      { id: 'tbSlap', signal: 'blue', name: 'Wooden Slap.', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.1, follow: 0.14 }], recovery: 0.65, damage: 7, poise: 15, knock: 3, lunge: 1.8, range: 2.4, box: { w: 1.0, h: 1.0, d: 2.0, fwd: 1.1, y: 1.0 } },
       // a handspring from afar, landing feet first on you: dodge it, or jump the low landing
       { id: 'tbSpring', signal: 'red', name: 'Handspring', anim: 'overhead', pose: 'anchorDrop', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 4, chance: 0.8,

@@ -173,7 +173,7 @@ import { ATTACK_POSES } from './attack-poses.js';
         ropeRun: { speed: 7, fly: 15, dizzy: 1.8 },
         hits: [{ startup: 1.5, active: 1.1, follow: 0.2, tell: 'belly', box: { w: 2.4, h: 2.0, d: 2.4, fwd: 0.3, y: 1.0 } }], recovery: 0.8,
         damage: 18, heavy: true, poise: 60, knock: 10, lunge: 0, range: 24, box: { w: 2.4, h: 2.0, d: 2.4, fwd: 0.3, y: 1.0 } },
-      { id: 'bbbFlop', signal: 'red', name: 'Belly Flop', anim: 'overhead', pose: 'bbFlop', noParry: true, rollOnly: true, tracking: { rate: 1.8, commit: 0.5 }, chance: 0.6,
+      { id: 'bbbFlop', signal: 'red', name: 'Full Drop.', anim: 'overhead', pose: 'bbFlop', noParry: true, rollOnly: true, tracking: { rate: 1.8, commit: 0.5 }, chance: 0.6,
         hits: [{ startup: 1.1, active: 0.4, follow: 0.4, tell: 'belly', leap: { from: 0.45, max: 7, short: 1.8 }, box: RING(0.4, 4.4, 1.4, 0.4), impact: { ring: 4.2, crack: 1.2, dust: 16, shake: 0.1 } }],
         recovery: 1.5, damage: 16, heavy: true, poise: 55, knock: 8, lunge: 0, range: 7, box: RING(0.4, 4.4, 1.4, 0.4) },
       { id: 'bbbSlap', signal: 'blue', name: 'Slap', anim: 'sweep', pose: 'bbPalm', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0),

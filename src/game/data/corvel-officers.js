@@ -229,7 +229,7 @@ import { ATTACK_POSES } from './attack-poses.js';
       // (pass 426, freeflow: docs/story/corvel-foes-freeflow.md) Reel In, red and low: the hook laid out behind him, then swept
       // flat through your shins and hauled in. Jump it (shin high, brief); caught, you are dragged to him. Its old parried chop
       // folds into the long recovery: dodged or jumped, he stands there coiling the line, open.
-      { id: 'harpReel', signal: 'red', name: 'Reel In', anim: 'sweep', pose: 'harpoonReel', noParry: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.8,
+      { id: 'harpReel', signal: 'red', name: 'Come down.', anim: 'sweep', pose: 'harpoonReel', noParry: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.8,
         hits: [{ startup: 0.95, active: 0.16, follow: 0.3, pull: 1.2 }], recovery: 1.6,
         damage: 16, poise: 36, knock: 4, lunge: 0.8, range: 3.6, box: { w: 4.2, h: 0.5, d: 3.0, fwd: 1.8, y: 0.25 } },
       // (pass 327, Aleix: "foes do more than hit") Harpoon Line: from afar, the harpoon cocked back (0.85 s), thrown on its
@@ -276,7 +276,7 @@ import { ATTACK_POSES } from './attack-poses.js';
       // Off My Deck!, his way: at his back, the door swung round into you, sooner.
       { id: 'bruteShieldBash', signal: 'blue', name: 'Shield Bash', anim: 'bash', pose: 'doorShove', when: 'braced', chance: 40, tracking: { rate: 2.6, commit: 0.6 }, markers: glint(0),
         hits: [{ startup: 0.6, active: 0.14, follow: 0.25 }], recovery: 1.5, damage: 18, heavy: true, poise: 60, knock: 11, lunge: 2.0, range: 3.2, box: { w: 1.9, h: 2.0, d: 1.8, fwd: 1.3, y: 1.2 } },
-      { id: 'bruteTurn', signal: 'red', name: 'Off My Deck!', anim: 'sweep', pose: 'doorWheel', when: 'behind', noParry: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 3,
+      { id: 'bruteTurn', signal: 'red', name: 'Get Off.', anim: 'sweep', pose: 'doorWheel', when: 'behind', noParry: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 3,
         hits: [{ startup: 0.75, active: 0.2, follow: 0.2, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } }], recovery: 1.2,
         damage: 18, poise: 40, knock: 9, lunge: 0, range: 2.4, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } },
     ],
@@ -303,12 +303,12 @@ import { ATTACK_POSES } from './attack-poses.js';
       { id: 'mateChop2', signal: 'blue', name: 'Chop, Again', anim: 'chop', pose: 'mateOverheadPose', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.65, active: 0.12, follow: 0.2 }], recovery: 0.85, damage: 20, poise: 30, knock: 5, lunge: 1.8, range: 2.6, box: AXE_CHOP },
       // Cut the Rigging: down across, back up across, then a held beat and straight down. Parry all three.
-      { id: 'mateCuts', signal: 'blue', name: 'Cut the Rigging', anim: 'sweep', pose: 'mateCutsPose', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
+      { id: 'mateCuts', signal: 'blue', name: 'Rigging Cut', anim: 'sweep', pose: 'mateCutsPose', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
         hits: [{ startup: 0.75, active: 0.14, follow: 0.18 }, { startup: 0.45, active: 0.14, follow: 0.18 },
                { startup: 0.85, active: 0.16, follow: 0.3, box: AXE_CHOP, damage: 24, hold: { at: 0.6, time: [0.2, 0.55], chance: 0.5, creep: 0.25 } }],
         recovery: 1.0, damage: 18, poise: 28, knock: 5, lunge: 1.6, range: 2.8, box: AXE_CUT },
       // Hard to Port!: wound round, a full turn at reach, then back the other way, low. Roll the first; jump or roll the second.
-      { id: 'mateWheel', signal: 'red', name: 'Hard to Port!', anim: 'sweep', pose: 'pillagerWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.5,
+      { id: 'mateWheel', signal: 'red', name: 'Hard a-port.', anim: 'sweep', pose: 'pillagerWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.5,
         hits: [{ startup: 1.1, active: 0.2, follow: 0.1, box: { w: 5.0, h: 1.6, d: 5.0, fwd: 0, y: 1.1 } }, { startup: 0.5, active: 0.2, follow: 0.35, damage: 18, box: { w: 5.0, h: 0.9, d: 5.0, fwd: 0, y: 0.45 } }], recovery: 1.4,
         damage: 22, poise: 45, knock: 6, lunge: 0.5, range: 3.0, box: { w: 5.0, h: 1.6, d: 5.0, fwd: 0, y: 1.1 } },
       // Boarding Leap: from afar a crouch, a high leap and the axe driven down where you stood. Roll it late.
@@ -316,10 +316,10 @@ import { ATTACK_POSES } from './attack-poses.js';
         hits: [{ startup: 1.25, active: 0.14, follow: 0.4, leap: { from: 0.45, max: 11, short: 1.4 }, impact: { ring: 2.4, crack: 1.4, dust: 14, shake: 0.1 } }],
         recovery: 1.4, damage: 34, heavy: true, poise: 70, knock: 8, lunge: 0, range: 11, box: { w: 2.2, h: 2.4, d: 2.6, fwd: 1.2, y: 1.0 } },
       // String Him Up!: the free hand driven at your collar; caught, hoisted and flung. Roll it; caught, struggle.
-      { id: 'mateGrab', signal: 'red', name: 'String Him Up!', anim: 'thrust', pose: 'pillagerGaff', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.45,
+      { id: 'mateGrab', signal: 'red', name: 'Hang Him.', anim: 'thrust', pose: 'pillagerGaff', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.45,
         hits: [{ startup: 1.15, active: 0.16, follow: 1.9, seize: { at: [0.5, 2.2, 1.4], lift: 0.4, time: 1.6, dps: 7, escape: 0.22, throw: 10 } }], recovery: 0.9,
         damage: 6, poise: 40, knock: 0, lunge: 2.0, range: 2.8, box: { w: 1.4, h: 1.8, d: 2.4, fwd: 1.5, y: 1.2 } },
-      { id: 'mateRally', signal: 'blue', name: 'All Hands!', anim: 'overhead', pose: 'mateShoutPose', when: 'rally', open: true, chance: 0.5, tracking: { rate: 1.5, commit: 0.3 },
+      { id: 'mateRally', signal: 'blue', name: 'All Hands.', anim: 'overhead', pose: 'mateShoutPose', when: 'rally', open: true, chance: 0.5, tracking: { rate: 1.5, commit: 0.3 },
         hits: [{ startup: 0.9, active: 0.2, follow: 0.35, rally: true }], recovery: 1.3, damage: 1, poise: 1, knock: 0, lunge: 0, range: 14,
         box: { w: 0.1, h: 0.1, d: 0.1, fwd: 0, y: 1 } },
       // (pass 426) his Off My Deck! went: a vault to his back is a verb now, and he turns quicker than the Hauler instead.

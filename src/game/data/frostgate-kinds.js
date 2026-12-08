@@ -75,7 +75,7 @@ import { MODEL_DEFS } from './models.js';
       { id: 'mrCut', signal: 'blue', name: 'Cutlass Cut', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.6, active: 0.12, follow: 0.16 }], recovery: 0.7, damage: 6, poise: 15, knock: 3, lunge: 1.4, range: 1.9, box: { w: 1.6, h: 1.0, d: 1.5, fwd: 1.0, y: 1.0 } },
       // the call's volleys, ordered by the rank's caller (when: 'volley'): one tell for the whole line
-      { id: 'mrPresent', signal: 'blue', name: 'Present!', anim: 'stab', pose: 'enemyStab', when: 'volley', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
+      { id: 'mrPresent', signal: 'blue', name: 'Present.', anim: 'stab', pose: 'enemyStab', when: 'volley', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.55, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 7, poise: 15, knock: 3, lunge: 3.0, range: 5.0, box: { w: 1.0, h: 1.0, d: 2.0, fwd: 1.1, y: 1.0 } },
       { id: 'mrRush', signal: 'red', name: 'Shield Rush', anim: 'bash', pose: 'doorCharge', when: 'volley', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 },
         dash: { speed: 8, from: 0.45 }, hits: [{ startup: 0.75, active: 0.16, follow: 0.2 }], recovery: 1.0,

@@ -270,7 +270,7 @@ import { ATTACK_POSES } from './attack-poses.js';
       { id: 'trustySwing', signal: 'red', name: 'Lullaby Swing', anim: 'sweep', pose: 'trustySwing', noParry: true, tracking: { rate: 2.0, commit: 0.55 },
         hits: [{ startup: 1.0, active: 0.22, follow: 0.2, box: { w: 5.4, h: 0.9, d: 5.4, fwd: 0, y: 0.45 } }], recovery: 1.3,
         damage: 22, poise: 45, knock: 7, lunge: 0.3, range: 2.8, box: { w: 5.4, h: 0.9, d: 5.4, fwd: 0, y: 0.45 } },
-      { id: 'trustyTantrum', signal: 'red', name: 'Tantrum', anim: 'stomp', pose: 'trustyTantrum', rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.8,
+      { id: 'trustyTantrum', signal: 'red', name: 'Rage.', anim: 'stomp', pose: 'trustyTantrum', rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.8,
         hits: [{ startup: 0.9, active: 0.12, follow: 0.12, impact: { ring: 2.2, crack: 1.0, dust: 10, shake: 0.06 } }, { startup: 0.9, active: 0.12, follow: 0.12, impact: { ring: 2.2, crack: 1.0, dust: 10, shake: 0.06 } },
                { startup: 0.9, active: 0.14, follow: 0.3, impact: { ring: 2.6, crack: 1.2, dust: 12, shake: 0.08 } }],
         recovery: 1.4, damage: 18, heavy: true, poise: 50, knock: 6, lunge: 0.4, range: 3.0, box: { w: 4.4, h: 1.0, d: 4.4, fwd: 0.4, y: 0.4 } },
