@@ -58,7 +58,7 @@ export class Islands {
     this.scene = scene; this.d = d;
     // the plants and rocks are built here (props.ts); the places (camps, forts, towers) still come from the pack
     this.geoms = new Map(geoms);
-    this.geoms.set('prop-palm', P.palm()); this.geoms.set('prop-pine', P.pine()); this.geoms.set('prop-rock', P.rock());
+    this.geoms.set('prop-palm', P.palm()); this.geoms.set('prop-pine', P.pine()); this.geoms.set('prop-broadleaf', P.broadleaf()); this.geoms.set('prop-rock', P.rock());
     this.geoms.set('deco-bush', P.bush()); this.geoms.set('deco-flowers', P.flowers());
     // a bush near the camera or the player dissolves (a screen-door fade), so neither is ever inside one
     this.bush = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
@@ -169,6 +169,11 @@ export class Islands {
         group.add(im);
         await step();
       }
+      if (I.blocks.length) {
+        const town = new THREE.Mesh(P.houses(I.blocks, (x, z) => heightAt(I, x, z)), this.props);
+        town.castShadow = town.receiveShadow = true; town.userData.own = true; group.add(town);
+        await step();
+      }
       const deco = await this.decorate(I, step); for (const m of deco) group.add(m);
       const dock = this.pier(I); group.add(dock);
     }
@@ -191,6 +196,15 @@ export class Islands {
     const c = new THREE.Color();
     const segs: number[] = [];
     for (const p of I.paths) for (let k = 2; k < p.pts.length; k += 2) segs.push(p.pts[k - 2], p.pts[k - 1], p.pts[k], p.pts[k + 1]);
+    for (const T of I.towns) for (const st of T.streets) for (let k = 2; k < st.length; k += 2) segs.push(st[k - 2], st[k - 1], st[k], st[k + 1]);
+    const cobble = new THREE.Color('#b9a98a');
+    const inPlaza = (x: number, z: number) => {
+      for (const T of I.towns) {
+        const dx = x - T.x, dz = z - T.z, c = Math.cos(T.yaw), s = Math.sin(T.yaw);
+        if (Math.abs(dx * c - dz * s) < T.pw + 1 && Math.abs(dx * s + dz * c) < T.pd + 1) return true;
+      }
+      return false;
+    };
     const pathD = (x: number, z: number) => {
       let best = Infinity;
       for (let k = 0; k < segs.length; k += 4) {
@@ -214,6 +228,7 @@ export class Islands {
         c.copy(tone).lerp(rock, Math.min(1, Math.max(0, (slope - 0.9) * 0.9) + Math.max(0, (y - I.height * 0.85) / (I.height * 0.3))));
         const pd = pathD(x, z);
         if (pd < 3) c.lerp(dirt, Math.min(1, (3 - pd) / 1.5) * 0.85);
+        if (I.towns.length && inPlaza(x, z)) c.copy(cobble);
       }
       // a little colour noise, so a field is not one flat tone
       const jit = 0.94 + ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1 * 0.1;
@@ -294,6 +309,7 @@ export class Islands {
       const y = heightAt(I, x, z);
       if (y < 1.2 || Math.abs(heightAt(I, x + 1, z) - y) + Math.abs(heightAt(I, x, z + 1) - y) > 0.8) return false;
       if (I.fort && Math.hypot(x - I.fort.x, z - I.fort.z) < I.fort.r + 4) return false;
+      for (const T of I.towns) if (Math.hypot(x - T.x, z - T.z) < T.reach + 2) return false;
       for (const q of I.pois) if (Math.abs(q.x - x) < 8 && Math.abs(q.z - z) < 8) return false;
       for (const p of I.paths) for (let k = 0; k < p.pts.length; k += 6) if (Math.abs(p.pts[k] - x) < 3 && Math.abs(p.pts[k + 1] - z) < 3) return false;
       return true;

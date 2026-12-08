@@ -14,6 +14,7 @@ const SHAPES: Record<string, [number, number, number, number][]> = {
   'poi-totem': [[0, 0.7, 0, 4.0]],
   'prop-palm': [[0, 0.45, 0, 7.5]],
   'prop-pine': [[0, 1.5, 0.8, 6.5]],
+  'prop-broadleaf': [[0, 0.5, 0, 4.2], [0, 2.6, 4.2, 7.8]],
   'prop-rock': [[0, 1.3, 0, 1.2]],
 };
 const CELL = 12;
@@ -23,8 +24,11 @@ export class Solids {
   /** per solid: x, z, ground y, rIn, rOut, y0, y1 */
   private readonly s: number[] = [];
   constructor(I: Island) {
-    for (const p of I.props) {
-      const shapes = SHAPES[p.kind];
+    // a town's houses, each as an upright cylinder about its footprint (walls and roof)
+    const props = [...I.props];
+    for (const b of I.blocks) props.push({ kind: '#house', x: b.x, z: b.z, yaw: b.yaw, s: 1, house: [0, Math.min(b.hw, b.hd) + 0.6, -1, b.h + 1.4 + b.hd * 0.35] } as never);
+    for (const p of props as (typeof I.props[number] & { house?: [number, number, number, number] })[]) {
+      const shapes = p.house ? [p.house] : SHAPES[p.kind];
       if (!shapes) continue;
       const g = heightAt(I, p.x, p.z);
       for (const [rIn, rOut, y0, y1] of shapes) {

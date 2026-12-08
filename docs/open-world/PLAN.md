@@ -172,7 +172,7 @@ the order is the default when nothing else ranks higher.
 5. **Four rings and their overlords.** The Deep's and a fourth ring; 50+ islands; each ring's boss is its overlord,
    drawn from the library like any captain (a boss size, more abilities, a fortress and warchiefs), fought after a
    siege; the long tail past the last ring. First pass done (pass 3 in `progress.md`): four rings, 54 islands, the
-   four overlords drawn from the library with an entrance, the long tail with bosses rising in it. Pass 6: warchiefs
+   four overlords drawn from the library with an entrance, the long tail with bosses rising in it. Pass 7: warchiefs
    drawn per ring, bodyguards, and the overlord warded until his warchiefs fall. Naming a follower overlord is next.
 6. **Music and the light story.** A song per ring and per boss with crossfades; short, skippable entrances.
 7. **Phone.** Touch controls, landscape, home-screen install, the same feel and 60 fps on a mid phone.
