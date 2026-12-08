@@ -25,6 +25,18 @@ Frames: [sailing](frames/0-sailing.jpg) ·
 They come from `node tools/ow-frames.cjs` on software GL, so the look is placeholder: mannequin-like figures and flat
 colours. Goal 1 is about mechanics.
 
+## Pass 2: the first minutes (2026-12-08)
+
+- A gold line under the compass says what to do next, with a matching mark on the compass. Ashore it points at the
+  nearest camp with foes standing, then an unopened chest, then back to the ship. At sea it points at the nearest island
+  not yet found, then the ring's boss, then the hull upgrade. The sim picks it (`World.objective`).
+- A new game no longer opens with the camera inside the moored ship. The player starts six metres up the pier, and the
+  camera boom stops at the ship ashore. ow-sim checks the gap.
+- The compass no longer lists the island you stand on.
+- Two other threads now own the look (terrain, sea, sky, light, props) and fight feel (figures, hits, sound).
+
+![Inland on Firstlight Isle](frames/0-start-inland.jpg)
+
 ## Goal 6: hand-made core islands
 
 - **Hand-made layouts:** an island file can carry a `layout`: its radius, height, coast, the pier's bearing, each
