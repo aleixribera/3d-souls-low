@@ -113,5 +113,42 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     assert.ok(Math.hypot(w.ship.x, w.ship.z) < a.R, 'the sea ends at the last ring until its boss falls');
     void PS;
   }
+  // 5. The siege (Shadow of War's warchiefs and bodyguards): each ring's warchiefs are drawn from the library into its
+  //    forts; a warchief or overlord keeps bodyguards; the overlord is warded while his warchiefs stand, and the
+  //    objective sends the player to them first.
+  {
+    for (const [k, g] of d.rings.entries()) {
+      const wcs = [...d.captains.values()].filter(C => C.rank === 'warchief' && C.id.startsWith(`${g.id}-wc`));
+      assert.equal(wcs.length, g.warchiefs || 0, `${g.id}: its warchiefs (${wcs.length})`);
+      for (const C of wcs) {
+        const I = d.islands.find(i => i.captain === C.id);
+        assert.ok(I && I.ring === k, `${C.id}: holds a fort of his ring`);
+        assert.ok(C.drawn && C.moves.attacks.every(a => lib.has(a.id)), `${C.id}: drawn from the library`);
+        assert.ok(C.scale > 1.3 && C.scale < d.captains.get(g.boss).scale, `${C.id}: bigger than a captain, smaller than his overlord`);
+      }
+      assert.equal(d.captains.get(g.boss).rank, 'overlord', `${g.boss}: an overlord`);
+    }
+    const w = new World(d, { seed: 2 }), wc = d.captains.get('ashbelt-wc0'), home = d.islands.find(i => i.captain === wc.id);
+    const I = w.island(home.id);
+    assert.equal(I.foes.filter(r => r.guard === wc.id).length, d.tuning.siege.guards, 'a warchief keeps his bodyguards');
+    assert.deepEqual(w.wardens('vorga'), d.rings.find(g => g.boss === 'vorga') && [...Array(d.rings.find(g => g.boss === 'vorga').warchiefs).keys()].map(n => `ashbelt-wc${n}`), 'all his warchiefs ward the overlord');
+    w.ws.captains['ashbelt-wc0'] = { meetings: 1, last: 'lost', scars: 1, wins: 0, losses: 1, level: 1 };
+    assert.ok(!w.wardens('vorga').includes('ashbelt-wc0'), 'a beaten warchief wards no more');
+    // the overlord's hide: warded while they stand, open once they fall
+    const vh = d.islands.find(i => i.captain === 'vorga'), V = w.island(vh.id), fort = V.pois.find(p => p.kind === 'fort');
+    w.teleport(vh.id, fort.x + Math.sin(V.fort.gate) * 9, fort.z + Math.cos(V.fort.gate) * 9);
+    for (let i = 0; i < 20; i++) { w.tick({ mx: 0, mz: 0, press: 0, hold: 0 }); w.events.length = 0; }
+    const B = w.active.find(e => e.captain && e.captain.id === 'vorga');
+    assert.ok(B && B.rules, 'the overlord wakes');
+    const warded = B.rules.damageTaken;
+    const w2 = new World(d, { seed: 2 });
+    for (const g of d.rings) for (let n = 0; n < (g.warchiefs || 0); n++) w2.ws.captains[`${g.id}-wc${n}`] = { meetings: 1, last: 'lost', scars: 1, wins: 0, losses: 1, level: 1 };
+    w2.teleport(vh.id, fort.x + Math.sin(V.fort.gate) * 9, fort.z + Math.cos(V.fort.gate) * 9);
+    for (let i = 0; i < 20; i++) { w2.tick({ mx: 0, mz: 0, press: 0, hold: 0 }); w2.events.length = 0; }
+    const B2 = w2.active.find(e => e.captain && e.captain.id === 'vorga');
+    assert.ok(warded < B2.rules.damageTaken, `warded while his warchiefs stand (${warded.toFixed(2)} < ${B2.rules.damageTaken.toFixed(2)})`);
+    assert.ok(warded >= B2.rules.damageTaken * d.tuning.siege.floor - 1e-9, 'but never past the floor');
+    assert.equal(w.ws.captains.vorga?.rank, 'overlord', 'his memory carries his rank');
+  }
   console.log('ow-bosses: ok');
 })().catch(e => { console.error(e); process.exit(1); });

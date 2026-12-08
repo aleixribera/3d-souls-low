@@ -257,3 +257,17 @@ with the Execution and the Might Blast lit at full Might and the hand shown only
 HUD names the keys of the hands in use (none on touch). Landscape with a turn-your-phone screen; installs to the home
 screen as its own full-screen app. After: phone run 0 errors, 43 blows landed, touch drive ok (16.8 m walked, 0.82 rad
 turned, 4 presses, menu by touch, every button on screen and 44 px or more). Row 16 waits on the reviewer.
+
+## Pass 6 (2026-12-08): warchiefs, bodyguards and the siege (milestone 5)
+
+Pass 6: finish-line row 8 read Partly because an overlord was fought with no warchiefs or siege, and row 6 had no
+warchiefs with bodyguards; done when each ring has warchiefs drawn from the library into its forts, they and the
+overlord keep bodyguards, and the overlord is warded until his warchiefs fall, all proved in `tests/ow-bosses.cjs`.
+Shadow of War: warchiefs sit between captains and the overlord, each with bodyguards; killing them before the siege
+weakens the fortress. Ours: `rings.json` gives each ring a warchief count (2, 3, 3, 3); `bosses.json`'s `warchief`
+recipe draws each from the shared library (a size between captain and overlord, two kind attacks and one shared);
+they take random forts of their ring. A warchief or overlord keeps `tuning.siege.guards` hardy bodyguards who never
+flee. The overlord takes `1 - ward x warchiefs standing` of his damage (never below `floor`), his entrance says how
+many still stand, and the objective line sends the player to the warchiefs first. Captain memory carries `rank` so the
+nemesis' promotions can feed it. After: warchief 57.5 s 6/6, siege with every warchief standing 143 s (beaten first:
+72.4 s), every ring boss 72 to 85 s.

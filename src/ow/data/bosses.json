@@ -2,7 +2,8 @@
   "note": "The boss library: a boss is never written by hand (Aleix, 2026-12-08: \"bosses just grab some to be a cool new boss\"). A boss recipe says how big a body, how many attacks, strengths and weaknesses it draws; a captain with `boss` set to a recipe is drawn from it by its seed (src/ow/sim/boss.ts): its parts from the recipe's archetype's pools (any it pins stay), its attacks from this library (those that fit its weapon's kind, and `any`), its strengths and weakness from powers.json. Ring bosses never share an attack. An attack's `pose` is how the view swings it; `leap` closes that many m/s in the wind-up; `volley` throws that many in a fan; `summon` calls that many of the island's foes.",
   "recipes": [
     {"id": "ring-boss", "archetype": "warlord", "scale": [2.0, 2.4], "hpMul": 5, "kindAttacks": 3, "anyAttacks": 1, "strengths": [2, 2], "weaknesses": 1, "range": 4.0, "shareMul": 0.2},
-    {"id": "tail-boss", "archetype": "warlord", "scale": [1.9, 2.5], "hpMul": 5, "kindAttacks": 3, "anyAttacks": 2, "strengths": [2, 3], "weaknesses": 1, "range": 4.0, "shareMul": 0.2}
+    {"id": "tail-boss", "archetype": "warlord", "scale": [1.9, 2.5], "hpMul": 5, "kindAttacks": 3, "anyAttacks": 2, "strengths": [2, 3], "weaknesses": 1, "range": 4.0, "shareMul": 0.2},
+    {"id": "warchief", "archetype": "warlord", "scale": [1.45, 1.7], "hpMul": 2.2, "kindAttacks": 2, "anyAttacks": 1, "strengths": [1, 2], "weaknesses": 1, "range": 3.2, "shareMul": 0.45}
   ],
   "attacks": [
     {"id": "tide-cleave", "kinds": ["blade"], "pose": "side", "weight": 3, "hits": [{"startup": 0.8, "active": 0.14, "follow": 0.15, "damage": 16, "reach": 4.2, "arc": 2.2}], "recovery": 0.7},

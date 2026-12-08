@@ -98,8 +98,10 @@ const SEA_KM = 16;
     w.teleport('palmrest', spot.x, spot.z);
     return w.spawnCrowd(n, 'palmrest', 3);
   }, crowdDone = (w, list) => list.every(e => !e.live || e.st === FS.DEAD || (e.st === FS.FLEE && !(e.scared > 0)) || !e.alert);
-  const fortFight = (island, kit) => w => {
+  const fortFight = (island, kit, warded = false) => w => {
     if (kit) { w.save.xp = 1e4; for (const n of kit) w.learn(n); w.p.hp = w.p.maxHp; }
+    // an overlord is fought after his warchiefs (the siege): a player who has come that far has beaten them
+    if (!warded) for (const g of w.d.rings) for (let n = 0; n < (g.warchiefs || 0); n++) w.ws.captains[`${g.id}-wc${n}`] = { meetings: 1, last: 'lost', scars: 1, wins: 0, losses: 1, level: 1 };
     const I = w.island(island), fort = I.pois.find(p => p.kind === 'fort');
     w.teleport(island, fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);   // in the yard, by the gate
     for (let i = 0; i < 20; i++) w.tick({ mx: 0, mz: 0, press: 0, hold: 0 });
@@ -136,6 +138,9 @@ const SEA_KM = 16;
   const ringKits = { shallows: ['brutal-counter', 'iron-will', 'might-surge'], deep: [...bossKit, 'heavy-hand', 'swift-finisher', 'dread', 'wide-blast'],
     stormcrown: [...bossKit, 'heavy-hand', 'swift-finisher', 'dread', 'wide-blast', 'light-feet', 'long-vault', 'sea-legs'] };
   const keyOf = { shallows: 'bossShallows', deep: 'bossDeep', stormcrown: 'bossStorm' };
+  // a warchief of the Ash Belt in his fort with his bodyguards, and its overlord still warded by all his warchiefs
+  { const home = d.islands.find(i => i.captain === 'ashbelt-wc0'); if (home) out.fights.warchief = fight(fortFight(home.id, bossKit), captainDone, 400); }
+  out.fights.siegeWarded = fight(fortFight('blackspire', bossKit, true), captainDone, 400);
   for (const [ring, kit] of Object.entries(ringKits)) {
     const g = d.rings.find(r => r.id === ring), home = g && d.islands.find(i => i.captain === g.boss);
     if (home) out.fights[keyOf[ring]] = fight(fortFight(home.id, kit), captainDone, 400);

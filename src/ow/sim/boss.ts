@@ -93,7 +93,7 @@ export function drawBosses(d: OwData): void {
   const taken = nothingTaken(), done = new Set<string>();
   for (const g of d.rings) {
     const C = g.boss ? d.captains.get(g.boss) : undefined;
-    if (C?.boss && !done.has(C.id)) { drawBoss(d, C, taken); done.add(C.id); }
+    if (C?.boss && !done.has(C.id)) { C.rank = 'overlord'; drawBoss(d, C, taken); done.add(C.id); }
   }
   for (const C of d.captains.values()) if (C.boss && !done.has(C.id)) drawBoss(d, C, nothingTaken());
 }

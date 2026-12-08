@@ -6,8 +6,8 @@
 // Simulation code: no DOM, no Three.
 
 import { validateNemesis, type Nemesis } from './nemesis.ts';
-import { drawBosses } from './boss.ts';
-import { Rng } from './rng.ts';
+import { drawBosses, makeBoss } from './boss.ts';
+import { Rng, derive } from './rng.ts';
 
 export type Vec3 = [number, number, number];
 export type Weights = Record<string, number>;
@@ -153,6 +153,8 @@ export interface Ring {
   boss?: string;
   /** the recipe of a generated island that holds the boss, when no hand-made island does */
   bossIsland?: string;
+  /** warchiefs drawn for the ring, each in a fort of its islands with bodyguards; while one stands the overlord is warded */
+  warchiefs?: number;
   song?: string; bossSong?: string;
   region?: string; seed?: number;
   /** islands generated across the ring: how many, the least gap between any two, and the recipes they draw from */
@@ -178,6 +180,8 @@ export interface CaptainDef {
   boss?: string;
   /** parts the draw keeps (a boss's look: its weapon, armour, outfit) */
   pin?: Partial<Record<Slot, string>>;
+  /** his rank in the ring (Shadow of War's: captains, warchiefs with bodyguards, an overlord in his fortress) */
+  rank?: 'captain' | 'warchief' | 'overlord';
   /** set by the draw: drawn from the library (finish-line row 8), its size, and its attacks */
   drawn?: boolean; scale?: number; moves?: Moveset;
   /** what Executions' and finishers' shares of his health are multiplied by (a boss's recipe: they dent, never fell him) */
@@ -217,6 +221,9 @@ export interface Tuning {
   /** Shadow of War's captains: tougher (hp times this), and a run of `blockAfter` plain strikes within `blockWindow` s
    *  is turned aside and answered `riposte` s later: stun him, vault him, counter or execute instead */
   captain: { hp: number; blockAfter: number; blockWindow: number; riposte: number };
+  /** the siege: each warchief of his ring still standing cuts what an overlord takes by `ward` (to at least `floor`);
+   *  a warchief or an overlord keeps `guards` bodyguards, each `guardHp` times as tough */
+  siege: { ward: number; floor: number; guards: number; guardHp: number };
   /** Shadow of War's alarm: a fight `after` s old calls the nearest other band within `radius` m */
   alarm: { after: number; radius: number };
   recruit: { below: number; time: number; ashore: number; damage: number; attackEvery: number };
@@ -333,6 +340,18 @@ export function ringIslands(d: OwData, errs: string[]): void {
       n++;
     }
   });
+  // the warchiefs: drawn from the library like the overlord, a rank below him, each in a fort of his ring
+  d.rings.forEach((g, k) => {
+    if (!g.warchiefs || !g.boss) return;
+    const B = d.captains.get(g.boss), forts = d.islands.filter(i => i.ring === k && !i.captain && !i.layout && !i.start && !i.placeholder && d.recipes.get(i.recipe || '')?.fort);
+    const rng = new Rng(derive(g.seed || k + 1, 'warchiefs'));
+    for (let n = 0; n < g.warchiefs && forts.length; n++) {
+      const I = forts.splice(rng.int(0, forts.length - 1), 1)[0];
+      const C = makeBoss(d, 'warchief', `${g.id}-wc${n}`, I.region || d.recipes.get(I.recipe!)!.region, derive(g.seed || k + 1, 'warchief', n), Math.max(1, (B?.level ?? 3) - 1));
+      C.id = `${g.id}-wc${n}`; C.rank = 'warchief';
+      d.captains.set(C.id, C); I.captain = C.id;
+    }
+  });
 }
 
 /** The boss library: recipes draw from a known archetype, attacks are whole, every boss captain names a recipe. */
@@ -362,7 +381,7 @@ const range = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0]) &&
 const colour = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** Every reference resolves, every number is a number, every pool can be drawn from. */
-const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'captain', 'alarm', 'recruit', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
+const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'captain', 'alarm', 'recruit', 'siege', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
 
 export function validate(d: OwData, errs: string[]): void {
   // tuning: every block the sim reads is there, and every leaf is a number
