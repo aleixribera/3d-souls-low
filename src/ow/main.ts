@@ -143,6 +143,8 @@ async function main(): Promise<void> {
       case 'bounty': bountyName = e.tier; hud.banner(`Bounty: ${e.tier}`, 'Hunters will come looking'); break;
       case 'held': hud.banner(`${e.name} holds the island`, 'It stays yours, and pays its tribute'); break;
       case 'band': hud.banner(e.kind === 'hunter' ? 'Bounty hunters' : 'A rival crew', `${e.name} came for you`); sfx.play('roar', 0.7); break;
+      case 'duel': hud.toast(`While you sailed, ${e.winnerName} killed ${e.loserName} and rose`); break;
+      case 'betrayed': hud.banner(`${e.name} betrays you`, 'You killed his blood brother'); sfx.play('roar', 0.8); break;
       case 'tribute': hud.toast(`Tribute: +${e.salvage} salvage`); break;
       case 'alarm': hud.banner('The horn sounds', 'More raiders are coming'); break;
       case 'ambush': hud.banner('Raiders', 'A patrol has found you'); sfx.play('roar', 0.5); break;

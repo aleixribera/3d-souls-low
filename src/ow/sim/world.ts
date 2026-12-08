@@ -88,6 +88,8 @@ export type WorldEvent = ({ h?: number }) & (
   | { type: 'held'; island: string; id: string; name: string }
   | { type: 'band'; kind: 'hunter' | 'rival'; n: number; id: string; name: string }
   | { type: 'tribute'; island: string; salvage: number }
+  | { type: 'duel'; winner: string; winnerName: string; loser: string; loserName: string; island: string }
+  | { type: 'betrayed'; id: string; name: string }
   | { type: 'board' } | { type: 'land'; island: string }
   | { type: 'died' } | { type: 'respawn' }
   | { type: 'storm'; ring: number; need: 'boss' | 'hull' }
@@ -372,9 +374,12 @@ export class World {
         if (this.recSlot[k] >= 0) continue;
         if (this.recDead[k] >= 0) {
           if (this.ws.held?.[I.id]) continue;   // a held island stays taken
+          const cid = this.capOf(r), cm = cid ? this.ws.captains[cid] : undefined;
+          if (cm && (cm.dead || cm.last === 'recruited')) continue;   // dead for good, or in the crew
           // the dead come back once the player has been away a while (a camp refills; a beaten captain returns)
           if (this.step - this.recDead[k] < 60 * 150 || near(r.x, r.z) < W.deactivateAt) continue;
           this.recDead[k] = -1;
+          if (cid) this.recBeaten[k] = 0;   // he cheated death (or turned on the player): he is the objective again
         }
         const at = patrolAt(I, r, this.step, this.tmp);
         if (near(at.x, at.z) > W.activateAt) continue;
@@ -591,7 +596,7 @@ export class World {
     e.hp -= n;
     this.ev({ type: 'hit', slot: e.slot, dmg: n, kind });
     e.calm = 0; this.alertFoe(e);   // a blow wakes anyone, calm or not
-    if (e.hp <= 0) { this.kill(e); return true; }
+    if (e.hp <= 0) { this.kill(e, kind); return true; }
     // a captain beaten low drops to his knees: recruit him (T) or finish him
     const Rc = this.T.recruit;
     if (e.captain && !e.broken && e.hp <= e.maxHp * Rc.below) {
@@ -651,7 +656,7 @@ export class World {
     return true;
   }
 
-  private kill(e: Foe): void {
+  private kill(e: Foe, how: HitKind = 'strike'): void {
     const R = this.d.progression.rewards;
     e.hp = 0; e.st = FS.DEAD; e.t = 0; e.atk = null;
     if (e.rec) { this.recDead[e.recIndex] = this.step; this.recBeaten[e.recIndex] = 1; }
@@ -665,6 +670,10 @@ export class World {
       const m = this.memory(e.captain);
       this.xp(m.losses ? R.captainRepeat : R.captain, 'captain');
       this.endCaptainFight('lost', e);
+      // Shadow of War: a captain cut down may cheat death and come back scarred; an Execution or a ground finish ends him
+      const D = this.d.nemesis.death, mem = this.memory(e.captain);
+      if (how !== 'execute' && how !== 'ground' && (mem.cheated || 0) < D.cheatMax && this.rng.next() < D.cheat) mem.cheated = (mem.cheated || 0) + 1;
+      else { mem.dead = true; this.betrayal(e.captain.id); }
       this.terrify(e.x, e.z, this.T.fear.captain, this.T.fear.radius * 2);
     } else this.xp(R.kill, 'kill');
     if (this.p.target === e) this.p.target = null;
@@ -1161,6 +1170,49 @@ export class World {
     this.ev({ type: 'band', kind, n: made, id: C.id, name: C.name }, { type: 'save' });
   }
 
+  /** While the player sails: two captains of one island who still stand may fight it out (Shadow of War's power
+   *  struggles). The winner rises a level; the loser is dead for good. */
+  private duels(): void {
+    const D = this.d.nemesis.duel;
+    for (let n = 0; n < D.perSail; n++) {
+      if (this.rng.next() >= D.chance) continue;
+      const pairs: [FoeRecord, FoeRecord][] = [];
+      for (const I of this.made.values()) {
+        if (I.placeholder || this.ws.held?.[I.id]) continue;
+        const caps = I.foes.filter(r => { const c = this.capOf(r), m = c ? this.ws.captains[c] : undefined; return c && !r.patrol && this.recSlot[this.recIndexOf(r)] < 0 && !(m && (m.dead || m.last === 'recruited')); });
+        for (let i = 0; i < caps.length; i++) for (let j = i + 1; j < caps.length; j++) pairs.push([caps[i], caps[j]]);
+      }
+      if (!pairs.length) return;
+      const [a, b] = pairs[this.rng.int(0, pairs.length - 1)];
+      const A = this.captainDef(this.capOf(a)!), B = this.captainDef(this.capOf(b)!), ma = this.memory(A), mb = this.memory(B);
+      const aWins = this.rng.next() < 0.5 + 0.1 * (ma.level - mb.level);
+      const [W, L, mw, ml, lr] = aWins ? [A, B, ma, mb, b] : [B, A, mb, ma, a];
+      mw.level++; mw.wins++; ml.dead = true;
+      const k = this.recIndexOf(lr); this.recDead[k] = this.step; this.recBeaten[k] = 1;
+      this.ev({ type: 'duel', winner: W.id, winnerName: W.name, loser: L.id, loserName: L.name, island: a.island }, { type: 'save' });
+      this.betrayal(L.id);
+    }
+  }
+
+  /** A recruit whose blood brother (another captain of his island) has died at the player's hand may turn on him. */
+  private betrayal(deadId: string): void {
+    const crew = this.ws.crew;
+    if (!crew?.length) return;
+    const isle = (id: string) => { for (const I of this.made.values()) if (I.captains.some(c => c.id === id)) return I.id; return this.ws.risen?.find(x => x.id === id)?.island ?? ''; };
+    const home = isle(deadId);
+    if (!home) return;
+    for (const c of [...crew]) {
+      if (c.id === deadId || c.island !== home || !c.id.startsWith(home + '-cap') || !deadId.startsWith(home + '-cap')) continue;
+      if (this.rng.next() >= this.d.nemesis.betray.chance) continue;
+      crew.splice(crew.indexOf(c), 1);
+      for (const [k, v] of Object.entries(this.ws.held || {})) if (v === c.id) delete this.ws.held![k];
+      const m = this.memory(this.captainDef(c.id)); m.last = 'betrayed'; m.level++;
+      const ally = this.allies.find(a => a.captain?.id === c.id);
+      if (ally) { this.allies.splice(this.allies.indexOf(ally), 1); ally.ally = false; ally.rules = captainRules(this.d, ally.captain!, m); this.active.push(ally); ally.alert = false; ally.calm = 0; this.alertFoe(ally); }
+      this.ev({ type: 'betrayed', id: c.id, name: this.captainDef(c.id).name }, { type: 'save' });
+    }
+  }
+
   /** Every few steps for each hero ashore: the bounty's hunters come when their time is up and no fight is on. */
   private hunt(): void {
     const p = this.p, h = this.h, t = bountyTier(this.d.nemesis, this.ws.bounty || 0);
@@ -1180,9 +1232,10 @@ export class World {
       const next = J?.foes.find(r => r.camp === f.camp && !this.capOf(r) && this.recDead[this.recIndexOf(r)] < 0);
       if (next) this.promote(next, 'succeeded');
     }
+    this.duels();
     if (I.placeholder || this.ws.held?.[I.id]) return;
     const caps = I.foes.filter(r => this.capOf(r));
-    if (!caps.length || !caps.every(r => { const m = this.ws.captains[this.capOf(r)!]; return this.recBeaten[this.recIndexOf(r)] || (m && (m.losses > 0 || m.last === 'recruited')); })) return;
+    if (!caps.length || !caps.every(r => { const m = this.ws.captains[this.capOf(r)!]; return this.recBeaten[this.recIndexOf(r)] || (m && (m.dead || m.last === 'recruited')); })) return;
     const held = this.ws.held || (this.ws.held = {}), holding = new Set(Object.values(held));
     const who = (this.ws.crew || []).find(c => !holding.has(c.id));
     if (!who) return;
@@ -1201,7 +1254,7 @@ export class World {
         const k = this.recIndexOf(r);
         if (this.recDead[k] >= 0 || this.recBeaten[k]) continue;
         const cid = this.capOf(r);
-        if (cid) { const m = this.ws.captains[cid]; if (m && (m.losses > 0 || m.last === 'recruited')) continue; }
+        if (cid) { const m = this.ws.captains[cid]; if (m && (m.dead || m.last === 'recruited')) continue; }
         if (r.patrol !== undefined || r.camp < 0) continue;   // a patrol or a band finds you; the line points at places
         // an awake foe where it stands (a sentry 30 m off its camp left the bot waiting at an empty fire, 2026-12-08);
         // an asleep one at its camp
