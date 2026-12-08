@@ -7,7 +7,7 @@
   "radius": [260, 340],
   "height": 48,
   "coastNoise": 0.34,
-  "look": { "grass": "#3f3c36", "sand": "#6e665c", "rock": "#34302f", "trees": 0.3, "rocks": 1.6, "tree": "prop-pine" },
+  "look": { "grass": "#6e625a", "sand": "#4f4844", "rock": "#7a4838", "trees": 0.3, "rocks": 1.6, "tree": "prop-pine" },
   "spacing": 55,
   "campsPerKm2": 22,
   "campSize": [5, 8],

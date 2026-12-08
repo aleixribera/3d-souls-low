@@ -14,7 +14,9 @@ import { heightAt, wallPush } from './sim/island.ts';
 import { levelOf, pointsLeft, cannotLearn, cannotUpgrade } from './sim/progress.ts';
 import { loadPack } from './view/pack.ts';
 import { Figures, ACT, type Look } from './view/figures.ts';
-import { Islands, makeSea, makeSky, makeStorm } from './view/islands.ts';
+import { Islands } from './view/islands.ts';
+import { makeSea, makeStorm } from './view/sea.ts';
+import { Atmosphere } from './view/atmosphere.ts';
 import { Grass } from './view/grass.ts';
 import { Sparks } from './view/sparks.ts';
 import { Sfx } from './view/sfx.ts';
@@ -43,32 +45,20 @@ async function main(): Promise<void> {
   const quality = params.get('quality') || 'normal';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', powerPreference: 'high-performance' });
   renderer.setPixelRatio(quality === 'high' ? Math.min(2, devicePixelRatio) : 1);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   // sun shadows round the player on Normal and High (one 2048 map that follows the player)
   const shadows = quality !== 'low';
   if (shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; }
   const scene = new THREE.Scene();
-  const haze = new THREE.Color(0xc9dde3);
-  scene.fog = new THREE.Fog(haze, 160, 1500);
-  scene.add(makeSky(haze));
-  scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x6b5a3a, 1.25));
-  const sun = new THREE.DirectionalLight(0xffe2b8, 3.0);
-  const SUN = new THREE.Vector3(-0.55, 0.75, 0.38).normalize();
-  if (shadows) {
-    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-    const c = sun.shadow.camera; c.left = c.bottom = -45; c.right = c.top = 45; c.near = 1; c.far = 260;
-    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
-  }
-  scene.add(sun, sun.target);
+  // the sky, fog, sun and sky light, eased to each ring's mood (view/atmosphere.ts)
+  const air = new Atmosphere(scene, renderer, shadows);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 4000);
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
 
   const figures = new Figures(scene, geoms, d);
-  const islands = new Islands(scene, geoms, d);
-  const sea = makeSea(); scene.add(sea.mesh);
+  const islands = new Islands(scene, geoms, d, air.sea);
+  const sea = makeSea(air.sea, islands); scene.add(sea.mesh);
   const storm = makeStorm(); scene.add(storm.mesh);
-  const RING_SEA = [0x1f6286, 0x23495e, 0x142a46];
   const grass = new Grass(); scene.add(grass.mesh);
   const sparks = new Sparks(); scene.add(sparks.mesh);
   const sfx = new Sfx();
@@ -445,11 +435,7 @@ async function main(): Promise<void> {
     sea.update(camera.position.x, camera.position.z, time);
     // the rings: the sea darkens outward, and a storm walls off the rings the ship may not sail yet
     const ringNow = S[29], ringOpen = S[30];
-    sea.tint(RING_SEA[Math.min(ringNow, RING_SEA.length - 1)]);
     storm.update(ringOpen < d.rings.length - 1 ? d.rings[ringOpen].radius : 0, time);
-    // the sun's shadow box follows the player, snapped to its texels so shadow edges do not crawl
-    { const fx = sailing ? S[11] : px, fz = sailing ? S[12] : pz, snapTo = 90 / 2048, sx = Math.round(fx / snapTo) * snapTo, sz = Math.round(fz / snapTo) * snapTo;
-      sun.target.position.set(sx, 0, sz); sun.position.set(sx + SUN.x * 150, SUN.y * 150, sz + SUN.z * 150); }
 
     // the HUD
     const hp = S[7], maxHp = S[8], might = S[9], combo = S[10], level = S[15];
@@ -458,6 +444,9 @@ async function main(): Promise<void> {
     const prompt = S[23];
     hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : prompt === 4 ? 'T  Recruit him  ·  or strike him down' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
+    // the air eases to the ring's mood; the sun's shadow box follows the player (or the ship)
+    air.update(ringNow, sailing ? S[11] : px, sailing ? S[12] : pz, dt, time, isl && !sailing ? islands.built.get(isl.id)?.look.fog ?? 0 : 0);
+    islands.tick(time);
     grass.update(px, pz, !sailing && isl && islands.streamer.state(isl.id) === 'ready' ? islands.built.get(isl.id) ?? null : null, time);
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     hud.set('ow-where', isl ? (sailing ? `At sea  ·  ${d.rings[S[29]]?.name ?? ''}` : isl.name) : '');
