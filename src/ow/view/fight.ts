@@ -184,7 +184,7 @@ export class FightView {
       const fwdX = Math.sin(yaw), fwdZ = Math.cos(yaw), spd = Math.hypot(vx, vz);
       o.run = this.phase[slot]; o.speed = Math.min(sp, spd + 0.5); o.strafe = spd > 0.3 ? (vx * fwdZ - vz * fwdX) / spd : 0;
       o.alt = slot; o.flash = this.flashOf[slot];
-      o.combat = (flags & 3) !== 0; o.outline = dCam < 32 && st !== FS.DEAD;
+      o.combat = (flags & 3) !== 0; o.outline = dCam < 24 && st !== FS.DEAD && (o.combat || sign !== SIGN.NONE || this.captainSlot[slot]);
       o.tell = sign !== SIGN.NONE ? (st === FS.WINDUP ? 0.35 + 0.65 * Math.min(1, p) : 1) : 0;
       o.tellKind = sign === SIGN.RED ? TELL.RED : sign === SIGN.BLUE ? TELL.BLUE : this.captainSlot[slot] ? TELL.CAPTAIN : TELL.NONE;
       let sx = x, sz = z;

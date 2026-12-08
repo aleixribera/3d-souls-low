@@ -233,7 +233,7 @@ export class Figures {
       if (!g0) throw new Error(`open world: part mesh ${name} is not in assets/ow/parts.bin (run tools/blender/ow_parts.py and tools/ow-pack.cjs)`);
       const per = [...d.parts.values()].reduce((n, p) => Math.max(n, p.pieces.filter(x => x[0] === name).length), 1);
       // round where the mesh is round, hard at its edges
-      const g = toCreasedNormals(g0, 0.9);
+      const g = mergeVertices(toCreasedNormals(g0, 0.9), 1e-4);
       const im = new THREE.InstancedMesh(g, mat, capacity * per);
       im.castShadow = true; im.receiveShadow = true;
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -502,6 +502,19 @@ export class Figures {
       if (om.instanceColor) om.instanceColor.needsUpdate = true;
       this.inkWidth[i].needsUpdate = true;
     }
+  }
+
+  /** Draws one figure of every piece off to the side and compiles the materials (and their shadow passes), so the
+   *  first fight does not stall on shader compiles. Call once after the scene is set up. */
+  warm(renderer: THREE.WebGLRenderer, camera: THREE.Camera, scene: THREE.Scene): void {
+    this.begin(0);
+    for (let i = 0; i < this.meshes.length; i++) {
+      this.counts[i] = this.inkCounts[i] = 1;
+      this.meshes[i].setMatrixAt(0, this.m.makeTranslation(0, -1000, 0)); this.inks[i].setMatrixAt(0, this.m);
+    }
+    this.end();
+    renderer.compile(scene, camera);
+    this.begin(0); this.end();
   }
 
   /** Where a bone is right now on the last figure drawn (for the sign over a head). */

@@ -76,6 +76,7 @@ async function main(): Promise<void> {
   // the fight on the page: poses, tells, what a landed blow does (view/fight.ts)
   const fight = new FightView(scene, figures, sparks, sfx, d, camera);
   islands.warm(renderer, camera);
+  figures.warm(renderer, camera, scene);
   const propMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const hull = new THREE.Mesh(geoms.get('ship-hull')!, propMat), sail = new THREE.Mesh(geoms.get('ship-sail')!, propMat);
   hull.castShadow = sail.castShadow = true;
