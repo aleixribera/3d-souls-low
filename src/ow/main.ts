@@ -514,6 +514,7 @@ async function main(): Promise<void> {
   ow.resetFrames = () => { frames.length = 0; long.length = 0; };
   ow.long = long;
   Object.defineProperty(ow, 'longestSlice', { get: () => islands.longestSlice });
+  Object.defineProperty(ow, 'longestAt', { get: () => islands.longestAt });
   ow.bot = (on: boolean) => worker.postMessage({ type: 'bot', on });
   ow.crowd = (n: number) => worker.postMessage({ type: 'crowd', n });
   requestAnimationFrame(frame);
