@@ -257,3 +257,25 @@ with the Execution and the Might Blast lit at full Might and the hand shown only
 HUD names the keys of the hands in use (none on touch). Landscape with a turn-your-phone screen; installs to the home
 screen as its own full-screen app. After: phone run 0 errors, 43 blows landed, touch drive ok (16.8 m walked, 0.82 rad
 turned, 4 presses, menu by touch, every button on screen and 44 px or more). Row 16 waits on the reviewer.
+
+## Pass 6 (2026-12-08): the hero whole, islands of their own, towns (milestones 3 and 6)
+
+Pass 6: the second fresh review (`reviews/2026-12-08-v7.338.0.md`) graded rows 4 and 11 Fails, worst the hero drawn as
+legs only and both islands the same field; done when a page run shows the hero whole after his first hit, and each
+generated island draws its own biome and its towns. Shadow of War's regions each have their own ground, plants and
+settlements (Nurnen's farms, Minas Ithil's streets) and its strongholds sit in towns; ours in a One Piece harbour-town
+style, drawn from data.
+- **The hero:** the figures' recoil spring was stepped at the frame's dt; at 10 fps it blew up to NaN after the first
+  hit and the spine, chest, head and arms were never drawn again. Now stepped at 1/120 s and reset if non-finite. The
+  hero's coat is blue (no foe region uses blue); Greenreach raiders wear rust, mustard and olive.
+- **Biomes:** a recipe lists biomes (`biomes` in recipes/*.json), each its own grass, sand, rock and tree mix; every
+  island draws one (green isles: meadow, jungle with broadleaf trees, dunes, pine highland; rock forts: crags, heath,
+  pinewood; scorched isles: ashfield, cinder).
+- **Towns:** `towns`, `townSize` and `townHeld` in a recipe; a town is a plaza of its own shape with three to five
+  streets leaving it at uneven angles, houses along both sides at their own small turns (pastel walls, roofs of mixed
+  colours, door to the street). Houses are walls the player and foes go round (`wallPush`), the camera too (`Solids`).
+  Raiders hold most towns: their camp sits in the plaza. Entering a town is a find (`mark`).
+- **Lively:** when no patrol of two or more is left, the nearest camp out of sight sends a party of three to ambush the
+  player after 30 quiet seconds.
+- **Bench:** the captain fight meets a different generated captain each trial: 32 s skilled 6/6, 31 s new player 6/6.
+  First ten minutes: most quiet 32.7 s in all three runs (target 60).
