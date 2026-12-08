@@ -80,6 +80,8 @@ export interface Recipe {
   spacing: number;
   campsPerKm2: number; campSize: [number, number];
   chestsPerKm2: number; landmarksPerKm2: number; landmarkKind: string;
+  /** bands of foes walking the island's trails, per km2, and how many walk together */
+  patrolsPerKm2: number; patrolSize: [number, number];
   archetypes: Weights;
   fort?: boolean;
   modifiers: { pool: string[]; count: [number, number] };
@@ -185,7 +187,7 @@ export interface Tuning {
   blast: { range: number; knockdown: number; damage: number };
   crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
   foe: { sight: number; leash: number; turn: number; stagger: number; knockdown: number; cooldown: [number, number]; projectileSpeed: number };
-  world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number };
+  world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number; /** s of quiet ashore before a patrol comes, and from how far (m) */ ambushAfter: number; ambushDist: number };
   ship: { speed: number; accel: number; turn: number; boardRange: number; dockRange: number; hull: number };
 }
 
@@ -368,7 +370,7 @@ export function validate(d: OwData, errs: string[]): void {
     if (!d.regions.has(r.region)) errs.push(`recipe ${r.id}: unknown region ${r.region}`);
     if (!range(r.radius) || r.radius[0] < 60) errs.push(`recipe ${r.id}: radius`);
     if (!range(r.campSize) || !range(r.modifiers?.count)) errs.push(`recipe ${r.id}: campSize or modifiers.count`);
-    for (const k of ['height', 'spacing', 'campsPerKm2', 'chestsPerKm2', 'landmarksPerKm2'] as const) if (!num(r[k]) || r[k] < 0) errs.push(`recipe ${r.id}: ${k}`);
+    for (const k of ['height', 'spacing', 'campsPerKm2', 'chestsPerKm2', 'landmarksPerKm2', 'patrolsPerKm2'] as const) if (!num(r[k]) || r[k] < 0) errs.push(`recipe ${r.id}: ${k}`);
     for (const k of ['grass', 'sand', 'rock'] as const) if (!colour(r.look?.[k])) errs.push(`recipe ${r.id}: look.${k}`);
     for (const a of Object.keys(r.archetypes || {})) if (!d.archetypes.has(a)) errs.push(`recipe ${r.id}: unknown archetype ${a}`);
     if (!Object.keys(r.archetypes || {}).length) errs.push(`recipe ${r.id}: no archetypes`);

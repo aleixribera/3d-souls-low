@@ -30,6 +30,7 @@ declare global { interface Window { __ow?: Record<string, unknown> } }
 const SAVE_KEY = 'combat-arena-3d.open-world.v1';
 const t0 = performance.now();
 const params = new URLSearchParams(location.search);
+const MARK_NAME: Record<string, string> = { landmark: 'a landmark', tower: 'an old tower', wreck: 'a wreck', ruin: 'a ruin', totem: 'a totem' };
 const ow: Record<string, unknown> = { ready: false, frames: [] as number[] };
 window.__ow = ow;
 
@@ -136,6 +137,8 @@ async function main(): Promise<void> {
         hud.banner('Rough water', e.need === 'boss' ? `Beat ${boss?.name ?? 'the ring\'s boss'} to sail into ${g.name}` : `Upgrade the hull to sail into ${g.name} (Esc)`); break; }
       case 'ring': if (e.ring > 0) hud.banner(d.rings[e.ring].name, 'The sea grows more dangerous'); break;
       case 'upgraded': { const L = d.progression.ship[e.part][e.level - 1]; hud.banner('Ship upgraded', L.desc); queueMicrotask(drawSkills); break; }
+      case 'ambush': hud.banner('Raiders', 'A patrol has found you'); sfx.play('roar', 0.5); break;
+      case 'mark': hud.toast(`Found: ${MARK_NAME[e.kind] ?? 'a landmark'}`); break;
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
       case 'died': hud.banner('You fell', 'Back to the last landing'); break;
       case 'board': hud.toast('Aboard. Steer with the move keys, T to land near a dock.'); break;
@@ -385,6 +388,7 @@ async function main(): Promise<void> {
       kind === OBJ.CAMP ? `Clear the raiders' camp  ·  ${far(dist)}`
       : kind === OBJ.CAPTAIN ? `Beat the captain who holds this island  ·  ${far(dist)}`
       : kind === OBJ.CHEST ? `Open the chest  ·  ${far(dist)}`
+      : kind === OBJ.MARK ? `Explore the landmark  ·  ${far(dist)}`
       : kind === OBJ.SHIP ? (D ? `Back to the ship, then sail for ${D.name}` : 'Back to the ship')
       : kind === OBJ.SAIL ? `Sail for ${D?.name}  ·  ${far(dist)}`
       : kind === OBJ.BOSS ? `Beat ${boss ?? 'the captain'} at ${D?.name}  ·  ${far(dist)}`

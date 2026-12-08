@@ -11,6 +11,8 @@
   "spacing": 70,
   "campsPerKm2": 14,
   "campSize": [3, 6],
+  "patrolsPerKm2": 6,
+  "patrolSize": [2, 3],
   "chestsPerKm2": 12,
   "landmarksPerKm2": 5,
   "landmarkKind": "totem",

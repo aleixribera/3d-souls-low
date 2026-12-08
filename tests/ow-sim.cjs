@@ -26,10 +26,11 @@ const { readData } = require('../tools/bench/ow-data.cjs');
   {
     const w = new World(d, { seed: 1 });
     assert.equal(w.p.island.id, 'start', 'the player starts on Firstlight Isle');
-    // the HUD's objective: the start island's camp first; at sea, an island not yet found
+    // the HUD's objective: the nearest thing worth doing (on Firstlight Isle, the chest on the beach by the pier); at
+    // sea, an island not yet found
     {
       const out = new Float32Array(w.bufferSize()); w.snapshot(out);
-      assert.equal(out[32], OBJ.CAMP, 'a new game points at the raiders\' camp');
+      assert.equal(out[32], OBJ.CHEST, 'a new game points at the chest by the pier');
       const o = new World(d, { seed: 1 }); o.sailAt(0, -900, 0); o.tick(idle); o.snapshot(out);
       const D = d.islands[out[35]];
       assert.ok(out[32] === OBJ.SAIL && D && !D.start, `at sea it points at a new island (${out[32]}, ${D && D.id})`);
@@ -227,9 +228,10 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     assert.ok(a.steps < 60 * 120, `two heroes clear the crowd (${(a.steps / 60).toFixed(0)} s)`);
     assert.ok(a.ev.some(e => e.type === 'hurt' && e.h === 1) || a.ev.some(e => e.type === 'xp' && e.h === 1), 'the friend fights too (their own events)');
     assert.ok(a.g.save.xp > 0 && a.g.save !== a.w.ws, 'and earns their own experience');
-    const w = a.w; w.teleport('palmrest', w.ship.x + 2, w.ship.z); w.heroes[1].p.x = w.ship.x - 2; w.heroes[1].p.z = w.ship.z;
+    const w = a.w; for (let i = 0; i < 60; i++) w.tick(idle, [idle]);   // both done with their last blows
+    w.teleport('palmrest', w.ship.x + 2, w.ship.z); w.heroes[1].p.x = w.ship.x - 2; w.heroes[1].p.z = w.ship.z;
     w.tick({ mx: 0, mz: 0, press: BTN.interact, hold: 0 }, [{ mx: 0, mz: 0, press: BTN.interact, hold: 0 }]);
-    assert.ok(w.heroes.every(h => h.p.st === PS.SAIL) && w.helm() === w.heroes[0], 'both board; the host steers');
+    assert.ok(w.heroes.every(h => h.p.st === PS.SAIL) && w.helm() === w.heroes[0], 'both board; the host steers ' + w.heroes.map(h => h.p.st + ':' + h.p.queued).join(' ') + ' ' + w.active.filter(e => e.alive() && e.alert).length);
     for (let i = 0; i < 120; i++) w.tick({ mx: 1, mz: 0, press: 0, hold: 0 }, [{ mx: -1, mz: 0, press: 0, hold: 0 }]);
     assert.ok(Math.hypot(w.heroes[1].p.x - w.ship.x, w.heroes[1].p.z - w.ship.z) < 0.01, 'the friend rides along');
   }

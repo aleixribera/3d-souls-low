@@ -10,7 +10,11 @@ import { makeCaptain } from './captain.ts';
 
 export type PoiKind = 'dock' | 'camp' | 'chest' | 'landmark' | 'fort' | 'tower' | 'wreck' | 'ruin' | 'totem';
 export interface Poi { id: string; kind: PoiKind; x: number; z: number; /** worth stopping for (the density check) */ worth: boolean; camp?: number }
-export interface FoeRecord { id: string; island: string; archetype: string; region: string; seed: number; x: number; z: number; camp: number; captain?: string }
+export interface FoeRecord {
+  id: string; island: string; archetype: string; region: string; seed: number; x: number; z: number; camp: number; captain?: string;
+  /** a patrol's trail (an index into the island's paths), its start along it (m) and its place beside the leader (m) */
+  patrol?: number; phase?: number; side?: number;
+}
 export interface Path { a: number; b: number; pts: number[]; length: number }
 export interface Prop { kind: string; x: number; z: number; yaw: number; s: number }
 
@@ -204,6 +208,20 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
       if (p) add(k, p.x, p.z, true);
     }
     for (let i = 0; i < chests; i++) { const p = spot(0.1, 0.88, R.spacing * 0.6); if (p) add('chest', p.x, p.z, true); }
+    // fill the holes the darts left: no spot inland is further than `spacing` * 2 from a place, so a walk in any
+    // direction meets something (a walk across Palmrest's empty middle was a minute of nothing, 2026-12-08)
+    const hole = R.spacing * 2, step = 30;
+    for (let k = 0, made = 0; k < 10 && made < 8; k++) {
+      let bx = 0, bz = 0, bd = 0;
+      for (let gx = -radius; gx <= radius; gx += step) for (let gz = -radius; gz <= radius; gz += step) {
+        const x = def.x + gx, z = def.z + gz, a = Math.atan2(gx, gz);
+        if (Math.hypot(gx, gz) > coastAt(I, a) * 0.85) continue;
+        let nd = Infinity; for (const t of taken) { const dd = Math.hypot(t.x - x, t.z - z); if (dd < nd) nd = dd; }
+        if (nd > bd) { bd = nd; bx = x; bz = z; }
+      }
+      if (bd <= hole) break;
+      add(made % 3 === 1 ? 'chest' : markKind, bx, bz, true); made++;
+    }
   }
   // Paths: a tree joining every place (Prim's), each leg bent a little so it reads as a trail.
   const P = I.pois, n = P.length, inTree = new Uint8Array(n), best = new Float64Array(n).fill(Infinity), from = new Int32Array(n).fill(-1);
@@ -235,6 +253,21 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
     if (def.captain) {
       const C = d.captains.get(def.captain)!;
       I.foes.push({ id: `${def.id}:captain:${C.id}`, island: def.id, archetype: C.archetype, region: C.region, seed: C.seed, x: fort.x, z: fort.z + 3, camp: 999, captain: C.id });
+    }
+  }
+  // Patrols: small bands walking the longest trails, so a long walk meets someone (2026-12-08: a 400 m walk on Palmrest
+  // was a minute and a half with nothing happening)
+  if (!L && R.patrolsPerKm2 > 0) {
+    const pr = new Rng(derive(seed, 'patrols')), legs = I.paths.map((_q, i) => i).filter(i => I.paths[i].length > 90).sort((a, b) => I.paths[b].length - I.paths[a].length);
+    const n = Math.min(legs.length, Math.round(R.patrolsPerKm2 * area));
+    for (let k = 0; k < n; k++) {
+      const leg = legs[k], size = pr.int(R.patrolSize[0], R.patrolSize[1]), phase = pr.range(0, I.paths[leg].length * 2);
+      for (let j = 0; j < size; j++) {
+        const r: FoeRecord = { id: `${def.id}:p${k}:${j}`, island: def.id, archetype: pr.weighted(archetypes), region: R.region, seed: derive(seed, `patrol${k}`, j),
+          x: 0, z: 0, camp: 500 + k, patrol: leg, phase: phase - j * 1.6, side: (j % 2 ? 1 : -1) * (0.8 + j * 0.5) };
+        const at = patrolAt(I, r, 0, { x: 0, z: 0 }); r.x = at.x; r.z = at.z;
+        I.foes.push(r);
+      }
     }
   }
   // Generated captains: each leads the biggest camps, one camp each
@@ -284,6 +317,27 @@ function trail(I: Island, rng: Rng, a: number, b: number): Path {
 
 /** The density check (PLAN decision 8): walking at a run along the paths, the most and the mean seconds between two
  *  places worth stopping for. */
+/** Where a patrol's foe walks at sim step `step` (back and forth along its trail at a walk); a camp's foe stays put. */
+export const PATROL_SPEED = 1.7;
+export function patrolAt(I: Island, r: FoeRecord, step: number, out: { x: number; z: number }): { x: number; z: number } {
+  if (r.patrol === undefined) { out.x = r.x; out.z = r.z; return out; }
+  const P = I.paths[r.patrol], pts = P.pts, L = P.length;
+  let s = ((step / 60) * PATROL_SPEED + (r.phase ?? 0)) % (2 * L);
+  if (s < 0) s += 2 * L;
+  if (s > L) s = 2 * L - s;
+  for (let i = 2; i < pts.length; i += 2) {
+    const ax = pts[i - 2], az = pts[i - 1], bx = pts[i], bz = pts[i + 1], seg = Math.hypot(bx - ax, bz - az);
+    if (s <= seg || i === pts.length - 2) {
+      const t = seg > 0 ? Math.min(1, s / seg) : 0, nx = seg > 0 ? -(bz - az) / seg : 0, nz = seg > 0 ? (bx - ax) / seg : 0, o = r.side ?? 0;
+      out.x = ax + (bx - ax) * t + nx * o; out.z = az + (bz - az) * t + nz * o;
+      if (!onLand(I, out.x, out.z, 1.5)) { out.x = ax + (bx - ax) * t; out.z = az + (bz - az) * t; }
+      return out;
+    }
+    s -= seg;
+  }
+  out.x = r.x; out.z = r.z; return out;
+}
+
 export function density(I: Island, run: number): { maxGap: number; meanGap: number; legs: number } {
   let max = 0, sum = 0;
   for (const p of I.paths) { const s = p.length / run; max = Math.max(max, s); sum += s; }
