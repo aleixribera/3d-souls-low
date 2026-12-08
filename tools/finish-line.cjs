@@ -4,8 +4,7 @@
 // in docs/open-world/reviews/ both grade it Met.
 //   node tools/finish-line.cjs [--level 1] [--page] [--json out.json]
 // Cheap by default (seconds): the headless benches and the Open World tests; the page runs are read from their last
-// reports in .scratch. --page also runs them (a 3-minute page run and a 90-second phone run, about 5 minutes of a
-// browser at full CPU): at most once per release, in the cloud container only (AGENTS.md, Bench budget).
+// reports in .scratch. --page also runs them (a 3-minute page run, about 3 minutes of a browser at full CPU): at most once per release, in the cloud container only (AGENTS.md, Bench budget).
 // Needs `npm run build` for the page runs. Exits 0 only when every row of the level is Met.
 const fs = require('node:fs'), path = require('node:path'), { execFileSync, spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
@@ -25,18 +24,17 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
 
 (async () => {
   // ---- the measures ----------------------------------------------------------------------------------------------------
-  console.error('finish-line: measuring (ow-ten, ow-bench, the Node tests' + (FAST ? '' : ', the page and phone runs') + ')');
+  console.error('finish-line: measuring (ow-ten, ow-bench, the Node tests' + (FAST ? '' : ', the page run') + ')');
   run('node', ['tools/bench/ow-ten.cjs', '--seeds', '3']);
   const ten = readJson(S('ow-ten.json'));
   run('node', ['tools/bench/ow-bench.cjs']);
   const bench = readJson(S('ow-bench.json'));
-  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'ow-bosses', 'input-binds', 'music-one-song']);
+  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'ow-bosses', 'ow-input', 'input-binds', 'music-one-song']);
   const testOk = name => new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out) || (tests.ok && tests.out.includes(name));
   if (!FAST) {
     run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '3'], 900000);
-    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '1.5', '--phone'], 600000);
   }
-  const page = readJson(S('ow-ten-page/report.json')), phone = readJson(S('ow-ten-phone/report.json'));
+  const page = readJson(S('ow-ten-page/report.json'));
   const { loadData } = await import('../src/ow/sim/data.ts');
   const { readData } = require('./bench/ow-data.cjs');
   const d = loadData(readData());
@@ -78,7 +76,7 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   ]);
   row(2, 'Combat kit on every device', [
     bench ? { met: bench.checks.parity, why: `ow-bench parity ${bench.checks.parity ? 'ok' : 'missing ' + bench.checks.parityMissing.join(' ')}` } : { met: false, why: 'no bench' },
-    fs.existsSync(path.join(root, 'tests/ow-input.cjs')) ? { met: testOk('ow-input'), why: 'ow-input: every move on keyboard alone, keyboard and mouse, controller, touch' } : { met: false, why: 'no per-device input test (tests/ow-input.cjs)' },
+    fs.existsSync(path.join(root, 'tests/ow-input.cjs')) ? { met: testOk('ow-input'), why: 'ow-input: every move on keyboard alone, keyboard and mouse, and a pad' } : { met: false, why: 'no per-device input test (tests/ow-input.cjs)' },
   ]);
   row(3, 'Fair but challenging', [
     { met: !!bench && fightRate('crowd') === 1 && fightRate('horde') === 1 && fightRate('captain') === 1, why: `skilled bot: crowd ${F.crowd?.wins}/${F.crowd?.trials}, horde ${F.horde?.wins}/${F.horde?.trials}, captain ${F.captain?.wins}/${F.captain?.trials}` },
@@ -127,10 +125,8 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
     perf ? { met: perf.version === version && perf.pass, why: `laptop ${perf.version}: ${perf.summary}` } : { met: false, why: 'no laptop run for this version (docs/open-world/perf-latest.json)' },
     page ? { met: page.loadMs <= L.loadMs, why: `open world load ${page.loadMs} ms (${L.loadMs})` } : { met: false, why: 'no page run' },
   ]);
-  row(16, 'Phone', [
-    phone ? { met: phone.errors.length === 0 && (phone.events.hit || 0) > 0, why: `phone run: ${phone.errors.length} errors, ${phone.events.hit || 0} blows landed` } : { met: false, why: 'no phone run' },
-    phone && phone.touch ? { met: !!phone.touch.ok, why: `touch: walked ${phone.touch.walkedM} m, turned ${phone.touch.turnedRad} rad, ${phone.touch.presses} presses, menu ${phone.touch.menu ? 'ok' : 'failed'}, buttons ${phone.touch.buttonsFit ? 'fit' : 'do not fit'}` } : { met: false, why: 'no touch drive in the phone run' },
-    { met: (() => { try { const m = JSON.parse(fs.readFileSync(path.join(root, 'assets/app/open-world.webmanifest'), 'utf8')); return m.orientation === 'landscape' && /open-world\.html/.test(m.start_url) && /open-world\.webmanifest/.test(fs.readFileSync(path.join(root, 'open-world.html'), 'utf8')); } catch { return false; } })(), why: 'home-screen app: its manifest, landscape' },
+  row(16, 'Controller first', [
+    fs.existsSync(path.join(root, 'tests/ow-input.cjs')) ? { met: testOk('ow-input'), why: 'ow-input: a pad (Xbox and PlayStation) plays every move, names its own buttons and drives the menu; keyboard and mouse as Shadow of War\'s PC keys' } : { met: false, why: 'no per-device input test (tests/ow-input.cjs)' },
     reviewer(16),
   ]);
   row(17, 'UI', [reviewer(17)]);
