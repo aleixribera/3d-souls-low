@@ -122,6 +122,19 @@ are rebuilt into the core.
 - Performance: `tools/perf-bench.cjs` on the Fedora laptop (`remote-test`, inside `~/laptop-test/headless-display`
   with `tools/perf-headed.sh`); results in `docs/perf/`.
 
+## Bench budget
+
+Aleix, 2026-12-08: "the benchmarks and all are taking too many PC resources, reduce them considerably, make them way
+cheaper and faster to run, and maybe run far less of them". So:
+- **Where:** benches and test runs happen in the cloud container or CI only, never on Aleix's computers (no Remote
+  Control session or device shell to run a bench, a test suite or a build). The laptop perf run (row 15) is the one
+  exception, and only when its row is what the pass is about.
+- **While working:** run only the tests the change touches (`node tests/<name>.cjs`); CI runs the rest on the PR. The
+  headless benches (`ow-ten.cjs`, `ow-bench.cjs --quick`) take seconds: once when a change could move them, not per edit.
+- **Once per merge:** `node tools/finish-line.cjs` (cheap by default: no browser).
+- **Once per release at most:** the page run (`ow-ten-page.cjs`, 3 minutes by default) or `finish-line.cjs --page`,
+  for the fresh review. Never two browser runs at once, never a 10-minute run unless a row needs it.
+
 ## Release
 
 1. `node tools/release.cjs "<title>" "<text>" ["Co-Authored-By: ..."]` bumps `VERSION` (`src/game/config.js`), both

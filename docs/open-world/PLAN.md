@@ -182,8 +182,8 @@ the order is the default when nothing else ranks higher.
 
 A pass is one focused change, about one to four hours, that ends live. Before a pass starts:
 
-1. **Measure.** Run `ow-ten.cjs` and `finish-line.cjs` on the current main, and the fresh reviewer on its frames and
-   clips.
+1. **Measure.** Run `ow-ten.cjs` and `finish-line.cjs` (cheap, no browser) on the current main. The page run and the
+   fresh reviewer come once per release, not per pass, and only in the cloud container (`AGENTS.md`, Bench budget).
 2. **List the problems** from three sources, newest first: Aleix's playtest notes (`playtest-log.md`), the rows that
    are not Met, and the reviewer's findings.
 3. **Rank them.** Aleix's open notes first. Then by how much of the first ten minutes a problem spoils, then how many
