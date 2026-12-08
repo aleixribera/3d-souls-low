@@ -77,6 +77,10 @@ export class Bot {
       // now and then a stun on a lone foe in front, for a flurry
       if (p.stunCd <= 0 && near.stunBrace <= 0 && nd < T.stun.range && near.st === FS.CIRCLE && !near.captain && this.rng.next() < 0.1) { I.press = BTN.stun; return I; }
       if (near.rules?.stunKnocksDown && p.stunCd <= 0 && near.stunBrace <= 0 && nd < T.stun.range && near.st !== FS.DOWN) { I.press = BTN.stun; return I; }
+      // a captain about to turn the next plain strike: a player who reads it stuns or vaults instead
+      if (near.captain && near.runHits >= T.captain.blockAfter && w.step - near.runAt <= T.captain.blockWindow * 60 && nd < T.stun.range && this.rng.next() < this.skill) {
+        I.press = p.stunCd <= 0 && !near.rules?.stunImmune ? BTN.stun : BTN.dodge; return I;
+      }
       if (nd < T.strike.range) { I.press = BTN.attack; this.wait = this.rng.int(1, 4); }
       return I;
     }

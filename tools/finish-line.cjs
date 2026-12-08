@@ -31,8 +31,8 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'ow-bosses', 'input-binds', 'music-one-song']);
   const testOk = name => new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out) || (tests.ok && tests.out.includes(name));
   if (!FAST) {
-    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '10', '--speed', '4'], 1800000);
-    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '3', '--speed', '4', '--phone'], 900000);
+    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '10'], 1800000);
+    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '3', '--phone'], 900000);
   }
   const page = readJson(S('ow-ten-page/report.json')), phone = readJson(S('ow-ten-phone/report.json'));
   const { loadData } = await import('../src/ow/sim/data.ts');

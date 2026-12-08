@@ -5,7 +5,7 @@
   "region": "ashsea",
   "seed": 9113,
   "level": 6,
-  "hpMul": 4.5,
+  "hpMul": 2.0,
   "pin": { "weapon": "weapon-glaive", "armour": "armour-warplate" },
   "lines": {
     "first": "The Shallows sent me a little hero. I will send back a lesson.",

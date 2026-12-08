@@ -17,6 +17,12 @@ export interface Nemesis {
   bounty: { kill: number; captain: number; held: number; tiers: BountyTier[] };
   held: { tribute: number; tributeEvery: number };
   crew: { sail: number; sailMax: number };
+  /** a captain killed by a plain blow may cheat death (an Execution or a ground finish never), at most `cheatMax` times */
+  death: { cheat: number; cheatMax: number };
+  /** while the player sails, two captains may fight it out: the winner rises a level, the loser dies */
+  duel: { chance: number; perSail: number };
+  /** a recruit turns on the player who kills his blood brother (another captain of his island) */
+  betray: { chance: number };
   rivals: { cooldown: number; size: [number, number]; region: string };
 }
 
@@ -50,7 +56,7 @@ export function validateNemesis(N: Nemesis, regions: Set<string>, errs: string[]
     if (t.hunters && !t.every) errs.push(`nemesis.json: tier ${t.name} sends hunters but has no "every"`);
   });
   if (N.bounty.tiers[0].at !== 0) errs.push('nemesis.json: the first tier is at 0');
-  for (const [k, v] of Object.entries({ ...N.promote, ...N.held, ...N.crew, kill: N.bounty.kill, captain: N.bounty.captain, held: N.bounty.held, cooldown: N.rivals?.cooldown }))
+  for (const [k, v] of Object.entries({ ...N.promote, ...N.held, ...N.crew, ...N.death, ...N.duel, ...N.betray, kill: N.bounty.kill, captain: N.bounty.captain, held: N.bounty.held, cooldown: N.rivals?.cooldown }))
     if (!num(v)) errs.push(`nemesis.json: ${k}`);
   if (!N.rivals || !regions.has(N.rivals.region)) errs.push('nemesis.json: rivals.region');
 }

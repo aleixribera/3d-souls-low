@@ -5,7 +5,7 @@
   "region": "ironcoast",
   "seed": 9001,
   "level": 3,
-  "hpMul": 4.4,
+  "hpMul": 2.6,
   "pin": { "weapon": "weapon-anchor", "armour": "armour-coral" },
   "lines": {
     "first": "Another little captain washed up on my rock? Good. I was bored.",

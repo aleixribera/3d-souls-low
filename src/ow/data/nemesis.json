@@ -12,5 +12,8 @@
   },
   "held": { "tribute": 15, "tributeEvery": 300 },
   "crew": { "sail": 0.05, "sailMax": 4 },
+  "death": { "cheat": 0.35, "cheatMax": 2 },
+  "duel": { "chance": 0.5, "perSail": 1 },
+  "betray": { "chance": 0.6 },
   "rivals": { "cooldown": 240, "size": [3, 4], "region": "ironcoast" }
 }

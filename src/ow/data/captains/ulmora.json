@@ -5,7 +5,7 @@
   "region": "deepwater",
   "seed": 9241,
   "level": 9,
-  "hpMul": 5,
+  "hpMul": 3.2,
   "pin": { "weapon": "weapon-trident", "armour": "armour-crown", "outfit": "outfit-robe" },
   "lines": {
     "first": "The Deep keeps everything that sinks. Kneel, and it will keep you too.",

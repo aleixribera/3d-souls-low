@@ -153,9 +153,9 @@ export function makeStorm(): { mesh: THREE.Mesh; update(radius: number, t: numbe
         float rain = smoothstep(0.55, 1.0, sin(a * 7.0 + h(floor(a * 2.0)) * 6.28) * 0.5 + 0.5) * smoothstep(0.2, 0.9, fract(y * 3.0 + uTime * 1.6 + h(floor(a * 7.0)))) ;
         float cloud = 0.6 + 0.4 * sin(a * 0.9 + uTime * 0.2) * sin(a * 0.37 - uTime * 0.13 + y * 3.0);
         float d = length(vW.xz - cameraPosition.xz);
-        float fade = 1.0 - smoothstep(900.0, 2600.0, d);
+        float fade = 1.0 - smoothstep(320.0, 1100.0, d);   // seen as you sail up to it, not as a wall across every sky
         vec3 c = mix(vec3(0.13, 0.15, 0.19), vec3(0.32, 0.35, 0.42), cloud * y) + rain * 0.08 + uFlash * vec3(0.55, 0.6, 0.75) * y;
-        float alpha = (0.55 + 0.3 * cloud) * smoothstep(0.0, 0.12, y) * (1.0 - smoothstep(0.75, 1.0, y) * 0.6) * fade;
+        float alpha = (0.35 + 0.5 * cloud * cloud) * smoothstep(0.0, 0.12, y) * (1.0 - smoothstep(0.3, 1.0, y)) * fade;
         gl_FragColor = vec4(c, clamp(alpha + rain * 0.15 * fade, 0.0, 0.92));
       }`,
   });

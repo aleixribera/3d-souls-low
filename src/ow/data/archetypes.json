@@ -1,13 +1,13 @@
 {
   "note": "The first layer: what a kind of foe is. A region variant (regions.json) changes it per region, and a foe's own seed picks its parts, traits, tint and size from what the two allow. Pools are weights.",
   "archetypes": [
-    { "id": "raider", "hp": 40, "speed": 4.6, "scale": [0.95, 1.05],
+    { "id": "raider", "hp": 60, "speed": 4.6, "scale": [0.95, 1.05],
       "slots": { "body": { "body-lean": 3, "body-tall": 1, "body-stocky": 1 }, "outfit": { "outfit-tunic": 2, "outfit-vest": 2, "outfit-sash": 1 }, "armour": { "armour-none": 4, "armour-helm": 2, "armour-pauldrons": 1, "armour-shield": 1 }, "weapon": { "weapon-cutlass": 4, "weapon-club": 2, "weapon-javelins": 1 } },
       "traits": { "coward": 2, "berserker": 1, "shielded": 1, "thrower": 1 }, "traitCount": [0, 1] },
-    { "id": "soldier", "hp": 55, "speed": 4.2, "scale": [0.98, 1.08],
+    { "id": "soldier", "hp": 80, "speed": 4.2, "scale": [0.98, 1.08],
       "slots": { "body": { "body-tall": 2, "body-stocky": 2 }, "outfit": { "outfit-coat": 3, "outfit-tunic": 1 }, "armour": { "armour-helm": 2, "armour-plate": 1, "armour-shield": 2, "armour-pauldrons": 1 }, "weapon": { "weapon-spear": 3, "weapon-cutlass": 2, "weapon-axe": 1, "weapon-javelins": 1 } },
       "traits": { "shielded": 3, "brute": 1, "thrower": 1 }, "traitCount": [0, 1] },
-    { "id": "hulk", "hp": 90, "speed": 3.8, "scale": [1.15, 1.3],
+    { "id": "hulk", "hp": 130, "speed": 3.8, "scale": [1.15, 1.3],
       "slots": { "body": { "body-stocky": 1 }, "outfit": { "outfit-vest": 1, "outfit-sash": 1 }, "armour": { "armour-pauldrons": 2, "armour-none": 1 }, "weapon": { "weapon-axe": 2, "weapon-club": 2 } },
       "traits": { "brute": 4, "berserker": 1 }, "traitCount": [1, 1] },
     { "id": "warlord", "hp": 120, "speed": 4.2, "scale": [1.0, 1.0],

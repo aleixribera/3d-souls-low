@@ -127,14 +127,14 @@ async function main(): Promise<void> {
     switch (e.type) {
       case 'build': case 'free': case 'hit': case 'kill': case 'hurt': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
       case 'captain': if (e.title) hud.entrance(e, ENTRANCE); else hud.captain(e); sfx.play('roar'); break;
-      case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
+      case 'captainDown': hud.captainGone(); hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
       case 'level': hud.banner(`Level ${e.level}`, 'A skill point to spend (Esc)'); break;
       case 'worn': queueMicrotask(() => { dressPlayer(); drawSkills(); }); break;
-      case 'broken': hud.banner('He kneels', 'T to recruit him, or finish him'); sfx.play('roar', 0.6); break;
-      case 'recruited': hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
+      case 'broken': hud.captainGone(); hud.banner('He kneels', 'T to recruit him, or finish him'); sfx.play('roar', 0.6); break;
+      case 'recruited': hud.captainGone(); hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
       case 'loot': hud.toast(`Picked up: ${e.gear.rarity} ${e.gear.part.replace(/^\w+-/, '')}`); break;
       case 'learned': { const n = d.progression.trees.flatMap(t => t.nodes).find(x => x.id === e.id); hud.toast(`Learned: ${n?.name ?? e.id}`); queueMicrotask(drawSkills); break; }
       case 'xp': { const sv = d.progression.salvage[(e.why === 'recruited' ? 'captain' : e.why) as keyof typeof d.progression.salvage]; hud.toast(`+${e.amount} xp${sv ? `  +${sv} salvage` : ''}  ${e.why}`); break; }
@@ -147,7 +147,10 @@ async function main(): Promise<void> {
       case 'bounty': bountyName = e.tier; hud.banner(`Bounty: ${e.tier}`, 'Hunters will come looking'); break;
       case 'held': hud.banner(`${e.name} holds the island`, 'It stays yours, and pays its tribute'); break;
       case 'band': hud.banner(e.kind === 'hunter' ? 'Bounty hunters' : 'A rival crew', `${e.name} came for you`); sfx.play('roar', 0.7); break;
+      case 'duel': hud.toast(`While you sailed, ${e.winnerName} killed ${e.loserName} and rose`); break;
+      case 'betrayed': hud.banner(`${e.name} betrays you`, 'You killed his blood brother'); sfx.play('roar', 0.8); break;
       case 'tribute': hud.toast(`Tribute: +${e.salvage} salvage`); break;
+      case 'alarm': hud.banner('The horn sounds', 'More raiders are coming'); break;
       case 'ambush': hud.banner('Raiders', 'A patrol has found you'); sfx.play('roar', 0.5); break;
       case 'mark': hud.toast(`Found: ${MARK_NAME[e.kind] ?? 'a landmark'}`); break;
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
@@ -243,7 +246,7 @@ async function main(): Promise<void> {
   const boomFit = (x: number, y: number, z: number, ox: number, oy: number, oz: number) => {
     for (let i = 1; i <= 6; i++) {
       const f = i / 6, px = x + ox * f, py = y + oy * f, pz = z + oz * f;
-      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz) || inShip(px, py, pz)) return (i - 1) / 6;
+      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz) || inShip(px, py, pz) || inProp(px, py, pz)) return (i - 1) / 6;
     }
     return 1;
   };
@@ -253,6 +256,11 @@ async function main(): Promise<void> {
     if (onShip) return false;
     const dx = x - ship.position.x, dz = z - ship.position.z, c = Math.cos(ship.rotation.y), s = Math.sin(ship.rotation.y);
     return y < 11 && Math.abs(dx * c - dz * s) < 2.6 && Math.abs(dx * s + dz * c) < 8.5;
+  };
+  // the island's props stop it too: tents, towers, ruins, wrecks, trunks, rocks (view/solids.ts)
+  const inProp = (x: number, y: number, z: number) => {
+    for (const [id, s] of islands.solids) { const I = islands.built.get(id)!; if (Math.abs(I.x - x) < I.radius * 1.3 && Math.abs(I.z - z) < I.radius * 1.3 && s.at(x, y, z)) return true; }
+    return false;
   };
   // the fort's walls stop the camera's boom as the ground does (wallPush with no radius: inside the wall's thickness)
   const wallTmp = { x: 0, z: 0 };
@@ -357,6 +365,7 @@ async function main(): Promise<void> {
       if (!sailing && near < 1.6) cam.close++;
       cam.cut = false; cam.lx = cx; cam.ly = cy; cam.lz = cz;
     }
+    islands.near.cam.value.copy(camera.position); islands.near.player.value.set(sailing ? sx : px, sailing ? 1.5 : py, sailing ? sz : pz);
     if (Math.abs(camera.fov - shot.fov) > 0.01) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
     sea.update(camera.position.x, camera.position.z, time);
     // the rings: the sea darkens outward, and a storm walls off the rings the ship may not sail yet

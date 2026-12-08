@@ -37,6 +37,9 @@ export class Hud {
     this.captainT = 7; this.show('ow-captain', true);
   }
 
+  /** The captain's fight is over (recruited, killed, fled): his hostile card goes. */
+  captainGone(): void { this.captainT = 0; this.show('ow-captain', false); }
+
   tick(dt: number): void {
     if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) this.show('ow-banner', false);
     if (this.captainT > 0 && (this.captainT -= dt) <= 0) this.show('ow-captain', false);

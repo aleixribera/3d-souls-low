@@ -201,9 +201,27 @@ captains and held islands, and its tiers send hunter bands ashore and rival crew
 the crew aboard works the sails. Several captains can fight at once now (a risen grunt beside his old captain), each
 remembering his own outcome.
 
-## Pass 3 (2026-12-08): four rings and their overlords (milestone 5)
+## Pass 3 (2026-12-08): the first review's worst three
 
-Pass 3: finish-line rows 7 and 8 were Not met (three rings, about 22 islands, the Deep had no boss, Skarn and Vorga
+Pass 3: the first fresh review (`reviews/2026-12-08-a.md`) named a hero drawn half missing, a camera inside tents and
+bushes while its check said it never was, and fights that never push back; follows Shadow of War's camera (it never
+sits inside the world), its captains (who turn button-mashing aside and take real work to bring down) and its alarm
+(a fight that drags on brings the next band in); done when the page bench's camera counts props and a captain fight
+takes 30 to 60 s for the skilled bot.
+- The half-missing hero was the bench's own doing: the page ran four times faster than real, so the camera's springs
+  fell tens of metres behind. The page bench now runs at real speed.
+- The camera's boom stops at tents, towers, ruins, wrecks, totems, trunks and rocks (`view/solids.ts`); bushes
+  dissolve near the camera and the player. The camera numbers now count those too.
+- Captains: twice the health, a run of three plain strikes and the fourth is turned aside and answered (stun him,
+  vault him, counter or execute instead); an Execution takes 12% of a captain (his weakness can raise it). Grunts take
+  half again as many blows; Palmrest's camps hold 4 to 7; a fight that lasts 7 s sounds the horn and the nearest band
+  comes running; the player has 150 health.
+- Bench after: skilled crowd 31 s, captain (Skarn's fort) 49 s, Ash Belt boss 75 s (was 40.5, now inside 45 to 90);
+  the new player wins every crowd and 2 of 6 fort captains. Ten minutes: fighting 108 to 157 s (was 79 to 113).
+
+## Pass 4 (2026-12-08): four rings and their overlords (milestone 5)
+
+Pass 4: finish-line rows 7 and 8 were Not met (three rings, about 22 islands, the Deep had no boss, Skarn and Vorga
 were captains written by hand), because the sea had no fourth ring and bosses were not drawn from the library; done
 when the finish line's row 7 reads Met and row 8's automated half does, and every ring boss fight takes 45 to 90 s for
 the skilled bot. Aleix, 2026-12-08: "not standalone bosses ... bosses just grab some to be a cool new boss, without
@@ -225,6 +243,6 @@ needing to write a new one". Built:
   ring generates more islands (54 in all). Past the Stormcrown's overlord the sea goes on for ever
   (`tuning.world.longTail`): islands rise by cell as the ship sails, the same in every world, and every few holds a
   boss drawn from the library, stronger further out.
-- **The bench:** every ring's overlord in his fortress (skilled bot: Skarn 51 s, Vorga 66 s, Ulmora 66 s, Harrowgale
-  52 s); the rank-and-file captain fight is now a generated Shallows captain at his camp (Skarn is a ring boss).
+- **The bench:** every ring's overlord in his fortress (skilled bot, after pass 3's tougher captains: Skarn
+  63 s, Vorga 68 s, Ulmora 79 s, Harrowgale 65 s; the bot no longer vaults for ever over a stale run of strikes); the rank-and-file captain fight is now a generated Shallows captain at his camp (Skarn is a ring boss).
   `tests/ow-bosses.cjs` proves the draws, the entrance, the new moves and the long tail.

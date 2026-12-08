@@ -113,5 +113,63 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     const speed = crew => { const v = new World(d, { seed: 2 }); v.save.crew = crew; v.sailAt(0, -800, Math.PI); for (let i = 0; i < 600; i++) v.tick({ mx: 0, mz: -1, press: 0, hold: 0 }); return v.ship.speed; };
     assert.ok(speed([{ id: 'vorga', island: 'blackspire' }, { id: 'skarn', island: 'grimhold' }]) > speed([]) * 1.05, 'the crew works the sails');
   }
+  // 5. Death: an Execution ends a captain for good; a plain blow may let him cheat death and come back scarred.
+  {
+    const Nd = { ...d, nemesis: { ...N, death: { cheat: 1, cheatMax: 2 } } };
+    const fight = (kind, dd) => {
+      const w = new World(dd, { seed: 12 }), I = w.island('palmrest');
+      const capRec = I.foes.find(r => r.captain && r.camp >= 0 && r.camp < 500);
+      w.teleport('palmrest', capRec.x + 3, capRec.z);
+      for (let i = 0; i < 30; i++) w.tick(idle);
+      const cap = w.active.find(e => e.rec === capRec);
+      cap.hp = 1; cap.broken = true;
+      if (kind === 'execute') { w.p.combo = 20; w.p.x = cap.x + 1.5; w.p.z = cap.z; w.tick({ mx: -1, mz: 0, press: BTN.execute, hold: 0 }); }
+      for (let i = 0; i < 600 && cap.st !== FS.DEAD; i++) { w.p.hp = w.p.maxHp; w.p.x = cap.x + 1.5; w.p.z = cap.z; w.tick({ mx: -1, mz: 0, press: i % 20 === 0 ? BTN.attack : 0, hold: 0 }); }
+      return { w, id: capRec.captain, k: w.records.indexOf(capRec) };
+    };
+    const ex = fight('execute', Nd);
+    assert.ok(ex.w.save.captains[ex.id].dead, 'an Execution ends a captain for good');
+    const cut = fight('strike', Nd);
+    const m = cut.w.save.captains[cut.id];
+    assert.ok(!m.dead && m.cheated === 1, 'a plain blow: he cheats death');
+    // away long enough, he is back, and the objective points at him again
+    const w = cut.w; w.teleport('thornkey', w.island('thornkey').x, w.island('thornkey').z);
+    for (let i = 0; i < 60 * 160; i++) w.tick(idle);
+    const capRec = w.records[cut.k], P = w.island('palmrest');
+    w.teleport('palmrest', P.dock.x, P.dock.z); for (let i = 0; i < 10; i++) w.tick(idle);   // lands at the far pier: he is back
+    w.teleport('palmrest', capRec.x + 3, capRec.z); drain(w);
+    let greet = null; for (let i = 0; i < 240 && !greet; i++) { w.tick(idle); greet = drain(w).find(e => e.type === 'captain' && e.id === cut.id) || null; }
+    assert.ok(greet && greet.mood === 'scarred', 'he comes back, scarred, and says so');
+  }
+
+  // 6. Duels while the player sails, and betrayal: a recruit turns on the player who killed his blood brother.
+  {
+    const Nd = { ...d, nemesis: { ...N, duel: { chance: 1, perSail: 1 }, betray: { chance: 1 } } };
+    const w = new World(Nd, { seed: 13 }), I = w.island('palmrest');
+    const caps = I.captains;
+    assert.ok(caps.length >= 1, 'Palmrest has generated captains');
+    w.ship.x = I.dock.x; w.ship.z = I.dock.z; w.teleport('palmrest', I.dock.x + 2, I.dock.z);
+    w.tick({ ...idle, press: BTN.interact });
+    const duel = drain(w).find(e => e.type === 'duel');
+    if (caps.length >= 2) {
+      assert.ok(duel, 'two captains fought it out while the player sailed');
+      assert.ok(w.save.captains[duel.loser].dead && w.save.captains[duel.winner].level > caps.find(c => c.id === duel.winner).level, 'the loser died, the winner rose');
+    }
+    // betrayal
+    const v = new World(Nd, { seed: 14 }), J = v.island('palmrest');
+    if (J.captains.length >= 2) {
+      const [a, b] = J.captains;
+      v.save.crew = [{ id: a.id, island: 'palmrest' }];
+      const bRec = J.foes.find(r => r.captain === b.id);
+      v.teleport('palmrest', bRec.x + 3, bRec.z);
+      for (let i = 0; i < 30; i++) v.tick(idle);
+      const be = v.active.find(e => e.rec === bRec);
+      be.hp = 1; be.broken = true; v.p.combo = 20; v.p.x = be.x + 1.5; v.p.z = be.z;
+      v.tick({ mx: -1, mz: 0, press: BTN.execute, hold: 0 });
+      const ev = []; for (let i = 0; i < 120; i++) { v.p.hp = v.p.maxHp; v.tick(idle); ev.push(...drain(v)); }
+      assert.ok(ev.some(e => e.type === 'betrayed' && e.id === a.id), `${a.name} turns on the player who killed his blood brother`);
+      assert.ok(!v.save.crew.some(c => c.id === a.id), 'and leaves the crew');
+    }
+  }
   console.log('ow-nemesis: ok');
 })().catch(e => { console.error(e); process.exit(1); });
