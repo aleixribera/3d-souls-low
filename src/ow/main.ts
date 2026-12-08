@@ -8,7 +8,7 @@ import { bountyTier } from './sim/nemesis.ts';
 import * as THREE from 'three';
 import { FILES } from './data/files.ts';
 import { loadData } from './sim/data.ts';
-import { FS, PS, OBJ, HEAD, FOE_STRIDE, PROJ_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
+import { FS, PS, OBJ, HEAD, FOE_STRIDE, PROJ_STRIDE, ENTRANCE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
 import { RemoteSim } from './net.ts';
 import type { FoeBuild } from './sim/foes.ts';
 import { heightAt, wallPush } from './sim/island.ts';
@@ -85,6 +85,9 @@ async function main(): Promise<void> {
 
   const controls = new Controls(canvas);
   const hud = new Hud();
+  // an overlord's entrance is skipped by any key, click or touch
+  addEventListener('keydown', () => { hud.skipEntrance(); }, true);
+  addEventListener('pointerdown', () => { hud.skipEntrance(); }, true);
   const rig = new CameraRig({ distance: 4.6, crowdWide: 1.6, crowdPull: 0.35, maxPull: 3.5 });
   const camBodies: CamBody[] = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, radius: 0.5, height: 1.8 }));
   const fighting: CamBody[] = [];
@@ -123,7 +126,7 @@ async function main(): Promise<void> {
     tally[e.type] = (tally[e.type] || 0) + 1;
     switch (e.type) {
       case 'build': case 'free': case 'hit': case 'kill': case 'hurt': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
-      case 'captain': hud.captain(e); sfx.play('roar'); break;
+      case 'captain': if (e.title) hud.entrance(e, ENTRANCE); else hud.captain(e); sfx.play('roar'); break;
       case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
@@ -137,6 +140,7 @@ async function main(): Promise<void> {
       case 'xp': { const sv = d.progression.salvage[(e.why === 'recruited' ? 'captain' : e.why) as keyof typeof d.progression.salvage]; hud.toast(`+${e.amount} xp${sv ? `  +${sv} salvage` : ''}  ${e.why}`); break; }
       case 'storm': { const g = d.rings[e.ring], boss = d.captains.get(d.rings[e.ring - 1]?.boss || '');
         hud.banner('Rough water', e.need === 'boss' ? `Beat ${boss?.name ?? 'the ring\'s boss'} to sail into ${g.name}` : `Upgrade the hull to sail into ${g.name} (Esc)`); break; }
+      case 'tail': if (!d.islands.some(i => i.id === e.def.id)) { d.islands.push(e.def); islands.add(e.def); } break;
       case 'ring': if (e.ring > 0) hud.banner(d.rings[e.ring].name, 'The sea grows more dangerous'); break;
       case 'upgraded': { const L = d.progression.ship[e.part][e.level - 1]; hud.banner('Ship upgraded', L.desc); queueMicrotask(drawSkills); break; }
       case 'promoted': hud.banner(`${e.name} rises`, e.why === 'killed' ? 'The one who cut you down is a captain now' : 'A new captain takes the fallen one\'s place'); break;
@@ -391,7 +395,9 @@ async function main(): Promise<void> {
   for (const i of d.islands) { const m = document.createElement('div'); m.className = 'mark'; m.textContent = i.name; compassEl.appendChild(m); marks.set(i.id, m); }
   const compass = (yaw: number, x: number, z: number, here: number) => {
     for (const [k, i] of d.islands.entries()) {
-      const m = marks.get(i.id)!, a = Math.atan2(Math.sin(Math.atan2(i.x - x, i.z - z) - yaw), Math.cos(Math.atan2(i.x - x, i.z - z) - yaw));
+      let m = marks.get(i.id)!;
+      if (!m) { m = document.createElement('div'); m.className = 'mark'; compassEl.appendChild(m); marks.set(i.id, m); }   // a long-tail island, found as the ship sails
+      const a = Math.atan2(Math.sin(Math.atan2(i.x - x, i.z - z) - yaw), Math.cos(Math.atan2(i.x - x, i.z - z) - yaw));
       const dist = Math.hypot(i.x - x, i.z - z);
       const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500 && k !== here;   // not the island you stand on   // the near islands only: the outer rings would crowd the bar
       m.style.display = on ? '' : 'none';

@@ -109,7 +109,7 @@ export class NewPlayer {
     if (p.st === PS.SAIL) {
       I.press = 0; I.hold = 0;
       if (o.kind === OBJ.HULL) { w.upgrade('hull'); I.mx = I.mz = 0; return I; }
-      const D = o.at >= 0 ? w.d.islands[o.at] : null;
+      const D = o.at >= 0 ? w.defs[o.at] : null;
       if (!D) { I.mx = I.mz = 0; return I; }
       // aim at the pier once the island is near enough to know where it is
       let tx = D.x, tz = D.z;

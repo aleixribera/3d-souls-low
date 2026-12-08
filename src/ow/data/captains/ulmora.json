@@ -1,0 +1,18 @@
+{
+  "id": "ulmora",
+  "name": "Ulmora, the Drowned Crown",
+  "boss": "ring-boss",
+  "region": "deepwater",
+  "seed": 9241,
+  "level": 9,
+  "hpMul": 5,
+  "pin": { "weapon": "weapon-trident", "armour": "armour-crown", "outfit": "outfit-robe" },
+  "lines": {
+    "first": "The Deep keeps everything that sinks. Kneel, and it will keep you too.",
+    "won": "You sank once already. The water remembers your shape.",
+    "scarred": "You marked a queen of the Deep. The tide will take that back.",
+    "fled": "You ran for the shallows. The Deep is patient.",
+    "stronger": "Every wreck that falls to me makes my crown heavier.",
+    "enraged": "Then drown, little sailor. Drown with all the rest."
+  }
+}

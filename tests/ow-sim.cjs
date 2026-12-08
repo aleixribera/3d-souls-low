@@ -159,10 +159,10 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     w.teleport('grimhold', fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);
     for (let i = 0; i < 20; i++) { w.tick(idle); w.events.length = 0; }
     const cap = w.active.find(e => e.captain && e.captain.id === 'skarn');
-    cap.hp = cap.maxHp * 0.2; cap.alert = true; cap.st = FS.CIRCLE;
-    w.p.x = cap.x - 1.5; w.p.z = cap.z; w.p.yaw = Math.PI / 2; w.p.iframes = 99;
+    cap.hp = cap.maxHp * d.tuning.recruit.below + 4; cap.alert = true; cap.st = FS.CIRCLE;
+    const off = cap.radius + 0.9; w.p.x = cap.x - off; w.p.z = cap.z; w.p.yaw = Math.PI / 2; w.p.iframes = 99;
     const ev = [];
-    for (let i = 0; i < 60 && !cap.broken; i++) { w.tick({ mx: 1, mz: 0, press: i % 15 === 0 ? BTN.attack : 0, hold: 0 }); ev.push(...w.events); w.events.length = 0; w.p.x = cap.x - 1.5; w.p.z = cap.z; }
+    for (let i = 0; i < 60 && !cap.broken; i++) { w.tick({ mx: 1, mz: 0, press: i % 15 === 0 ? BTN.attack : 0, hold: 0 }); ev.push(...w.events); w.events.length = 0; w.p.x = cap.x - off; w.p.z = cap.z; }
     assert.ok(cap.broken && cap.st === FS.DOWN && cap.hp > 0, 'beaten low, he kneels');
     w.tick({ ...idle, press: BTN.interact }); for (let i = 0; i < 25; i++) { ev.push(...w.events); w.events.length = 0; w.tick(idle); }
     assert.ok(ev.some(e => e.type === 'recruited' && e.id === 'skarn'), 'T recruits him');

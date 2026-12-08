@@ -1,14 +1,12 @@
 {
   "id": "skarn",
   "name": "Skarn Brinetooth",
-  "archetype": "hulk",
+  "boss": "ring-boss",
   "region": "ironcoast",
   "seed": 9001,
   "level": 3,
-  "hpMul": 2.0,
-  "strength": "iron-hide",
-  "weakness": "stun-shy",
-  "weapon": "weapon-axe",
+  "hpMul": 4.4,
+  "pin": { "weapon": "weapon-anchor", "armour": "armour-coral" },
   "lines": {
     "first": "Another little captain washed up on my rock? Good. I was bored.",
     "won": "Back again? Last time you fell, I laughed for a week.",

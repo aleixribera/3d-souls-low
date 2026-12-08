@@ -10,7 +10,7 @@
 //   density     per island, the most and mean seconds of walking at a run between places worth stopping for, along
 //               the generated paths. Check: the most is at most 60 s (the target is 30 to 60; under 30 is noted).
 //   fights      the test bot (src/ow/sim/bot.ts) in a crowd fight (16 foes of Palmrest's kinds) and the captain fight
-//               (Grimhold's fort: the captain and his garrison), and the Ash Belt boss's (Blackspire's fort, with a
+//               (the first generated captain of the Shallows' islands, at his camp), and the Ash Belt boss's (Blackspire's fort, with a
 //               player of seven skill points), TRIALS seeds each: wins and fight time; a skilled
 //               bot and a new player's (its counters and dodges right 85% and 50% of the time).
 //   sim         ms per sim step with 300 active foes all fighting the bot (the worst case: a brawl of all of them),
@@ -106,7 +106,21 @@ const SEA_KM = 16;
     const cap = w.active.filter(e => e.captain && (!kit || e.captain.id === I.captain));   // the boss fight ends when the boss falls
     if (!cap.length) throw new Error('the captain did not wake at the fort');
     return cap;
-  }, captainSetup = fortFight('grimhold'), captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
+  };
+  // a captain of the rank and file (not a ring's boss: those are fought below): the first generated captain of the
+  // Shallows' islands, at his camp
+  const captainSetup = w => {
+    const bosses = new Set(w.d.rings.map(g => g.boss));
+    for (const id of ['palmrest', 'thornkey', 'grimhold']) {
+      const I = w.island(id), r = I.foes.find(f => f.captain && !bosses.has(f.captain));
+      if (!r) continue;
+      w.teleport(id, r.x + 9, r.z);
+      for (let i = 0; i < 20; i++) w.tick({ mx: 0, mz: 0, press: 0, hold: 0 });
+      const cap = w.active.filter(e => e.captain && e.captain.id === r.captain);
+      if (cap.length) return cap;
+    }
+    throw new Error('no rank-and-file captain on the Shallows islands');
+  }, captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
   // the skilled bot (85% of counters and dodges right) and a new player's (50%)
   out.fights.crowd = fight(crowdOf(16), crowdDone, 300);
   out.fights.horde = fight(crowdOf(40), crowdDone, 400);
@@ -117,6 +131,15 @@ const SEA_KM = 16;
   const bossKit = ['brutal-counter', 'quick-execution', 'long-flurry', 'iron-will', 'second-wind', 'might-surge'];
   out.fights.boss = fight(fortFight('blackspire', bossKit), captainDone, 400);
   out.fights.bossNovice = fight(fortFight('blackspire', bossKit), captainDone, 400, 0.5);
+  // every ring's boss (the overlord drawn from the library, boss.ts) in his fortress, against a player of that ring:
+  // the Shallows' with three skills, the Deep's with ten, the Stormcrown's with thirteen
+  const ringKits = { shallows: ['brutal-counter', 'iron-will', 'might-surge'], deep: [...bossKit, 'heavy-hand', 'swift-finisher', 'dread', 'wide-blast'],
+    stormcrown: [...bossKit, 'heavy-hand', 'swift-finisher', 'dread', 'wide-blast', 'light-feet', 'long-vault', 'sea-legs'] };
+  const keyOf = { shallows: 'bossShallows', deep: 'bossDeep', stormcrown: 'bossStorm' };
+  for (const [ring, kit] of Object.entries(ringKits)) {
+    const g = d.rings.find(r => r.id === ring), home = g && d.islands.find(i => i.captain === g.boss);
+    if (home) out.fights[keyOf[ring]] = fight(fortFight(home.id, kit), captainDone, 400);
+  }
 
   // ---- sim cost ------------------------------------------------------------------------------------------------------
   {

@@ -38,7 +38,9 @@ characters, islands, look and story are this game's own.
    - **Moveset and behaviour:** the weapon decides the moveset. Traits decide the behaviour (brute, coward, shield,
      sniper, berserker, ...).
    - **Captains:** a captain is the same build plus a name, a memory of the player, and strengths and weaknesses.
-   - **Big creatures and bosses:** sea monsters and big bosses get skeletons of their own.
+   - **Big creatures and bosses:** a boss is a draw from the library (`src/ow/sim/boss.ts`, `data/bosses.json`): the
+     humanoid skeleton at a boss's size, parts from the big pools, attacks from the shared boss attack library and more
+     strengths. Only a sea monster a humanoid cannot carry gets a skeleton of its own, and then joins the library.
    - **Making parts:** they are made by Blender scripts (`tools/blender/`) and baked into packs with today's pipeline.
      A new region adds a handful of parts, not new characters.
 7. **Procedural islands** (Aleix: "with only changing some parameters should we be able to create a new island ... think
@@ -169,7 +171,9 @@ the order is the default when nothing else ranks higher.
    island; the bounty sends hunters and rival crews.
 5. **Four rings and their overlords.** The Deep's and a fourth ring; 50+ islands; each ring's boss is its overlord,
    drawn from the library like any captain (a boss size, more abilities, a fortress and warchiefs), fought after a
-   siege; the long tail past the last ring.
+   siege; the long tail past the last ring. First pass done (pass 3 in `progress.md`): four rings, 54 islands, the
+   four overlords drawn from the library with an entrance, the long tail with bosses rising in it; sieges and
+   bodyguards still to come.
 6. **Music and the light story.** A song per ring and per boss with crossfades; short, skippable entrances.
 7. **Phone.** Touch controls, landscape, home-screen install, the same feel and 60 fps on a mid phone.
 8. **The whole game at the bar.** Every row of `finish-line.md` Met. Then the bar rises.
