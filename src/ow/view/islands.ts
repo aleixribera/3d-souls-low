@@ -66,6 +66,7 @@ export class Islands {
           // two noises break every field into patches, lighter and darker
           float n = owNoise(q * 0.09) * 0.6 + owNoise(q * 0.37) * 0.4;
           diffuseColor.rgb *= 0.88 + n * 0.24;
+          if (vWp.y < 1.6) {   // the shore's work only near the waterline
           // the tide: the waterline creeps up and down the sand, a little out of step along the shore
           float tide = sin(uTime * 0.7 + owNoise(q * 0.05) * 9.0) * 0.14;
           float y = vWp.y - tide;
@@ -82,6 +83,7 @@ export class Islands {
           float band = 1.0 - smoothstep(0.6, 1.2, abs(y + 0.02) / max(vSlope, 0.02));
           float br = step(0.35, owNoise(q * 0.6 + vec2(uTime * 0.3, 0.0)));
           diffuseColor.rgb = mix(diffuseColor.rgb, uFoam, band * br * 0.9);
+          }
         }`);
     };
     const entries: IslandEntry[] = d.islands.map(i => ({ id: i.id, x: i.x, z: i.z, radius: i.placeholder ? 16 : reachOf(d, i) * 1.3 }));
@@ -101,6 +103,9 @@ export class Islands {
   }
 
   private async buildSliced(id: string): Promise<IslandScene> {
+    // start in a task of its own: the streamer asks from inside a frame, and the build's first piece would otherwise run
+    // on into the rest of that frame (its render included) before its first yield
+    await new Promise(r => setTimeout(r, 0));
     const t0 = performance.now(), count = this.counting;
     let t = performance.now(), piece = 0;
     const note = (now: number) => { if (count && now - t > this.longestSlice) { this.longestSlice = now - t; this.longestAt = `${id} piece ${piece} at ${(t - t0).toFixed(0)} ms`; } };

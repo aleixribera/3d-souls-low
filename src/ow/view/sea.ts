@@ -73,9 +73,14 @@ export function makeSea(colours: SeaColours, shores?: Shores): Sea {
         vec3 V = normalize(cameraPosition - vW);
         float dist = length(cameraPosition.xz - vW.xz), near = 1.0 - smoothstep(80.0, 500.0, dist);
         // ripples: two drifting noises bend the normal near the camera
-        vec2 q = vW.xz * 0.18;
-        float r1 = noise(q + vec2(uTime * 0.35, uTime * 0.12)), r2 = noise(q * 1.7 - vec2(uTime * 0.2, uTime * 0.31));
-        vec3 N = normalize(vN + vec3(r1 - 0.5, 0.0, r2 - 0.5) * 0.16 * near);
+        // (the detail below, ripples, glitter and foam, is only worked out within 500 m: past that it would not show and
+        // the noise costs the laptop's GPU on most of the screen)
+        vec3 N = normalize(vN);
+        if (near > 0.0) {
+          vec2 q = vW.xz * 0.18;
+          float r1 = noise(q + vec2(uTime * 0.35, uTime * 0.12)), r2 = noise(q * 1.7 - vec2(uTime * 0.2, uTime * 0.31));
+          N = normalize(vN + vec3(r1 - 0.5, 0.0, r2 - 0.5) * 0.16 * near);
+        }
         // the sky's reflection follows the swell alone (rippled, it broke into pale blotches); the ripples only catch the sun
         float facing = max(dot(normalize(vN), V), 0.0), fres = pow(1.0 - facing, 5.0);
         // body: deep water, turquoise where the crest is thin enough for light to pass
@@ -88,18 +93,21 @@ export function makeSea(colours: SeaColours, shores?: Shores): Sea {
         c = mix(c, sky, clamp(fres * 0.7, 0.0, 0.6));
         // the sun's glint: hard-edged, as a cel highlight
         float sp = pow(max(dot(R, uSun), 0.0), 300.0);
-        float glitter = step(0.62, noise(vW.xz * 1.1 + vec2(uTime * 0.9, -uTime * 0.6)));
-        c += uSunCol * smoothstep(0.3, 0.4, sp) * mix(0.25, 1.1, glitter);
+        float glint = smoothstep(0.3, 0.4, sp);
+        if (glint > 0.0) glint *= mix(0.25, 1.1, step(0.62, noise(vW.xz * 1.1 + vec2(uTime * 0.9, -uTime * 0.6))));
+        c += uSunCol * glint;
         // foam: white caps on the highest crests and thin wind lines drifting across the swell
         // caps: small flecks of foam on the highest crests only
-        float fn = noise(vW.xz * 0.6 - uTime * 0.2);
-        float caps = smoothstep(0.55, 0.6, fn) * smoothstep(0.5, 0.7, vH) * near * 0.8;
+        float caps = 0.0, lines = 0.0;
+        if (near > 0.0) {
+        caps = vH > 0.5 ? smoothstep(0.55, 0.6, noise(vW.xz * 0.6 - uTime * 0.2)) * smoothstep(0.5, 0.7, vH) * near * 0.8 : 0.0;
         // the wind lines: where a slow noise crosses its middle, drawn a constant width in metres (the noise's slope
         // sets how far from the crossing a point is), so a flat stretch of noise never floods into a white blob
         vec2 lp = vW.xz * vec2(0.035, 0.07) + vec2(uTime * 0.03, 0.0);
         float lv = noise(lp) - 0.5, ge = 0.05;
         vec2 lg = vec2(noise(lp + vec2(ge, 0.0)) - 0.5 - lv, noise(lp + vec2(0.0, ge)) - 0.5 - lv) / ge * vec2(0.035, 0.07);
-        float lines = (1.0 - smoothstep(0.07, 0.18, abs(lv) / max(length(lg), 1e-4))) * near * 0.65;
+        lines = (1.0 - smoothstep(0.07, 0.18, abs(lv) / max(length(lg), 1e-4))) * near * 0.65;
+        }
         c = mix(c, uFoam, max(caps, lines) * (1.0 - smoothstep(300.0, 900.0, dist)));
         // see-through where the view is steep (the shallows show), opaque toward the horizon
         float a = mix(0.7, 1.0, max(fres, smoothstep(150.0, 600.0, dist)));
