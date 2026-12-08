@@ -131,11 +131,13 @@ async function main(): Promise<void> {
   const onEvent = (e: WorldEvent) => {
     tally[e.type] = (tally[e.type] || 0) + 1;
     switch (e.type) {
-      case 'hurt': if (controls.device === 'touch' && navigator.vibrate) try { navigator.vibrate(22); } catch { /* not yet allowed */ }
+      case 'hurt': controls.rumble(0.55, 0.35, 140);
         fight.onEvent(e, performance.now()); break;
-      case 'build': case 'free': case 'hit': case 'kill': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
+      case 'hit': if (e.kind === 'execute' || e.kind === 'ground') controls.rumble(0.9, 0.6, 220); else if (e.kind === 'counter') controls.rumble(0.25, 0.45, 70);
+        fight.onEvent(e, performance.now()); break;
+      case 'build': case 'free': case 'kill': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
       case 'captain': if (e.title) hud.entrance(e, ENTRANCE); else hud.captain(e); sfx.play('roar'); break;
-      case 'captainDown': hud.captainGone(); hud.banner('Captain beaten', 'He will remember this.'); break;
+      case 'captainDown': controls.rumble(1, 0.8, 350); hud.captainGone(); hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
@@ -248,7 +250,9 @@ async function main(): Promise<void> {
   const TOUCH_HELP = 'Left thumb: move anywhere on the left. Right thumb: drag to turn the camera. Attack is the big button; Counter (shield) on a blue sign; Dodge toward a foe to vault; Stun (bolt); Execution and Might Blast light up at full Might; the hand lands, boards and opens chests.';
   installOffer(document.getElementById('ow-install') as HTMLButtonElement, document.getElementById('ow-install-how')!);
   const onPauseWas = controls.onPause;
-  controls.onPause = () => { onPauseWas(); if (controls.paused) { keysEl.textContent = controls.device === 'touch' ? TOUCH_HELP : keysText; drawSkills(); } };
+  void keysText; void TOUCH_HELP;
+  controls.onPause = () => { onPauseWas(); if (controls.paused) { keysEl.textContent = controls.help(); drawSkills(); } };
+  controls.onDevice = () => { if (controls.paused) keysEl.textContent = controls.help(); };
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
   let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0;

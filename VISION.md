@@ -42,7 +42,7 @@ before it, remain as test beds.
   `docs/open-world/finish-line.md`. Story, Boss Rush and Practice below are now test beds for foes and bosses, kept
   working, not polished. Where an older line below is about Story or Boss Rush (no levelling; Boss Rush the only mode
   played together), it holds for those modes only: the Open World has levels, skill trees and gear, and friends join a
-  world. Everything else here (the world, the feel, the bar, the look, music, speed, phone) holds for the Open World.
+  world. Everything else here (the world, the feel, the bar, the look, music, speed, controls) holds for the Open World.
   Nothing waits on Aleix: "a playable build is never a stopping point"; he plays when he wants and his notes steer.
 - **The world** (Aleix, 2026-12-03): "less castle/souls and more pirate/one piece". The whole world feels like
   islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
@@ -226,8 +226,11 @@ before it, remain as test beds.
   - One colour language: EVERY blue (counterable) and EVERY red (unblockable/dodge) attack — crowd foes, minibosses,
     AND every boss — shows the overhead indicator (Aleix, 2026-12-06). Tutorial island & HUD teach these exact SoW controls.
 - **Manageable for friends playing for the first time, on a laptop.**
-- **Fully playable on the phone,** from the same link, in landscape, installed from the home screen; phone and PC
-  players share the lobby, and it should feel and play as good (Aleix, 2026-11-21).
+- **Controller first, built for a PC** (Aleix, 2026-12-08: "Make the game controller first, PS4 or XBOX, and built for a
+  PC, with keyboard and mouse also working like in Shadow of War, drop every other thing (phone)"). A PS4 or Xbox pad
+  plays everything with Shadow of War's layout, every word on screen names the buttons of the pad in use, and the menus
+  work with it; keyboard and mouse play the same game as Shadow of War's PC keys. No phone version (it replaced
+  "fully playable on the phone", 2026-11-21).
 - **Fair but challenging.** Every attack, the fast ones included, shows clearly that it's coming and can be dodged on
   its tell. Nothing hits without warning. Each of a boss's attacks has its own wind-up, so players rarely mistake one
   attack for another.

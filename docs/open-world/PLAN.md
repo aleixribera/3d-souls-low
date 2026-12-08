@@ -93,8 +93,8 @@ These bind like the decisions above.
   to aleix.'").
 - **The sea:** four rings, each with its own boss, 50+ islands in all inside the 16 km sea. Past the fourth boss the
   sea keeps generating for ever (the long tail).
-- **Phone:** the Open World is fully playable on the phone (touch, landscape, installed from the home screen) as part of
-  the finish line, as `VISION.md` asks.
+- **Controller first, on PC:** a PS4 or Xbox pad plays everything with Shadow of War's layout and prompts for the pad in
+  use; keyboard and mouse as Shadow of War's PC keys. No phone (Aleix, 2026-12-08; the touch code stays, switched off).
 - **Story and music:** a light story, no plot to follow. Each ring boss and named captain gets a short, skippable
   entrance. Each ring has its own song and each boss its own, with smooth crossfades (the one-song rule of `VISION.md`
   applied to rings).
@@ -197,7 +197,8 @@ milestones 2 and 3's feel, look and camera work goes ahead; the rest waits.
    four overlords drawn from the library with an entrance, the long tail with bosses rising in it. Pass 7: warchiefs
    drawn per ring, bodyguards, and the overlord warded until his warchiefs fall. Naming a follower overlord is next.
 6. **Music and the light story.** A song per ring and per boss with crossfades; short, skippable entrances.
-7. **Phone.** Touch controls, landscape, home-screen install, the same feel and 60 fps on a mid phone.
+7. **Controller first.** PS4 and Xbox pads with Shadow of War's layout, button prompts and menus for the pad in use,
+   rumble; keyboard and mouse as Shadow of War's PC keys. (Was the phone, dropped 2026-12-08.)
 8. **The whole game at the bar.** Every row of `finish-line.md` Met. Then the bar rises.
 
 ## How each pass is chosen
