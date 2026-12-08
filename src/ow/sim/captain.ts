@@ -40,7 +40,7 @@ export interface CaptainRules {
   shareMul: number;
 }
 export function captainRules(d: OwData, C: CaptainDef, m: CaptainMemory): CaptainRules {
-  const r: CaptainRules = { damageTaken: 1, damageDealt: 1 + 0.12 * (m.level - C.level), stunImmune: false, redEvery: 0, stunKnocksDown: false, vaultStuns: false, executeShare: d.tuning.execute.captainShare, counterWide: 1, shareMul: 1 };
+  const r: CaptainRules = { damageTaken: 1, damageDealt: 1 + 0.12 * (m.level - C.level), stunImmune: false, redEvery: 0, stunKnocksDown: false, vaultStuns: false, executeShare: d.tuning.execute.captainShare, counterWide: 1, shareMul: C.shareMul ?? 1 };
   for (const id of [C.strength, C.weakness, ...(C.also || [])]) {
     const P: Power = d.powers.get(id)!;
     if (P.damageTaken !== undefined) r.damageTaken *= P.damageTaken;

@@ -6,6 +6,7 @@
 // Simulation code: no DOM, no Three.
 
 import { validateNemesis, type Nemesis } from './nemesis.ts';
+import { drawBosses } from './boss.ts';
 import { Rng } from './rng.ts';
 
 export type Vec3 = [number, number, number];
@@ -32,7 +33,23 @@ export interface Part {
 }
 
 export interface Hit { startup: number; active: number; follow: number; damage: number; reach: number; arc: number }
-export interface AttackDef { id: string; weight: number; hits: Hit[]; recovery: number; red?: boolean; projectile?: boolean }
+export interface AttackDef {
+  id: string; weight: number; hits: Hit[]; recovery: number; red?: boolean; projectile?: boolean;
+  /** how the view swings it (a library attack's): side, over, thrust, throw, leap, spin, stomp, roar */
+  pose?: string;
+  /** m/s it may close in its wind-up (a leap or a rush); thrown this many in a fan; calls this many of the island's foes */
+  leap?: number; volley?: number; summon?: number;
+}
+/** An attack of the boss library (bosses.json): the weapon kinds (movesets) it fits, or `any`. */
+export interface LibraryAttack extends AttackDef { kinds: string[] }
+/** How a boss is drawn from the library (bosses.json): the archetype whose pools its parts come from, its size, health,
+ *  how many attacks of its weapon's kind and of any kind, how many strengths and weaknesses. */
+export interface BossRecipe {
+  id: string; archetype: string; scale: [number, number]; hpMul: number; range: number;
+  kindAttacks: number; anyAttacks: number; strengths: [number, number]; weaknesses: number;
+  /** Executions and finishers take this share of what they take from a captain */
+  shareMul: number;
+}
 export interface Moveset { id: string; range: number; attacks: AttackDef[] }
 
 export interface Trait {
@@ -96,6 +113,8 @@ export interface Names {
 
 export interface IslandDef {
   id: string; name: string; recipe?: string; seed?: number; x: number; z: number; placeholder?: boolean; captain?: string;
+  /** a boss risen in the long tail (world.ts), drawn from the library; the data's islands name theirs in captains/ */
+  bossDef?: CaptainDef;
   /** the region its foes come from, if not the recipe's (an outer ring's islands are its region's) */
   region?: string;
   /** the danger ring it lies in (set when the data loads) */
@@ -132,6 +151,9 @@ export interface Ring {
   hull: number;
   /** the captain whose defeat opens the next ring */
   boss?: string;
+  /** the recipe of a generated island that holds the boss, when no hand-made island does */
+  bossIsland?: string;
+  song?: string; bossSong?: string;
   region?: string; seed?: number;
   /** islands generated across the ring: how many, the least gap between any two, and the recipes they draw from */
   islands?: { count: number; gap: number; recipes: Record<string, number> };
@@ -152,6 +174,14 @@ export interface CaptainDef {
   /** more strengths: a ring's boss has more than one */
   also?: string[];
   lines: { first: string; won: string; scarred: string; fled: string; stronger: string; enraged?: string };
+  /** a boss: drawn from the library by this recipe of bosses.json (src/ow/sim/boss.ts fills what is left out) */
+  boss?: string;
+  /** parts the draw keeps (a boss's look: its weapon, armour, outfit) */
+  pin?: Partial<Record<Slot, string>>;
+  /** set by the draw: drawn from the library (finish-line row 8), its size, and its attacks */
+  drawn?: boolean; scale?: number; moves?: Moveset;
+  /** what Executions' and finishers' shares of his health are multiplied by (a boss's recipe: they dent, never fell him) */
+  shareMul?: number;
 }
 
 /** A skill: learned with points (one a level), after the nodes it needs. Its effect changes the player's tuning:
@@ -193,7 +223,10 @@ export interface Tuning {
   blast: { range: number; knockdown: number; damage: number };
   crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
   foe: { sight: number; leash: number; turn: number; stagger: number; knockdown: number; cooldown: [number, number]; projectileSpeed: number };
-  world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number; /** s of quiet ashore before a patrol comes, and from how far (m) */ ambushAfter: number; ambushDist: number };
+  world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number; /** s of quiet ashore before a patrol comes, and from how far (m) */ ambushAfter: number; ambushDist: number;
+    /** the sea past the last ring: a grid of `cell` m, an island in a cell with `chance`, generated within `near` m of
+     *  the ship; every `bossEvery`-th one holds a boss drawn from the library; danger grows `dangerPerKm` a km out */
+    longTail?: { cell: number; chance: number; near: number; bossEvery: number; dangerPerKm: number } };
   ship: { speed: number; accel: number; turn: number; boardRange: number; dockRange: number; hull: number };
 }
 
@@ -210,6 +243,8 @@ export interface OwData {
   islands: IslandDef[];
   rings: Ring[];
   captains: Map<string, CaptainDef>;
+  /** the boss library: recipes and attacks (bosses.json) */
+  bosses: { recipes: Map<string, BossRecipe>; attacks: LibraryAttack[] };
   /** generated captains' names and lines */
   names: Names;
   powers: Map<string, Power>;
@@ -256,12 +291,16 @@ export function loadData(files: DataFiles): OwData {
     recipes: byId(folder(files, 'recipes') as Recipe[], 'recipes', errs),
     islands: [...byId(folder(files, 'islands') as IslandDef[], 'islands', errs).values()],
     rings: list<Ring>('rings.json', 'rings'),
-    captains: byId(folder(files, 'captains') as CaptainDef[], 'captains', errs),
+    // copies: a boss's draw fills in his captain, and the files stay as written
+    captains: byId((folder(files, 'captains') as CaptainDef[]).map(c => structuredClone(c)), 'captains', errs),
+    bosses: { recipes: byId(list<BossRecipe>('bosses.json', 'recipes'), 'boss recipes', errs), attacks: list<LibraryAttack>('bosses.json', 'attacks') },
     names: file(files, 'names.json') as Names,
     progression: file(files, 'progression.json') as Progression,
     tuning: file(files, 'tuning.json') as Tuning,
     nemesis: file(files, 'nemesis.json') as Nemesis,
   };
+  if (!errs.length) validateBosses(d, errs);
+  if (!errs.length) drawBosses(d);
   if (!errs.length) ringIslands(d, errs);
   validate(d, errs);
   validateNemesis(d.nemesis, new Set(d.regions.keys()), errs);
@@ -278,8 +317,10 @@ export function ringIslands(d: OwData, errs: string[]): void {
     if (!g.islands) return;
     if (!N?.head?.length || !N.tail?.length) { errs.push('names.json: islands.head and islands.tail'); return; }
     const rng = new Rng(g.seed || k + 1), inner = k ? d.rings[k - 1].radius : 0;
-    for (let n = 0, tries = 0; n < g.islands.count && tries < 400; tries++) {
-      const recipe = rng.weighted(g.islands.recipes), R = d.recipes.get(recipe);
+    // the ring's boss island first (its overlord's fortress), when no hand-made island holds him
+    const bossHome = g.boss && g.bossIsland && !d.islands.some(i => i.captain === g.boss) ? g.bossIsland : '';
+    for (let n = bossHome ? -1 : 0, tries = 0; n < g.islands.count && tries < 600; tries++) {
+      const recipe = n < 0 ? bossHome : rng.weighted(g.islands.recipes), R = d.recipes.get(recipe);
       if (!R) { errs.push(`ring ${g.id}: unknown recipe ${recipe}`); return; }
       const edge = R.radius[1] * 1.4 + 200, a = rng.next() * Math.PI * 2, r = rng.range(inner + edge, g.radius - edge);
       const x = Math.round(Math.sin(a) * r), z = Math.round(Math.cos(a) * r);
@@ -288,10 +329,31 @@ export function ringIslands(d: OwData, errs: string[]): void {
       let name = '';
       for (let t = 0; t < 20 && (!name || used.has(name)); t++) name = rng.pick(N.head) + rng.pick(N.tail);
       used.add(name);
-      d.islands.push({ id: `${g.id}-${n}`, name, recipe, seed: Math.floor(rng.next() * 1e9), x, z, region: g.region, ring: k });
+      d.islands.push({ id: n < 0 ? `${g.id}-boss` : `${g.id}-${n}`, name, recipe, seed: Math.floor(rng.next() * 1e9), x, z, region: g.region, ring: k, ...(n < 0 ? { captain: g.boss } : {}) });
       n++;
     }
   });
+}
+
+/** The boss library: recipes draw from a known archetype, attacks are whole, every boss captain names a recipe. */
+function validateBosses(d: OwData, errs: string[]): void {
+  const kinds = new Set([...d.movesets.keys(), 'any']), ids = new Set<string>();
+  for (const R of d.bosses.recipes.values()) {
+    if (!d.archetypes.has(R.archetype)) errs.push(`boss recipe ${R.id}: unknown archetype ${R.archetype}`);
+    if (!range(R.scale) || !range(R.strengths) || !pos(R.hpMul) || !pos(R.range) || !num(R.kindAttacks) || !num(R.anyAttacks) || !num(R.weaknesses) || !pos(R.shareMul)) errs.push(`boss recipe ${R.id}: scale, strengths, hpMul, range or attack counts`);
+  }
+  for (const a of d.bosses.attacks) {
+    if (ids.has(a.id)) errs.push(`boss attack ${a.id}: listed twice`); ids.add(a.id);
+    if (!a.kinds?.length || a.kinds.some(k => !kinds.has(k))) errs.push(`boss attack ${a.id}: kinds must be movesets or any`);
+    if (!a.hits?.length || !pos(a.weight) || !num(a.recovery)) errs.push(`boss attack ${a.id}: hits, weight and recovery`);
+    for (const h of a.hits || []) for (const k of ['startup', 'active', 'damage', 'reach', 'arc'] as const) if (!pos(h[k])) errs.push(`boss attack ${a.id}: hit ${k} must be > 0`);
+    for (const k of ['leap', 'volley', 'summon'] as const) if (a[k] !== undefined && !pos(a[k])) errs.push(`boss attack ${a.id}: ${k} must be > 0`);
+    if (a.volley && !a.projectile) errs.push(`boss attack ${a.id}: a volley is thrown (projectile)`);
+  }
+  for (const C of d.captains.values()) {
+    if (C.boss && !d.bosses.recipes.has(C.boss)) errs.push(`captain ${C.id}: unknown boss recipe ${C.boss}`);
+    for (const [s, id] of Object.entries(C.pin || {})) if (d.parts.get(id)?.slot !== s) errs.push(`captain ${C.id}: pinned ${id} is not a ${s} part`);
+  }
 }
 
 const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);

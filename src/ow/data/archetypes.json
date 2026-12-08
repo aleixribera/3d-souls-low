@@ -9,6 +9,10 @@
       "traits": { "shielded": 3, "brute": 1, "thrower": 1 }, "traitCount": [0, 1] },
     { "id": "hulk", "hp": 130, "speed": 3.8, "scale": [1.15, 1.3],
       "slots": { "body": { "body-stocky": 1 }, "outfit": { "outfit-vest": 1, "outfit-sash": 1 }, "armour": { "armour-pauldrons": 2, "armour-none": 1 }, "weapon": { "weapon-axe": 2, "weapon-club": 2 } },
-      "traits": { "brute": 4, "berserker": 1 }, "traitCount": [1, 1] }
+      "traits": { "brute": 4, "berserker": 1 }, "traitCount": [1, 1] },
+    { "id": "warlord", "hp": 120, "speed": 4.2, "scale": [1.0, 1.0],
+      "note": "Bosses only (bosses.json's recipes draw from it): the big library's pieces.",
+      "slots": { "body": { "body-stocky": 2, "body-tall": 2 }, "outfit": { "outfit-cape": 3, "outfit-mantle": 3, "outfit-robe": 2, "outfit-coat": 1 }, "armour": { "armour-horned": 2, "armour-warplate": 2, "armour-crown": 2, "armour-coral": 2, "armour-ribcage": 2, "armour-plate": 1 }, "weapon": { "weapon-anchor": 2, "weapon-greataxe": 2, "weapon-hammer": 2, "weapon-glaive": 2, "weapon-trident": 2, "weapon-greatsword": 2, "weapon-hooksword": 2, "weapon-axe": 1, "weapon-spear": 1 } },
+      "traits": {}, "traitCount": [0, 0] }
   ]
 }

@@ -10,7 +10,7 @@ import { Solids } from './solids.ts';
 import * as THREE from 'three';
 import { IslandStreamer, type IslandEntry } from '../../world/streaming.ts';
 import { generateIsland, heightAt, coastAt, type Island } from '../sim/island.ts';
-import { reachOf, type OwData } from '../sim/data.ts';
+import { reachOf, type OwData, type IslandDef } from '../sim/data.ts';
 import { toonRamp, type SeaColours } from './atmosphere.ts';
 import * as P from './props.ts';
 
@@ -119,6 +119,9 @@ export class Islands {
    * The island's scene, built over several frames: the work yields once a piece passes SLICE_MS, so a ship sailing
    * toward an island never drops a frame for it (laptop, 2026-12-07: a 150 ms build in one go made the sailing hitch).
    */
+  /** A long-tail island the sim generated past the last ring (its `tail` event): streamed like the rest. */
+  add(def: IslandDef): void { this.streamer.add({ id: def.id, x: def.x, z: def.z, radius: reachOf(this.d, def) * 1.3 }); }
+
   async build(id: string): Promise<IslandScene> {
     this.building = true;
     try { return await this.buildSliced(id); } finally { this.building = false; }
