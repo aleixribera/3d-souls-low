@@ -941,11 +941,12 @@ export class World {
   }
 
   /**
-   * What to do next, for the HUD (out[32..35]: kind, x, z, island index). Ashore: the nearest camp with foes standing,
+   * What to do next, for the HUD (snapshot out[32..35]: kind, x, z, island index) and the new-player bot. Ashore: the nearest camp with foes standing,
    * then the nearest unopened chest, then back to the ship. Afloat, or the island done: the nearest island not yet
    * found in the open rings, then the ring's boss, then the hull. The first minutes had nothing pulling you on (2026-12-08).
    */
-  private objective(out: Float32Array): void {
+  private readonly obj = { kind: 0 as number, x: 0, z: 0, at: -1 };
+  objective(): { readonly kind: number; readonly x: number; readonly z: number; readonly at: number } {
     const p = this.p, I = p.st === PS.SAIL ? null : p.island;
     let kind: number = OBJ.NONE, x = 0, z = 0, at = -1, best = Infinity;
     const take = (k: number, qx: number, qz: number, i: number) => { const dd = Math.hypot(qx - p.x, qz - p.z); if (dd < best) { best = dd; kind = k; x = qx; z = qz; at = i; } };
@@ -955,8 +956,12 @@ export class World {
         const k = this.recIndexOf(r);
         if (this.recDead[k] >= 0) continue;
         if (r.captain) { const m = this.ws.captains[r.captain]; if (m && (m.losses > 0 || m.last === 'recruited')) continue; }
-        const camp = I.pois.find(q => q.camp === r.camp && (q.kind === 'camp' || q.kind === 'fort'));
-        take(r.captain ? OBJ.CAPTAIN : OBJ.CAMP, camp ? camp.x : r.x, camp ? camp.z : r.z, ii);
+        // an awake foe where it stands (a sentry 30 m off its camp left the bot waiting at an empty fire, 2026-12-08);
+        // an asleep one at its camp
+        const slot = this.recSlot[k], e = slot >= 0 ? this.pool[slot] : null;
+        if (e && e.st === FS.FLEE) continue;   // a foe running for the coast is beaten: the bot chased one into the sea
+        const camp = e ? null : I.pois.find(q => q.camp === r.camp && (q.kind === 'camp' || q.kind === 'fort'));
+        take(r.captain ? OBJ.CAPTAIN : OBJ.CAMP, e ? e.x : camp ? camp.x : r.x, e ? e.z : camp ? camp.z : r.z, ii);
       }
       if (kind === OBJ.NONE) for (const q of I.pois) if (q.kind === 'chest' && !this.ws.chests.includes(q.id)) take(OBJ.CHEST, q.x, q.z, ii);
       if (kind === OBJ.NONE) take(OBJ.SHIP, this.ship.x, this.ship.z, ii);
@@ -973,7 +978,8 @@ export class World {
       else if (kind === OBJ.NONE && o.need === 'hull') kind = OBJ.HULL;
       else if (kind === OBJ.SHIP) at = sail;   // back aboard, then on to that island (-1: nowhere new)
     }
-    out[32] = kind; out[33] = x; out[34] = z; out[35] = at;
+    const o = this.obj; o.kind = kind; o.x = x; o.z = z; o.at = at;
+    return o;
   }
 
   /** Whether ring k's boss is beaten (or recruited). */
@@ -1367,7 +1373,7 @@ export class World {
     out[24] = this.active.length; out[25] = p.dur;
     out[28] = this.executeReady() ? 1 : 0;
     { const o = this.ringOpen(); out[29] = this.ringAt(Math.hypot(p.x, p.z)); out[30] = o.ring; out[31] = o.need === 'boss' ? 1 : o.need === 'hull' ? 2 : 0; }
-    this.objective(out);
+    { const o = this.objective(); out[32] = o.kind; out[33] = o.x; out[34] = o.z; out[35] = o.at; }
     let k = HEAD, n = 0;
     const nA = this.active.length, nAll = Math.min(T.world.maxActive, nA + this.allies.length);
     for (let j = 0; j < nAll; j++) {
