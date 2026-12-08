@@ -109,17 +109,17 @@ const SEA_KM = 16;
   };
   // a captain of the rank and file (not a ring's boss: those are fought below): the first generated captain of the
   // Shallows' islands, at his camp
-  const captainSetup = w => {
-    const bosses = new Set(w.d.rings.map(g => g.boss));
-    for (const id of ['palmrest', 'thornkey', 'grimhold']) {
-      const I = w.island(id), r = I.foes.find(f => f.captain && !bosses.has(f.captain));
-      if (!r) continue;
-      w.teleport(id, r.x + 9, r.z);
-      for (let i = 0; i < 20; i++) w.tick({ mx: 0, mz: 0, press: 0, hold: 0 });
-      const cap = w.active.filter(e => e.captain && e.captain.id === r.captain);
-      if (cap.length) return cap;
-    }
-    throw new Error('no rank-and-file captain on the Shallows islands');
+  // a different generated captain each trial (whatever the library drew: strength, weakness, level), his camp around him
+  const captainSetup = (w, k) => {
+    const bosses = new Set(w.d.rings.map(g => g.boss)), all = [];
+    for (const id of ['palmrest', 'thornkey', 'grimhold']) for (const r of w.island(id).foes) if (r.captain && !bosses.has(r.captain) && r.camp >= 0) all.push([id, r]);
+    if (!all.length) throw new Error('no rank-and-file captain on the Shallows islands');
+    const [id, r] = all[k % all.length];
+    w.teleport(id, r.x + 9, r.z);
+    for (let i = 0; i < 20; i++) w.tick({ mx: 0, mz: 0, press: 0, hold: 0 });
+    const cap = w.active.filter(e => e.captain && e.captain.id === r.captain);
+    if (!cap.length) throw new Error(`captain ${r.captain} did not wake`);
+    return cap;
   }, captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
   // the skilled bot (85% of counters and dodges right) and a new player's (50%)
   out.fights.crowd = fight(crowdOf(16), crowdDone, 300);
