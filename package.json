@@ -1,6 +1,6 @@
 {
   "name": "3d-souls-low",
-  "version": "7.338.0",
+  "version": "7.339.0",
   "private": true,
   "description": "Combat Arena 3D: Vite + TypeScript + Three.js. The legacy game (js/) is bundled by tools/vite/legacy.mts; the server is server/ (ESM).",
   "engines": {
