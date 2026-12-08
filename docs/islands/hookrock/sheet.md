@@ -142,7 +142,7 @@ own little cage with a rag doll in it, sewn from a prisoner's shirt, that he tal
   turns his back on you to body-block any step toward it. One heavy blow on the cage and he drops everything to
   cradle the doll (3 s, the biggest opening), then calls Bertil early in his grief.
 - Lullaby Swing: swings the doll's cage on its chain in a circle round him, low (1.0 s, the chain spins up). Jump it.
-- Tantrum: stamps three times, each stamp a short ring of cracked stone (0.9 s, then 0.5 s). Roll out after the first.
+- Rage.: stamps three times, each stamp a short ring of cracked stone (0.9 s, then 0.5 s). Roll out after the first.
 - Shove Off: a two-handed push when you get near the doll (0.6 s, both palms out). Deflect.
 - When he falls, Bertil tears the gallery's roof off, picks up his body and puts it in the cage with the living.
 

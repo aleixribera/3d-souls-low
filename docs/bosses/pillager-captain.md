@@ -10,8 +10,8 @@ warlord. A hunched giant under a torn tricorn pulled low (posture: chest .2, hea
 under a scarred brow, a grin of yellow teeth in a black beard braided to his chest with lit fuses; a battered black-iron
 cuirass under a long crimson greatcoat torn into strips at the shins; a spiked iron pauldron on his hook side with a
 strap of Corvel's stolen bells across his chest, a ragged black mantle on the other; an iron bracer and a barbed hook;
-a cleaver notched like a saw, Corvel's gold star lashed under it. New: **String Him Up!**, his signature grab, and the
-third cut of Cut the Rigging is delayed. Heavier idle and walk, a giant's fall.
+a cleaver notched like a saw, Corvel's gold star lashed under it. New: **Hang Him.**, his signature grab, and the
+third cut of Rigging Cut is delayed. Heavier idle and walk, a giant's fall.
 
 **Pass 303:** a hunched giant (scale 2.25, 2.2x the young pirate; the bill's world reach and every box kept), an oxblood
 coat under a torn black cape, shaped arms, ember eyes that flare in his wind-ups (`eyes.flare`); the Keelhaul (a third
@@ -36,15 +36,15 @@ only bright metal, the rags under the head the one warm colour until they burn.
 | Attack | Tell (his own pose) | Answer | Punishes |
 | --- | --- | --- | --- |
 | Harpoon Charge (Dashing Thrust) | haft levelled at the hip, drawn back | parry | backing off |
-| Cut the Rigging (Three Cuts) | (pass 349) turned to his left, weight back, the bill drawn out level past his left shoulder | parry each | mashing |
-| Drop Anchor! (Overhead Cleave) | (pass 349) bill raised high off his right shoulder, clear of the hat, held | roll | greed after a combo |
-| Reel In (the Hook, then the Chop) | bill laid out low on his right, hook toward you | roll the hook; parry the chop | standing at mid range |
-| Hard to Port! (the Reaping Wheel) | wound right round, back half to you | roll, then roll or jump the low return | circling him |
-| Boarding Leap! (pass 303, replaces Keelhaul) | sunk in a deep crouch, bill heaved behind his head, from 4.5 m+ | roll late | backing off |
-| String Him Up! (the Gaff, signature) | bill planted upright, hook drawn back low on his left, body wound after it | roll (a grab: struggle to cut it short) | standing at arm's length |
-| Off My Deck! (Haft Back) | haft gripped short, a look over his shoulder | step away | standing behind him |
-| No Drinking on Deck! (thrust, punish) | the thrust, sooner | don't drink in his sight | healing |
-| Torch the Harbour! (Kindling, lit opener) | bill raised to the sky, rags catching | jump or roll the ring | standing close at the change |
+| Rigging Cut (Three Cuts) | (pass 349) turned to his left, weight back, the bill drawn out level past his left shoulder | parry each | mashing |
+| Anchor. (Overhead Cleave) | (pass 349) bill raised high off his right shoulder, clear of the hat, held | roll | greed after a combo |
+| Come down. (the Hook, then the Chop) | bill laid out low on his right, hook toward you | roll the hook; parry the chop | standing at mid range |
+| Hard a-port. (the Reaping Wheel) | wound right round, back half to you | roll, then roll or jump the low return | circling him |
+| Boarding Leap (pass 303, replaces Keelhaul) | sunk in a deep crouch, bill heaved behind his head, from 4.5 m+ | roll late | backing off |
+| Hang Him. (the Gaff, signature) | bill planted upright, hook drawn back low on his left, body wound after it | roll (a grab: struggle to cut it short) | standing at arm's length |
+| Get Off. (Haft Back) | haft gripped short, a look over his shoulder | step away | standing behind him |
+| Heads Down. (thrust, punish) | the thrust, sooner | don't drink in his sight | healing |
+| Burn It. (Kindling, lit opener) | bill raised to the sky, rags catching | jump or roll the ring | standing close at the change |
 | Fire Ship (the Firebrand, lit) | bill swung back low on his right, burning | roll the sweep; parry the thrust | rolling forward |
 
 Strings, every one broken by a counter (PLAN item 3): **Three Cuts into Haft Back** (if you got behind him);
@@ -54,7 +54,7 @@ Firebrand**, sweep then thrust through the flames. Unparryable: the Wheel and Ki
 
 ## Signature moments
 
-- **String Him Up!** (pass 287): the hook takes you, he hoists you up before his face laughing, and flings you.
+- **Hang Him.** (pass 287): the hook takes you, he hoists you up before his face laughing, and flings you.
 - **Cold: the Hook.** The one boss that pulls you in instead of knocking you away; every player remembers the first
   drag.
 - **Lit: Kindling.** At half his strength he raises the bill to the sky, the rags catch, and he drives it into the
@@ -84,23 +84,23 @@ the Three Cuts' heave.
 
 **Pass 346** (Track: Bosses, his fight at the slower pace): measured with `tools/boss-fight-log.cjs` (16 bot fights, a
 new and a skilled player at Corvel's might) and seen at the game camera on his deck (`tools/brann-tells.cjs`).
-- Fixed: Cut the Rigging was 43% of his starts and came up to 8 times running (`noRepeat: 2`, chance .6: now at most
+- Fixed: Rigging Cut was 43% of his starts and came up to 8 times running (`noRepeat: 2`, chance .6: now at most
   2 running); the bill sank 0.3-0.43 m into the deck in the Cleave, the Leap and Kindling (`tools/weapon-probe.cjs`:
   now 0.1 for one step of the Cleave's bite, 0 elsewhere); the Cleave and the Leap hold the world .22 s on a hit and
   shake harder; a higher anchor raise and a wider first cut.
 - Fair: no hit through a deflect, no drink cut short, his longest reel 1.4 s, idle in reach 27% (the slower pace).
   Story win rate 28/32 (pass 329: 14/16). Boss Rush 47/48 before and after.
 - Judges (sheets `brann-346-before.jpg`, `brann-346-after.jpg`; scary and readable): after 6/5/5, before 5/5/6. Not met.
-  All three: from behind the player, the Cleave's raise and Cut the Rigging's wind-up read alike, the bill hidden behind
+  All three: from behind the player, the Cleave's raise and Rigging Cut's wind-up read alike, the bill hidden behind
   his hat and the player's body covering his middle; the Leap is the one that reads (airborne against the sky).
 - Tried and dropped: his Story zone's pace 1.6 to 1.25 (longer punish windows) took the bot's wins to 62/64.
 
 **Pass 349** (Track: Bosses, pass 2 of "scary, readable, fair"): his three dangerous wind-ups are three shapes from the
 game camera (`docs/bosses/brann-349-before.jpg`, `-after.jpg`; `tools/brann-tells.cjs`, `ONLY=2` for one moment).
-- Drop Anchor!: the bill raised high and wide off his right shoulder, its blade clear of the hat (was straight up behind it).
-- Cut the Rigging: opens turned to his left on bent knees, weight back, the bill drawn out level at his shoulder past his
+- Anchor.: the bill raised high and wide off his right shoulder, its blade clear of the hat (was straight up behind it).
+- Rigging Cut: opens turned to his left on bent knees, weight back, the bill drawn out level at his shoulder past his
   left side with its red parry glint; the first cut now rises across to his right shoulder, the second comes back down.
-- Boarding Leap!: in the air the bill is held level across over his head (it had the Cleave's raise).
+- Boarding Leap: in the air the bill is held level across over his head (it had the Cleave's raise).
 - Both the Cleave and the Cuts wind up on the `coil` ease: into the pose fast, then held, so the peak stands still to read.
   Timings, boxes and damage are unchanged: the bot fights the same (Story 28/32, Rush 47/48, the fight log identical to
   main's).

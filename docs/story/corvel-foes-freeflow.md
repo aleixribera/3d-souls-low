@@ -29,9 +29,9 @@ everyone in the fights below. Like everything we write, a reference: play may mo
 |---|---|---|---|---|---|---|---|
 | Dock Thug (new) | crowd | Pin Swing, Pin Jab | Tackle (dodge, or vault him as he comes) | dazed 1.5 s: the takedown's easy mark | reels 1.5 s, down in the strikes after | over him, into the next foe | 3-7 |
 | Anchor Hauler (new, the door Brute's replacement) | special | Anchor Swing, Shoulder Barge | Anchor Sweep (low: jump), Drop Anchor (dodge or vault) | staggers at once, 1.6 s | down 2.6 s | his back, a long slow turn | 0-2 |
-| Harpooner | special, reach | Jab, Jab Again, Harpoon Charge | Reel In (low hook: jump), Harpoon Line (thrown: dodge, or zip to him while he hauls) | dazed 1.5 s | the haft knocked down, 2 s | inside his reach: he is weak up close | 0-2 |
+| Harpooner | special, reach | Jab, Jab Again, Harpoon Charge | Come down. (low hook: jump), Harpoon Line (thrown: dodge, or zip to him while he hauls) | dazed 1.5 s | the haft knocked down, 2 s | inside his reach: he is weak up close | 0-2 |
 | Powder Monkey | special, mover | Match Jab, Dart In | Powder Flash (fire where it bursts: dodge out), Powder Keg (new, a lit keg rolled at you: dodge) | his powder horn bursts round him: he and the thugs beside him reel | singed, he runs 2 s | n/a (small): zip catches him mid-dart | 0-1 |
-| First Mate Odo | elite (one fight) | Chop, Chop Again, Cut the Rigging (third cut held) | Hard to Port! (low turn: jump), Boarding Leap (dodge or vault), String Him Up! (grab: dodge) | staggers only once his bar is a third down (an elite, adjusted); before, the stun only stops a cut | reels 1.8 s | to his back: he turns faster than the Hauler | 1 |
+| First Mate Odo | elite (one fight) | Chop, Chop Again, Rigging Cut (third cut held) | Hard a-port. (low turn: jump), Boarding Leap (dodge or vault), Hang Him. (grab: dodge) | staggers only once his bar is a third down (an elite, adjusted); before, the stun only stops a cut | reels 1.8 s | to his back: he turns faster than the Hauler | 1 |
 
 ### Dock Thug (crowd, new)
 
