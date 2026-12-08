@@ -4,6 +4,7 @@
 //
 // Each frame: read the controls, post them to the Worker with the time passed, draw the newest snapshot the Worker sent
 // back. The Worker owns every rule; this file only draws and listens.
+import { bountyTier } from './sim/nemesis.ts';
 import * as THREE from 'three';
 import { FILES } from './data/files.ts';
 import { loadData } from './sim/data.ts';
@@ -30,6 +31,7 @@ declare global { interface Window { __ow?: Record<string, unknown> } }
 const SAVE_KEY = 'combat-arena-3d.open-world.v1';
 const t0 = performance.now();
 const params = new URLSearchParams(location.search);
+const MARK_NAME: Record<string, string> = { landmark: 'a landmark', tower: 'an old tower', wreck: 'a wreck', ruin: 'a ruin', totem: 'a totem' };
 const ow: Record<string, unknown> = { ready: false, frames: [] as number[] };
 window.__ow = ow;
 
@@ -88,6 +90,7 @@ async function main(): Promise<void> {
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
   let save = loadSave();
+  let bountyName = bountyTier(d.nemesis, save?.bounty || 0).name;
   // the player wears the same parts the foes do: what the save says he has on, over the starting look
   const dressPlayer = () => {
     const parts = { ...playerBuild.parts };
@@ -121,14 +124,14 @@ async function main(): Promise<void> {
     switch (e.type) {
       case 'build': case 'free': case 'hit': case 'kill': case 'hurt': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
       case 'captain': hud.captain(e); sfx.play('roar'); break;
-      case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
+      case 'captainDown': hud.captainGone(); hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
       case 'level': hud.banner(`Level ${e.level}`, 'A skill point to spend (Esc)'); break;
       case 'worn': queueMicrotask(() => { dressPlayer(); drawSkills(); }); break;
-      case 'broken': hud.banner('He kneels', 'T to recruit him, or finish him'); sfx.play('roar', 0.6); break;
-      case 'recruited': hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
+      case 'broken': hud.captainGone(); hud.banner('He kneels', 'T to recruit him, or finish him'); sfx.play('roar', 0.6); break;
+      case 'recruited': hud.captainGone(); hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
       case 'loot': hud.toast(`Picked up: ${e.gear.rarity} ${e.gear.part.replace(/^\w+-/, '')}`); break;
       case 'learned': { const n = d.progression.trees.flatMap(t => t.nodes).find(x => x.id === e.id); hud.toast(`Learned: ${n?.name ?? e.id}`); queueMicrotask(drawSkills); break; }
       case 'xp': { const sv = d.progression.salvage[(e.why === 'recruited' ? 'captain' : e.why) as keyof typeof d.progression.salvage]; hud.toast(`+${e.amount} xp${sv ? `  +${sv} salvage` : ''}  ${e.why}`); break; }
@@ -136,6 +139,16 @@ async function main(): Promise<void> {
         hud.banner('Rough water', e.need === 'boss' ? `Beat ${boss?.name ?? 'the ring\'s boss'} to sail into ${g.name}` : `Upgrade the hull to sail into ${g.name} (Esc)`); break; }
       case 'ring': if (e.ring > 0) hud.banner(d.rings[e.ring].name, 'The sea grows more dangerous'); break;
       case 'upgraded': { const L = d.progression.ship[e.part][e.level - 1]; hud.banner('Ship upgraded', L.desc); queueMicrotask(drawSkills); break; }
+      case 'promoted': hud.banner(`${e.name} rises`, e.why === 'killed' ? 'The one who cut you down is a captain now' : 'A new captain takes the fallen one\'s place'); break;
+      case 'bounty': bountyName = e.tier; hud.banner(`Bounty: ${e.tier}`, 'Hunters will come looking'); break;
+      case 'held': hud.banner(`${e.name} holds the island`, 'It stays yours, and pays its tribute'); break;
+      case 'band': hud.banner(e.kind === 'hunter' ? 'Bounty hunters' : 'A rival crew', `${e.name} came for you`); sfx.play('roar', 0.7); break;
+      case 'duel': hud.toast(`While you sailed, ${e.winnerName} killed ${e.loserName} and rose`); break;
+      case 'betrayed': hud.banner(`${e.name} betrays you`, 'You killed his blood brother'); sfx.play('roar', 0.8); break;
+      case 'tribute': hud.toast(`Tribute: +${e.salvage} salvage`); break;
+      case 'alarm': hud.banner('The horn sounds', 'More raiders are coming'); break;
+      case 'ambush': hud.banner('Raiders', 'A patrol has found you'); sfx.play('roar', 0.5); break;
+      case 'mark': hud.toast(`Found: ${MARK_NAME[e.kind] ?? 'a landmark'}`); break;
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
       case 'died': hud.banner('You fell', 'Back to the last landing'); break;
       case 'board': hud.toast('Aboard. Steer with the move keys, T to land near a dock.'); break;
@@ -147,7 +160,8 @@ async function main(): Promise<void> {
     if (m.type !== 'snap') return;
     if (snap) spare = snap.buffer as ArrayBuffer;
     snap = new Float32Array(m.buf);
-    for (const e of m.events as WorldEvent[]) onEvent(e);
+    ow.simSteps = ((ow.simSteps as number) || 0) + (m.steps || 0);
+    for (const e of m.events as WorldEvent[]) { onEvent(e); if (ow.log) (ow.log as unknown[]).push([ow.simSteps, e.type]); }
     if (m.save) { save = m.save; writeSave(m.save); }
     if (!ready) { ready = true; }
   };
@@ -228,7 +242,7 @@ async function main(): Promise<void> {
   const boomFit = (x: number, y: number, z: number, ox: number, oy: number, oz: number) => {
     for (let i = 1; i <= 6; i++) {
       const f = i / 6, px = x + ox * f, py = y + oy * f, pz = z + oz * f;
-      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz) || inShip(px, py, pz)) return (i - 1) / 6;
+      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz) || inShip(px, py, pz) || inProp(px, py, pz)) return (i - 1) / 6;
     }
     return 1;
   };
@@ -238,6 +252,11 @@ async function main(): Promise<void> {
     if (onShip) return false;
     const dx = x - ship.position.x, dz = z - ship.position.z, c = Math.cos(ship.rotation.y), s = Math.sin(ship.rotation.y);
     return y < 11 && Math.abs(dx * c - dz * s) < 2.6 && Math.abs(dx * s + dz * c) < 8.5;
+  };
+  // the island's props stop it too: tents, towers, ruins, wrecks, trunks, rocks (view/solids.ts)
+  const inProp = (x: number, y: number, z: number) => {
+    for (const [id, s] of islands.solids) { const I = islands.built.get(id)!; if (Math.abs(I.x - x) < I.radius * 1.3 && Math.abs(I.z - z) < I.radius * 1.3 && s.at(x, y, z)) return true; }
+    return false;
   };
   // the fort's walls stop the camera's boom as the ground does (wallPush with no radius: inside the wall's thickness)
   const wallTmp = { x: 0, z: 0 };
@@ -254,6 +273,9 @@ async function main(): Promise<void> {
   // the friends in a co-op world wear the player's parts in another coat
   const friendLooks = [0x7a2e24, 0x2f6a3a, 0x6a5a20].map(tint => figures.look({ ...playerBuild, tint }));
   const shipAt = { x: 0, z: 0, yaw: 0, bob: 0 };
+  /** frames drawn; frames and the longest run (s) with the player hidden from the camera; the biggest move between two
+   *  frames that was no cut (m, per 1/60 s); frames closer than 1.6 m */
+  const cam = { frames: 0, blocked: 0, blockedNow: 0, blockedMost: 0, maxJump: 0, close: 0, cut: true, lx: 0, ly: 0, lz: 0 };
 
   const frame = (now: number) => {
     requestAnimationFrame(frame);
@@ -320,7 +342,7 @@ async function main(): Promise<void> {
     // a jump (a landing, a respawn, the dev hook's teleport) cuts the camera: behind the player, facing where they face
     if (Math.hypot(px - lastX, pz - lastZ) > 40) first = true;
     lastX = px; lastZ = pz;
-    if (first) controls.yaw = pyaw;
+    if (first) { controls.yaw = pyaw; cam.cut = true; }
     const shot = rig.update({
       dt, snap: first, yaw: controls.yaw, pitch: controls.pitch, sinceHand: controls.sinceHand, aspect: camera.aspect,
       player: { x: sailing ? sx : px, y: sailing ? 1.5 : py, z: sailing ? sz : pz, radius: 0.45, height: 1.8, vx: sailing ? Math.sin(syaw) * S[14] : Math.sin(pyaw) * pspeed, vz: sailing ? Math.cos(syaw) * S[14] : Math.cos(pyaw) * pspeed, grounded: true, alive: pst !== PS.DEAD, facing: sailing ? syaw : pyaw },
@@ -329,6 +351,17 @@ async function main(): Promise<void> {
     first = false;
     controls.yaw = shot.yaw;
     camera.position.set(shot.x, Math.max(shot.y, groundAt(shot.x, shot.z) + 0.4, 0.6), shot.z); camera.lookAt(shot.lx, shot.ly, shot.lz);
+    // the camera's own numbers for the bench (finish-line row 12): the player hidden from it, a jump, too close
+    {
+      const tx = sailing ? sx : px, ty = (sailing ? 1.5 : py) + 1.4, tz = sailing ? sz : pz, cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+      const seen = boomFit(tx, ty, tz, cx - tx, cy - ty, cz - tz), jump = Math.hypot(cx - cam.lx, cy - cam.ly, cz - cam.lz), near = Math.hypot(cx - tx, cy - ty, cz - tz);
+      cam.frames++;
+      if (seen < 0.99) { cam.blocked++; cam.blockedNow += dt; cam.blockedMost = Math.max(cam.blockedMost, cam.blockedNow); } else cam.blockedNow = 0;
+      if (!cam.cut && cam.frames > 1) cam.maxJump = Math.max(cam.maxJump, jump / Math.max(dt, 1 / 240) * (1 / 60));
+      if (!sailing && near < 1.6) cam.close++;
+      cam.cut = false; cam.lx = cx; cam.ly = cy; cam.lz = cz;
+    }
+    islands.near.cam.value.copy(camera.position); islands.near.player.value.set(sailing ? sx : px, sailing ? 1.5 : py, sailing ? sz : pz);
     if (Math.abs(camera.fov - shot.fov) > 0.01) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
     sea.update(camera.position.x, camera.position.z, time);
     // the rings: the sea darkens outward, and a storm walls off the rings the ship may not sail yet
@@ -338,7 +371,7 @@ async function main(): Promise<void> {
     // the HUD
     const hp = S[7], maxHp = S[8], might = S[9], combo = S[10], level = S[15];
     hud.width('ow-hp-fill', hp / maxHp); hud.width('ow-might-fill', might); hud.show('ow-might', might >= 0.999);
-    hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ' · Execution (F)' : ''}` : ''); hud.set('ow-level', `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
+    hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ' · Execution (F)' : ''}` : ''); hud.set('ow-level', bountyName && bountyName !== d.nemesis.bounty.tiers[0].name ? `Level ${level}  ·  ${bountyName}` : `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
     const prompt = S[23];
     hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : prompt === 4 ? 'T  Recruit him  ·  or strike him down' : sailing ? '' : '');
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
@@ -385,6 +418,7 @@ async function main(): Promise<void> {
       kind === OBJ.CAMP ? `Clear the raiders' camp  ·  ${far(dist)}`
       : kind === OBJ.CAPTAIN ? `Beat the captain who holds this island  ·  ${far(dist)}`
       : kind === OBJ.CHEST ? `Open the chest  ·  ${far(dist)}`
+      : kind === OBJ.MARK ? `Explore the landmark  ·  ${far(dist)}`
       : kind === OBJ.SHIP ? (D ? `Back to the ship, then sail for ${D.name}` : 'Back to the ship')
       : kind === OBJ.SAIL ? `Sail for ${D?.name}  ·  ${far(dist)}`
       : kind === OBJ.BOSS ? `Beat ${boss ?? 'the captain'} at ${D?.name}  ·  ${far(dist)}`
@@ -403,7 +437,9 @@ async function main(): Promise<void> {
   ow.long = long;
   Object.defineProperty(ow, 'longestSlice', { get: () => islands.longestSlice });
   Object.defineProperty(ow, 'longestAt', { get: () => islands.longestAt });
-  ow.bot = (on: boolean) => worker.postMessage({ type: 'bot', on });
+  ow.bot = (on: boolean, kind?: 'test' | 'new', skill?: number) => worker.postMessage({ type: 'bot', on, kind, skill });
+  ow.speed = (x: number) => worker.postMessage({ type: 'speed', x });
+  ow.cam = cam;
   ow.crowd = (n: number) => worker.postMessage({ type: 'crowd', n });
   requestAnimationFrame(frame);
 }

@@ -1,7 +1,7 @@
 # The finish line (level 1)
 
 The Open World is finished at this level when every row reads **Met** on the live build, each with its check's output
-from the current version. Rows come from `VISION.md` and `PLAN.md`; their quotes bind. A row is met only by its check.
+from the current version. Rows come from `VISION.md` and `PLAN.md` (its "Shadow of War parity" map); their quotes bind. A row is met only by its check.
 `node tools/finish-line.cjs` runs the automated ones and prints this table (to be built in milestone 1). A row marked
 "reviewer" needs two fresh reviews in a row grading it Met (`reviewer.md`).
 
@@ -16,12 +16,12 @@ State on 2026-12-08, v7.337.0. "No check" means the check does not exist yet.
 | 2 | **Combat kit:** every move of the Shadow of War kit (`VISION.md`, "exact combat & keybinds") on keyboard alone, keyboard and mouse, and controller | ow-bench parity + an input test per device | Partly: parity ok, no per-device test |
 | 3 | **Fair but challenging:** every foe and boss attack shows a blue or red sign; a skilled bot wins every crowd, a new-player bot wins most crowds and some captains; boss fights 45 to 90 s | ow-bench bot fights | Partly: the Ash Belt boss takes 42 s for a skilled bot |
 | 4 | **Combat feel and look:** anime action, sharp poses, weight on hits, counters land clean, weapons behave | reviewer on fight clips | No check |
-| 5 | **Foes:** foes fight in ways of their own per trait and region, never just more health; captains with name, strength, weakness and memory | reviewer + ow-sim | Partly |
-| 6 | **Nemesis and crew:** captains rise, get promoted and come back; recruits fight, man the ship and hold an island; the bounty sends hunters and rival crews | ow-sim tests | Not met: no promotions, holding or bounty |
+| 5 | **Foes:** foes fight in ways of their own per trait and region, never just more health; captains with name, strengths, weaknesses, fears, immunities and memory, as Shadow of War's | reviewer + ow-sim | Partly |
+| 6 | **Nemesis and crew:** Shadow of War's nemesis: captains rise, get promoted, duel and feud, ambush, cheat death and come back scarred; warchiefs with bodyguards; followers fight, guard, can betray, man the ship and hold an island; the bounty sends hunters and rival crews | ow-sim tests | Not met: no promotions, holding or bounty |
 | 7 | **The sea:** four rings, each with its own boss; 50+ islands; the long tail past the last ring | ow-bench generation | Not met: 3 rings, about 22 islands, the Deep has no boss |
-| 8 | **Bosses:** each ring boss a big new Blender model with a moveset of its own, no shared attacks, a skippable entrance | reviewer + the weapon check | Not met |
+| 8 | **Bosses:** each ring's boss is its overlord, drawn from the shared library like any captain (a boss size, more abilities, no attack set of his own written for him), fought in his fortress after his warchiefs and a siege, with a skippable entrance | reviewer + the weapon check | Not met |
 | 9 | **Not empty:** something worth stopping for every 30 to 60 s of walking on every island | ow-bench density | Met on the first three islands; others unchecked |
-| 10 | **Progression:** levels and three trees whose skills unlock moves; gear from parts; ship upgrades open the rings | ow-sim + ow-data | Partly: built, not judged |
+| 10 | **Progression:** levels and three trees whose skills unlock moves, each with chosen upgrades; gear from parts, with sets and gems; ship upgrades open the rings | ow-sim + ow-data | Partly: built, not judged |
 | 11 | **Look:** Bright and Bold cel-shaded, one style across player, foes and islands; sculpted figures, never crude | reviewer on frames | No check |
 | 12 | **Camera:** never cut off or inside a wall, no cuts, no shake, frames the crowd | `ow-ten.cjs` camera numbers + reviewer | No check |
 | 13 | **Music and story:** a song per ring and per boss, crossfades, no abrupt cuts; entrances short and skippable | a music test + reviewer | Not met: no music |

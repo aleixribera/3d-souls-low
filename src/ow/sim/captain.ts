@@ -6,9 +6,13 @@
 import type { CaptainDef, OwData, Power, Recipe } from './data.ts';
 import { Rng, derive } from './rng.ts';
 
-export type Outcome = 'won' | 'lost' | 'fled' | 'recruited';
+export type Outcome = 'won' | 'lost' | 'fled' | 'recruited' | 'betrayed';
 /** What the save holds for one captain. `won`: he won (the player fell). `lost`: the player beat him. */
-export interface CaptainMemory { meetings: number; last: Outcome | null; scars: number; wins: number; losses: number; level: number }
+export interface CaptainMemory {
+  meetings: number; last: Outcome | null; scars: number; wins: number; losses: number; level: number;
+  /** dead for good; times he cheated death (nemesis.ts; may be missing in older saves) */
+  dead?: boolean; cheated?: number;
+}
 
 export const freshMemory = (C: CaptainDef): CaptainMemory => ({ meetings: 0, last: null, scars: 0, wins: 0, losses: 0, level: C.level });
 
@@ -16,7 +20,7 @@ export const freshMemory = (C: CaptainDef): CaptainMemory => ({ meetings: 0, las
 export function greeting(C: CaptainDef, m: CaptainMemory): { line: string; mood: 'first' | 'stronger' | 'scarred' | 'taunting' } {
   if (!m.meetings || !m.last) return { line: C.lines.first, mood: 'first' };
   if (m.last === 'won') return { line: C.lines.won + ' ' + C.lines.stronger, mood: 'stronger' };
-  if (m.last === 'lost') return { line: C.lines.scarred, mood: 'scarred' };
+  if (m.last === 'lost' || m.last === 'betrayed') return { line: C.lines.scarred, mood: 'scarred' };
   return { line: C.lines.fled, mood: 'taunting' };
 }
 

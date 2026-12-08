@@ -33,7 +33,7 @@ are rebuilt into the core.
   - `src/world/`: Open World parts: floating origin, island streaming with hysteresis, spatial grid, instancing.
   - `src/ow/`: the Open World mode's typed core. `sim/` is its Worker sim (fixed 1/60 s step, seeded, no DOM or
     Three; `world.ts` the core, `island.ts` the generator, `foes.ts` archetype → region → seed, `captain.ts` the
-    captain's memory, `bot.ts` the test bot, `worker.ts` the Worker host). `data/` holds every piece of content as
+    captain's memory, `nemesis.ts` the nemesis rules (risen captains, the bounty's hunters and rival crews, held islands; numbers in `data/nemesis.json`), `bot.ts` the test bot, `worker.ts` the Worker host). `data/` holds every piece of content as
     JSON, checked by the validator in `sim/data.ts` at load: a new island is a new file. Nothing from `src/game/` is
     imported. `view/` only reads the snapshot; the page is `open-world.html`, reached from the title (Practice now
     sits under More). Parts: `tools/blender/ow_parts.py`, baked by `tools/ow-pack.cjs` to `assets/ow/`. Islands build
@@ -103,6 +103,9 @@ are rebuilt into the core.
   - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `sim-enemy`, `input-binds`, `open-world`,
     `music-one-song`.
   - Open World: `ow-data` (validator, a change reaching every user), `ow-sim` (determinism, sailing, captain memory).
+    First ten minutes: `node tools/bench/ow-ten.cjs` (the new-player bot, headless, seconds) and
+    `node tools/bench/ow-ten-page.cjs [--phone]` (the built page, a contact sheet, console, camera numbers). The finish
+    line: `node tools/finish-line.cjs [--fast]` prints `docs/open-world/finish-line.md`'s table from the checks.
     Headless bench: `node tools/bench/ow-bench.cjs` (generation, density, bot fights, sim ms with 300 foes; under a
     minute), against `docs/open-world/ow-baseline.json`; `--save` writes it. Page numbers on the laptop:
     `tools/perf-headed.sh --only ow` (the blank WebGL page's 1% low in the same run is the floor). Island frames:

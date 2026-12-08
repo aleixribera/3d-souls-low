@@ -5,6 +5,7 @@
 //
 // Simulation code: no DOM, no Three.
 
+import { validateNemesis, type Nemesis } from './nemesis.ts';
 import { Rng } from './rng.ts';
 
 export type Vec3 = [number, number, number];
@@ -80,6 +81,8 @@ export interface Recipe {
   spacing: number;
   campsPerKm2: number; campSize: [number, number];
   chestsPerKm2: number; landmarksPerKm2: number; landmarkKind: string;
+  /** bands of foes walking the island's trails, per km2, and how many walk together */
+  patrolsPerKm2: number; patrolSize: [number, number];
   archetypes: Weights;
   fort?: boolean;
   modifiers: { pool: string[]; count: [number, number] };
@@ -181,11 +184,16 @@ export interface Tuning {
   ground: { time: number; reach: number; captainShare: number };
   fear: { radius: number; execute: number; blast: number; captain: number; time: [number, number] };
   enrage: { below: number; attackRate: number; damage: number };
+  /** Shadow of War's captains: tougher (hp times this), and a run of `blockAfter` plain strikes within `blockWindow` s
+   *  is turned aside and answered `riposte` s later: stun him, vault him, counter or execute instead */
+  captain: { hp: number; blockAfter: number; blockWindow: number; riposte: number };
+  /** Shadow of War's alarm: a fight `after` s old calls the nearest other band within `radius` m */
+  alarm: { after: number; radius: number };
   recruit: { below: number; time: number; ashore: number; damage: number; attackEvery: number };
   blast: { range: number; knockdown: number; damage: number };
   crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
   foe: { sight: number; leash: number; turn: number; stagger: number; knockdown: number; cooldown: [number, number]; projectileSpeed: number };
-  world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number };
+  world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number; /** s of quiet ashore before a patrol comes, and from how far (m) */ ambushAfter: number; ambushDist: number };
   ship: { speed: number; accel: number; turn: number; boardRange: number; dockRange: number; hull: number };
 }
 
@@ -207,6 +215,8 @@ export interface OwData {
   powers: Map<string, Power>;
   progression: Progression;
   tuning: Tuning;
+  /** the nemesis system's rules: promotions, the bounty, held islands, rival crews */
+  nemesis: Nemesis;
 }
 
 export type DataFiles = Record<string, unknown>;
@@ -250,9 +260,11 @@ export function loadData(files: DataFiles): OwData {
     names: file(files, 'names.json') as Names,
     progression: file(files, 'progression.json') as Progression,
     tuning: file(files, 'tuning.json') as Tuning,
+    nemesis: file(files, 'nemesis.json') as Nemesis,
   };
   if (!errs.length) ringIslands(d, errs);
   validate(d, errs);
+  validateNemesis(d.nemesis, new Set(d.regions.keys()), errs);
   if (errs.length) throw new Error('open world data:\n  ' + errs.join('\n  '));
   return d;
 }
@@ -288,7 +300,7 @@ const range = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0]) &&
 const colour = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** Every reference resolves, every number is a number, every pool can be drawn from. */
-const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'recruit', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
+const TUNING_BLOCKS = ['player', 'strike', 'counter', 'stun', 'might', 'execute', 'flurry', 'ground', 'fear', 'enrage', 'captain', 'alarm', 'recruit', 'blast', 'crowd', 'foe', 'world', 'ship'] as const;
 
 export function validate(d: OwData, errs: string[]): void {
   // tuning: every block the sim reads is there, and every leaf is a number
@@ -368,7 +380,7 @@ export function validate(d: OwData, errs: string[]): void {
     if (!d.regions.has(r.region)) errs.push(`recipe ${r.id}: unknown region ${r.region}`);
     if (!range(r.radius) || r.radius[0] < 60) errs.push(`recipe ${r.id}: radius`);
     if (!range(r.campSize) || !range(r.modifiers?.count)) errs.push(`recipe ${r.id}: campSize or modifiers.count`);
-    for (const k of ['height', 'spacing', 'campsPerKm2', 'chestsPerKm2', 'landmarksPerKm2'] as const) if (!num(r[k]) || r[k] < 0) errs.push(`recipe ${r.id}: ${k}`);
+    for (const k of ['height', 'spacing', 'campsPerKm2', 'chestsPerKm2', 'landmarksPerKm2', 'patrolsPerKm2'] as const) if (!num(r[k]) || r[k] < 0) errs.push(`recipe ${r.id}: ${k}`);
     for (const k of ['grass', 'sand', 'rock'] as const) if (!colour(r.look?.[k])) errs.push(`recipe ${r.id}: look.${k}`);
     for (const a of Object.keys(r.archetypes || {})) if (!d.archetypes.has(a)) errs.push(`recipe ${r.id}: unknown archetype ${a}`);
     if (!Object.keys(r.archetypes || {}).length) errs.push(`recipe ${r.id}: no archetypes`);

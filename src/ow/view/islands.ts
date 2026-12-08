@@ -6,6 +6,7 @@
 // out with the salvaged IslandStreamer (src/world/streaming.ts): built ahead of the ship's course, dropped well behind.
 //
 // View code: reads the generated island, never the sim's state.
+import { Solids } from './solids.ts';
 import * as THREE from 'three';
 import { IslandStreamer, type IslandEntry } from '../../world/streaming.ts';
 import { generateIsland, heightAt, coastAt, type Island } from '../sim/island.ts';
@@ -37,6 +38,11 @@ export class Islands {
   private readonly props = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
   private readonly time = { value: 0 };
   readonly built = new Map<string, Island>();
+  /** what the camera may not pass through on each built island (solids.ts) */
+  readonly solids = new Map<string, Solids>();
+  /** where the camera and the player are this frame: bushes fade near both */
+  readonly near = { cam: { value: new THREE.Vector3() }, player: { value: new THREE.Vector3() } };
+  private readonly bush: THREE.MeshToonMaterial;
   /** each built island's farthest coast from its centre (m) */
   private readonly reach = new Map<string, number>();
   /** The longest piece of island building done in one go (ms): the build yields to frames between pieces. */
@@ -54,6 +60,22 @@ export class Islands {
     this.geoms = new Map(geoms);
     this.geoms.set('prop-palm', P.palm()); this.geoms.set('prop-pine', P.pine()); this.geoms.set('prop-rock', P.rock());
     this.geoms.set('deco-bush', P.bush()); this.geoms.set('deco-flowers', P.flowers());
+    // a bush near the camera or the player dissolves (a screen-door fade), so neither is ever inside one
+    this.bush = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
+    this.bush.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { uCamAt: this.near.cam, uPlayerAt: this.near.player });
+      sh.vertexShader = 'varying vec3 vBushW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 bw = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+        bw = instanceMatrix * bw;
+        #endif
+        vBushW = (modelMatrix * bw).xyz;`);
+      sh.fragmentShader = 'varying vec3 vBushW; uniform vec3 uCamAt; uniform vec3 uPlayerAt;\n' + sh.fragmentShader.replace('void main() {', `void main() {
+        float fadeC = smoothstep(1.6, 3.4, distance(vBushW, uCamAt));
+        float fadeP = smoothstep(0.9, 2.0, distance(vBushW.xz, uPlayerAt.xz));
+        float keep = min(fadeC, fadeP);
+        if (keep < 0.999 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > keep) discard;`);
+    };
     this.land = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
     this.land.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { uTime: this.time, uShallow: { value: sea.shallow }, uDeep: { value: sea.deep }, uFoam: { value: sea.foam } });
@@ -118,6 +140,7 @@ export class Islands {
     };
     const def = this.d.islands.find(i => i.id === id)!, I = generateIsland(this.d, def);
     this.built.set(id, I);
+    this.solids.set(id, new Solids(I));
     const group = new THREE.Group();
     if (I.placeholder) {
       const raft = new THREE.Mesh(this.geoms.get('raft')!, this.props);
@@ -300,7 +323,7 @@ export class Islands {
     const out: THREE.InstancedMesh[] = [];
     for (const [kind, list, shadow] of [['deco-bush', bushes, false], ['deco-flowers', blooms, false]] as const) {
       if (!list.length) continue;
-      const im = new THREE.InstancedMesh(this.geoms.get(kind)!, this.props, list.length);
+      const im = new THREE.InstancedMesh(this.geoms.get(kind)!, kind === 'deco-bush' ? this.bush : this.props, list.length);
       for (let i = 0; i < list.length; i++) {
         const p = list[i];
         q.setFromAxisAngle(up, (p.x * 7.13 + p.z * 3.7) % 6.283); v.set(p.x, heightAt(I, p.x, p.z) - 0.05, p.z); sc.setScalar(p.s);

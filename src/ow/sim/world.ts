@@ -8,15 +8,18 @@
 // foes, built from its archetype, region variant and seed. Far records cost nothing per step.
 import { Rng, derive } from './rng.ts';
 import { reachOf, type OwData, type Moveset, type AttackDef, type CaptainDef, type ShipPart } from './data.ts';
-import { generateIsland, heightAt, onLand, coastAt, density, wallPush, route, type Island, type FoeRecord } from './island.ts';
+import { generateIsland, heightAt, onLand, coastAt, density, wallPush, route, patrolAt, PATROL_SPEED, type Island, type FoeRecord } from './island.ts';
 import { buildFoe, type FoeBuild } from './foes.ts';
 import { levelOf, rollGear, applySkills, cannotLearn, cannotUpgrade, type GearItem, type TreePoints, type Worn, type ShipLevels } from './progress.ts';
+import { bountyTier, risenDef, riseSeed, type Risen } from './nemesis.ts';
 import { freshMemory, greeting, remember, captainRules, captainHp, type CaptainMemory, type CaptainRules, type Outcome } from './captain.ts';
 import { MightMeter } from '../../sim/combat/might.ts';
 import { stunLanded, stunReel, braceStep, type StunDef } from '../../sim/combat/stun.ts';
 import { zipTarget, angDiff } from '../../sim/combat/targets.ts';
 
 export const DT = 1 / 60;
+/** places found by walking up to them */
+const MARKS = new Set(['landmark', 'tower', 'wreck', 'ruin', 'totem']);
 
 /** Buttons, as edges this step (`press`) and held (`hold`). The page maps the bind table's actions onto these. */
 export const BTN = { attack: 1, counter: 2, dodge: 4, stun: 8, execute: 16, blast: 32, interact: 64, jump: 128 } as const;
@@ -44,6 +47,14 @@ export interface Save {
   /** salvage to upgrade the ship with, and its upgrade levels (goal 4: may be missing in older saves) */
   salvage?: number;
   ship?: ShipLevels;
+  /** landmarks the player has walked up to (may be missing in older saves) */
+  seen?: string[];
+  /** the nemesis system (milestone 4; may be missing in older saves): captains risen from the ranks, islands held by a
+   *  recruit (island -> captain), the player's bounty, and the step each held island last paid its tribute */
+  risen?: Risen[];
+  held?: Record<string, string>;
+  bounty?: number;
+  tribute?: Record<string, number>;
 }
 export const freshSave = (): Save => ({ v: 1, xp: 0, captains: {}, chests: [], found: [], gear: [], trees: { combat: [], will: [], sea: [] } });
 
@@ -69,6 +80,16 @@ export type WorldEvent = ({ h?: number }) & (
   | { type: 'level'; level: number }
   | { type: 'found'; island: string; name: string; modifiers: string[] }
   | { type: 'chest'; poi: string; gear: GearItem }
+  | { type: 'mark'; poi: string; kind: string }
+  | { type: 'ambush'; n: number }
+  | { type: 'alarm'; n: number }
+  | { type: 'promoted'; id: string; name: string; island: string; why: Risen['why'] }
+  | { type: 'bounty'; bounty: number; tier: string }
+  | { type: 'held'; island: string; id: string; name: string }
+  | { type: 'band'; kind: 'hunter' | 'rival'; n: number; id: string; name: string }
+  | { type: 'tribute'; island: string; salvage: number }
+  | { type: 'duel'; winner: string; winnerName: string; loser: string; loserName: string; island: string }
+  | { type: 'betrayed'; id: string; name: string }
   | { type: 'board' } | { type: 'land'; island: string }
   | { type: 'died' } | { type: 'respawn' }
   | { type: 'storm'; ring: number; need: 'boss' | 'hull' }
@@ -77,7 +98,7 @@ export type WorldEvent = ({ h?: number }) & (
   | { type: 'save' });
 
 /** Events about one hero (whose screen shows them): tagged with its index `h` in co-op. */
-const HERO_EVENTS = new Set(['hurt', 'died', 'respawn', 'perfect', 'deflect', 'xp', 'level', 'learned', 'worn', 'loot', 'chest', 'board', 'land', 'storm', 'ring', 'save']);
+const HERO_EVENTS = new Set(['hurt', 'died', 'respawn', 'perfect', 'deflect', 'xp', 'level', 'learned', 'worn', 'loot', 'chest', 'mark', 'ambush', 'alarm', 'bounty', 'tribute', 'board', 'land', 'storm', 'ring', 'save']);
 
 /** How a blow landed: a plain strike, a counter, a flurry hit on a stunned foe, an Execution (by Might or by combo), a
  *  Might Blast, or a ground execution on a foe that is down. */
@@ -99,6 +120,10 @@ export class Foe {
   stunBrace = 0; stunFor = 0;
   /** flurry hits taken in this stun; s its shield stays turned after a vault; s left terrified; enraged once (captains) */
   flurried = 0; guardOff = 0; scared = 0; enraged = false;
+  /** a coward that has run once and been caught or come back: it fights to the end now */
+  nerve = false;
+  /** a captain's run of plain strikes taken, and the step of the last */
+  runHits = 0; runAt = 0;
   /** a captain beaten to his knees (recruit him or finish him); an ally fights for the player */
   broken = false; ally = false; foeOf: Foe | null = null;
   /** the hero it fights (co-op: the one it noticed; alone, always the player) */
@@ -107,7 +132,8 @@ export class Foe {
   sinceStrike = 99;
   constructor(slot: number) { this.slot = slot; }
   alive(): boolean { return this.live && this.st !== FS.DEAD; }
-  awake(): boolean { return this.alive() && this.alert; }
+  /** A target for the player's blows: any living foe, so a blow on one that has not seen him lands (and wakes it). */
+  awake(): boolean { return this.alive(); }
   /** The blue sign shows: from the wind-up's start until `hold` s into the strike (counter.ts's rule for a foe that
    *  is no boss), on a blow that is not red. */
   sign(hold: number): number {
@@ -128,6 +154,12 @@ export class Hero {
   input: Input = { mx: 0, mz: 0, press: 0, hold: 0 };
   /** the crowd's turn-taking round this hero: blows under way, and time since the last began */
   attackers = 0; sinceStart = 99;
+  /** seconds ashore with no foe after this hero: a patrol comes looking past `world.ambushAfter` */
+  quiet = 0;
+  /** seconds ashore since the bounty's hunters last came */
+  hunt = 0;
+  /** seconds the current fight has gone on, and whether it has called for help yet */
+  fightT = 0; called = false;
   readonly p = {
     x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hp: 0, maxHp: 0, st: PS.FREE as number, t: 0, dur: 0,
     target: null as Foe | null, dirX: 0, dirZ: 1, combo: 0, sinceLanded: 99, landedThis: false, iframes: 0, sinceHurt: 99, stunCd: 0, dodgeCd: 0,
@@ -138,7 +170,7 @@ export class Hero {
 
 /** Snapshot layout (Float32Array): a header, then FOE_STRIDE floats per active foe, then the projectiles. */
 /** what the HUD's objective line points at (snapshot out[32]) */
-export const OBJ = { NONE: 0, CAMP: 1, CAPTAIN: 2, CHEST: 3, SHIP: 4, SAIL: 5, BOSS: 6, HULL: 7 } as const;
+export const OBJ = { NONE: 0, CAMP: 1, CAPTAIN: 2, CHEST: 3, SHIP: 4, SAIL: 5, BOSS: 6, HULL: 7, MARK: 8 } as const;
 export const HEAD = 36, FOE_STRIDE = 14, PROJ_STRIDE = 4, MAX_PROJ = 32, MAX_HEROES = 4, HERO_STRIDE = 10;
 
 export interface WorldOptions { seed: number; save?: Save | null; /** where the player starts, by island id (default: the placeholder) */ start?: string }
@@ -168,6 +200,8 @@ export class World {
   /** per record: step it died at (-1 alive), slot it is active in (-1 asleep) */
   recDead: Int32Array = new Int32Array(0);
   recSlot: Int16Array = new Int16Array(0);
+  /** per record: beaten at least once (a camp that refills is not the objective again) */
+  recBeaten: Uint8Array = new Uint8Array(0);
   readonly ship = { x: 0, z: 0, yaw: 0, speed: 0, moored: '' as string };
   private stormAt = -1e9;
   private ringNow = 0;
@@ -183,7 +217,9 @@ export class World {
   private readonly gNext: Int32Array;
   // the crowd's ring, sorted by bearing every few steps
   private readonly ringIdx: Int32Array;
-  private captainFight: { foe: Foe; id: string } | null = null;
+  /** the captains fighting the player now (a risen one can join his old captain); the first has the health bar */
+  private readonly fights: { foe: Foe; id: string }[] = [];
+  private get captainFight(): { foe: Foe; id: string } | null { return this.fights[0] ?? null; }
 
   constructor(d: OwData, o: WorldOptions) {
     this.d = d; this.seed = o.seed; this.rng = new Rng(derive(o.seed, 'world'));
@@ -255,8 +291,9 @@ export class World {
     const base = this.records.length;
     for (const r of I.foes) this.records.push(r);
     const dead = new Int32Array(this.records.length).fill(-1), slot = new Int16Array(this.records.length).fill(-1);
-    dead.set(this.recDead); slot.set(this.recSlot);
-    this.recDead = dead; this.recSlot = slot;
+    const beaten = new Uint8Array(this.records.length);
+    dead.set(this.recDead); slot.set(this.recSlot); beaten.set(this.recBeaten);
+    this.recDead = dead; this.recSlot = slot; this.recBeaten = beaten;
     void base;
     return I;
   }
@@ -312,8 +349,10 @@ export class World {
       p.sinceLanded += DT;
       if (p.sinceLanded > T.strike.comboWindow) p.combo = p.comboSpent = 0;
     }
+    if (this.step % 15 === 2) for (const h of H) { this.h = h; this.discover(); this.ambush(); this.hunt(); this.alarm(); }
     this.h = host;
     for (let i = this.active.length - 1; i >= 0; i--) { const e = this.active[i]; if (e.st === FS.DEAD && e.t > 6) this.sleep(e); }
+    for (const e of this.reborn.splice(0)) if (e.live && !e.captain) this.sleep(e);   // he wakes again as a captain
   }
 
   /** Records near the player wake into the pool; active foes far away and calm go back to sleep. */
@@ -324,7 +363,7 @@ export class World {
       const e = this.active[i];
       const far = near(e.x, e.z) > W.deactivateAt;
       if (far && (!e.alert || (e.tgt || H[0]).p.st === PS.SAIL)) {
-        if (e.captain && e.alert && this.captainFight?.foe === e) this.endCaptainFight('fled');
+        if (e.captain && e.alert) this.endCaptainFight('fled', e);
         this.sleep(e);
       }
     }
@@ -334,11 +373,16 @@ export class World {
         const k = this.recIndexOf(r);
         if (this.recSlot[k] >= 0) continue;
         if (this.recDead[k] >= 0) {
+          if (this.ws.held?.[I.id]) continue;   // a held island stays taken
+          const cid = this.capOf(r), cm = cid ? this.ws.captains[cid] : undefined;
+          if (cm && (cm.dead || cm.last === 'recruited')) continue;   // dead for good, or in the crew
           // the dead come back once the player has been away a while (a camp refills; a beaten captain returns)
           if (this.step - this.recDead[k] < 60 * 150 || near(r.x, r.z) < W.deactivateAt) continue;
           this.recDead[k] = -1;
+          if (cid) this.recBeaten[k] = 0;   // he cheated death (or turned on the player): he is the objective again
         }
-        if (near(r.x, r.z) > W.activateAt) continue;
+        const at = patrolAt(I, r, this.step, this.tmp);
+        if (near(at.x, at.z) > W.activateAt) continue;
         if (!this.free.length) return;
         this.activate(r, k);
       }
@@ -355,18 +399,19 @@ export class World {
   /** A record wakes: its foe is built from the data now (never stored). */
   activate(r: FoeRecord, k: number): Foe {
     const e = this.pool[this.free.pop()!], I = this.made.get(r.island)!;
-    const C = r.captain ? this.captainDef(r.captain) : null;
+    const cid = this.capOf(r), C = cid ? this.captainDef(cid) : null;
     const mem = C ? this.memory(C) : null;
     e.b = buildFoe(this.d, r.archetype, r.region, r.seed, I.traits, C?.weapon ? { weapon: C.weapon } : undefined);
     e.moves = this.d.movesets.get(e.b.moveset)!;
     e.live = true; e.rec = r; e.recIndex = k; e.island = I; e.captain = C;
     e.rules = C && mem ? captainRules(this.d, C, mem) : null;
-    e.x = r.x; e.z = r.z; e.y = heightAt(I, e.x, e.z); e.yaw = this.rng.next() * Math.PI * 2; e.vx = e.vz = 0;
-    e.maxHp = e.hp = C && mem ? captainHp(C, mem, e.b.hp) : e.b.hp;
+    patrolAt(I, r, this.step, this.tmp);
+    e.x = this.tmp.x; e.z = this.tmp.z; e.y = heightAt(I, e.x, e.z); e.yaw = this.rng.next() * Math.PI * 2; e.vx = e.vz = 0;
+    e.maxHp = e.hp = C && mem ? Math.round(captainHp(C, mem, e.b.hp) * this.T.captain.hp) : e.b.hp;
     e.radius = 0.45 * e.b.scale * (C ? 1.2 : 1);
     e.st = FS.IDLE; e.t = 0; e.atk = null; e.cd = this.rng.range(0.3, 1.5); e.alert = false; e.calm = 0; e.engaged = false;
     e.stunBrace = 0; e.stunFor = 0; e.def = { hp: e.maxHp, stun: C ? { after: 0.0001 } : e.b.hp >= 80 ? { after: 0.5 } : undefined }; e.blows = 0; e.sinceStrike = 99;
-    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false; e.broken = false; e.ally = false; e.foeOf = null;
+    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false; e.nerve = false; e.runHits = 0; e.broken = false; e.ally = false; e.foeOf = null;
     if (C) e.def.stun = undefined;
     if (k >= 0) this.recSlot[k] = e.slot;
     this.active.push(e);
@@ -468,6 +513,7 @@ export class World {
     p.x = nx; p.z = nz; p.y = heightAt(I, p.x, p.z);
   }
   private readonly tmp = { x: 0, z: 0 };
+  private readonly home = { x: 0, z: 0 };
 
   /** A button pressed while free. */
   private act(b: number, has: boolean): void {
@@ -549,8 +595,8 @@ export class World {
     const n = Math.max(1, Math.round(dmg * (1 - cut) * stunned * (e.rules?.damageTaken ?? 1)));
     e.hp -= n;
     this.ev({ type: 'hit', slot: e.slot, dmg: n, kind });
-    this.alertFoe(e);
-    if (e.hp <= 0) { this.kill(e); return true; }
+    e.calm = 0; this.alertFoe(e);   // a blow wakes anyone, calm or not
+    if (e.hp <= 0) { this.kill(e, kind); return true; }
     // a captain beaten low drops to his knees: recruit him (T) or finish him
     const Rc = this.T.recruit;
     if (e.captain && !e.broken && e.hp <= e.maxHp * Rc.below) {
@@ -610,18 +656,24 @@ export class World {
     return true;
   }
 
-  private kill(e: Foe): void {
+  private kill(e: Foe, how: HitKind = 'strike'): void {
     const R = this.d.progression.rewards;
     e.hp = 0; e.st = FS.DEAD; e.t = 0; e.atk = null;
-    if (e.rec) this.recDead[e.recIndex] = this.step;
+    if (e.rec) { this.recDead[e.recIndex] = this.step; this.recBeaten[e.recIndex] = 1; }
     this.ev({ type: 'kill', slot: e.slot });
     const Dr = this.d.progression.drops, parts = [e.b.parts.weapon, e.b.parts.armour, e.b.parts.outfit];
     if (e.captain) this.drop([e.b.parts.weapon], `${e.captain.id}:${this.memory(e.captain).losses}`, Dr.captainRarity);   // his weapon, legendary
     else if (this.rng.next() < Dr.foe) this.drop(parts, `foe:${this.step}:${e.slot}`);
+    this.addBounty(e.captain ? this.d.nemesis.bounty.captain : this.d.nemesis.bounty.kill);
+    if (e.captain && e.rec && e.rec.camp >= 0) this.fallen.push({ island: e.rec.island, camp: e.rec.camp });
     if (e.captain) {
       const m = this.memory(e.captain);
       this.xp(m.losses ? R.captainRepeat : R.captain, 'captain');
-      this.endCaptainFight('lost');
+      this.endCaptainFight('lost', e);
+      // Shadow of War: a captain cut down may cheat death and come back scarred; an Execution or a ground finish ends him
+      const D = this.d.nemesis.death, mem = this.memory(e.captain);
+      if (how !== 'execute' && how !== 'ground' && (mem.cheated || 0) < D.cheatMax && this.rng.next() < D.cheat) mem.cheated = (mem.cheated || 0) + 1;
+      else { mem.dead = true; this.betrayal(e.captain.id); }
       this.terrify(e.x, e.z, this.T.fear.captain, this.T.fear.radius * 2);
     } else this.xp(R.kill, 'kill');
     if (this.p.target === e) this.p.target = null;
@@ -640,11 +692,25 @@ export class World {
     if ((e.st === FS.WINDUP || e.st === FS.CIRCLE || e.st === FS.RECOVER) && !e.captain && e.b.hp < 80) { e.st = FS.STAGGER; e.t = 0; this.endAttack(e); }
   }
 
-  /** A shielded foe facing the player, steady on its feet, turns a blow. */
+  /** A shielded foe facing the player, steady on its feet, turns a blow; a captain turns a run of plain strikes. */
   private guards(e: Foe): boolean {
+    if (e.captain && !e.ally && !e.broken && this.captainBlocks(e)) return true;
     if (!e.b.guardFront || e.guardOff > 0 || e.st === FS.STUN || e.st === FS.DOWN || e.st === FS.STAGGER || e.st === FS.ACTIVE) return false;
     const to = Math.atan2(this.p.x - e.x, this.p.z - e.z);
     return Math.abs(angDiff(to, e.yaw)) < 1.1;
+  }
+
+  /** Shadow of War's captains do not stand for button-mashing: after `blockAfter` plain strikes in a row he turns the
+   *  next one aside (any other move resets the run) and swings back quickly. */
+  private captainBlocks(e: Foe): boolean {
+    const C = this.T.captain;
+    if (e.st === FS.STUN || e.st === FS.DOWN || e.st === FS.STAGGER || e.st === FS.ACTIVE || e.st === FS.WINDUP) { e.runHits = 0; return false; }
+    if (this.step - e.runAt > C.blockWindow * 60) e.runHits = 0;
+    e.runAt = this.step;
+    if (++e.runHits <= C.blockAfter) return false;
+    e.runHits = 0;
+    if (e.st === FS.CIRCLE || e.st === FS.RECOVER) { e.cd = Math.min(e.cd, C.riposte); e.st = FS.CIRCLE; }
+    return true;
   }
 
   private counter(): void {
@@ -761,7 +827,9 @@ export class World {
     if (p.hp <= 0) {
       p.hp = 0; p.st = PS.DEAD; p.t = 0; p.target = null;
       this.ev({ type: 'died' });
-      if (this.captainFight) this.endCaptainFight('won');
+      this.endCaptainFight('won');
+      // the foe who killed him rises to captain (Shadow of War's nemesis, in mechanics only)
+      if (from && !from.captain && !from.ally && from.rec && from.recIndex >= 0 && from.rec.camp >= 0 && this.d.nemesis.promote.onKill) { this.promote(from.rec, 'killed'); this.reborn.push(from); }
       return;
     }
     // knocked back a moment, and untouchable a moment longer, so a crowd cannot chain blows on a body that cannot answer
@@ -778,12 +846,85 @@ export class World {
     this.ev({ type: 'respawn' });
   }
 
+  /** A long quiet ashore: the nearest patrol band still standing on this island comes at the player from off to the
+   *  side, out of sight, and the fight finds him (a long walk with nothing happening, 2026-12-08). */
+  private ambush(): void {
+    const W = this.T.world, p = this.p, I = p.island, h = this.h;
+    if (p.st === PS.SAIL || p.st === PS.DEAD || !I || I.placeholder) { h.quiet = 0; return; }
+    for (const e of this.active) if (e.alert && e.alive() && (e.tgt || this.heroes[0]) === h) { h.quiet = 0; return; }
+    if ((h.quiet += 15 * DT) < W.ambushAfter) return;
+    // the band: the patrol nearest the player whose foes all sleep and stand
+    let band = -1, bd = Infinity;
+    for (const r of I.foes) {
+      if (r.patrol === undefined) continue;
+      const k = this.recIndexOf(r);
+      if (this.recDead[k] >= 0 || this.recSlot[k] >= 0) continue;
+      const at = patrolAt(I, r, this.step, this.tmp), dd = Math.hypot(at.x - p.x, at.z - p.z);
+      if (dd < bd) { bd = dd; band = r.camp; }
+    }
+    h.quiet = 0;
+    if (band < 0) return;
+    // a spot on land ambushDist off, beside or behind where the player faces
+    let sx = 0, sz = 0, ok = false;
+    for (let tries = 0; tries < 12 && !ok; tries++) {
+      const a = p.yaw + Math.PI * (0.5 + this.rng.next()), dd = W.ambushDist;
+      sx = p.x + Math.sin(a) * dd; sz = p.z + Math.cos(a) * dd;
+      ok = onLand(I, sx, sz, 4) && !wallPush(I, sx, sz, 1, this.home);
+    }
+    if (!ok) return;
+    let n = 0;
+    for (const r of I.foes) {
+      if (r.patrol === undefined || r.camp !== band || !this.free.length) continue;
+      const k = this.recIndexOf(r);
+      if (this.recDead[k] >= 0 || this.recSlot[k] >= 0) continue;
+      const e = this.activate(r, k);
+      e.x = sx + (r.side ?? 0) * 1.5; e.z = sz + n * 1.2; e.y = heightAt(I, e.x, e.z);
+      e.alert = true; e.tgt = h; e.st = FS.CIRCLE; e.t = 0; n++;
+    }
+    if (n) this.ev({ type: 'ambush', n });
+  }
+
+  /** Shadow of War's alarm: a fight that drags on calls the nearest band that has not joined (a camp or a patrol
+   *  within reach), and it runs in. Once a fight. Fights were over in seconds and nothing pushed back (review, 2026-12-08). */
+  private alarm(): void {
+    const A = this.T.alarm, p = this.p, h = this.h;
+    let n = 0, camp = -1;
+    for (const e of this.active) if (e.alert && e.alive() && !e.ally && (e.tgt || this.heroes[0]) === h) { n++; if (e.rec && e.rec.camp >= 0) camp = e.rec.camp; }
+    if (!n || p.st === PS.SAIL || p.st === PS.DEAD) { h.fightT = 0; h.called = false; return; }
+    if ((h.fightT += 15 * DT) < A.after || h.called) return;
+    h.called = true;
+    let best = -1, bd = A.radius;
+    for (const e of this.active) {
+      if (e.alert || !e.alive() || e.ally || !e.rec || e.rec.camp < 0 || e.rec.camp === camp || e.island !== p.island || e.calm > 0) continue;
+      const dd = Math.hypot(e.x - p.x, e.z - p.z);
+      if (dd < bd) { bd = dd; best = e.rec.camp; }
+    }
+    if (best < 0) return;
+    let k = 0;
+    for (const e of this.active) if (!e.alert && e.alive() && e.rec && e.rec.camp === best && e.island === p.island) { e.tgt = h; this.alertFoe(e); k++; }
+    if (k) this.ev({ type: 'alarm', n: k });
+  }
+
+  /** A landmark walked up to (a tower, a wreck, a ruin, a totem): found, with a little xp, once per world. */
+  private discover(): void {
+    const p = this.p, I = p.island;
+    if (p.st === PS.SAIL || p.st === PS.DEAD || !I || I.placeholder) return;
+    for (const q of I.pois) if (MARKS.has(q.kind) && Math.abs(q.x - p.x) < 9 && Math.abs(q.z - p.z) < 9 && Math.hypot(q.x - p.x, q.z - p.z) < 9) {
+      const seen = this.ws.seen || (this.ws.seen = []);
+      if (seen.includes(q.id)) continue;
+      seen.push(q.id);
+      this.ev({ type: 'mark', poi: q.id, kind: q.kind });
+      this.xp(this.d.progression.rewards.landmark, 'landmark');
+    }
+  }
+
   // ---- interacting: the ship, chests, landfall -----------------------------------------------------------------------
 
   private interact(): void {
     const T = this.T, p = this.p, s = this.ship;
     if (Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange) {
       p.st = PS.SAIL; p.t = 0; s.moored = ''; this.ev({ type: 'board' });
+      if (this.h.i === 0 && p.island) this.leaving(p.island);
       if (this.h.i === 0) for (const a of [...this.allies]) this.sleep(a);   // the crew is the host's
       for (const e of this.active) if (e.alert && !e.captain && (e.tgt || this.heroes[0]) === this.h) { e.alert = false; e.st = FS.HOME; e.calm = 4; }
       return;
@@ -829,7 +970,9 @@ export class World {
     const want = mlen > 0.2 ? Math.atan2(dx, dz) : s.yaw;
     s.yaw = turnTo(s.yaw, want, T.turn * DT * (0.4 + 0.6 * Math.min(1, s.speed / 8)) + (s.speed < 2 ? T.turn * DT * 0.5 : 0));
     const facing = Math.cos(angDiff(want, s.yaw));
-    const target = mlen > 0.2 ? T.speed * mlen * Math.max(0.25, facing) : 0;
+    // the crew aboard (recruits who hold no island) work the sails
+    const C = this.d.nemesis.crew, holding = new Set(Object.values(this.ws.held || {})), hands = (this.ws.crew || []).filter(c => !holding.has(c.id)).length;
+    const target = mlen > 0.2 ? T.speed * mlen * Math.max(0.25, facing) * (1 + C.sail * Math.min(C.sailMax, hands)) : 0;
     s.speed += Math.sign(target - s.speed) * Math.min(Math.abs(target - s.speed), T.accel * DT * (target < s.speed ? 1.6 : 1));
     let nx = s.x + Math.sin(s.yaw) * s.speed * DT, nz = s.z + Math.cos(s.yaw) * s.speed * DT;
     // the hull never runs up a beach: it is held off each island's coast
@@ -868,6 +1011,17 @@ export class World {
     }
     this.h = this.heroes[0];
     this.musterCrew();
+    const N = this.d.nemesis, holder = this.ws.held?.[I.id], paid = this.ws.tribute || (this.ws.tribute = {});
+    if (holder && this.step - (paid[I.id] ?? -1e9) >= N.held.tributeEvery * 60) {
+      paid[I.id] = this.step; this.ws.salvage = (this.ws.salvage || 0) + N.held.tribute;
+      this.ev({ type: 'tribute', island: I.id, salvage: N.held.tribute }, { type: 'save' });
+    }
+    // a rival crew got here first (the bounty's higher tiers)
+    const tier = bountyTier(N, this.ws.bounty || 0);
+    if (tier.rivals && !holder && !I.placeholder && this.step - this.rivalsAt >= N.rivals.cooldown * 60) {
+      this.rivalsAt = this.step;
+      this.band('rival', this.rng.int(N.rivals.size[0], N.rivals.size[1]), 40);
+    }
     this.h = helm;
     if (!I.placeholder && !this.ws.found.includes(I.id)) {
       this.ws.found.push(I.id);
@@ -941,24 +1095,178 @@ export class World {
   }
 
   /**
-   * What to do next, for the HUD (out[32..35]: kind, x, z, island index). Ashore: the nearest camp with foes standing,
+   * What to do next, for the HUD (snapshot out[32..35]: kind, x, z, island index) and the new-player bot. Ashore: the nearest camp with foes standing,
    * then the nearest unopened chest, then back to the ship. Afloat, or the island done: the nearest island not yet
    * found in the open rings, then the ring's boss, then the hull. The first minutes had nothing pulling you on (2026-12-08).
    */
-  private objective(out: Float32Array): void {
+  private readonly obj = { kind: 0 as number, x: 0, z: 0, at: -1 };
+
+  // ---- the nemesis system (PLAN milestone 4; rules in nemesis.ts, numbers in nemesis.json) ---------------------------
+
+  private readonly risenDefs = new Map<string, CaptainDef>();
+  private risenRec = new Map<string, string>(); private risenN = -1;
+  /** foes who killed the player this step: they sleep at the step's end and wake as captains */
+  private readonly reborn: Foe[] = [];
+  /** camps whose captain fell since the player came ashore (a camp-mate takes his place once the player sails) */
+  private readonly fallen: { island: string; camp: number }[] = [];
+  private rivalsAt = -1e9;
+
+  /** The captain a record is: its own, or the one it rose to be. */
+  capOf(r: FoeRecord): string | undefined {
+    if (r.captain) return r.captain;
+    const L = this.ws.risen;
+    if (!L || !L.length) return undefined;
+    if (this.risenN !== L.length) { this.risenRec = new Map(L.filter(x => x.rec).map(x => [x.rec, x.id])); this.risenN = L.length; }
+    return this.risenRec.get(r.id);
+  }
+
+  /** A foe rises to captain: a name, a strength and a weakness of his own, and the memory of why. */
+  private promote(r: FoeRecord, why: Risen['why']): void {
+    const N = this.d.nemesis, L = this.ws.risen || (this.ws.risen = []);
+    if (this.capOf(r) || L.filter(x => x.island === r.island && (x.why === 'killed' || x.why === 'succeeded')).length >= N.promote.perIsland) return;
+    const x: Risen = { id: `risen:${r.id}`, rec: r.id, island: r.island, seed: riseSeed(this.seed, r.id, L.length), why };
+    L.push(x);
+    const C = this.captainDef(x.id);
+    this.ev({ type: 'promoted', id: C.id, name: C.name, island: r.island, why }, { type: 'save' });
+  }
+
+  /** The bounty grows; a new tier is announced. */
+  private addBounty(n: number): void {
+    const N = this.d.nemesis, was = this.ws.bounty || 0, now = was + n, a = bountyTier(N, was), b = bountyTier(N, now);
+    this.ws.bounty = now;
+    if (a !== b) this.ev({ type: 'bounty', bounty: now, tier: b.name });
+  }
+
+  /** A band led by a captain of its own, set down `dist` m off the player where there is land, alert: the bounty's
+   *  hunters, or a rival crew. Its records are made here and never wake again once they sleep. */
+  private band(kind: 'hunter' | 'rival', n: number, dist: number): void {
+    const p = this.p, I = p.island, h = this.h;
+    if (!I || I.placeholder || !this.free.length) return;
+    let sx = 0, sz = 0, ok = false;
+    for (let tries = 0; tries < 16 && !ok; tries++) {
+      const a = p.yaw + Math.PI * (kind === 'rival' ? this.rng.range(-0.6, 0.6) : 0.5 + this.rng.next());
+      sx = p.x + Math.sin(a) * dist; sz = p.z + Math.cos(a) * dist;
+      ok = onLand(I, sx, sz, 4) && !wallPush(I, sx, sz, 1, this.home);
+    }
+    if (!ok) return;
+    const N = this.d.nemesis, L = this.ws.risen || (this.ws.risen = []), R = this.d.recipes.get(I.recipe)!;
+    const lead: Risen = { id: `${kind}:${L.length}`, rec: '', island: I.id, seed: riseSeed(this.seed, kind, L.length), why: kind };
+    L.push(lead);
+    const C = this.captainDef(lead.id), region = kind === 'rival' ? N.rivals.region : R.region, rng = new Rng(lead.seed);
+    const base = this.records.length;
+    this.records.push({ id: lead.id + ':lead', island: I.id, archetype: C.archetype, region: C.region, seed: C.seed, x: sx, z: sz, camp: -900, captain: C.id });
+    for (let j = 0; j < n; j++) {
+      const archs = Object.keys(this.d.regions.get(region)!.archetypes).filter(a => this.d.archetypes.has(a)).sort();
+      this.records.push({ id: `${lead.id}:${j}`, island: I.id, archetype: archs.length ? rng.pick(archs) : rng.weighted(R.archetypes), region, seed: derive(lead.seed, 'f', j),
+        x: sx + Math.sin(j * 2.1) * 2.5, z: sz + Math.cos(j * 2.1) * 2.5, camp: -900 });
+    }
+    const dead = new Int32Array(this.records.length).fill(-1), slot = new Int16Array(this.records.length).fill(-1), beaten = new Uint8Array(this.records.length);
+    dead.set(this.recDead); slot.set(this.recSlot); beaten.set(this.recBeaten); this.recDead = dead; this.recSlot = slot; this.recBeaten = beaten;
+    let made = 0;
+    for (let k = base; k < this.records.length && this.free.length; k++) {
+      const e = this.activate(this.records[k], k);
+      e.tgt = h; this.alertFoe(e); made++;   // the leader's greeting, as any captain's
+    }
+    this.ev({ type: 'band', kind, n: made, id: C.id, name: C.name }, { type: 'save' });
+  }
+
+  /** While the player sails: two captains of one island who still stand may fight it out (Shadow of War's power
+   *  struggles). The winner rises a level; the loser is dead for good. */
+  private duels(): void {
+    const D = this.d.nemesis.duel;
+    for (let n = 0; n < D.perSail; n++) {
+      if (this.rng.next() >= D.chance) continue;
+      const pairs: [FoeRecord, FoeRecord][] = [];
+      for (const I of this.made.values()) {
+        if (I.placeholder || this.ws.held?.[I.id]) continue;
+        const caps = I.foes.filter(r => { const c = this.capOf(r), m = c ? this.ws.captains[c] : undefined; return c && !r.patrol && this.recSlot[this.recIndexOf(r)] < 0 && !(m && (m.dead || m.last === 'recruited')); });
+        for (let i = 0; i < caps.length; i++) for (let j = i + 1; j < caps.length; j++) pairs.push([caps[i], caps[j]]);
+      }
+      if (!pairs.length) return;
+      const [a, b] = pairs[this.rng.int(0, pairs.length - 1)];
+      const A = this.captainDef(this.capOf(a)!), B = this.captainDef(this.capOf(b)!), ma = this.memory(A), mb = this.memory(B);
+      const aWins = this.rng.next() < 0.5 + 0.1 * (ma.level - mb.level);
+      const [W, L, mw, ml, lr] = aWins ? [A, B, ma, mb, b] : [B, A, mb, ma, a];
+      mw.level++; mw.wins++; ml.dead = true;
+      const k = this.recIndexOf(lr); this.recDead[k] = this.step; this.recBeaten[k] = 1;
+      this.ev({ type: 'duel', winner: W.id, winnerName: W.name, loser: L.id, loserName: L.name, island: a.island }, { type: 'save' });
+      this.betrayal(L.id);
+    }
+  }
+
+  /** A recruit whose blood brother (another captain of his island) has died at the player's hand may turn on him. */
+  private betrayal(deadId: string): void {
+    const crew = this.ws.crew;
+    if (!crew?.length) return;
+    const isle = (id: string) => { for (const I of this.made.values()) if (I.captains.some(c => c.id === id)) return I.id; return this.ws.risen?.find(x => x.id === id)?.island ?? ''; };
+    const home = isle(deadId);
+    if (!home) return;
+    for (const c of [...crew]) {
+      if (c.id === deadId || c.island !== home || !c.id.startsWith(home + '-cap') || !deadId.startsWith(home + '-cap')) continue;
+      if (this.rng.next() >= this.d.nemesis.betray.chance) continue;
+      crew.splice(crew.indexOf(c), 1);
+      for (const [k, v] of Object.entries(this.ws.held || {})) if (v === c.id) delete this.ws.held![k];
+      const m = this.memory(this.captainDef(c.id)); m.last = 'betrayed'; m.level++;
+      const ally = this.allies.find(a => a.captain?.id === c.id);
+      if (ally) { this.allies.splice(this.allies.indexOf(ally), 1); ally.ally = false; ally.rules = captainRules(this.d, ally.captain!, m); this.active.push(ally); ally.alert = false; ally.calm = 0; this.alertFoe(ally); }
+      this.ev({ type: 'betrayed', id: c.id, name: this.captainDef(c.id).name }, { type: 'save' });
+    }
+  }
+
+  /** Every few steps for each hero ashore: the bounty's hunters come when their time is up and no fight is on. */
+  private hunt(): void {
+    const p = this.p, h = this.h, t = bountyTier(this.d.nemesis, this.ws.bounty || 0);
+    if (h.i !== 0 || !t.hunters || !t.every || p.st === PS.SAIL || p.st === PS.DEAD || !p.island || p.island.placeholder) return;
+    for (const e of this.active) if (e.alert && e.alive() && !e.ally) return;
+    if ((h.hunt += 15 * DT) < t.every) return;
+    h.hunt = 0;
+    this.band('hunter', t.hunters, this.T.world.ambushDist + 6);
+  }
+
+  /** Leaving an island: a camp whose captain fell raises a camp-mate in his place, and an island whose captains are
+   *  all beaten is held by a recruit who holds none yet. */
+  private leaving(I: Island): void {
+    const N = this.d.nemesis;
+    if (N.promote.succession) for (const f of this.fallen.splice(0)) {
+      const J = this.made.get(f.island);
+      const next = J?.foes.find(r => r.camp === f.camp && !this.capOf(r) && this.recDead[this.recIndexOf(r)] < 0);
+      if (next) this.promote(next, 'succeeded');
+    }
+    this.duels();
+    if (I.placeholder || this.ws.held?.[I.id]) return;
+    const caps = I.foes.filter(r => this.capOf(r));
+    if (!caps.length || !caps.every(r => { const m = this.ws.captains[this.capOf(r)!]; return this.recBeaten[this.recIndexOf(r)] || (m && (m.dead || m.last === 'recruited')); })) return;
+    const held = this.ws.held || (this.ws.held = {}), holding = new Set(Object.values(held));
+    const who = (this.ws.crew || []).find(c => !holding.has(c.id));
+    if (!who) return;
+    held[I.id] = who.id;
+    this.addBounty(N.bounty.held);
+    this.ev({ type: 'held', island: I.id, id: who.id, name: this.captainDef(who.id).name }, { type: 'save' });
+  }
+  objective(): { readonly kind: number; readonly x: number; readonly z: number; readonly at: number } {
     const p = this.p, I = p.st === PS.SAIL ? null : p.island;
     let kind: number = OBJ.NONE, x = 0, z = 0, at = -1, best = Infinity;
-    const take = (k: number, qx: number, qz: number, i: number) => { const dd = Math.hypot(qx - p.x, qz - p.z); if (dd < best) { best = dd; kind = k; x = qx; z = qz; at = i; } };
+    // a fight counts as nearer than it is: a new game's first pull is the camp, not the chest beside the pier
+    const take = (k: number, qx: number, qz: number, i: number) => { const dd = Math.hypot(qx - p.x, qz - p.z) * (k === OBJ.CAMP || k === OBJ.CAPTAIN ? 0.6 : 1); if (dd < best) { best = dd; kind = k; x = qx; z = qz; at = i; } };
     if (I && !I.placeholder) {
       const ii = this.islands.indexOf(I);
       for (const r of I.foes) {
         const k = this.recIndexOf(r);
-        if (this.recDead[k] >= 0) continue;
-        if (r.captain) { const m = this.ws.captains[r.captain]; if (m && (m.losses > 0 || m.last === 'recruited')) continue; }
-        const camp = I.pois.find(q => q.camp === r.camp && (q.kind === 'camp' || q.kind === 'fort'));
-        take(r.captain ? OBJ.CAPTAIN : OBJ.CAMP, camp ? camp.x : r.x, camp ? camp.z : r.z, ii);
+        if (this.recDead[k] >= 0 || this.recBeaten[k]) continue;
+        const cid = this.capOf(r);
+        if (cid) { const m = this.ws.captains[cid]; if (m && (m.dead || m.last === 'recruited')) continue; }
+        if (r.patrol !== undefined || r.camp < 0) continue;   // a patrol or a band finds you; the line points at places
+        // an awake foe where it stands (a sentry 30 m off its camp left the bot waiting at an empty fire, 2026-12-08);
+        // an asleep one at its camp
+        const slot = this.recSlot[k], e = slot >= 0 ? this.pool[slot] : null;
+        if (e && e.st === FS.FLEE) continue;   // a foe running for the coast is beaten: the bot chased one into the sea
+        const camp = e ? null : I.pois.find(q => q.camp === r.camp && (q.kind === 'camp' || q.kind === 'fort'));
+        take(cid ? OBJ.CAPTAIN : OBJ.CAMP, e ? e.x : camp ? camp.x : r.x, e ? e.z : camp ? camp.z : r.z, ii);
       }
-      if (kind === OBJ.NONE) for (const q of I.pois) if (q.kind === 'chest' && !this.ws.chests.includes(q.id)) take(OBJ.CHEST, q.x, q.z, ii);
+      // the nearest thing worth doing, not every camp first: a walk across the island past chests and towers was a
+      // minute with nothing happening (2026-12-08)
+      for (const q of I.pois) if (q.kind === 'chest' && !this.ws.chests.includes(q.id)) take(OBJ.CHEST, q.x, q.z, ii);
+        else if (MARKS.has(q.kind) && !(this.ws.seen || []).includes(q.id)) take(OBJ.MARK, q.x, q.z, ii);
       if (kind === OBJ.NONE) take(OBJ.SHIP, this.ship.x, this.ship.z, ii);
     }
     if (kind === OBJ.NONE || kind === OBJ.SHIP) {
@@ -973,7 +1281,8 @@ export class World {
       else if (kind === OBJ.NONE && o.need === 'hull') kind = OBJ.HULL;
       else if (kind === OBJ.SHIP) at = sail;   // back aboard, then on to that island (-1: nowhere new)
     }
-    out[32] = kind; out[33] = x; out[34] = z; out[35] = at;
+    const o = this.obj; o.kind = kind; o.x = x; o.z = z; o.at = at;
+    return o;
   }
 
   /** Whether ring k's boss is beaten (or recruited). */
@@ -1016,7 +1325,7 @@ export class World {
     const C = e.captain!, crew = this.ws.crew || (this.ws.crew = []);
     if (!crew.some(c => c.id === C.id)) crew.push({ id: C.id, island: e.island.id });
     if (e.rec && e.recIndex >= 0) this.recDead[e.recIndex] = this.step;
-    this.endCaptainFight('recruited');
+    this.endCaptainFight('recruited', e);
     this.xp(this.d.progression.rewards.captain, 'recruited');
     this.ev({ type: 'recruited', id: C.id, name: C.name }, { type: 'save' });
     this.sleep(e);
@@ -1028,7 +1337,9 @@ export class World {
     for (const a of [...this.allies]) this.sleep(a);
     const p = this.p, I = p.island;
     if (!I || I.placeholder || p.st === PS.SAIL) return;
-    const crew = (this.ws.crew || []).slice(-this.T.recruit.ashore);
+    const held = this.ws.held || {}, holding = new Set(Object.values(held));
+    const crew = (this.ws.crew || []).filter(c => !holding.has(c.id)).slice(-this.T.recruit.ashore);
+    if (held[I.id]) crew.push({ id: held[I.id], island: I.id });
     crew.forEach((c, i) => {
       if (!this.free.length) return;
       this.island(c.island);
@@ -1077,6 +1388,15 @@ export class World {
   captainDef(id: string): CaptainDef {
     const C = this.d.captains.get(id);
     if (C) return C;
+    const done = this.risenDefs.get(id);
+    if (done) return done;
+    const r = this.ws.risen?.find(x => x.id === id);
+    if (r) {
+      const R = this.d.recipes.get(this.island(r.island).recipe) || [...this.d.recipes.values()][0];
+      const D = risenDef(this.d, R, r, r.why === 'rival' ? this.d.nemesis.rivals.region : undefined);
+      this.risenDefs.set(id, D);
+      return D;
+    }
     for (const I of this.made.values()) { const G = I.captains.find(c => c.id === id); if (G) return G; }
     throw new Error('unknown captain ' + id);
   }
@@ -1088,9 +1408,9 @@ export class World {
   private alertFoe(e: Foe): void {
     if (e.alert || !e.alive() || e.calm > 0) return;
     e.alert = true; e.tgt = this.h; if (e.st === FS.IDLE || e.st === FS.HOME) { e.st = FS.CIRCLE; e.t = 0; }
-    if (e.captain && !this.captainFight) {
+    if (e.captain && !e.ally && !this.fights.some(f => f.foe === e)) {
       const C = e.captain, m = this.memory(C), g = greeting(C, m);
-      this.captainFight = { foe: e, id: C.id };
+      this.fights.push({ foe: e, id: C.id });
       m.meetings++;
       const S = this.d.powers.get(C.strength)!, W = this.d.powers.get(C.weakness)!;
       this.ev({ type: 'captain', id: C.id, name: C.name, line: g.line, mood: g.mood, strength: [S, ...(C.also || []).map(id => this.d.powers.get(id)!)].map(x => x.desc).join(' '), weakness: W.desc, level: m.level, scars: m.scars });
@@ -1102,13 +1422,16 @@ export class World {
     }
   }
 
-  private endCaptainFight(o: Outcome): void {
-    const f = this.captainFight;
-    if (!f) return;
-    this.captainFight = null;
-    this.ws.captains[f.id] = remember(this.memory(f.foe.captain!), o);
-    if (o === 'lost') this.ev({ type: 'captainDown', id: f.id });
-    this.ev({ type: 'save' });
+  /** A captain's fight is over (`foe`; with none, every captain's: the player fell): he remembers how. */
+  private endCaptainFight(o: Outcome, foe?: Foe): void {
+    for (let i = this.fights.length - 1; i >= 0; i--) {
+      const f = this.fights[i];
+      if (foe && f.foe !== foe) continue;
+      this.fights.splice(i, 1);
+      this.ws.captains[f.id] = remember(this.memory(f.foe.captain!), o);
+      if (o === 'lost') this.ev({ type: 'captainDown', id: f.id });
+      this.ev({ type: 'save' });
+    }
   }
 
   // ---- the crowd (Shadow of War's: places all round the player, a couple of blows at a time) -------------------------
@@ -1183,14 +1506,23 @@ export class World {
     const playerHere = p.st !== PS.SAIL && p.st !== PS.DEAD && p.island === e.island;
     // noticing the player
     if (!e.alert && playerHere && e.calm <= 0 && d < F.sight * e.island.sight) this.alertFoe(e);
-    if (e.alert && (!playerHere || d > F.leash)) { e.alert = false; e.st = FS.HOME; e.t = 0; this.endAttack(e); if (e.captain && this.captainFight?.foe === e && p.st !== PS.DEAD) this.endCaptainFight('fled'); }
+    if (e.alert && (!playerHere || d > F.leash)) { e.alert = false; e.st = FS.HOME; e.t = 0; this.endAttack(e); if (e.captain && p.st !== PS.DEAD) this.endCaptainFight('fled', e); }
     let mvx = 0, mvz = 0, sp = 0;
     switch (e.st) {
-      case FS.IDLE: return;
+      case FS.IDLE: {
+        // a patrol walks its trail; a camp's foe stands by its fire
+        if (e.rec?.patrol === undefined) return;
+        const at = patrolAt(e.island, e.rec, this.step, this.home), gx = at.x - e.x, gz = at.z - e.z, gd = Math.hypot(gx, gz);
+        if (gd < 0.3) break;
+        if (gd > 4) { e.st = FS.HOME; e.t = 0; break; }
+        mvx = gx / gd; mvz = gz / gd; sp = Math.min(PATROL_SPEED * 1.1, gd / DT);
+        break;
+      }
       case FS.HOME: {
-        route(e.island, e.x, e.z, e.rec!.x, e.rec!.z, this.tmp);
+        const at = patrolAt(e.island, e.rec!, this.step, this.home);
+        route(e.island, e.x, e.z, at.x, at.z, this.tmp);
         const hx = this.tmp.x - e.x, hz = this.tmp.z - e.z, hd = Math.hypot(hx, hz);
-        if (Math.hypot(e.rec!.x - e.x, e.rec!.z - e.z) < 1) { e.st = FS.IDLE; e.t = 0; break; }
+        if (Math.hypot(at.x - e.x, at.z - e.z) < 1) { e.st = FS.IDLE; e.t = 0; break; }
         mvx = hx / hd; mvz = hz / hd; sp = e.b.speed * 0.6;
         break;
       }
@@ -1199,14 +1531,16 @@ export class World {
         if (e.scared > 0) {
           if ((e.scared -= DT) <= 0) { e.st = FS.CIRCLE; e.t = 0; e.cd = Math.max(e.cd, 0.5); break; }
           if (d > 18) break;
-        } else if (d > 32) { e.alert = false; e.st = FS.IDLE; e.calm = 12; break; }
+        } else if (d > 32) { e.alert = false; e.st = FS.IDLE; e.calm = 12; e.nerve = true; break; }
+        // a coward run down turns at bay and fights to the end (it looped between running and walking home, 2026-12-08)
+        else if (d < 2.5 && e.t > 1) { e.nerve = true; e.st = FS.CIRCLE; e.t = 0; e.cd = Math.min(e.cd, 0.3); break; }
         mvx = -dx / (d || 1); mvz = -dz / (d || 1); sp = e.b.speed * 1.15;
         break;
       }
       case FS.CIRCLE: {
         if (e.cd > 0) e.cd -= DT * e.b.attackRate * e.island.attackRate;
         // a coward runs once hurt or left alone
-        if (e.b.fleeBelow > 0 && (e.hp < e.maxHp * e.b.fleeBelow || this.friendsNear(e) <= e.b.fleeWhenAlone)) { e.st = FS.FLEE; e.t = 0; break; }
+        if (e.b.fleeBelow > 0 && !e.nerve && (e.hp < e.maxHp * e.b.fleeBelow || this.friendsNear(e) <= e.b.fleeWhenAlone)) { e.st = FS.FLEE; e.t = 0; break; }
         // to its place on the ring round the player
         route(e.island, e.x, e.z, p.x - Math.sin(e.ang) * e.ring, p.z - Math.cos(e.ang) * e.ring, this.tmp);
         const gx = this.tmp.x - e.x, gz = this.tmp.z - e.z, gd = Math.hypot(gx, gz);
@@ -1251,7 +1585,7 @@ export class World {
         if (e.t >= e.stunFor) { e.st = FS.CIRCLE; e.t = 0; e.cd = Math.max(e.cd, 0.4); }
         break;
     }
-    if (e.st === FS.CIRCLE || e.st === FS.FLEE || e.st === FS.HOME) {
+    if (e.st === FS.CIRCLE || e.st === FS.FLEE || e.st === FS.HOME || (e.st === FS.IDLE && sp > 0)) {
       const face = e.st === FS.CIRCLE ? toP : Math.atan2(mvx, mvz);
       if (sp > 0.1 || e.st === FS.CIRCLE) e.yaw = turnTo(e.yaw, face, F.turn * DT * (e.b.guardFront ? 0.45 : 1));
     }
@@ -1367,7 +1701,7 @@ export class World {
     out[24] = this.active.length; out[25] = p.dur;
     out[28] = this.executeReady() ? 1 : 0;
     { const o = this.ringOpen(); out[29] = this.ringAt(Math.hypot(p.x, p.z)); out[30] = o.ring; out[31] = o.need === 'boss' ? 1 : o.need === 'hull' ? 2 : 0; }
-    this.objective(out);
+    { const o = this.objective(); out[32] = o.kind; out[33] = o.x; out[34] = o.z; out[35] = o.at; }
     let k = HEAD, n = 0;
     const nA = this.active.length, nAll = Math.min(T.world.maxActive, nA + this.allies.length);
     for (let j = 0; j < nAll; j++) {

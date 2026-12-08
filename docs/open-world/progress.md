@@ -174,3 +174,47 @@ or the floor's if lower, as the tour's P1 gate uses (`docs/speed.md`).
 
 The finish line is `finish-line.md`; each pass is picked as `PLAN.md` says, its reason written here first.
 First up: milestone 1, the measuring kit (`ow-ten.cjs`, `finish-line.cjs`, the reviewer's first run).
+
+## Pass 1 (2026-12-08): the measuring kit
+
+Pass 1: the first ten minutes could not be measured, because nothing played them; done when `ow-ten.cjs` and
+`finish-line.cjs` run. Built: `tools/bench/ow-ten.cjs` (headless, the new-player bot from a fresh save, three runs in
+two seconds), `tools/bench/ow-ten-page.cjs` (the built page, sped up four times: frames, a contact sheet, console
+errors, load time and the camera's numbers) and `tools/finish-line.cjs`.
+
+Its first run found the first ten minutes broken on Palmrest: 364 s with nothing happening, a coward that ran and came
+back for ever, blows at foes that had not seen the player swinging at the air, and the objective line sending the
+player back across the island to camps that had refilled. Fixed in the same pass: a coward run down turns at bay;
+any living foe takes a blow; a beaten camp leaves the line; patrols walk the long trails and one comes looking after
+30 s of quiet ashore; landmarks are found by walking up to them; the generator fills empty middles. After: first
+fight 33 s, most quiet 39 s, never stuck over 5 s. Finish line after the pass: 3/20 rows Met.
+
+## Pass 2 (2026-12-08): the nemesis and the crew (milestone 4)
+
+Pass 2: finish-line row 6 was Not met (no promotions, no held islands, no bounty), because nothing in the sim did
+them; done when `tests/ow-nemesis.cjs` proves each. Built in `src/ow/sim/nemesis.ts` with its numbers in
+`data/nemesis.json`, all procedural (a risen captain is made from his island's recipe and a seed, like any generated
+captain): a foe who kills the player rises to captain and greets him by his new name; a camp whose captain fell raises
+a camp-mate while the player sails; an island whose captains are all beaten is held by a recruit who holds none yet
+(its camps stay empty, it pays tribute on landing, its holder meets the player); the bounty grows with kills,
+captains and held islands, and its tiers send hunter bands ashore and rival crews to the islands the player lands on;
+the crew aboard works the sails. Several captains can fight at once now (a risen grunt beside his old captain), each
+remembering his own outcome.
+
+## Pass 3 (2026-12-08): the first review's worst three
+
+Pass 3: the first fresh review (`reviews/2026-12-08-a.md`) named a hero drawn half missing, a camera inside tents and
+bushes while its check said it never was, and fights that never push back; follows Shadow of War's camera (it never
+sits inside the world), its captains (who turn button-mashing aside and take real work to bring down) and its alarm
+(a fight that drags on brings the next band in); done when the page bench's camera counts props and a captain fight
+takes 30 to 60 s for the skilled bot.
+- The half-missing hero was the bench's own doing: the page ran four times faster than real, so the camera's springs
+  fell tens of metres behind. The page bench now runs at real speed.
+- The camera's boom stops at tents, towers, ruins, wrecks, totems, trunks and rocks (`view/solids.ts`); bushes
+  dissolve near the camera and the player. The camera numbers now count those too.
+- Captains: twice the health, a run of three plain strikes and the fourth is turned aside and answered (stun him,
+  vault him, counter or execute instead); an Execution takes 12% of a captain (his weakness can raise it). Grunts take
+  half again as many blows; Palmrest's camps hold 4 to 7; a fight that lasts 7 s sounds the horn and the nearest band
+  comes running; the player has 150 health.
+- Bench after: skilled crowd 31 s, captain (Skarn's fort) 49 s, Ash Belt boss 75 s (was 40.5, now inside 45 to 90);
+  the new player wins every crowd and 2 of 6 fort captains. Ten minutes: fighting 108 to 157 s (was 79 to 113).
