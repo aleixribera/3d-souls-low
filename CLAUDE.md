@@ -16,7 +16,7 @@ to be a cool new boss, without needing to write a new one"). The map from its sy
 
 Feel, look, camera and beating the old combat come before anything wide: until they pass, no new rings, bosses,
 captain ranks or systems. `node tools/finish-line.cjs` prints the freeze and the next pass to take; one pass at a time,
-and each one on feel, look or camera ends with before and after screenshots in its PR (`docs/open-world/PLAN.md`,
+and a release with feel, look or camera work shows before and after screenshots in its PR (`docs/open-world/PLAN.md`,
 "Quality before breadth").
 
 ## Agents do everything themselves

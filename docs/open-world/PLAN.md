@@ -131,9 +131,9 @@ sieges while the reviewer graded feel, look and camera Fails and the hero was dr
   is the bar to beat, never code to copy (decision 1 stands).
 - **The library's bar.** A part, prop or biome joins the library only when a frame of it in the game, next to the best
   models, looks finished. The generator multiplies whatever is in the library, slab tents included.
-- **Screenshots for Aleix.** A pass on a foundation row ends with a before and after contact sheet in
-  `docs/open-world/shots/` (`pass-<n>-before.jpg`, `pass-<n>-after.jpg`, from `ow-ten-page.cjs`), shown in its PR
-  description. Screenshots, not video (Aleix).
+- **Screenshots for Aleix.** A release that carries foundation work puts a before and after contact sheet in
+  `docs/open-world/shots/` (`<version>-before.jpg`, `<version>-after.jpg`, from the release's page run), shown in its
+  PR description. Screenshots, not video (Aleix).
 - **One pass at a time.** A pass does not start while another Open World pass's PR is open: finish, merge or close it
   first. At most one release a day, unless it fixes a bug players hit.
 
@@ -204,8 +204,9 @@ milestones 2 and 3's feel, look and camera work goes ahead; the rest waits.
 
 A pass is one focused change, about one to four hours, that ends live. Before a pass starts:
 
-1. **Measure.** Run `ow-ten.cjs` and `finish-line.cjs` on the current main, and the fresh reviewer on its frames and
-   clips. Check `gh pr list` first: if another Open World pass's PR is open, finish, merge or close it before starting.
+1. **Measure.** Run `ow-ten.cjs` and `finish-line.cjs` (cheap, no browser) on the current main. The page run and the
+   fresh reviewer come once per release, not per pass, and only in the cloud container (`AGENTS.md`, Bench budget).
+   Check `gh pr list` first: if another Open World pass's PR is open, finish, merge or close it before starting.
 2. **List the problems** from three sources, newest first: Aleix's playtest notes (`playtest-log.md`), the rows that
    are not Met, and the reviewer's findings.
 3. **Rank them.** Take the row `finish-line.cjs` names under "## Next pass": Aleix's open notes first, then, while
@@ -215,8 +216,8 @@ A pass is one focused change, about one to four hours, that ends live. Before a 
    War's <system> (its row in the parity map, and how that game does it); done when <check>". A pass that departs from
    Shadow of War says why (the vision's words, or the One Piece world).
 5. **Do it, check it, release it** (`AGENTS.md`, Release; at most one release a day unless it fixes a bug players hit),
-   and update the preview link. "Published" means live and reachable, not merged. A foundation pass puts its before and
-   after contact sheets in its PR.
+   and update the preview link. "Published" means live and reachable, not merged. A release with foundation work puts
+   its before and after contact sheets in its PR.
 6. **Record:** the numbers before and after, the rows it moved, and any note it closed.
 
 One pass at a time ("Quality before breadth").
