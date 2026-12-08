@@ -114,6 +114,40 @@ The game is finished when every row of [`finish-line.md`](finish-line.md) reads 
 the output of its check from the current version. The rows come from `VISION.md` and this plan; a row is met only by
 its check, never by an agent's say-so. Then the bar rises (below) and work goes on.
 
+## Shadow of War parity (standing rule, 2026-12-08)
+
+Aleix, 2026-12-08: "the goal is to make this game as close to Shadow of War with a One Piece style and world", and
+"not standalone bosses, each future island and stuff gets built procedurally, we can have a massive library of
+clothing, armor, weapons, attacks, enemy sizes models, abilities, and bosses just grab some to be a cool new boss,
+without needing to write a new one". So:
+
+- **Before designing any system, check how Shadow of War does it and follow that** unless `VISION.md` says otherwise.
+  Mechanics only: no names, characters, art or story.
+- **Nothing is standalone.** A boss, a captain, an island or a piece of loot is drawn from the shared library (parts,
+  weapons and their movesets, attacks, abilities, traits, strengths and weaknesses, body sizes) by seed and recipe. A
+  new boss is a new draw with a bigger size and more abilities, never new code. A big creature gets a skeleton of its
+  own only where a humanoid cannot carry it (decision 6), and then joins the library too.
+
+How each Shadow of War system maps here (the audit of 2026-12-08; a gap is work for the milestone named):
+
+| Shadow of War | Here | Gap, milestone |
+|---|---|---|
+| Freeflow melee: strike, counter, dodge and vault, stun and flurry, executions, Might, ground execution | Built (goal 2), the bench's parity check | Per-device test, feel (3) |
+| Ranged and focus: a bow with slowed time, headshots, detonating fires and barrels | Not built | The pirate's pistol with slowed aim (3) |
+| Skill tree: each skill unlocks a move, and each move has upgrades of which one is chosen | Three trees of nodes | Upgrade choices on each skill (3) |
+| Gear: rarities, perks, sets with set bonuses, gems, legendary gear from captains | Rarities, perks, legendary captain weapons | Sets and gems (3) |
+| The Nemesis army: captains with strengths, weaknesses, fears and immunities, who remember, cheat death and come back scarred | Strengths, weaknesses, memory, scars | Fears and immunities as power kinds, a cheated death showing a changed look (3, 4) |
+| Hierarchy: captains, warchiefs with bodyguards, an overlord per region in his fortress | Captains only | Warchiefs and a ring overlord drawn from the ring's captains, who are the ring's boss (4, 5) |
+| Promotions: killing the player, succession, duels and feuds between captains, ambushes on the player, betrayal | Killing the player, succession, ambushes by patrols | Duels and feuds while the player is away, a captain's ambush, a follower's betrayal (4) |
+| Followers: dominated captains fight beside the player, as bodyguards, hold garrisons, can betray | Recruits fight, man the ship, hold an island | Bodyguard summons, betrayal (4) |
+| Fortress sieges: break the warchiefs, siege the overlord's fortress, assign an overlord of your own | Captain forts; ring bosses gate rings | The ring boss is the overlord fought after his warchiefs and a siege; the player names a follower overlord (5) |
+| Region bosses are overlords and warchiefs drawn from the system, few authored bosses | Two authored captains (Skarn, Vorga) | Every ring boss a draw from the library with a boss size and more abilities (5) |
+| Mounts and big beasts | Not built | Sea beasts and island beasts to ride, later (after 8) |
+| Traversal: climbing and vaulting everywhere | Vault over foes | Climbing and ledges (3) |
+| Collectibles and missions on the map | Chests, landmarks, patrols, islands to find | Enough per island (9) |
+
+The bounty and the ship are the One Piece world's own and stay.
+
 ## Milestones, in order
 
 Each is a run of passes, not a single pass. A later milestone can start while an earlier one is still being polished;
@@ -128,11 +162,14 @@ the order is the default when nothing else ranks higher.
 2. **The first ten minutes are good.** Firstlight Isle, the first crowd, the first captain and the first sail: what a
    friend sees first, brought to the bar before anything wide.
 3. **Combat and foes at the bar.** The full Shadow of War kit on keyboard alone, keyboard and mouse, and controller;
-   every attack signed; foes that fight in ways of their own; captains with strengths, weaknesses and memory.
-4. **The nemesis and the crew.** Captains rise, fall, get promoted and come back; recruited captains fight, man the
-   ship and hold an island; the bounty sends hunters and rival crews.
-5. **Four rings and their bosses.** The Deep's boss and a fourth ring; 50+ islands; each boss a big new Blender model
-   with its own moveset and entrance; the long tail past the last ring.
+   every attack signed; foes that fight in ways of their own; captains with strengths, weaknesses, fears, immunities
+   and memory; the pistol with slowed aim; skills with chosen upgrades; gear sets and gems; climbing.
+4. **The nemesis and the crew.** Captains rise, fall, get promoted and come back (cheating death, scarred); duels,
+   feuds, ambushes and betrayal; warchiefs with bodyguards; recruited captains fight, guard, man the ship and hold an
+   island; the bounty sends hunters and rival crews.
+5. **Four rings and their overlords.** The Deep's and a fourth ring; 50+ islands; each ring's boss is its overlord,
+   drawn from the library like any captain (a boss size, more abilities, a fortress and warchiefs), fought after a
+   siege; the long tail past the last ring.
 6. **Music and the light story.** A song per ring and per boss with crossfades; short, skippable entrances.
 7. **Phone.** Touch controls, landscape, home-screen install, the same feel and 60 fps on a mid phone.
 8. **The whole game at the bar.** Every row of `finish-line.md` Met. Then the bar rises.

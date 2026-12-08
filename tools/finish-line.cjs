@@ -96,8 +96,11 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
     { met: d.islands.length >= L.islands, why: `${d.islands.length} islands (${L.islands}+)` },
     { met: !!d.tuning.world.longTail, why: d.tuning.world.longTail ? 'the long tail past the last ring' : 'no long tail' },
   ]);
+  // a ring boss is a draw from the library (PLAN, "Shadow of War parity"): an overlord made from a seed and a recipe,
+  // never a hand-written captain with attacks of his own
+  const drawn = g => g.boss && (g.overlord || d.captains.get(g.boss)?.drawn);
   row(8, 'Bosses', [
-    { met: ringBosses >= L.rings && d.rings.every(g => !g.boss || d.captains.get(g.boss)?.model), why: `ring bosses with a model of their own: ${d.rings.filter(g => g.boss && d.captains.get(g.boss)?.model).length}/${L.rings}` },
+    { met: ringBosses >= L.rings && d.rings.every(g => !g.boss || drawn(g)), why: `ring bosses drawn from the library as overlords: ${d.rings.filter(drawn).length}/${L.rings}` },
     reviewer(8),
   ]);
   row(9, 'Not empty', [bench ? { met: Object.values(bench.density).every(g => g.maxGap <= L.density) && Object.keys(bench.density).length >= d.islands.filter(i => !i.placeholder).length,
