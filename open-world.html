@@ -2,17 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png">
+<!-- the home-screen app (finish-line row 16): its own manifest, full screen and sideways -->
+<link rel="manifest" href="assets/app/open-world.webmanifest" vite-ignore>
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<meta name="theme-color" content="#0b1620">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Open World">
 <title>Open World · Combat Arena 3D</title>
 <!-- The Open World mode (docs/open-world/PLAN.md): its own page and code (src/ow), opened from the title menu. -->
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1620; color: #efe6cf; font-family: Georgia, 'Times New Roman', serif; user-select: none; }
+  :root { --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); }
+  html, body { margin: 0; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; height: 100%; overflow: hidden; background: #0b1620; color: #efe6cf; font-family: Georgia, 'Times New Roman', serif; user-select: none; }
   #ow-view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   .ow-hud { position: fixed; pointer-events: none; text-shadow: 0 1px 3px #000a; }
   #ow-bars { left: 28px; bottom: 28px; width: 300px; }
   .bar { height: 10px; background: #0008; border: 1px solid #fff3; margin-top: 6px; }
   .bar > div { height: 100%; width: 0; }
+  #ow-bars .bar[data-label] { position: relative; margin-top: 16px; }
+  #ow-bars .bar[data-label]::before { content: attr(data-label); position: absolute; left: 0; bottom: 12px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
   #ow-hp-fill { background: #c8443a; } #ow-might-fill { background: #e6b23c; } #ow-xp-fill { background: #7fb6d9; }
   #ow-xp { height: 4px; } #ow-might.on { box-shadow: 0 0 10px #e6b23c; }
   #ow-level { font-size: 14px; letter-spacing: 0.08em; }
@@ -23,19 +34,26 @@
   #ow-prompt { left: 50%; bottom: 120px; transform: translateX(-50%); font-size: 18px; background: #0007; padding: 4px 12px; border-radius: 3px; }
   #ow-prompt:empty { display: none; }
   #ow-toasts { right: 28px; bottom: 28px; text-align: right; white-space: pre; font-size: 14px; opacity: 0.85; }
-  #ow-banner { left: 50%; top: 18%; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity 0.6s; }
+  #ow-banner { left: 50%; top: 18%; transform: translateX(-50%); text-align: center; max-width: 92vw; text-shadow: 0 2px 6px #000, 0 0 2px #000; opacity: 0; transition: opacity 0.6s; }
   #ow-banner.on { opacity: 1; }
-  #ow-banner-title { font-size: 44px; letter-spacing: 0.1em; } #ow-banner-sub { font-size: 16px; opacity: 0.8; margin-top: 4px; }
+  #ow-banner-title { font-size: clamp(22px, 4.2vw, 44px); white-space: nowrap; letter-spacing: 0.1em; } #ow-banner-sub { font-size: 16px; opacity: 0.8; margin-top: 4px; }
   #ow-captain { left: 50%; bottom: 16%; transform: translateX(-50%); width: 640px; text-align: center; background: #160a08c0; border-top: 2px solid #b8452f; padding: 12px 18px; opacity: 0; transition: opacity 0.5s; }
   #ow-captain.on { opacity: 1; }
+  #ow-entrance { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none;
+    background: radial-gradient(ellipse at center, #0000 35%, #0a0406d0 100%); opacity: 0; transition: opacity 0.35s; }
+  #ow-entrance.on { opacity: 1; pointer-events: auto; }
+  #ow-ent-title { font-size: 18px; letter-spacing: 0.35em; text-transform: uppercase; color: #e8b060; }
+  #ow-ent-name { font-size: 58px; letter-spacing: 0.06em; margin: 6px 0 10px; text-shadow: 0 3px 0 #000, 0 0 24px #b8452f; }
+  #ow-ent-line { font-size: 18px; font-style: italic; max-width: 720px; opacity: 0.9; }
+  #ow-ent-skip { position: absolute; bottom: 8%; font-size: 13px; opacity: 0.6; letter-spacing: 0.1em; }
   #ow-cap-name { font-size: 24px; color: #f0c088; } #ow-cap-line { font-size: 18px; font-style: italic; margin: 8px 0; } #ow-cap-powers { font-size: 13px; opacity: 0.85; }
   #ow-cap-bar { left: 50%; top: 4%; transform: translateX(-50%); width: 420px; display: none; }
   #ow-cap-bar.on { display: block; } #ow-cap-fill { background: #b8452f; }
   #ow-compass { left: 15%; right: 15%; top: 14px; height: 22px; }
-  #ow-goal { left: 50%; top: 40px; transform: translateX(-50%); font-size: 15px; color: #f3d98a; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+  #ow-goal { left: 50%; top: 40px; transform: translateX(-50%); font-size: 15px; font-weight: 600; color: #f3d98a; text-shadow: 0 1px 2px #000, 0 0 5px #000; background: #0006; padding: 2px 10px; border-radius: 3px; white-space: nowrap; }
   #ow-goal:empty { display: none; }
   #ow-compass .mark.goal { color: #f3d98a; font-size: 12px; top: 17px; opacity: 1; }
-  #ow-compass .mark { position: absolute; transform: translateX(-50%); font-size: 13px; white-space: nowrap; opacity: 0.85; }
+  #ow-compass .mark { position: absolute; transform: translateX(-50%); font-size: 13px; white-space: nowrap; opacity: 0.95; font-weight: 600; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
   #ow-loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b1620; font-size: 22px; letter-spacing: 0.1em; transition: opacity 0.4s; }
   #ow-loading.gone { opacity: 0; pointer-events: none; }
   #ow-pause { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
@@ -52,10 +70,53 @@
   #ow-pause .ow-node.have { border-color: #e6b23c; background: #e6b23c22; } #ow-pause .ow-node.can { border-color: #7fb6d9; }
   #ow-pause .ow-node.no { opacity: 0.45; cursor: default; }
   #ow-keys { font-size: 13px; opacity: 0.8; max-width: 560px; text-align: center; line-height: 1.6; }
+  #ow-install-how { font-size: 14px; opacity: 0.85; } #ow-install-how:empty { display: none; }
+  #ow-install[hidden] { display: none; }
+
+  /* ---- the phone: touch controls (src/ow/view/touch.ts), a HUD clear of the thumbs, landscape only ---------------- */
+  #ow-touch { position: fixed; inset: 0; z-index: 5; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #ow-touch[hidden], #ow-loading:not(.gone) ~ #ow-touch, #ow-pause.on ~ #ow-touch { display: none; }
+  .tp-btn { position: absolute; box-sizing: border-box; border-radius: 50%; background: #0b1620a8; border: 2px solid #e8dcc0aa; display: grid; place-items: center; box-shadow: 0 2px 6px #0008; }
+  .tp-btn svg { width: 44%; height: 44%; fill: none; stroke: #f4ead2; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tp-btn span { position: absolute; bottom: -1.35em; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; opacity: 0.8; text-shadow: 0 1px 2px #000; }
+  .tp-btn.down { background: #f3d98a66; border-color: #fff3cf; transform: scale(0.94); }
+  .tp-attack { border-color: #f4ead2; background: #2a1a12b0; } .tp-attack span { display: none; }
+  .tp-counter { border-color: #6fb7ff; } .tp-counter svg { stroke: #9fd0ff; }
+  .tp-counter.cue { background: #3a86d6aa; box-shadow: 0 0 16px #6fb7ff; border-color: #cfe8ff; } .tp-dodge.cue { background: #c0443a99; box-shadow: 0 0 16px #ff6a50; border-color: #ffd0c0; }
+  .tp-execute, .tp-blast { opacity: 0.35; } .tp-execute.ready, .tp-blast.ready { opacity: 1; border-color: #e6b23c; box-shadow: 0 0 12px #e6b23c99; }
+  .tp-execute svg, .tp-blast svg { stroke: #f0c86a; }
+  .tp-interact { display: none; border-color: #f3d98a; } .tp-interact.on { display: grid; } .tp-interact span { font-size: 13px; color: #f3d98a; opacity: 1; }
+  .tp-pause { right: calc(var(--safe-r) + 12px); top: calc(var(--safe-t) + 10px); border-radius: 8px; }
+  .tp-stick { position: absolute; border-radius: 50%; border: 2px solid #f4ead255; background: #0b162040; transform: translate(-50%, -50%); display: none; pointer-events: none; }
+  .tp-stick.on { display: block; }
+  .tp-knob { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; border-radius: 50%; background: #f4ead2b0; transform: translate(-50%, -50%); }
+  html.touch #ow-bars { left: calc(var(--safe-l) + 16px); top: calc(var(--safe-t) + 44px); bottom: auto; width: min(240px, 28vw); }
+  html.touch #ow-where { left: calc(var(--safe-l) + 16px); top: calc(var(--safe-t) + 12px); font-size: 16px; }
+  html.touch #ow-toasts { right: calc(var(--safe-r) + 70px); top: calc(var(--safe-t) + 60px); bottom: auto; font-size: 12px; }
+  html.touch #ow-coop { right: calc(var(--safe-r) + 70px); }
+  html.touch #ow-prompt { display: none; }
+  html.touch #ow-combo { right: auto; left: calc(var(--safe-l) + 16px); top: 34%; font-size: 26px; }
+  html.touch #ow-pause { justify-content: flex-start; overflow-y: auto; padding: calc(var(--safe-t) + 14px) 0 20px; z-index: 7; }
+  html.touch #ow-pause button, html.touch #ow-pause a { min-height: 40px; }
+  html.touch #ow-trees { max-height: none; overflow: visible; }
+  html.touch #ow-pause > * { flex-shrink: 0; }
+  @media (max-height: 500px) {
+    #ow-banner { top: 22%; } #ow-banner-title { font-size: 28px; } #ow-banner-sub { font-size: 13px; }
+    #ow-captain { width: min(520px, 70vw); bottom: 8%; padding: 8px 12px; } #ow-cap-name { font-size: 18px; } #ow-cap-line { font-size: 14px; margin: 4px 0; } #ow-cap-powers { font-size: 12px; }
+    #ow-cap-bar { width: min(420px, 50vw); top: calc(var(--safe-t) + 52px); }
+    #ow-goal { font-size: 13px; top: 36px; } #ow-compass .mark { font-size: 11px; }
+    #ow-compass { left: 22%; right: 22%; }
+    #ow-pause a, #ow-pause button { font-size: 18px; }
+    #ow-trees { grid-template-columns: repeat(5, minmax(150px, 1fr)); }
+    #ow-skills { overflow-x: auto; }
+  }
+  #ow-turn { position: fixed; inset: 0; z-index: 9; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; background: #0b1620; font-size: 22px; text-align: center; }
+  #ow-turn svg { width: 72px; height: 72px; fill: none; stroke: #efe6cf; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (orientation: portrait) { html.touch #ow-turn { display: flex; } }
   /* a captain's entrance: bars close in from top and bottom, a small hint says it can be skipped */
-  #ow-bars::before, #ow-bars::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height 0.35s ease-out; pointer-events: none; z-index: 4; }
-  #ow-bars::before { top: 0; } #ow-bars::after { bottom: 0; }
-  #ow-bars.on::before, #ow-bars.on::after { height: 9vh; }
+  #ow-letterbox::before, #ow-letterbox::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height 0.35s ease-out; pointer-events: none; z-index: 4; }
+  #ow-letterbox::before { top: 0; } #ow-letterbox::after { bottom: 0; }
+  #ow-letterbox.on::before, #ow-letterbox.on::after { height: 9vh; }
   #ow-skip { right: 3%; bottom: 3%; font-size: 13px; opacity: 0; transition: opacity 0.3s; z-index: 5; }
   #ow-skip.on { opacity: 0.75; }
 </style>
@@ -68,8 +129,8 @@
 <div class="ow-hud" id="ow-bars">
   <div id="ow-level"></div>
   <div class="bar" id="ow-xp"><div id="ow-xp-fill"></div></div>
-  <div class="bar" id="ow-hp"><div id="ow-hp-fill"></div></div>
-  <div class="bar" id="ow-might"><div id="ow-might-fill"></div></div>
+  <div class="bar" id="ow-hp" data-label="Health"><div id="ow-hp-fill"></div></div>
+  <div class="bar" id="ow-might" data-label="Might"><div id="ow-might-fill"></div></div>
 </div>
 <div class="ow-hud" id="ow-coop"></div>
 <div class="ow-hud" id="ow-combo"></div>
@@ -77,16 +138,20 @@
 <div class="ow-hud" id="ow-toasts"></div>
 <div class="ow-hud" id="ow-banner"><div id="ow-banner-title"></div><div id="ow-banner-sub"></div></div>
 <div class="ow-hud" id="ow-cap-bar"><div class="bar"><div id="ow-cap-fill"></div></div></div>
-<div id="ow-bars"></div><div class="ow-hud" id="ow-skip">Any key to skip</div>
+<div class="ow-hud" id="ow-entrance"><div id="ow-ent-title"></div><div id="ow-ent-name"></div><div id="ow-ent-line"></div><div id="ow-ent-skip">Any key to skip</div></div>
+<div id="ow-letterbox"></div><div class="ow-hud" id="ow-skip">Any key to skip</div>
 <div class="ow-hud" id="ow-captain"><div id="ow-cap-name"></div><div id="ow-cap-line"></div><div id="ow-cap-powers"></div></div>
 <div id="ow-pause">
   <button id="ow-resume">Resume</button>
   <button id="ow-friends">Play with friends</button>
   <div id="ow-coop-link"></div>
+  <button id="ow-install" hidden>Install on the home screen</button>
+  <div id="ow-install-how"></div>
   <a href="combat-arena-3d.html">Back to the title</a>
   <div id="ow-skills"><div id="ow-points"></div><div id="ow-trees"></div></div>
   <div id="ow-keys">Move WASD · Attack J or left mouse · Counter L or right mouse (on a blue sign) · Dodge Space (toward a foe: vault) · Stun E · Execution F and Might Blast G (full Might) · Interact T (board, land, chests) · Click to steer the camera with the mouse</div>
 </div>
+<div id="ow-turn" role="alert"><svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="3"/><path d="M28 39h8"/><path d="M10 50c4 6 12 8 20 7"/><path d="M26 53l4 4-4 4"/></svg>Turn your phone sideways</div>
 <div id="ow-loading">The sea is filling in…</div>
 <script type="module" src="./src/ow/main.ts"></script>
 </body>

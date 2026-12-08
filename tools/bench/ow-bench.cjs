@@ -10,7 +10,7 @@
 //   density     per island, the most and mean seconds of walking at a run between places worth stopping for, along
 //               the generated paths. Check: the most is at most 60 s (the target is 30 to 60; under 30 is noted).
 //   fights      the test bot (src/ow/sim/bot.ts) in a crowd fight (16 foes of Palmrest's kinds) and the captain fight
-//               (Grimhold's fort: the captain and his garrison), and the Ash Belt boss's (Blackspire's fort, with a
+//               (the first generated captain of the Shallows' islands, at his camp), and the Ash Belt boss's (Blackspire's fort, with a
 //               player of seven skill points), TRIALS seeds each: wins and fight time; a skilled
 //               bot and a new player's (its counters and dodges right 85% and 50% of the time).
 //   sim         ms per sim step with 300 active foes all fighting the bot (the worst case: a brawl of all of them),
@@ -98,15 +98,31 @@ const SEA_KM = 16;
     w.teleport('palmrest', spot.x, spot.z);
     return w.spawnCrowd(n, 'palmrest', 3);
   }, crowdDone = (w, list) => list.every(e => !e.live || e.st === FS.DEAD || (e.st === FS.FLEE && !(e.scared > 0)) || !e.alert);
-  const fortFight = (island, kit) => w => {
+  const fortFight = (island, kit, warded = false) => w => {
     if (kit) { w.save.xp = 1e4; for (const n of kit) w.learn(n); w.p.hp = w.p.maxHp; }
+    // an overlord is fought after his warchiefs (the siege): a player who has come that far has beaten them
+    if (!warded) for (const g of w.d.rings) for (let n = 0; n < (g.warchiefs || 0); n++) w.ws.captains[`${g.id}-wc${n}`] = { meetings: 1, last: 'lost', scars: 1, wins: 0, losses: 1, level: 1 };
     const I = w.island(island), fort = I.pois.find(p => p.kind === 'fort');
     w.teleport(island, fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);   // in the yard, by the gate
     for (let i = 0; i < 20; i++) w.tick({ mx: 0, mz: 0, press: 0, hold: 0 });
     const cap = w.active.filter(e => e.captain && (!kit || e.captain.id === I.captain));   // the boss fight ends when the boss falls
     if (!cap.length) throw new Error('the captain did not wake at the fort');
     return cap;
-  }, captainSetup = fortFight('grimhold'), captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
+  };
+  // a captain of the rank and file (not a ring's boss: those are fought below): the first generated captain of the
+  // Shallows' islands, at his camp
+  // a different generated captain each trial (whatever the library drew: strength, weakness, level), his camp around him
+  const captainSetup = (w, k) => {
+    const bosses = new Set(w.d.rings.map(g => g.boss)), all = [];
+    for (const id of ['palmrest', 'thornkey', 'grimhold']) for (const r of w.island(id).foes) if (r.captain && !bosses.has(r.captain) && r.camp >= 0) all.push([id, r]);
+    if (!all.length) throw new Error('no rank-and-file captain on the Shallows islands');
+    const [id, r] = all[k % all.length];
+    w.teleport(id, r.x + 9, r.z);
+    for (let i = 0; i < 20; i++) w.tick({ mx: 0, mz: 0, press: 0, hold: 0 });
+    const cap = w.active.filter(e => e.captain && e.captain.id === r.captain);
+    if (!cap.length) throw new Error(`captain ${r.captain} did not wake`);
+    return cap;
+  }, captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
   // the skilled bot (85% of counters and dodges right) and a new player's (50%)
   out.fights.crowd = fight(crowdOf(16), crowdDone, 300);
   out.fights.horde = fight(crowdOf(40), crowdDone, 400);
@@ -117,6 +133,18 @@ const SEA_KM = 16;
   const bossKit = ['brutal-counter', 'quick-execution', 'long-flurry', 'iron-will', 'second-wind', 'might-surge'];
   out.fights.boss = fight(fortFight('blackspire', bossKit), captainDone, 400);
   out.fights.bossNovice = fight(fortFight('blackspire', bossKit), captainDone, 400, 0.5);
+  // every ring's boss (the overlord drawn from the library, boss.ts) in his fortress, against a player of that ring:
+  // the Shallows' with three skills, the Deep's with ten, the Stormcrown's with thirteen
+  const ringKits = { shallows: ['brutal-counter', 'iron-will', 'might-surge'], deep: [...bossKit, 'heavy-hand', 'swift-finisher', 'dread', 'wide-blast'],
+    stormcrown: [...bossKit, 'heavy-hand', 'swift-finisher', 'dread', 'wide-blast', 'light-feet', 'long-vault', 'sea-legs'] };
+  const keyOf = { shallows: 'bossShallows', deep: 'bossDeep', stormcrown: 'bossStorm' };
+  // a warchief of the Ash Belt in his fort with his bodyguards, and its overlord still warded by all his warchiefs
+  { const home = d.islands.find(i => i.captain === 'ashbelt-wc0'); if (home) out.fights.warchief = fight(fortFight(home.id, bossKit), captainDone, 400); }
+  out.fights.siegeWarded = fight(fortFight('blackspire', bossKit, true), captainDone, 400);
+  for (const [ring, kit] of Object.entries(ringKits)) {
+    const g = d.rings.find(r => r.id === ring), home = g && d.islands.find(i => i.captain === g.boss);
+    if (home) out.fights[keyOf[ring]] = fight(fortFight(home.id, kit), captainDone, 400);
+  }
 
   // ---- sim cost ------------------------------------------------------------------------------------------------------
   {

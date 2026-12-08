@@ -17,6 +17,21 @@
     { "id": "weapon-axe", "slot": "weapon", "pieces": [["weapon-axe", "handR"]], "moveset": "heavy" },
     { "id": "weapon-club", "slot": "weapon", "pieces": [["weapon-club", "handR"]], "moveset": "heavy" },
     { "id": "weapon-spear", "slot": "weapon", "pieces": [["weapon-spear", "handR"]], "moveset": "reach" },
-    { "id": "weapon-javelins", "slot": "weapon", "pieces": [["weapon-javelin", "handR"]], "moveset": "thrown" }
+    { "id": "weapon-javelins", "slot": "weapon", "pieces": [["weapon-javelin", "handR"]], "moveset": "thrown" },
+    {"id": "outfit-cape", "slot": "outfit", "pieces": [["outfit-cape", "chest"], ["outfit.sleeve", "armL"], ["outfit.sleeve", "armR"]]},
+    {"id": "outfit-mantle", "slot": "outfit", "pieces": [["outfit-mantle", "chest"]], "hp": 5},
+    {"id": "outfit-robe", "slot": "outfit", "pieces": [["outfit-robe", "spine"], ["outfit.sleeve", "armL"], ["outfit.sleeve", "armR"]]},
+    {"id": "armour-horned", "slot": "armour", "pieces": [["armour-horned", "head"], ["armour-spike", "armL"], ["armour-spike", "armR"]], "guard": 0.15},
+    {"id": "armour-warplate", "slot": "armour", "pieces": [["armour-warplate", "chest"], ["armour-spike", "armL"], ["armour-spike", "armR"]], "guard": 0.3, "speed": 0.9},
+    {"id": "armour-crown", "slot": "armour", "pieces": [["armour-crown", "head"], ["armour-pauldron", "armL"], ["armour-pauldron", "armR"]], "guard": 0.1},
+    {"id": "armour-coral", "slot": "armour", "pieces": [["armour-coral", "armL"], ["armour-coral", "armR"], ["armour-coral", "spine"]], "guard": 0.15},
+    {"id": "armour-ribcage", "slot": "armour", "pieces": [["armour-ribcage", "chest"], ["armour-helm", "head"]], "guard": 0.2},
+    {"id": "weapon-anchor", "slot": "weapon", "pieces": [["weapon-anchor", "handR"]], "moveset": "heavy"},
+    {"id": "weapon-greataxe", "slot": "weapon", "pieces": [["weapon-greataxe", "handR"]], "moveset": "heavy"},
+    {"id": "weapon-hammer", "slot": "weapon", "pieces": [["weapon-hammer", "handR"]], "moveset": "heavy"},
+    {"id": "weapon-glaive", "slot": "weapon", "pieces": [["weapon-glaive", "handR"]], "moveset": "reach"},
+    {"id": "weapon-trident", "slot": "weapon", "pieces": [["weapon-trident", "handR"]], "moveset": "reach"},
+    {"id": "weapon-greatsword", "slot": "weapon", "pieces": [["weapon-greatsword", "handR"]], "moveset": "blade"},
+    {"id": "weapon-hooksword", "slot": "weapon", "pieces": [["weapon-hooksword", "handR"]], "moveset": "blade"}
   ]
 }

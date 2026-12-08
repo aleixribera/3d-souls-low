@@ -6,7 +6,7 @@ const el = (id: string) => document.getElementById(id)!;
 
 export class Hud {
   private last: Record<string, string> = {};
-  private bannerT = 0; private captainT = 0; private toastT = 0;
+  private bannerT = 0; private captainT = 0; private toastT = 0; private entranceT = 0;
   private readonly toasts: string[] = [];
 
   set(id: string, text: string): void { if (this.last[id] !== text) { this.last[id] = text; el(id).textContent = text; } }
@@ -19,6 +19,17 @@ export class Hud {
   banner(title: string, sub: string): void { el('ow-banner-title').textContent = title; el('ow-banner-sub').textContent = sub; this.bannerT = 4.5; this.show('ow-banner', true); }
   toast(text: string): void { this.toasts.push(text); if (this.toasts.length > 4) this.toasts.shift(); el('ow-toasts').textContent = this.toasts.join('\n'); this.toastT = 3.5; }
 
+  /** An overlord's entrance: his title and name over the fight, gone after `time` s or at any key (skip). */
+  entrance(e: Extract<WorldEvent, { type: 'captain' }>, time: number): void {
+    el('ow-ent-title').textContent = e.title || ''; el('ow-ent-name').textContent = e.name; el('ow-ent-line').textContent = `“${e.line}”`;
+    this.entranceT = time; this.show('ow-entrance', true); this.after = e;
+  }
+  /** the captain's card waits for his entrance to end */
+  private after: Extract<WorldEvent, { type: 'captain' }> | null = null;
+  private entranceDone(): void { this.show('ow-entrance', false); if (this.after) { const e = this.after; this.after = null; this.captain(e); } }
+  /** Skips an entrance that is playing: true if one was. */
+  skipEntrance(): boolean { if (this.entranceT <= 0) return false; this.entranceT = 0; this.entranceDone(); return true; }
+
   captain(e: Extract<WorldEvent, { type: 'captain' }>): void {
     el('ow-cap-name').textContent = `${e.name}  ·  level ${e.level}${e.scars ? `  ·  ${e.scars} scar${e.scars > 1 ? 's' : ''}` : ''}`;
     el('ow-cap-line').textContent = `“${e.line}”`;
@@ -26,9 +37,13 @@ export class Hud {
     this.captainT = 7; this.show('ow-captain', true);
   }
 
+  /** The captain's fight is over (recruited, killed, fled): his hostile card goes. */
+  captainGone(): void { this.captainT = 0; this.show('ow-captain', false); }
+
   tick(dt: number): void {
     if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) this.show('ow-banner', false);
     if (this.captainT > 0 && (this.captainT -= dt) <= 0) this.show('ow-captain', false);
+    if (this.entranceT > 0 && (this.entranceT -= dt) <= 0) this.entranceDone();
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) { this.toasts.length = 0; el('ow-toasts').textContent = ''; }
   }
 }

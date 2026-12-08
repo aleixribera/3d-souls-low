@@ -3,7 +3,8 @@
   "movesets": [
     { "id": "blade", "range": 2.0, "attacks": [
       { "id": "slash", "weight": 3, "hits": [{ "startup": 0.55, "active": 0.12, "follow": 0.1, "damage": 8, "reach": 2.1, "arc": 1.4 }], "recovery": 0.45 },
-      { "id": "double", "weight": 2, "hits": [{ "startup": 0.5, "active": 0.1, "follow": 0.05, "damage": 6, "reach": 2.0, "arc": 1.3 }, { "startup": 0.22, "active": 0.1, "follow": 0.1, "damage": 6, "reach": 2.0, "arc": 1.3 }], "recovery": 0.5 }
+      { "id": "double", "weight": 2, "hits": [{ "startup": 0.5, "active": 0.1, "follow": 0.05, "damage": 6, "reach": 2.0, "arc": 1.3 }, { "startup": 0.22, "active": 0.1, "follow": 0.1, "damage": 6, "reach": 2.0, "arc": 1.3 }], "recovery": 0.5 },
+      { "id": "lunge", "weight": 0.6, "red": true, "hits": [{ "startup": 0.85, "active": 0.14, "follow": 0.15, "damage": 9, "reach": 2.6, "arc": 0.8 }], "recovery": 0.8 }
     ] },
     { "id": "heavy", "range": 2.2, "attacks": [
       { "id": "chop", "weight": 3, "hits": [{ "startup": 0.75, "active": 0.14, "follow": 0.15, "damage": 13, "reach": 2.3, "arc": 1.2 }], "recovery": 0.7 },

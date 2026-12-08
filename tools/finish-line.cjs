@@ -28,11 +28,11 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   const ten = readJson(S('ow-ten.json'));
   run('node', ['tools/bench/ow-bench.cjs']);
   const bench = readJson(S('ow-bench.json'));
-  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'input-binds', 'music-one-song', 'ow-music']);
+  const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'ow-bosses', 'input-binds', 'music-one-song', 'ow-music']);
   const testOk = name => new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out) || (tests.ok && tests.out.includes(name));
   if (!FAST) {
-    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '10', '--speed', '4'], 1800000);
-    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '3', '--speed', '4', '--phone'], 900000);
+    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '10'], 1800000);
+    run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '3', '--phone'], 900000);
   }
   const page = readJson(S('ow-ten-page/report.json')), phone = readJson(S('ow-ten-phone/report.json'));
   const { loadData } = await import('../src/ow/sim/data.ts');
@@ -87,9 +87,8 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   row(4, 'Combat feel and look', [reviewer(4)]);
   row(5, 'Foes', [{ met: testOk('ow-sim'), why: 'ow-sim' }, reviewer(5)]);
   row(6, 'Nemesis and crew', [
-    { met: /promot/i.test(fs.readFileSync(path.join(root, 'src/ow/sim/captain.ts'), 'utf8')) && testOk('ow-sim'), why: 'captains promoted (captain.ts) and tested' },
-    { met: /bounty/i.test(fs.readFileSync(path.join(root, 'src/ow/sim/world.ts'), 'utf8')), why: 'the bounty sends hunters (world.ts)' },
-    { met: /holds?\b.*island|island.*held/i.test(fs.readFileSync(path.join(root, 'src/ow/sim/world.ts'), 'utf8')), why: 'a recruit holds an island' },
+    { met: testOk('ow-nemesis'), why: 'ow-nemesis: a killer rises to captain, a camp-mate succeeds a fallen captain, a recruit holds a beaten island, the bounty sends hunters and rival crews, the crew works the sails' },
+    reviewer(6),
   ]);
   const ringBosses = d.rings.filter(g => g.boss).length;
   row(7, 'The sea', [
@@ -97,8 +96,11 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
     { met: d.islands.length >= L.islands, why: `${d.islands.length} islands (${L.islands}+)` },
     { met: !!d.tuning.world.longTail, why: d.tuning.world.longTail ? 'the long tail past the last ring' : 'no long tail' },
   ]);
+  // a ring boss is a draw from the library (PLAN, "Shadow of War parity"): an overlord made from a seed and a recipe,
+  // never a hand-written captain with attacks of his own
+  const drawn = g => g.boss && (g.overlord || d.captains.get(g.boss)?.drawn);
   row(8, 'Bosses', [
-    { met: ringBosses >= L.rings && d.rings.every(g => !g.boss || d.captains.get(g.boss)?.model), why: `ring bosses with a model of their own: ${d.rings.filter(g => g.boss && d.captains.get(g.boss)?.model).length}/${L.rings}` },
+    { met: ringBosses >= L.rings && d.rings.every(g => !g.boss || drawn(g)), why: `ring bosses drawn from the library as overlords: ${d.rings.filter(drawn).length}/${L.rings}` },
     reviewer(8),
   ]);
   row(9, 'Not empty', [bench ? { met: Object.values(bench.density).every(g => g.maxGap <= L.density) && Object.keys(bench.density).length >= d.islands.filter(i => !i.placeholder).length,
@@ -125,7 +127,8 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   ]);
   row(16, 'Phone', [
     phone ? { met: phone.errors.length === 0 && (phone.events.hit || 0) > 0, why: `phone run: ${phone.errors.length} errors, ${phone.events.hit || 0} blows landed` } : { met: false, why: 'no phone run' },
-    { met: /touch/i.test(fs.readFileSync(path.join(root, 'src/ow/view/input.ts'), 'utf8')), why: 'touch controls in the open world' },
+    phone && phone.touch ? { met: !!phone.touch.ok, why: `touch: walked ${phone.touch.walkedM} m, turned ${phone.touch.turnedRad} rad, ${phone.touch.presses} presses, menu ${phone.touch.menu ? 'ok' : 'failed'}, buttons ${phone.touch.buttonsFit ? 'fit' : 'do not fit'}` } : { met: false, why: 'no touch drive in the phone run' },
+    { met: (() => { try { const m = JSON.parse(fs.readFileSync(path.join(root, 'assets/app/open-world.webmanifest'), 'utf8')); return m.orientation === 'landscape' && /open-world\.html/.test(m.start_url) && /open-world\.webmanifest/.test(fs.readFileSync(path.join(root, 'open-world.html'), 'utf8')); } catch { return false; } })(), why: 'home-screen app: its manifest, landscape' },
     reviewer(16),
   ]);
   row(17, 'UI', [reviewer(17)]);

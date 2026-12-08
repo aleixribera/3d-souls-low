@@ -1,0 +1,37 @@
+{
+  "note": "The boss library: a boss is never written by hand (Aleix, 2026-12-08: \"bosses just grab some to be a cool new boss\"). A boss recipe says how big a body, how many attacks, strengths and weaknesses it draws; a captain with `boss` set to a recipe is drawn from it by its seed (src/ow/sim/boss.ts): its parts from the recipe's archetype's pools (any it pins stay), its attacks from this library (those that fit its weapon's kind, and `any`), its strengths and weakness from powers.json. Ring bosses never share an attack. An attack's `pose` is how the view swings it; `leap` closes that many m/s in the wind-up; `volley` throws that many in a fan; `summon` calls that many of the island's foes.",
+  "recipes": [
+    {"id": "ring-boss", "archetype": "warlord", "scale": [2.0, 2.4], "hpMul": 5, "kindAttacks": 3, "anyAttacks": 1, "strengths": [2, 2], "weaknesses": 1, "range": 4.0, "shareMul": 0.2},
+    {"id": "tail-boss", "archetype": "warlord", "scale": [1.9, 2.5], "hpMul": 5, "kindAttacks": 3, "anyAttacks": 2, "strengths": [2, 3], "weaknesses": 1, "range": 4.0, "shareMul": 0.2},
+    {"id": "warchief", "archetype": "warlord", "scale": [1.45, 1.7], "hpMul": 2.2, "kindAttacks": 2, "anyAttacks": 1, "strengths": [1, 2], "weaknesses": 1, "range": 3.2, "shareMul": 0.45}
+  ],
+  "attacks": [
+    {"id": "tide-cleave", "kinds": ["blade"], "pose": "side", "weight": 3, "hits": [{"startup": 0.8, "active": 0.14, "follow": 0.15, "damage": 16, "reach": 4.2, "arc": 2.2}], "recovery": 0.7},
+    {"id": "crescent-pair", "kinds": ["blade"], "pose": "side", "weight": 2, "hits": [{"startup": 0.75, "active": 0.12, "follow": 0.15, "damage": 11, "reach": 4.0, "arc": 2.0}, {"startup": 0.32, "active": 0.12, "follow": 0.15, "damage": 11, "reach": 4.0, "arc": 2.0}], "recovery": 0.8},
+    {"id": "gale-flurry", "kinds": ["blade"], "pose": "side", "weight": 2, "hits": [{"startup": 0.7, "active": 0.1, "follow": 0.15, "damage": 8, "reach": 3.8, "arc": 1.8}, {"startup": 0.24, "active": 0.1, "follow": 0.15, "damage": 8, "reach": 3.8, "arc": 1.8}, {"startup": 0.24, "active": 0.1, "follow": 0.15, "damage": 9, "reach": 3.8, "arc": 1.8}], "recovery": 0.9},
+    {"id": "sundering-arc", "kinds": ["blade"], "pose": "spin", "weight": 1, "hits": [{"startup": 1.05, "active": 0.18, "follow": 0.25, "damage": 20, "reach": 4.4, "arc": 6.3}], "recovery": 1.0, "red": true},
+    {"id": "rising-reaver", "kinds": ["blade"], "pose": "over", "weight": 2, "hits": [{"startup": 0.9, "active": 0.14, "follow": 0.15, "damage": 18, "reach": 4.0, "arc": 1.2}], "recovery": 0.8},
+    {"id": "lunging-edge", "kinds": ["blade"], "pose": "thrust", "weight": 2, "hits": [{"startup": 0.85, "active": 0.14, "follow": 0.15, "damage": 15, "reach": 5.2, "arc": 0.8}], "recovery": 0.8, "leap": 14},
+    {"id": "crossing-storm", "kinds": ["blade"], "pose": "side", "weight": 1, "hits": [{"startup": 0.95, "active": 0.14, "follow": 0.15, "damage": 13, "reach": 4.2, "arc": 2.0}, {"startup": 0.4, "active": 0.16, "follow": 0.15, "damage": 17, "reach": 4.2, "arc": 2.4}], "recovery": 1.0, "red": true},
+    {"id": "keel-breaker", "kinds": ["heavy"], "pose": "over", "weight": 3, "hits": [{"startup": 1.0, "active": 0.16, "follow": 0.25, "damage": 22, "reach": 4.2, "arc": 1.2}], "recovery": 0.9},
+    {"id": "undertow-sweep", "kinds": ["heavy"], "pose": "side", "weight": 2, "hits": [{"startup": 0.9, "active": 0.18, "follow": 0.15, "damage": 16, "reach": 4.4, "arc": 2.6}], "recovery": 0.8},
+    {"id": "crushing-pair", "kinds": ["heavy"], "pose": "over", "weight": 2, "hits": [{"startup": 0.9, "active": 0.14, "follow": 0.15, "damage": 15, "reach": 4.0, "arc": 1.3}, {"startup": 0.5, "active": 0.16, "follow": 0.15, "damage": 18, "reach": 4.0, "arc": 1.3}], "recovery": 1.0},
+    {"id": "quake-slam", "kinds": ["heavy"], "pose": "stomp", "weight": 1, "hits": [{"startup": 1.15, "active": 0.2, "follow": 0.3, "damage": 20, "reach": 5.0, "arc": 6.3}], "recovery": 1.1, "red": true},
+    {"id": "falling-reef", "kinds": ["heavy"], "pose": "leap", "weight": 1, "hits": [{"startup": 1.0, "active": 0.18, "follow": 0.3, "damage": 24, "reach": 4.0, "arc": 2.0}], "recovery": 1.1, "leap": 16},
+    {"id": "whirling-anchor", "kinds": ["heavy"], "pose": "spin", "weight": 1, "hits": [{"startup": 0.95, "active": 0.14, "follow": 0.15, "damage": 12, "reach": 4.6, "arc": 6.3}, {"startup": 0.3, "active": 0.14, "follow": 0.15, "damage": 12, "reach": 4.6, "arc": 6.3}], "recovery": 1.1},
+    {"id": "hull-ram", "kinds": ["heavy"], "pose": "thrust", "weight": 2, "hits": [{"startup": 0.85, "active": 0.16, "follow": 0.15, "damage": 17, "reach": 3.6, "arc": 1.4}], "recovery": 0.8, "leap": 12},
+    {"id": "pike-lance", "kinds": ["reach"], "pose": "thrust", "weight": 3, "hits": [{"startup": 0.8, "active": 0.14, "follow": 0.15, "damage": 15, "reach": 5.6, "arc": 0.7}], "recovery": 0.7},
+    {"id": "harrow-sweep", "kinds": ["reach"], "pose": "side", "weight": 2, "hits": [{"startup": 0.85, "active": 0.18, "follow": 0.15, "damage": 14, "reach": 5.2, "arc": 2.8}], "recovery": 0.8},
+    {"id": "triple-pierce", "kinds": ["reach"], "pose": "thrust", "weight": 2, "hits": [{"startup": 0.75, "active": 0.1, "follow": 0.15, "damage": 9, "reach": 5.4, "arc": 0.7}, {"startup": 0.26, "active": 0.1, "follow": 0.15, "damage": 9, "reach": 5.4, "arc": 0.7}, {"startup": 0.26, "active": 0.1, "follow": 0.15, "damage": 10, "reach": 5.4, "arc": 0.7}], "recovery": 0.9},
+    {"id": "vaulting-skewer", "kinds": ["reach"], "pose": "leap", "weight": 1, "hits": [{"startup": 1.0, "active": 0.16, "follow": 0.25, "damage": 22, "reach": 4.6, "arc": 1.4}], "recovery": 1.0, "leap": 16, "red": true},
+    {"id": "pole-spin", "kinds": ["reach"], "pose": "spin", "weight": 1, "hits": [{"startup": 0.95, "active": 0.18, "follow": 0.25, "damage": 16, "reach": 5.0, "arc": 6.3}], "recovery": 1.0},
+    {"id": "ember-lance", "kinds": ["reach"], "pose": "throw", "weight": 1, "hits": [{"startup": 0.95, "active": 0.1, "follow": 0.15, "damage": 13, "reach": 26, "arc": 0.3}], "recovery": 1.0, "projectile": true, "volley": 3},
+    {"id": "impaling-rush", "kinds": ["reach"], "pose": "thrust", "weight": 2, "hits": [{"startup": 0.9, "active": 0.16, "follow": 0.15, "damage": 17, "reach": 5.8, "arc": 0.8}], "recovery": 0.9, "leap": 12},
+    {"id": "war-cry", "kinds": ["any"], "pose": "roar", "weight": 1, "hits": [{"startup": 1.0, "active": 0.2, "follow": 0.3, "damage": 10, "reach": 6.0, "arc": 6.3}], "recovery": 1.0, "summon": 3},
+    {"id": "shockwave", "kinds": ["any"], "pose": "stomp", "weight": 1, "hits": [{"startup": 1.2, "active": 0.22, "follow": 0.3, "damage": 18, "reach": 6.5, "arc": 6.3}], "recovery": 1.2, "red": true},
+    {"id": "grapple-throw", "kinds": ["any"], "pose": "side", "weight": 1, "hits": [{"startup": 0.9, "active": 0.14, "follow": 0.15, "damage": 20, "reach": 3.4, "arc": 1.4}], "recovery": 1.0, "red": true},
+    {"id": "hurled-wreck", "kinds": ["any"], "pose": "throw", "weight": 1, "hits": [{"startup": 1.0, "active": 0.1, "follow": 0.15, "damage": 15, "reach": 28, "arc": 0.3}], "recovery": 1.0, "projectile": true, "volley": 1},
+    {"id": "bodyslam", "kinds": ["any"], "pose": "leap", "weight": 1, "hits": [{"startup": 1.1, "active": 0.2, "follow": 0.3, "damage": 22, "reach": 4.2, "arc": 6.3}], "recovery": 1.2, "leap": 18, "red": true},
+    {"id": "rally-horn", "kinds": ["any"], "pose": "roar", "weight": 1, "hits": [{"startup": 1.1, "active": 0.2, "follow": 0.3, "damage": 8, "reach": 5.0, "arc": 6.3}], "recovery": 1.0, "summon": 4}
+  ]
+}

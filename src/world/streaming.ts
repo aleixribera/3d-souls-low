@@ -44,6 +44,9 @@ export class IslandStreamer<T> {
     }
   }
 
+  /** An island the sea grew after the start (the long tail). */
+  add(island: IslandEntry): void { if (!this.slots.has(island.id)) this.slots.set(island.id, { island, state: 'far', scene: null, gen: 0 }); }
+
   state(id: string): IslandState | undefined { return this.slots.get(id)?.state; }
   scene(id: string): T | null { return this.slots.get(id)?.scene ?? null; }
 

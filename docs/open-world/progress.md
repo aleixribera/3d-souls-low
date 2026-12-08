@@ -188,3 +188,108 @@ player back across the island to camps that had refilled. Fixed in the same pass
 any living foe takes a blow; a beaten camp leaves the line; patrols walk the long trails and one comes looking after
 30 s of quiet ashore; landmarks are found by walking up to them; the generator fills empty middles. After: first
 fight 33 s, most quiet 39 s, never stuck over 5 s. Finish line after the pass: 3/20 rows Met.
+
+## Pass 2 (2026-12-08): the nemesis and the crew (milestone 4)
+
+Pass 2: finish-line row 6 was Not met (no promotions, no held islands, no bounty), because nothing in the sim did
+them; done when `tests/ow-nemesis.cjs` proves each. Built in `src/ow/sim/nemesis.ts` with its numbers in
+`data/nemesis.json`, all procedural (a risen captain is made from his island's recipe and a seed, like any generated
+captain): a foe who kills the player rises to captain and greets him by his new name; a camp whose captain fell raises
+a camp-mate while the player sails; an island whose captains are all beaten is held by a recruit who holds none yet
+(its camps stay empty, it pays tribute on landing, its holder meets the player); the bounty grows with kills,
+captains and held islands, and its tiers send hunter bands ashore and rival crews to the islands the player lands on;
+the crew aboard works the sails. Several captains can fight at once now (a risen grunt beside his old captain), each
+remembering his own outcome.
+
+## Pass 3 (2026-12-08): the first review's worst three
+
+Pass 3: the first fresh review (`reviews/2026-12-08-a.md`) named a hero drawn half missing, a camera inside tents and
+bushes while its check said it never was, and fights that never push back; follows Shadow of War's camera (it never
+sits inside the world), its captains (who turn button-mashing aside and take real work to bring down) and its alarm
+(a fight that drags on brings the next band in); done when the page bench's camera counts props and a captain fight
+takes 30 to 60 s for the skilled bot.
+- The half-missing hero was the bench's own doing: the page ran four times faster than real, so the camera's springs
+  fell tens of metres behind. The page bench now runs at real speed.
+- The camera's boom stops at tents, towers, ruins, wrecks, totems, trunks and rocks (`view/solids.ts`); bushes
+  dissolve near the camera and the player. The camera numbers now count those too.
+- Captains: twice the health, a run of three plain strikes and the fourth is turned aside and answered (stun him,
+  vault him, counter or execute instead); an Execution takes 12% of a captain (his weakness can raise it). Grunts take
+  half again as many blows; Palmrest's camps hold 4 to 7; a fight that lasts 7 s sounds the horn and the nearest band
+  comes running; the player has 150 health.
+- Bench after: skilled crowd 31 s, captain (Skarn's fort) 49 s, Ash Belt boss 75 s (was 40.5, now inside 45 to 90);
+  the new player wins every crowd and 2 of 6 fort captains. Ten minutes: fighting 108 to 157 s (was 79 to 113).
+
+## Pass 4 (2026-12-08): four rings and their overlords (milestone 5)
+
+Pass 4: finish-line rows 7 and 8 were Not met (three rings, about 22 islands, the Deep had no boss, Skarn and Vorga
+were captains written by hand), because the sea had no fourth ring and bosses were not drawn from the library; done
+when the finish line's row 7 reads Met and row 8's automated half does, and every ring boss fight takes 45 to 90 s for
+the skilled bot. Aleix, 2026-12-08: "not standalone bosses ... bosses just grab some to be a cool new boss, without
+needing to write a new one". Built:
+- **The boss library** (`data/bosses.json`, `src/ow/sim/boss.ts`): boss recipes (size, health, how many attacks,
+  strengths and weaknesses) and 27 attacks any boss can draw (seven each for blades, heavy weapons and polearms, six
+  for any weapon), with new moves every foe can use: `leap` (closes the gap in the wind-up), `volley` (a fan of
+  throws) and `summon` (a war cry that calls the island's foes). A captain with `boss` set is drawn at load: the
+  `warlord` archetype's big pools, his pinned look, a weapon no ring boss before him holds, attacks no ring boss
+  before him drew, two strengths and a weakness they do not cancel. Overlords stand their ground: an Execution or a
+  Might Blast staggers them instead of flooring them, a counter only rocks them, and finishers take a fifth of a
+  captain's share. Their entrance ("Overlord of The Ash Belt") holds the first blow for 2.5 s; any key skips it.
+- **The library grows** (`tools/blender/ow_parts.py`): a cape, a fur mantle, a robe; a horned helm, a war plate, a
+  crown, coral crust, a whale-rib cage, spiked pauldrons; an anchor maul, a great axe, a war hammer, a glaive, a
+  trident, a great sword, a hooked sword. The Deep's and the Stormcrown's foes wear some of them too, and all are
+  loot.
+- **The sea:** a fourth ring, the Stormcrown (its own region and `storm-isle` recipe), a hull level for it, the Deep's
+  overlord Ulmora and the Stormcrown's Harrowgale, each in a fortress island the ring generates (`bossIsland`); every
+  ring generates more islands (54 in all). Past the Stormcrown's overlord the sea goes on for ever
+  (`tuning.world.longTail`): islands rise by cell as the ship sails, the same in every world, and every few holds a
+  boss drawn from the library, stronger further out.
+- **The bench:** every ring's overlord in his fortress (skilled bot, after pass 3's tougher captains: Skarn
+  63 s, Vorga 68 s, Ulmora 79 s, Harrowgale 65 s; the bot no longer vaults for ever over a stale run of strikes); the rank-and-file captain fight is now a generated Shallows captain at his camp (Skarn is a ring boss).
+  `tests/ow-bosses.cjs` proves the draws, the entrance, the new moves and the long tail.
+
+## Pass 5 (2026-12-08): the phone (milestone 7)
+
+Pass 5: finish-line row 16 was Not met (no touch controls), because the Open World page read only keys, mouse and a
+pad; done when `ow-ten-page.cjs --phone` drives it by real touch with 0 errors and the row's checks pass. Shadow of War
+has no phone version, so the touch layout is its controller's: the left stick moves (past a short throw at full speed,
+as a held key), the right half turns the camera, and the right thumb holds strike, counter, dodge/vault, stun and jump,
+with the Execution and the Might Blast lit at full Might and the hand shown only when there is something to do. The
+HUD names the keys of the hands in use (none on touch). Landscape with a turn-your-phone screen; installs to the home
+screen as its own full-screen app. After: phone run 0 errors, 43 blows landed, touch drive ok (16.8 m walked, 0.82 rad
+turned, 4 presses, menu by touch, every button on screen and 44 px or more). Row 16 waits on the reviewer.
+
+## Pass 6 (2026-12-08): the hero whole, islands of their own, towns (milestones 3 and 6)
+
+Pass 6: the second fresh review (`reviews/2026-12-08-v7.338.0.md`) graded rows 4 and 11 Fails, worst the hero drawn as
+legs only and both islands the same field; done when a page run shows the hero whole after his first hit, and each
+generated island draws its own biome and its towns. Shadow of War's regions each have their own ground, plants and
+settlements (Nurnen's farms, Minas Ithil's streets) and its strongholds sit in towns; ours in a One Piece harbour-town
+style, drawn from data.
+- **The hero:** the figures' recoil spring was stepped at the frame's dt; at 10 fps it blew up to NaN after the first
+  hit and the spine, chest, head and arms were never drawn again. Now stepped at 1/120 s and reset if non-finite. The
+  hero's coat is blue (no foe region uses blue); Greenreach raiders wear rust, mustard and olive.
+- **Biomes:** a recipe lists biomes (`biomes` in recipes/*.json), each its own grass, sand, rock and tree mix; every
+  island draws one (green isles: meadow, jungle with broadleaf trees, dunes, pine highland; rock forts: crags, heath,
+  pinewood; scorched isles: ashfield, cinder).
+- **Towns:** `towns`, `townSize` and `townHeld` in a recipe; a town is a plaza of its own shape with three to five
+  streets leaving it at uneven angles, houses along both sides at their own small turns (pastel walls, roofs of mixed
+  colours, door to the street). Houses are walls the player and foes go round (`wallPush`), the camera too (`Solids`).
+  Raiders hold most towns: their camp sits in the plaza. Entering a town is a find (`mark`).
+- **Lively:** when no patrol of two or more is left, the nearest camp out of sight sends a party of three to ambush the
+  player after 30 quiet seconds.
+- **Bench:** the captain fight meets a different generated captain each trial: 32 s skilled 6/6, 31 s new player 6/6.
+  First ten minutes: most quiet 32.7 s in all three runs (target 60).
+
+## Pass 7 (2026-12-08): warchiefs, bodyguards and the siege (milestone 5)
+
+Pass 7: finish-line row 8 read Partly because an overlord was fought with no warchiefs or siege, and row 6 had no
+warchiefs with bodyguards; done when each ring has warchiefs drawn from the library into its forts, they and the
+overlord keep bodyguards, and the overlord is warded until his warchiefs fall, all proved in `tests/ow-bosses.cjs`.
+Shadow of War: warchiefs sit between captains and the overlord, each with bodyguards; killing them before the siege
+weakens the fortress. Ours: `rings.json` gives each ring a warchief count (2, 3, 3, 3); `bosses.json`'s `warchief`
+recipe draws each from the shared library (a size between captain and overlord, two kind attacks and one shared);
+they take random forts of their ring. A warchief or overlord keeps `tuning.siege.guards` hardy bodyguards who never
+flee. The overlord takes `1 - ward x warchiefs standing` of his damage (never below `floor`), his entrance says how
+many still stand, and the objective line sends the player to the warchiefs first. Captain memory carries `rank` so the
+nemesis' promotions can feed it. After: warchief 57.5 s 6/6, siege with every warchief standing 143 s (beaten first:
+72.4 s), every ring boss 72 to 85 s.

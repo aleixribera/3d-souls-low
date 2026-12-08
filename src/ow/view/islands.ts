@@ -6,10 +6,11 @@
 // out with the salvaged IslandStreamer (src/world/streaming.ts): built ahead of the ship's course, dropped well behind.
 //
 // View code: reads the generated island, never the sim's state.
+import { Solids } from './solids.ts';
 import * as THREE from 'three';
 import { IslandStreamer, type IslandEntry } from '../../world/streaming.ts';
 import { generateIsland, heightAt, coastAt, type Island } from '../sim/island.ts';
-import { reachOf, type OwData } from '../sim/data.ts';
+import { reachOf, type OwData, type IslandDef } from '../sim/data.ts';
 import { toonRamp, type SeaColours } from './atmosphere.ts';
 import * as P from './props.ts';
 
@@ -37,6 +38,11 @@ export class Islands {
   private readonly props = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
   private readonly time = { value: 0 };
   readonly built = new Map<string, Island>();
+  /** what the camera may not pass through on each built island (solids.ts) */
+  readonly solids = new Map<string, Solids>();
+  /** where the camera and the player are this frame: bushes fade near both */
+  readonly near = { cam: { value: new THREE.Vector3() }, player: { value: new THREE.Vector3() } };
+  private readonly bush: THREE.MeshToonMaterial;
   /** each built island's farthest coast from its centre (m) */
   private readonly reach = new Map<string, number>();
   /** The longest piece of island building done in one go (ms): the build yields to frames between pieces. */
@@ -52,8 +58,24 @@ export class Islands {
     this.scene = scene; this.d = d;
     // the plants and rocks are built here (props.ts); the places (camps, forts, towers) still come from the pack
     this.geoms = new Map(geoms);
-    this.geoms.set('prop-palm', P.palm()); this.geoms.set('prop-pine', P.pine()); this.geoms.set('prop-rock', P.rock());
+    this.geoms.set('prop-palm', P.palm()); this.geoms.set('prop-pine', P.pine()); this.geoms.set('prop-broadleaf', P.broadleaf()); this.geoms.set('prop-rock', P.rock());
     this.geoms.set('deco-bush', P.bush()); this.geoms.set('deco-flowers', P.flowers());
+    // a bush near the camera or the player dissolves (a screen-door fade), so neither is ever inside one
+    this.bush = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
+    this.bush.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { uCamAt: this.near.cam, uPlayerAt: this.near.player });
+      sh.vertexShader = 'varying vec3 vBushW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 bw = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+        bw = instanceMatrix * bw;
+        #endif
+        vBushW = (modelMatrix * bw).xyz;`);
+      sh.fragmentShader = 'varying vec3 vBushW; uniform vec3 uCamAt; uniform vec3 uPlayerAt;\n' + sh.fragmentShader.replace('void main() {', `void main() {
+        float fadeC = smoothstep(1.6, 3.4, distance(vBushW, uCamAt));
+        float fadeP = smoothstep(0.9, 2.0, distance(vBushW.xz, uPlayerAt.xz));
+        float keep = min(fadeC, fadeP);
+        if (keep < 0.999 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > keep) discard;`);
+    };
     this.land = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
     this.land.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { uTime: this.time, uShallow: { value: sea.shallow }, uDeep: { value: sea.deep }, uFoam: { value: sea.foam } });
@@ -97,6 +119,9 @@ export class Islands {
    * The island's scene, built over several frames: the work yields once a piece passes SLICE_MS, so a ship sailing
    * toward an island never drops a frame for it (laptop, 2026-12-07: a 150 ms build in one go made the sailing hitch).
    */
+  /** A long-tail island the sim generated past the last ring (its `tail` event): streamed like the rest. */
+  add(def: IslandDef): void { this.streamer.add({ id: def.id, x: def.x, z: def.z, radius: reachOf(this.d, def) * 1.3 }); }
+
   async build(id: string): Promise<IslandScene> {
     this.building = true;
     try { return await this.buildSliced(id); } finally { this.building = false; }
@@ -118,6 +143,7 @@ export class Islands {
     };
     const def = this.d.islands.find(i => i.id === id)!, I = generateIsland(this.d, def);
     this.built.set(id, I);
+    this.solids.set(id, new Solids(I));
     const group = new THREE.Group();
     if (I.placeholder) {
       const raft = new THREE.Mesh(this.geoms.get('raft')!, this.props);
@@ -143,6 +169,11 @@ export class Islands {
         group.add(im);
         await step();
       }
+      if (I.blocks.length) {
+        const town = new THREE.Mesh(P.houses(I.blocks, (x, z) => heightAt(I, x, z)), this.props);
+        town.castShadow = town.receiveShadow = true; town.userData.own = true; group.add(town);
+        await step();
+      }
       const deco = await this.decorate(I, step); for (const m of deco) group.add(m);
       const dock = this.pier(I); group.add(dock);
     }
@@ -165,6 +196,15 @@ export class Islands {
     const c = new THREE.Color();
     const segs: number[] = [];
     for (const p of I.paths) for (let k = 2; k < p.pts.length; k += 2) segs.push(p.pts[k - 2], p.pts[k - 1], p.pts[k], p.pts[k + 1]);
+    for (const T of I.towns) for (const st of T.streets) for (let k = 2; k < st.length; k += 2) segs.push(st[k - 2], st[k - 1], st[k], st[k + 1]);
+    const cobble = new THREE.Color('#b9a98a');
+    const inPlaza = (x: number, z: number) => {
+      for (const T of I.towns) {
+        const dx = x - T.x, dz = z - T.z, c = Math.cos(T.yaw), s = Math.sin(T.yaw);
+        if (Math.abs(dx * c - dz * s) < T.pw + 1 && Math.abs(dx * s + dz * c) < T.pd + 1) return true;
+      }
+      return false;
+    };
     const pathD = (x: number, z: number) => {
       let best = Infinity;
       for (let k = 0; k < segs.length; k += 4) {
@@ -188,6 +228,7 @@ export class Islands {
         c.copy(tone).lerp(rock, Math.min(1, Math.max(0, (slope - 0.9) * 0.9) + Math.max(0, (y - I.height * 0.85) / (I.height * 0.3))));
         const pd = pathD(x, z);
         if (pd < 3) c.lerp(dirt, Math.min(1, (3 - pd) / 1.5) * 0.85);
+        if (I.towns.length && inPlaza(x, z)) c.copy(cobble);
       }
       // a little colour noise, so a field is not one flat tone
       const jit = 0.94 + ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1 * 0.1;
@@ -268,6 +309,7 @@ export class Islands {
       const y = heightAt(I, x, z);
       if (y < 1.2 || Math.abs(heightAt(I, x + 1, z) - y) + Math.abs(heightAt(I, x, z + 1) - y) > 0.8) return false;
       if (I.fort && Math.hypot(x - I.fort.x, z - I.fort.z) < I.fort.r + 4) return false;
+      for (const T of I.towns) if (Math.hypot(x - T.x, z - T.z) < T.reach + 2) return false;
       for (const q of I.pois) if (Math.abs(q.x - x) < 8 && Math.abs(q.z - z) < 8) return false;
       for (const p of I.paths) for (let k = 0; k < p.pts.length; k += 6) if (Math.abs(p.pts[k] - x) < 3 && Math.abs(p.pts[k + 1] - z) < 3) return false;
       return true;
@@ -300,7 +342,7 @@ export class Islands {
     const out: THREE.InstancedMesh[] = [];
     for (const [kind, list, shadow] of [['deco-bush', bushes, false], ['deco-flowers', blooms, false]] as const) {
       if (!list.length) continue;
-      const im = new THREE.InstancedMesh(this.geoms.get(kind)!, this.props, list.length);
+      const im = new THREE.InstancedMesh(this.geoms.get(kind)!, kind === 'deco-bush' ? this.bush : this.props, list.length);
       for (let i = 0; i < list.length; i++) {
         const p = list[i];
         q.setFromAxisAngle(up, (p.x * 7.13 + p.z * 3.7) % 6.283); v.set(p.x, heightAt(I, p.x, p.z) - 0.05, p.z); sc.setScalar(p.s);

@@ -1,10 +1,9 @@
 {
-  "note": "The sea's danger rings, from the start outward. Ring k spans from ring k-1's radius to its own. The ship may enter ring k only when ring k-1's boss is beaten and its hull is at least `hull`. `islands` are generated from `seed` across the ring (hand-made islands in islands/ add to them). `region` is the ring's own take on its islands' foes. `song` is the ring's own track in music.json and `bossSong` its boss's (whoever is drawn as the boss: the song belongs to the ring).",
+  "note": "The sea's danger rings, from the start outward. Ring k spans from ring k-1's radius to its own. The ship may enter ring k only when ring k-1's boss is beaten and its hull is at least `hull`. `islands` are generated from `seed` across the ring (hand-made islands in islands/ add to them); `bossIsland` is the recipe of a generated island that holds the ring's boss, when no hand-made one does. `region` is the ring's own take on its islands' foes. `song` is the ring's own track in music.json and `bossSong` its overlord's (whoever is drawn as the boss: the song belongs to the ring). Past the last ring, once its boss is beaten, the sea goes on for ever (tuning.world.longTail).",
   "rings": [
-    { "id": "shallows", "name": "The Shallows", "radius": 3200, "hull": 0, "boss": "skarn", "song": "ow-shallows", "bossSong": "ow-boss-skarn" },
-    { "id": "ashbelt", "name": "The Ash Belt", "radius": 6000, "hull": 1, "boss": "vorga", "song": "ow-ashbelt", "bossSong": "ow-boss-vorga", "region": "ashsea", "seed": 5101,
-      "islands": { "count": 6, "gap": 900, "recipes": { "scorched-isle": 3, "green-isle": 1, "rock-fort": 2 } } },
-    { "id": "deep", "name": "The Deep", "radius": 9000, "hull": 2, "song": "ow-deep", "bossSong": "ow-boss-deep", "region": "deepwater", "seed": 7703,
-      "islands": { "count": 8, "gap": 1100, "recipes": { "scorched-isle": 2, "green-isle": 1, "rock-fort": 2 } } }
+    {"id": "shallows", "warchiefs": 2, "name": "The Shallows", "radius": 3200, "hull": 0, "boss": "skarn", "song": "ow-shallows", "bossSong": "ow-boss-skarn", "islands": {"count": 7, "gap": 850, "recipes": {"green-isle": 3, "rock-fort": 1}}, "seed": 3301},
+    {"id": "ashbelt", "warchiefs": 3, "name": "The Ash Belt", "radius": 6000, "hull": 1, "boss": "vorga", "song": "ow-ashbelt", "bossSong": "ow-boss-vorga", "region": "ashsea", "seed": 5101, "islands": {"count": 12, "gap": 800, "recipes": {"scorched-isle": 3, "green-isle": 1, "rock-fort": 2}}},
+    {"id": "deep", "warchiefs": 3, "name": "The Deep", "radius": 9000, "hull": 2, "region": "deepwater", "seed": 7703, "islands": {"count": 14, "gap": 900, "recipes": {"scorched-isle": 2, "green-isle": 1, "rock-fort": 2}}, "boss": "ulmora", "song": "ow-deep", "bossSong": "ow-boss-deep", "bossIsland": "rock-fort"},
+    {"id": "stormcrown", "warchiefs": 3, "name": "The Stormcrown", "radius": 11500, "hull": 3, "boss": "harrowgale", "bossIsland": "storm-isle", "region": "stormsea", "seed": 9907, "song": "ow-ring-4", "bossSong": "ow-boss-ring-4", "islands": {"count": 14, "gap": 1000, "recipes": {"storm-isle": 4, "scorched-isle": 1, "rock-fort": 1}}}
   ]
 }
