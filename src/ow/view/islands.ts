@@ -53,6 +53,9 @@ export class Islands {
   }
 
   private async buildSliced(id: string): Promise<IslandScene> {
+    // start in a task of its own: the streamer asks from inside a frame, and the build's first piece would otherwise run
+    // on into the rest of that frame (its render included) before its first yield
+    await new Promise(r => setTimeout(r, 0));
     const t0 = performance.now(), count = this.counting;
     let t = performance.now(), piece = 0;
     const note = (now: number) => { if (count && now - t > this.longestSlice) { this.longestSlice = now - t; this.longestAt = `${id} piece ${piece} at ${(t - t0).toFixed(0)} ms`; } };
