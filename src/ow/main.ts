@@ -320,14 +320,15 @@ async function main(): Promise<void> {
   const frame = (now: number) => {
     requestAnimationFrame(frame);
     const start = performance.now();
-    const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
+    const realDt = Math.min(0.5, Math.max(0, (now - last) / 1000)), dt = Math.min(0.1, realDt); last = now; time += dt;
     if (frames.length < 20000) frames.push(dt * 1000);
     // a long frame, with what the page was doing before it (perf-bench reports these)
     if (dt > 0.018 && long.length < 200) long.push({ ms: Math.round(dt * 1000), js: +((ow.jsMs as number) || 0).toFixed(1), render: +((ow.renderMs as number) || 0).toFixed(1), building: islands.building, sailing: !!ow.sailing });
     const input = controls.read(dt);
     // a captain's entrance: alone, the fight waits while it plays and the press that skips it goes nowhere else
     const wasOn = entrance.on;
-    const holding = entrance.update(controls.paused ? 0 : dt, !controls.paused && input.press !== 0) && solo;
+    // on the wall clock: a slow frame rate must not stretch it (software GL ran a 3.4 s entrance for 8 s)
+    const holding = entrance.update(controls.paused ? 0 : realDt, !controls.paused && input.press !== 0) && solo;
     if (holding) input.press = 0;
     if (wasOn && !entrance.on) hud.skipEntrance();   // the overlord's card ends with the entrance
     showEntrance(entrance.on);
