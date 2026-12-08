@@ -95,6 +95,58 @@ export function pine(): THREE.BufferGeometry {
   return merge(parts);
 }
 
+/** A broadleaf jungle tree about 8 m tall: a crooked trunk splitting in two, and a wide crown of leafy lumps. */
+export function broadleaf(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const bark = hex(0x6a4a30);
+  parts.push(paint(new THREE.CylinderGeometry(0.28, 0.42, 3.4, 6, 1, true).translate(0, 1.7, 0), bark, 0.06));
+  for (const [ax, az, len] of [[0.45, 0.2, 2.6], [-0.4, -0.25, 2.3]] as const) {
+    const b = new THREE.CylinderGeometry(0.14, 0.24, len, 5, 1, true).translate(0, len / 2, 0);
+    b.rotateZ(-ax); b.rotateX(az); b.translate(0, 3.2, 0);
+    parts.push(paint(b, bark, 0.06, 2));
+  }
+  const lumps: [number, number, number, number][] = [[0, 6.2, 0, 2.3], [1.6, 5.6, 0.6, 1.7], [-1.5, 5.5, -0.5, 1.8], [0.4, 5.3, -1.6, 1.6], [-0.5, 5.4, 1.6, 1.5], [0.2, 7.2, 0.3, 1.4]];
+  lumps.forEach(([x, y, z, r], i) => parts.push(paint(lumpy(new THREE.IcosahedronGeometry(r, 0), 0.14, i * 1.9).scale(1, 0.72, 1).translate(x, y, z), hex(i % 2 ? 0x2e7a32 : 0x3a8c38), 0.09, i + 5)));
+  return merge(parts);
+}
+
+/** A town's houses, one mesh: whitewashed or pastel walls with a door and windows, a pitched roof of its own colour
+ *  with eaves, sat on the ground at each house's lowest corner so no wall floats. `ground` gives the land's height. */
+export function houses(list: { x: number; z: number; yaw: number; hw: number; hd: number; h: number; colour: number; roof: number }[], ground: (x: number, z: number) => number): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const dark = hex(0x3a2a20), glass = hex(0x2a3a4a), trim = hex(0x5a3a26);
+  list.forEach((b, i) => {
+    const one: THREE.BufferGeometry[] = [];
+    const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
+    let low = Infinity;
+    for (const [lx, lz] of [[-b.hw, -b.hd], [b.hw, -b.hd], [-b.hw, b.hd], [b.hw, b.hd]]) low = Math.min(low, ground(b.x + lx * c + lz * s, b.z - lx * s + lz * c));
+    const sink = 2.5;   // walls run on down into the slope
+    one.push(paint(new THREE.BoxGeometry(b.hw * 2, b.h + sink, b.hd * 2).translate(0, (b.h - sink) / 2, 0), hex(b.colour), 0.04, i));
+    // a pitched roof: a prism along the house's width, with eaves past the walls
+    const rh = 1.4 + b.hd * 0.35, ew = b.hw + 0.45, ed = b.hd + 0.55;
+    const roof = new THREE.BufferGeometry();
+    const P = [-ew, b.h, -ed, ew, b.h, -ed, ew, b.h + rh, 0, -ew, b.h, -ed, ew, b.h + rh, 0, -ew, b.h + rh, 0,
+      -ew, b.h, ed, -ew, b.h + rh, 0, ew, b.h + rh, 0, -ew, b.h, ed, ew, b.h + rh, 0, ew, b.h, ed,
+      -b.hw, b.h, -b.hd, -b.hw, b.h + rh * (b.hd / ed), 0, -b.hw, b.h, b.hd, b.hw, b.h, -b.hd, b.hw, b.h, b.hd, b.hw, b.h + rh * (b.hd / ed), 0];
+    roof.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    const rp = paint(roof, hex(b.roof), 0.06, i + 3);
+    // the gable ends take the wall's colour
+    const rc = rp.attributes.color as THREE.BufferAttribute, wc = hex(b.colour);
+    for (let v = 12; v < 18; v++) rc.setXYZ(v, wc[0], wc[1], wc[2]);
+    one.push(rp);
+    // a door on the street side (+z) and two windows each long side
+    one.push(paint(new THREE.BoxGeometry(1.1, 2.0, 0.12).translate(0, 1.0, b.hd + 0.03), dark, 0.03, i + 7));
+    one.push(paint(new THREE.BoxGeometry(1.4, 0.16, 0.2).translate(0, 2.1, b.hd + 0.05), trim, 0.03, i + 8));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (b.hw > 2.6 || sz < 0) {
+      one.push(paint(new THREE.BoxGeometry(0.8, 0.8, 0.1).translate(sx * b.hw * 0.55, b.h * 0.6, sz * (b.hd + 0.03)), glass, 0.03, i + 9));
+    }
+    const g = merge(one);
+    g.rotateY(b.yaw); g.translate(b.x, low, b.z);
+    parts.push(g);
+  });
+  return merge(parts);
+}
+
 /** A boulder (about 2.8 by 1.6 m) with a smaller one beside it, mossy on top. */
 export function rock(): THREE.BufferGeometry {
   const make = (r: number, sx: number, sy: number, sz: number, x: number, z: number, seed: number) => {

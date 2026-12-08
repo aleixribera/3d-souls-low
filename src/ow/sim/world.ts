@@ -20,7 +20,7 @@ import { zipTarget, angDiff } from '../../sim/combat/targets.ts';
 
 export const DT = 1 / 60;
 /** places found by walking up to them */
-const MARKS = new Set(['landmark', 'tower', 'wreck', 'ruin', 'totem']);
+const MARKS = new Set(['landmark', 'tower', 'wreck', 'ruin', 'totem', 'town']);
 
 /** Buttons, as edges this step (`press`) and held (`hold`). The page maps the bind table's actions onto these. */
 export const BTN = { attack: 1, counter: 2, dodge: 4, stun: 8, execute: 16, blast: 32, interact: 64, jump: 128 } as const;
@@ -286,7 +286,7 @@ export class World {
     const R = def.placeholder ? 14 : reachOf(this.d, def) * 1.35;
     return { id, name: def.name, recipe: def.recipe || '', seed: def.seed || 0, x: def.x, z: def.z, placeholder: !!def.placeholder, radius: R, height: 0,
       coast: new Float32Array(0), bumps: new Float32Array(8), modifiers: [], look: { grass: '', sand: '', rock: '', trees: 0, rocks: 0, tree: '', fog: 0 },
-      sight: 1, attackRate: 1, traits: {}, pois: [], paths: [], foes: [], props: [], captains: [], dock: { x: def.x, z: def.z, yaw: 0 } };
+      sight: 1, attackRate: 1, traits: {}, pois: [], paths: [], foes: [], props: [], captains: [], towns: [], blocks: [], dock: { x: def.x, z: def.z, yaw: 0 } };
   }
 
   /** Island `id`, generated on first need. Its foes join the records. */
@@ -868,12 +868,30 @@ export class World {
     if ((h.quiet += 15 * DT) < W.ambushAfter) return;
     // the band: the patrol nearest the player whose foes all sleep and stand
     let band = -1, bd = Infinity;
+    const standing = new Map<number, number>();
     for (const r of I.foes) {
       if (r.patrol === undefined) continue;
+      const k = this.recIndexOf(r);
+      if (this.recDead[k] < 0 && this.recSlot[k] < 0) standing.set(r.camp, (standing.get(r.camp) || 0) + 1);
+    }
+    for (const r of I.foes) {
+      if (r.patrol === undefined || (standing.get(r.camp) || 0) < 2) continue;   // one straggler is no ambush
       const k = this.recIndexOf(r);
       if (this.recDead[k] >= 0 || this.recSlot[k] >= 0) continue;
       const at = patrolAt(I, r, this.step, this.tmp), dd = Math.hypot(at.x - p.x, at.z - p.z);
       if (dd < bd) { bd = dd; band = r.camp; }
+    }
+    // no patrol left: the nearest camp out of sight sends a party of three (Shadow of War's orcs roam out to meet you)
+    let party = 99;
+    if (band < 0) {
+      for (const r of I.foes) {
+        if (r.patrol !== undefined || r.captain || r.camp >= 500 || r.camp < 0) continue;
+        const k = this.recIndexOf(r);
+        if (this.recDead[k] >= 0 || this.recSlot[k] >= 0) continue;
+        const dd = Math.hypot(r.x - p.x, r.z - p.z);
+        if (dd > 70 && dd < bd) { bd = dd; band = r.camp; }
+      }
+      party = 3;
     }
     h.quiet = 0;
     if (band < 0) return;
@@ -887,7 +905,7 @@ export class World {
     if (!ok) return;
     let n = 0;
     for (const r of I.foes) {
-      if (r.patrol === undefined || r.camp !== band || !this.free.length) continue;
+      if (r.camp !== band || r.captain || n >= party || !this.free.length) continue;
       const k = this.recIndexOf(r);
       if (this.recDead[k] >= 0 || this.recSlot[k] >= 0) continue;
       const e = this.activate(r, k);

@@ -32,7 +32,7 @@ declare global { interface Window { __ow?: Record<string, unknown> } }
 const SAVE_KEY = 'combat-arena-3d.open-world.v1';
 const t0 = performance.now();
 const params = new URLSearchParams(location.search);
-const MARK_NAME: Record<string, string> = { landmark: 'a landmark', tower: 'an old tower', wreck: 'a wreck', ruin: 'a ruin', totem: 'a totem' };
+const MARK_NAME: Record<string, string> = { landmark: 'a landmark', tower: 'an old tower', wreck: 'a wreck', ruin: 'a ruin', totem: 'a totem', town: 'a town' };
 const ow: Record<string, unknown> = { ready: false, frames: [] as number[] };
 window.__ow = ow;
 

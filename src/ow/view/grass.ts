@@ -4,7 +4,7 @@
 //
 // View code: reads the generated island, never the sim's state.
 import * as THREE from 'three';
-import { heightAt, type Island } from '../sim/island.ts';
+import { heightAt, townGround, type Island } from '../sim/island.ts';
 
 const N = 96;            // slots per side
 const CELL = 0.7;       // m between tufts
@@ -97,6 +97,7 @@ export class Grass {
     let ok = y > 1.0 && slope < 0.9 && r3 > 0.12;
     if (ok && I.fort && Math.hypot(x - I.fort.x, z - I.fort.z) < I.fort.r + 2) ok = false;
     if (ok) for (const q of I.pois) if (Math.abs(q.x - x) < 7 && Math.abs(q.z - z) < 7) { ok = false; break; }
+    if (ok && I.towns.length && townGround(I, x, z)) ok = false;
     const sc = ok ? 0.8 + r3 * 0.7 : 0;
     this.q.setFromAxisAngle(this.up, r1 * 6.283);
     this.m.compose(this.v.set(x, y - 0.03, z), this.q, this.s.setScalar(sc));
