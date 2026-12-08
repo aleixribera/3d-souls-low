@@ -323,7 +323,7 @@
     },
     "ow-ring-4": {
       "file": "ow-ring-4.mp3",
-      "caption": "wild instrumental music for the storm at the edge of the known sea, thunder and rain, frantic fiddle and accordion against crashing waves, galloping war drums, a soaring heroic brass theme breaking through, wordless choir, majestic and lonely, epic pirate adventure game soundtrack",
+      "caption": "vast instrumental music for black water under thunderheads and lightning at the edge of the known sea, rolling thunder drums, wind torn strings, a frantic fiddle and accordion against crashing waves, a soaring heroic brass theme breaking through, wordless choir, ominous and epic, pirate adventure game soundtrack",
       "bpm": 100,
       "key": "B minor",
       "seconds": 120,
@@ -347,7 +347,7 @@
     },
     "ow-boss-deep": {
       "file": "ow-boss-deep.mp3",
-      "caption": "crushing instrumental boss battle in the dark deep sea, a pirate lord of the abyss, pipe organ and pounding timpani, roaring low brass, frantic harp runs, huge wordless choir, tidal surges, dread and fury, dark fantasy action game soundtrack",
+      "caption": "crushing instrumental boss battle in the black abyss against a colossal armoured crab queen, slow then pounding timpani and taiko, deep roaring low brass under huge pressure, pipe organ, eerie glowing celesta and harp, vast wordless choir, dread and fury, dark deep sea fantasy action game soundtrack",
       "bpm": 146,
       "key": "C# minor",
       "seconds": 100,
@@ -355,7 +355,7 @@
     },
     "ow-boss-ring-4": {
       "file": "ow-boss-ring-4.mp3",
-      "caption": "climactic instrumental final boss battle at the stormy edge of the world sea, thunder, the fastest war drums, full choir, soaring heroic brass against menacing low strings, wild fiddle, a desperate and triumphant finale, epic anime pirate action game soundtrack",
+      "caption": "climactic instrumental final boss battle against a winged storm sea serpent in lightning and thunder, the fastest thunderous war drums, furious storm strings, full choir, soaring heroic brass against menacing low strings, wild fiddle, desperate and triumphant finale, epic anime pirate action game soundtrack",
       "bpm": 160,
       "key": "D minor",
       "seconds": 100,
