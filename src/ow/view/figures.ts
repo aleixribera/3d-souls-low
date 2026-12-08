@@ -433,9 +433,14 @@ export class Figures {
     for (let i = 0; i < ch; i++) this.last[base + i] = out[i];
     // ---- the recoil spring: thrown back (and turned) by a blow, then back to the pose ----
     const r = id * 2;
+    // A stiff spring: stepped at 1/120 s or finer, or a slow frame (10 fps) blows it up to NaN and the upper body,
+    // which it bends, vanishes for good (the second fresh review: a hero drawn as legs only after his first hurt).
+    const sd = Math.min(dt, 0.1), steps = Math.max(1, Math.ceil(sd * 120)), h = sd / steps;
     for (let j = 0; j < 2; j++) {
-      const a = -170 * this.recoil[r + j] - 15 * this.recoilV[r + j];
-      this.recoilV[r + j] += a * dt; this.recoil[r + j] += this.recoilV[r + j] * dt;
+      let x = this.recoil[r + j], v = this.recoilV[r + j];
+      for (let s = 0; s < steps; s++) { v += (-170 * x - 15 * v) * h; x += v * h; }
+      if (!Number.isFinite(x) || !Number.isFinite(v)) x = v = 0;
+      this.recoil[r + j] = x; this.recoilV[r + j] = v;
     }
     const rb = this.recoil[r], rt = this.recoil[r + 1];
     if (rb !== 0 || rt !== 0) {
