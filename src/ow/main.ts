@@ -23,6 +23,7 @@ import { Grass } from './view/grass.ts';
 import { Sparks } from './view/sparks.ts';
 import { Sfx } from './view/sfx.ts';
 import { Controls } from './view/input.ts';
+import { installOffer } from './view/app.ts';
 import { Hud } from './view/hud.ts';
 import { CameraRig, type CamBody } from '../systems/camera/rig.ts';
 
@@ -84,6 +85,11 @@ async function main(): Promise<void> {
   const builds = fight.builds;
 
   const controls = new Controls(canvas);
+  // the HUD's words name the key on the hands in use; on touch the buttons carry them
+  const menuWord = () => controls.device === 'touch' ? 'the menu' : controls.key('pause');
+  const keyOr = (a: 'interact' | 'execute', touchWord: string) => controls.key(a) || touchWord;
+  ow.touch = controls.touch.stats;
+  Object.defineProperty(ow, 'yaw', { get: () => controls.yaw });
   const hud = new Hud();
   // an overlord's entrance is skipped by any key, click or touch
   addEventListener('keydown', () => { hud.skipEntrance(); }, true);
@@ -125,21 +131,23 @@ async function main(): Promise<void> {
   const onEvent = (e: WorldEvent) => {
     tally[e.type] = (tally[e.type] || 0) + 1;
     switch (e.type) {
-      case 'build': case 'free': case 'hit': case 'kill': case 'hurt': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
+      case 'hurt': if (controls.device === 'touch' && navigator.vibrate) try { navigator.vibrate(22); } catch { /* not yet allowed */ }
+        fight.onEvent(e, performance.now()); break;
+      case 'build': case 'free': case 'hit': case 'kill': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
       case 'captain': if (e.title) hud.entrance(e, ENTRANCE); else hud.captain(e); sfx.play('roar'); break;
       case 'captainDown': hud.captainGone(); hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
-      case 'level': hud.banner(`Level ${e.level}`, 'A skill point to spend (Esc)'); break;
+      case 'level': hud.banner(`Level ${e.level}`, `A skill point to spend (${menuWord()})`); break;
       case 'worn': queueMicrotask(() => { dressPlayer(); drawSkills(); }); break;
-      case 'broken': hud.captainGone(); hud.banner('He kneels', 'T to recruit him, or finish him'); sfx.play('roar', 0.6); break;
+      case 'broken': hud.captainGone(); hud.banner('He kneels', `${keyOr('interact', 'The hand')} to recruit him, or finish him`); sfx.play('roar', 0.6); break;
       case 'recruited': hud.captainGone(); hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
       case 'loot': hud.toast(`Picked up: ${e.gear.rarity} ${e.gear.part.replace(/^\w+-/, '')}`); break;
       case 'learned': { const n = d.progression.trees.flatMap(t => t.nodes).find(x => x.id === e.id); hud.toast(`Learned: ${n?.name ?? e.id}`); queueMicrotask(drawSkills); break; }
       case 'xp': { const sv = d.progression.salvage[(e.why === 'recruited' ? 'captain' : e.why) as keyof typeof d.progression.salvage]; hud.toast(`+${e.amount} xp${sv ? `  +${sv} salvage` : ''}  ${e.why}`); break; }
       case 'storm': { const g = d.rings[e.ring], boss = d.captains.get(d.rings[e.ring - 1]?.boss || '');
-        hud.banner('Rough water', e.need === 'boss' ? `Beat ${boss?.name ?? 'the ring\'s boss'} to sail into ${g.name}` : `Upgrade the hull to sail into ${g.name} (Esc)`); break; }
+        hud.banner('Rough water', e.need === 'boss' ? `Beat ${boss?.name ?? 'the ring\'s boss'} to sail into ${g.name}` : `Upgrade the hull to sail into ${g.name} (${menuWord()})`); break; }
       case 'tail': if (!d.islands.some(i => i.id === e.def.id)) { d.islands.push(e.def); islands.add(e.def); } break;
       case 'ring': if (e.ring > 0) hud.banner(d.rings[e.ring].name, 'The sea grows more dangerous'); break;
       case 'upgraded': { const L = d.progression.ship[e.part][e.level - 1]; hud.banner('Ship upgraded', L.desc); queueMicrotask(drawSkills); break; }
@@ -155,7 +163,7 @@ async function main(): Promise<void> {
       case 'mark': hud.toast(`Found: ${MARK_NAME[e.kind] ?? 'a landmark'}`); break;
       case 'chest': hud.toast(`Found: ${e.gear.rarity} ${d.parts.get(e.gear.part)?.id.replace(/^\w+-/, '') ?? e.gear.part}`); break;
       case 'died': hud.banner('You fell', 'Back to the last landing'); break;
-      case 'board': hud.toast('Aboard. Steer with the move keys, T to land near a dock.'); break;
+      case 'board': hud.toast(controls.device === 'touch' ? 'Aboard. Steer with the stick, the hand to land near a dock.' : `Aboard. Steer with the move keys, ${controls.key('interact')} to land near a dock.`); break;
     }
   };
   worker.onmessage = (ev: MessageEvent) => {
@@ -171,14 +179,14 @@ async function main(): Promise<void> {
   };
   worker.onerror = e => console.error('open world worker: ' + e.message);
   // a new game: where to go first on Firstlight Isle
-  if (!save && coop === null) setTimeout(() => hud.banner(d.islands.find(i => i.start)?.name ?? '', 'Raiders camp west of the ruin. The ship waits at the pier (T).'), 1200);
+  if (!save && coop === null) setTimeout(() => hud.banner(d.islands.find(i => i.start)?.name ?? '', `Raiders camp west of the ruin. The ship waits at the pier${controls.device === 'touch' ? '' : ` (${controls.key('interact')})`}.`), 1200);
   worker.postMessage({ type: 'init', seed: Number(params.get('seed') || 1), save: save || freshSave(), start: params.get('start') || undefined });
 
   // ---- pause ------------------------------------------------------------------------------------------------------------
   const pause = document.getElementById('ow-pause')!;
   controls.onPause = () => {
     controls.paused = !controls.paused; pause.classList.toggle('on', controls.paused);
-    if (controls.paused) document.exitPointerLock?.();
+    if (controls.paused) { document.exitPointerLock?.(); controls.touch.release(); }
   };
   document.getElementById('ow-resume')!.addEventListener('click', () => controls.onPause!());
   // the skill trees: one column a tree, a node a button; learned in gold, learnable in blue
@@ -220,7 +228,7 @@ async function main(): Promise<void> {
   };
   const gearColumn = (sv: Save) => {
     const col = document.createElement('div'); col.className = 'ow-tree ow-gear';
-    const h = document.createElement('h3'); h.textContent = 'Gear'; const p = document.createElement('p'); p.textContent = sv.gear.length ? 'Click to wear or take off.' : 'Chests, foes and beaten captains drop the parts they wear.';
+    const h = document.createElement('h3'); h.textContent = 'Gear'; const p = document.createElement('p'); p.textContent = sv.gear.length ? `${controls.device === 'touch' ? 'Tap' : 'Click'} to wear or take off.` : 'Chests, foes and beaten captains drop the parts they wear.';
     col.append(h, p);
     const worn = new Set(Object.values(sv.wear || {}));
     for (const g of [...sv.gear].reverse().slice(0, 12)) {
@@ -235,11 +243,16 @@ async function main(): Promise<void> {
     }
     return col;
   };
+  // the menu's help names the hands in use; the install offer (view/app.ts)
+  const keysEl = document.getElementById('ow-keys')!, keysText = keysEl.textContent || '';
+  const TOUCH_HELP = 'Left thumb: move anywhere on the left. Right thumb: drag to turn the camera. Attack is the big button; Counter (shield) on a blue sign; Dodge toward a foe to vault; Stun (bolt); Execution and Might Blast light up at full Might; the hand lands, boards and opens chests.';
+  installOffer(document.getElementById('ow-install') as HTMLButtonElement, document.getElementById('ow-install-how')!);
   const onPauseWas = controls.onPause;
-  controls.onPause = () => { onPauseWas(); if (controls.paused) drawSkills(); };
+  controls.onPause = () => { onPauseWas(); if (controls.paused) { keysEl.textContent = controls.device === 'touch' ? TOUCH_HELP : keysText; drawSkills(); } };
 
   // ---- the frame --------------------------------------------------------------------------------------------------------
   let last = performance.now(), time = 0, first = true, lastX = 0, lastZ = 0;
+  const idle = { mx: 0, mz: 0, press: 0, hold: 0 };
   const v3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), e3 = new THREE.Euler();
   const frames = ow.frames as number[];
   const long: { ms: number; js: number; render: number; building: boolean; sailing: boolean }[] = [];
@@ -290,7 +303,9 @@ async function main(): Promise<void> {
     if (dt > 0.018 && long.length < 200) long.push({ ms: Math.round(dt * 1000), js: +((ow.jsMs as number) || 0).toFixed(1), render: +((ow.renderMs as number) || 0).toFixed(1), building: islands.building, sailing: !!ow.sailing });
     const input = controls.read(dt);
     // hitstop and an Execution's slow beat: the sim's clock waits or slows (a press carries to the next step)
-    worker.postMessage({ type: 'frame', dt: controls.paused ? 0 : fight.simDt(dt, now), input, buf: spare }, spare ? [spare] : []);
+    // a phone held upright shows "turn your phone" and the world waits behind it
+    const upright = controls.device === 'touch' && innerHeight > innerWidth;
+    worker.postMessage({ type: 'frame', dt: controls.paused || upright ? 0 : fight.simDt(dt, now), input: upright ? idle : input, buf: spare }, spare ? [spare] : []);
     spare = null;
     if (!snap) return;
     const S = snap, px = S[1], py = S[2], pz = S[3], pyaw = S[4], pst = S[5];
@@ -375,9 +390,11 @@ async function main(): Promise<void> {
     // the HUD
     const hp = S[7], maxHp = S[8], might = S[9], combo = S[10], level = S[15];
     hud.width('ow-hp-fill', hp / maxHp); hud.width('ow-might-fill', might); hud.show('ow-might', might >= 0.999);
-    hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ' · Execution (F)' : ''}` : ''); hud.set('ow-level', bountyName && bountyName !== d.nemesis.bounty.tiers[0].name ? `Level ${level}  ·  ${bountyName}` : `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
+    hud.set('ow-combo', combo >= 2 ? `${combo} hits${S[28] && might < 0.999 ? ` · Execution${controls.device === 'touch' ? '' : ` (${controls.key('execute')})`}` : ''}` : ''); hud.set('ow-level', bountyName && bountyName !== d.nemesis.bounty.tiers[0].name ? `Level ${level}  ·  ${bountyName}` : `Level ${level}`); hud.width('ow-xp-fill', S[16] / S[17]);
     const prompt = S[23];
-    hud.set('ow-prompt', prompt === 1 ? 'T  Land' : prompt === 2 ? 'T  Board the ship' : prompt === 3 ? 'T  Open the chest' : prompt === 4 ? 'T  Recruit him  ·  or strike him down' : sailing ? '' : '');
+    const ik = controls.key('interact'), act = prompt === 1 ? 'Land' : prompt === 2 ? 'Board' : prompt === 3 ? 'Open' : prompt === 4 ? 'Recruit' : '';
+    hud.set('ow-prompt', ik && act ? `${ik}  ${prompt === 2 ? 'Board the ship' : prompt === 3 ? 'Open the chest' : prompt === 4 ? 'Recruit him  ·  or strike him down' : act}` : '');
+    if (controls.touch.enabled) controls.touch.update(might, act, fight.signNear);
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
     // the air eases to the ring's mood; the sun's shadow box follows the player (or the ship)
     air.update(ringNow, sailing ? S[11] : px, sailing ? S[12] : pz, dt, time, isl && !sailing ? islands.built.get(isl.id)?.look.fog ?? 0 : 0);
@@ -428,7 +445,7 @@ async function main(): Promise<void> {
       : kind === OBJ.SHIP ? (D ? `Back to the ship, then sail for ${D.name}` : 'Back to the ship')
       : kind === OBJ.SAIL ? `Sail for ${D?.name}  ·  ${far(dist)}`
       : kind === OBJ.BOSS ? `Beat ${boss ?? 'the captain'} at ${D?.name}  ·  ${far(dist)}`
-      : kind === OBJ.HULL ? 'Upgrade the hull to sail further out (Esc)' : '');
+      : kind === OBJ.HULL ? `Upgrade the hull to sail further out (${menuWord()})` : '');
     const a = Math.atan2(Math.sin(Math.atan2(gx - x, gz - z) - yaw), Math.cos(Math.atan2(gx - x, gz - z) - yaw));
     const on = kind !== OBJ.NONE && kind !== OBJ.HULL && dist > 6;
     goalMark.style.display = on ? '' : 'none';
