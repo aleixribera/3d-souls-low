@@ -3,9 +3,10 @@
 // memory changes him: a captain who won grows stronger, one beaten comes back scarred, one the player ran from taunts.
 //
 // Simulation code: no DOM, no Three. Pure.
-import type { CaptainDef, OwData, Power } from './data.ts';
+import type { CaptainDef, OwData, Power, Recipe } from './data.ts';
+import { Rng, derive } from './rng.ts';
 
-export type Outcome = 'won' | 'lost' | 'fled';
+export type Outcome = 'won' | 'lost' | 'fled' | 'recruited';
 /** What the save holds for one captain. `won`: he won (the player fell). `lost`: the player beat him. */
 export interface CaptainMemory { meetings: number; last: Outcome | null; scars: number; wins: number; losses: number; level: number }
 
@@ -50,3 +51,21 @@ export function captainRules(d: OwData, C: CaptainDef, m: CaptainMemory): Captai
 
 /** His health: the build's, times his own, a share more per level he has grown. */
 export const captainHp = (C: CaptainDef, m: CaptainMemory, buildHp: number) => Math.round(buildHp * C.hpMul * (1 + 0.15 * (m.level - C.level)));
+
+/** A captain made from a seed (the nemesis system's rank and file): a name, an archetype from the recipe's pool, a
+ *  strength and a weakness from the powers, and lines from names.json. Nothing is stored: the same island and seed give
+ *  the same captain, and his memory is kept in the save by his id. */
+export function makeCaptain(d: OwData, R: Recipe, island: string, seed: number, k: number): CaptainDef {
+  const rng = new Rng(derive(seed, 'captain', k)), N = d.names;
+  const name = `${rng.pick(N.first)} ${rng.pick(N.epithet)}`;
+  const strengths = [...d.powers.values()].filter(p => p.kind === 'strength').map(p => p.id).sort();
+  const weaknesses = [...d.powers.values()].filter(p => p.kind === 'weakness').map(p => p.id).sort();
+  const line = (kind: keyof typeof N.lines) => rng.pick(N.lines[kind]).replaceAll('{name}', name);
+  const arch = Object.keys(R.archetypes).sort();
+  return {
+    id: `${island}-cap${k}`, name, archetype: rng.weighted(Object.fromEntries(arch.map(a => [a, a === 'hulk' ? 2 : 1]))), region: R.region,
+    seed: derive(seed, 'captain-build', k), level: R.danger + rng.int(0, 1), hpMul: 1.6 + rng.range(0, 0.4),
+    strength: rng.pick(strengths), weakness: rng.pick(weaknesses),
+    lines: { first: line('first'), won: line('won'), scarred: line('scarred'), fled: line('fled'), stronger: line('stronger'), enraged: line('enraged') },
+  };
+}

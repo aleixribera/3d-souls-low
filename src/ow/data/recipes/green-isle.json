@@ -2,6 +2,7 @@
   "id": "green-isle",
   "note": "A green island of the Greenreach: hills, palms, raider camps.",
   "region": "greenreach",
+  "captains": [1, 2],
   "danger": 1,
   "radius": [300, 380],
   "height": 26,

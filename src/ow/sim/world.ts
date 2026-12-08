@@ -10,7 +10,7 @@ import { Rng, derive } from './rng.ts';
 import type { OwData, Moveset, AttackDef, CaptainDef } from './data.ts';
 import { generateIsland, heightAt, onLand, coastAt, density, wallPush, route, type Island, type FoeRecord } from './island.ts';
 import { buildFoe, type FoeBuild } from './foes.ts';
-import { levelOf, rollGear, type GearItem, type TreePoints } from './progress.ts';
+import { levelOf, rollGear, applySkills, cannotLearn, type GearItem, type TreePoints, type Worn } from './progress.ts';
 import { freshMemory, greeting, remember, captainRules, captainHp, type CaptainMemory, type CaptainRules, type Outcome } from './captain.ts';
 import { MightMeter } from '../../sim/combat/might.ts';
 import { stunLanded, stunReel, braceStep, type StunDef } from '../../sim/combat/stun.ts';
@@ -37,6 +37,10 @@ export interface Save {
   found: string[];
   gear: GearItem[];
   trees: TreePoints;
+  /** gear worn, by slot (added after v1's first saves: may be missing) */
+  wear?: Worn;
+  /** recruited captains: they sail and fight with the player (may be missing in older saves) */
+  crew?: { id: string; island: string }[];
 }
 export const freshSave = (): Save => ({ v: 1, xp: 0, captains: {}, chests: [], found: [], gear: [], trees: { combat: [], will: [], sea: [] } });
 
@@ -53,6 +57,11 @@ export type WorldEvent =
   | { type: 'enraged'; id: string; line: string }
   | { type: 'fear'; slot: number }
   | { type: 'vault'; slot: number }
+  | { type: 'learned'; id: string }
+  | { type: 'worn'; wear: Worn }
+  | { type: 'loot'; gear: GearItem }
+  | { type: 'broken'; slot: number; id: string }
+  | { type: 'recruited'; id: string; name: string }
   | { type: 'xp'; amount: number; why: string }
   | { type: 'level'; level: number }
   | { type: 'found'; island: string; name: string; modifiers: string[] }
@@ -63,7 +72,7 @@ export type WorldEvent =
 
 /** How a blow landed: a plain strike, a counter, a flurry hit on a stunned foe, an Execution (by Might or by combo), a
  *  Might Blast, or a ground execution on a foe that is down. */
-export type HitKind = 'strike' | 'counter' | 'flurry' | 'execute' | 'blast' | 'ground';
+export type HitKind = 'strike' | 'counter' | 'flurry' | 'execute' | 'blast' | 'ground' | 'ally';
 
 /** An active foe: one of the pool's fixed slots, reused as records wake and sleep. */
 export class Foe {
@@ -81,6 +90,8 @@ export class Foe {
   stunBrace = 0; stunFor = 0;
   /** flurry hits taken in this stun; s its shield stays turned after a vault; s left terrified; enraged once (captains) */
   flurried = 0; guardOff = 0; scared = 0; enraged = false;
+  /** a captain beaten to his knees (recruit him or finish him); an ally fights for the player */
+  broken = false; ally = false; foeOf: Foe | null = null;
   def: { hp: number; stun?: StunDef } = { hp: 1 };
   sinceStrike = 99;
   constructor(slot: number) { this.slot = slot; }
@@ -103,6 +114,8 @@ export interface WorldOptions { seed: number; save?: Save | null; /** where the 
 
 export class World {
   readonly d: OwData;
+  /** The fight's tuning for this player: the data's, with the skills he has learned on it. */
+  T: OwData['tuning'];
   readonly seed: number;
   readonly rng: Rng;
   step = 0;
@@ -126,6 +139,8 @@ export class World {
   // the active foes
   readonly pool: Foe[] = [];
   readonly active: Foe[] = [];
+  /** the player's crew on land: recruited captains, from the same pool, never in `active` (no one targets them) */
+  readonly allies: Foe[] = [];
   private readonly free: number[] = [];
   private readonly proj: Projectile[] = [];
   private sinceStart = 99;
@@ -140,8 +155,9 @@ export class World {
   constructor(d: OwData, o: WorldOptions) {
     this.d = d; this.seed = o.seed; this.rng = new Rng(derive(o.seed, 'world'));
     this.save = o.save ? structuredClone(o.save) : freshSave();
-    const T = d.tuning;
-    this.might = new MightMeter(() => T.might);
+    this.T = this.tuned();
+    const T = this.T;
+    this.might = new MightMeter(() => this.T.might);
     const N = T.world.maxActive;
     for (let i = 0; i < N; i++) { this.pool.push(new Foe(i)); this.free.push(N - 1 - i); }
     for (let i = 0; i < MAX_PROJ; i++) this.proj.push({ live: false, x: 0, y: 0, z: 0, vx: 0, vz: 0, t: 0, dmg: 0, from: -1 });
@@ -163,7 +179,7 @@ export class World {
     const R = def.placeholder ? 14 : this.d.recipes.get(def.recipe!)!.radius[1] * 1.35;
     return { id, name: def.name, recipe: def.recipe || '', seed: def.seed || 0, x: def.x, z: def.z, placeholder: !!def.placeholder, radius: R, height: 0,
       coast: new Float32Array(0), bumps: new Float32Array(8), modifiers: [], look: { grass: '', sand: '', rock: '', trees: 0, rocks: 0, tree: '', fog: 0 },
-      sight: 1, attackRate: 1, traits: {}, pois: [], paths: [], foes: [], props: [], dock: { x: def.x, z: def.z, yaw: 0 } };
+      sight: 1, attackRate: 1, traits: {}, pois: [], paths: [], foes: [], props: [], captains: [], dock: { x: def.x, z: def.z, yaw: 0 } };
   }
 
   /** Island `id`, generated on first need. Its foes join the records. */
@@ -208,7 +224,7 @@ export class World {
   /** One fixed step with the player's input. */
   tick(input: Input): void {
     this.step++;
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     // islands near the ship or the player generate ahead of arrival (cheap: a few ms each)
     if (this.step % 30 === 1) for (const I of this.islands) if (!this.made.has(I.id) && Math.hypot(I.x - p.x, I.z - p.z) - I.radius < 1500) this.island(I.id);
     if (this.step % 15 === 1) this.wake();
@@ -217,6 +233,7 @@ export class World {
     this.player(input);
     this.crowd();
     for (let i = 0; i < this.active.length; i++) this.foe(this.active[i]);
+    for (let i = 0; i < this.allies.length; i++) this.ally(this.allies[i]);
     this.separate();
     this.projectiles();
     // the player's own regeneration out of a fight
@@ -229,7 +246,7 @@ export class World {
 
   /** Records near the player wake into the pool; active foes far away and calm go back to sleep. */
   private wake(): void {
-    const W = this.d.tuning.world, p = this.p;
+    const W = this.T.world, p = this.p;
     for (let i = this.active.length - 1; i >= 0; i--) {
       const e = this.active[i];
       const far = Math.hypot(e.x - p.x, e.z - p.z) > W.deactivateAt;
@@ -265,7 +282,7 @@ export class World {
   /** A record wakes: its foe is built from the data now (never stored). */
   activate(r: FoeRecord, k: number): Foe {
     const e = this.pool[this.free.pop()!], I = this.made.get(r.island)!;
-    const C = r.captain ? this.d.captains.get(r.captain)! : null;
+    const C = r.captain ? this.captainDef(r.captain) : null;
     const mem = C ? this.memory(C) : null;
     e.b = buildFoe(this.d, r.archetype, r.region, r.seed, I.traits, C?.weapon ? { weapon: C.weapon } : undefined);
     e.moves = this.d.movesets.get(e.b.moveset)!;
@@ -276,9 +293,9 @@ export class World {
     e.radius = 0.45 * e.b.scale * (C ? 1.2 : 1);
     e.st = FS.IDLE; e.t = 0; e.atk = null; e.cd = this.rng.range(0.3, 1.5); e.alert = false; e.calm = 0; e.engaged = false;
     e.stunBrace = 0; e.stunFor = 0; e.def = { hp: e.maxHp, stun: C ? { after: 0.0001 } : e.b.hp >= 80 ? { after: 0.5 } : undefined }; e.blows = 0; e.sinceStrike = 99;
-    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false;
+    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false; e.broken = false; e.ally = false; e.foeOf = null;
     if (C) e.def.stun = undefined;
-    this.recSlot[k] = e.slot;
+    if (k >= 0) this.recSlot[k] = e.slot;
     this.active.push(e);
     this.events.push({ type: 'build', slot: e.slot, build: e.b, captain: C?.id });
     return e;
@@ -313,7 +330,8 @@ export class World {
   }
 
   private sleep(e: Foe): void {
-    if (e.rec) this.recSlot[e.recIndex] = -1;
+    if (e.rec && e.recIndex >= 0) this.recSlot[e.recIndex] = -1;
+    if (e.ally) { const j = this.allies.indexOf(e); if (j >= 0) this.allies.splice(j, 1); }
     e.live = false; e.rec = null; e.alert = false;
     if (this.p.target === e) this.p.target = null;
     const i = this.active.indexOf(e);
@@ -325,7 +343,7 @@ export class World {
   // ---- the player ---------------------------------------------------------------------------------------------------
 
   private player(input: Input): void {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     p.t += DT;
     if (p.iframes > 0) p.iframes -= DT;
     if (p.stunCd > 0) p.stunCd -= DT;
@@ -365,14 +383,14 @@ export class World {
       nx = I.x + Math.sin(a) * Math.min(c, Math.hypot(nx - I.x, nz - I.z));
       nz = I.z + Math.cos(a) * Math.min(c, Math.hypot(nx - I.x, nz - I.z));
     }
-    if (wallPush(I, nx, nz, this.d.tuning.player.radius, this.tmp)) { nx = this.tmp.x; nz = this.tmp.z; }
+    if (wallPush(I, nx, nz, this.T.player.radius, this.tmp)) { nx = this.tmp.x; nz = this.tmp.z; }
     p.x = nx; p.z = nz; p.y = heightAt(I, p.x, p.z);
   }
   private readonly tmp = { x: 0, z: 0 };
 
   /** A button pressed while free. */
   private act(b: number, has: boolean): void {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     if (b & BTN.interact) { this.interact(); return; }
     if (b & BTN.counter) { this.counter(); return; }
     if (b & BTN.dodge && p.dodgeCd <= 0) { this.dodge(has); return; }
@@ -393,7 +411,7 @@ export class World {
 
   /** The move under way (zip, strike, counter, dodge, ...). */
   private playerMove(_input: Input): void {
-    const T = this.d.tuning, p = this.p, e = p.target;
+    const T = this.T, p = this.p, e = p.target;
     switch (p.st) {
       case PS.ZIP: {
         if (!e || !e.alive()) { p.st = PS.FREE; break; }
@@ -437,7 +455,7 @@ export class World {
   private gainMight(n: number): void { this.might.gain(n); }
 
   private landed(): void {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     p.combo++; p.sinceLanded = 0;
     this.gainMight(T.might.perHit);
     if (p.combo % T.might.comboBonusEvery === 0) this.gainMight(T.might.max * 0.15);
@@ -452,8 +470,15 @@ export class World {
     this.events.push({ type: 'hit', slot: e.slot, dmg: n, kind });
     this.alertFoe(e);
     if (e.hp <= 0) { this.kill(e); return true; }
+    // a captain beaten low drops to his knees: recruit him (T) or finish him
+    const Rc = this.T.recruit;
+    if (e.captain && !e.broken && e.hp <= e.maxHp * Rc.below) {
+      e.broken = true; this.endAttack(e); e.st = FS.DOWN; e.t = 0; e.stunFor = Rc.time;
+      this.events.push({ type: 'broken', slot: e.slot, id: e.captain.id });
+      return false;
+    }
     // a captain pushed past half his health turns savage: faster, harder blows
-    const R = this.d.tuning.enrage;
+    const R = this.T.enrage;
     if (e.captain && e.rules && !e.enraged && e.hp < e.maxHp * R.below) {
       e.enraged = true;
       e.b = { ...e.b, attackRate: e.b.attackRate * R.attackRate };
@@ -465,7 +490,7 @@ export class World {
 
   /** Foes near (x, z) may break and run: `chance` times each one's fearMul. Captains never do. */
   private terrify(x: number, z: number, chance: number, radius: number): void {
-    const F = this.d.tuning.fear;
+    const F = this.T.fear;
     for (const o of this.active) {
       if (!o.alive() || !o.alert || o.captain || o.st === FS.FLEE || Math.abs(o.x - x) > radius || Math.abs(o.z - z) > radius) continue;
       if (Math.hypot(o.x - x, o.z - z) > radius || this.rng.next() >= chance * o.b.fearMul) continue;
@@ -476,7 +501,7 @@ export class World {
 
   /** One flurry blow on a stunned foe: it keeps him reeling until the flurry's last. */
   private flurryHit(e: Foe): void {
-    const T = this.d.tuning;
+    const T = this.T;
     if (e.st !== FS.STUN) { this.strike(e); return; }
     e.flurried++;
     if (this.hurtFoe(e, T.flurry.damage, 'flurry')) { this.landed(); return; }
@@ -487,7 +512,7 @@ export class World {
 
   /** Attack beside a foe that is down: finish him on the ground (slow, and open to the rest). */
   private groundExecute(): boolean {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     let best: Foe | null = null, bd = T.ground.reach;
     for (const e of this.active) {
       if (!e.alive() || e.st !== FS.DOWN) continue;
@@ -497,7 +522,8 @@ export class World {
     if (!best) return false;
     const e = best;
     p.target = e; p.st = PS.GROUND; p.t = 0; p.dur = T.ground.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
-    if (e.captain) this.hurtFoe(e, e.maxHp * T.ground.captainShare / (e.rules?.damageTaken ?? 1), 'ground');
+    if (e.captain && !e.broken) this.hurtFoe(e, e.maxHp * T.ground.captainShare / (e.rules?.damageTaken ?? 1), 'ground');
+    else if (e.captain) this.hurtFoe(e, e.hp + 1, 'ground');
     else if (this.hurtFoe(e, e.hp + 1, 'ground')) this.terrify(e.x, e.z, T.fear.execute * 0.5, T.fear.radius);
     this.landed();
     return true;
@@ -508,17 +534,20 @@ export class World {
     e.hp = 0; e.st = FS.DEAD; e.t = 0; e.atk = null;
     if (e.rec) this.recDead[e.recIndex] = this.step;
     this.events.push({ type: 'kill', slot: e.slot });
+    const Dr = this.d.progression.drops, parts = [e.b.parts.weapon, e.b.parts.armour, e.b.parts.outfit];
+    if (e.captain) this.drop([e.b.parts.weapon], `${e.captain.id}:${this.memory(e.captain).losses}`, Dr.captainRarity);   // his weapon, legendary
+    else if (this.rng.next() < Dr.foe) this.drop(parts, `foe:${this.step}:${e.slot}`);
     if (e.captain) {
       const m = this.memory(e.captain);
       this.xp(m.losses ? R.captainRepeat : R.captain, 'captain');
       this.endCaptainFight('lost');
-      this.terrify(e.x, e.z, this.d.tuning.fear.captain, this.d.tuning.fear.radius * 2);
+      this.terrify(e.x, e.z, this.T.fear.captain, this.T.fear.radius * 2);
     } else this.xp(R.kill, 'kill');
     if (this.p.target === e) this.p.target = null;
   }
 
   private strike(e: Foe): void {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     if (this.guards(e)) {
       this.events.push({ type: 'hit', slot: e.slot, dmg: 0, kind: 'glance' });
       p.st = PS.GLANCE; p.t = 0; p.dur = 0.3; this.alertFoe(e);
@@ -538,7 +567,7 @@ export class World {
   }
 
   private counter(): void {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     let best: Foe | null = null, bt = Infinity;
     for (const e of this.active) {
       if (!e.alive() || e.sign(T.counter.hold) !== SIGN.BLUE || e.atk?.projectile) continue;
@@ -557,12 +586,12 @@ export class World {
     p.target = e; p.st = PS.COUNTER; p.t = 0; p.iframes = T.counter.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
     this.gainMight(T.might.perCounter);
     this.endAttack(e);
-    if (!this.hurtFoe(e, T.counter.damage, 'counter')) { e.st = FS.STAGGER; e.t = -T.counter.stagger + this.d.tuning.foe.stagger; }
+    if (!this.hurtFoe(e, T.counter.damage, 'counter')) { e.st = FS.STAGGER; e.t = -T.counter.stagger + this.T.foe.stagger; }
     this.landed();
   }
 
   private dodge(has: boolean): void {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     // toward a foe close by: vault over him (Shadow of War's vault), landing behind
     if (has) for (const e of this.active) {
       if (!e.alive() || e.st === FS.DEAD) continue;
@@ -590,7 +619,7 @@ export class World {
   }
 
   private stun(): void {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     p.st = PS.STUN; p.t = 0; p.dur = 0.35; p.stunCd = T.stun.cooldown;
     const e = zipTarget(p, this.active, { has: true, x: p.dirX, z: p.dirZ }, { range: T.stun.range, angleWeight: 2, levelGap: 4, heldReach: 0, heldCone: 0 }, noWall);
     if (!e) return;
@@ -605,10 +634,10 @@ export class World {
   }
 
   /** An Execution is ready: full Might, or a combo of `execute.combo` hits since the last one by combo. */
-  executeReady(): boolean { return this.might.full || this.p.combo - this.p.comboSpent >= this.d.tuning.execute.combo; }
+  executeReady(): boolean { return this.might.full || this.p.combo - this.p.comboSpent >= this.T.execute.combo; }
 
   private execute(): boolean {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     if (!this.executeReady()) return false;
     const e = zipTarget(p, this.active, { has: true, x: p.dirX, z: p.dirZ }, { range: T.execute.range, angleWeight: 2, levelGap: 4, heldReach: 1, heldCone: 0.6 }, noWall);
     if (!e) return false;
@@ -617,7 +646,7 @@ export class World {
     p.target = e; p.st = PS.EXECUTE; p.t = 0; p.dur = T.execute.time; p.iframes = T.execute.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
     this.endAttack(e);
     // a captain takes a share of his health (half of it from a combo's Execution); anyone else dies
-    const share = (e.rules?.executeShare ?? this.d.tuning.execute.captainShare) * (byCombo ? T.execute.comboCaptainMul : 1);
+    const share = (e.rules?.executeShare ?? this.T.execute.captainShare) * (byCombo ? T.execute.comboCaptainMul : 1);
     this.hurtFoe(e, e.captain ? e.maxHp * share / (e.rules?.damageTaken ?? 1) : e.hp + 1, 'execute');
     if (e.alive()) { e.st = FS.DOWN; e.t = 0; e.stunFor = T.foe.knockdown; }
     else this.terrify(e.x, e.z, T.fear.execute, T.fear.radius);
@@ -626,7 +655,7 @@ export class World {
   }
 
   private blast(): boolean {
-    const T = this.d.tuning, p = this.p;
+    const T = this.T, p = this.p;
     if (!this.might.full) return false;
     this.might.spend();
     p.st = PS.BLAST; p.t = 0; p.dur = 0.6; p.iframes = 0.6;
@@ -641,8 +670,10 @@ export class World {
 
   /** The player takes a blow from `e` (or a thrown one). */
   private hurtPlayer(dmg: number, from: Foe | null): void {
-    const T = this.d.tuning, p = this.p;
-    const n = Math.round(dmg * (from?.rules?.damageDealt ?? 1));
+    const T = this.T, p = this.p;
+    // worn armour turns a share of every blow (the part's guard, as on a foe)
+    const armour = this.save.wear?.armour ? this.d.parts.get(this.save.gear.find(g => g.id === this.save.wear!.armour)?.part ?? '') : undefined;
+    const n = Math.round(dmg * (from?.rules?.damageDealt ?? 1) * (1 - (armour?.guard ?? 0)));
     p.hp -= n; p.sinceHurt = 0; p.combo = p.comboSpent = 0;
     this.gainMight(T.might.perTaken);
     this.events.push({ type: 'hurt', dmg: n, slot: from ? from.slot : -1 });
@@ -669,12 +700,15 @@ export class World {
   // ---- interacting: the ship, chests, landfall -----------------------------------------------------------------------
 
   private interact(): void {
-    const T = this.d.tuning, p = this.p, s = this.ship;
+    const T = this.T, p = this.p, s = this.ship;
     if (Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange) {
       p.st = PS.SAIL; p.t = 0; s.moored = ''; this.events.push({ type: 'board' });
+      for (const a of [...this.allies]) this.sleep(a);
       for (const e of this.active) if (e.alert && !e.captain) { e.alert = false; e.st = FS.HOME; e.calm = 4; }
       return;
     }
+    const kneel = this.brokenNear();
+    if (kneel) { this.recruit(kneel); return; }
     const I = p.island!;
     for (const q of I.pois) if (q.kind === 'chest' && Math.hypot(q.x - p.x, q.z - p.z) < 3 && !this.save.chests.includes(q.id)) {
       this.save.chests.push(q.id);
@@ -690,7 +724,7 @@ export class World {
 
   /** Where the ship may moor near (x, z): the island whose dock is within reach. */
   dockNear(x: number, z: number): Island | null {
-    const T = this.d.tuning;
+    const T = this.T;
     for (const I of this.islands) {
       if (!this.made.has(I.id)) continue;
       if (Math.hypot(I.dock.x - x, I.dock.z - z) < T.ship.dockRange) return I;
@@ -700,7 +734,7 @@ export class World {
   }
 
   private sail(input: Input, mlen: number, dx: number, dz: number): void {
-    const T = this.d.tuning.ship, p = this.p, s = this.ship;
+    const T = this.T.ship, p = this.p, s = this.ship;
     if (p.queued & BTN.interact) {
       p.queued = 0;
       const I = this.dockNear(s.x, s.z);
@@ -734,6 +768,7 @@ export class World {
     I = this.made.get(I.id)!;
     s.x = I.dock.x; s.z = I.dock.z; s.yaw = I.dock.yaw + Math.PI; s.speed = 0; s.moored = I.id;
     this.spawnAt(I);
+    this.musterCrew();
     this.events.push({ type: 'land', island: I.id });
     if (!I.placeholder && !this.save.found.includes(I.id)) {
       this.save.found.push(I.id);
@@ -741,6 +776,50 @@ export class World {
       this.xp(R.discover, 'discover');
       this.events.push({ type: 'save' });
     }
+  }
+
+  /** The tuning with the learned skills and the worn gear's perks. */
+  private tuned(): OwData['tuning'] {
+    const perks = Object.values(this.save.wear || {}).flatMap(id => this.save.gear.find(g => g.id === id)?.perks || []);
+    return applySkills(this.d.tuning, this.d.progression, this.save.trees, perks);
+  }
+
+  /** Puts on gear `id` (or takes off what is in `slot` when id is ''). */
+  wear(id: string, slot?: 'outfit' | 'armour' | 'weapon'): boolean {
+    const g = this.save.gear.find(x => x.id === id), part = g && this.d.parts.get(g.part);
+    const at = (part?.slot ?? slot) as 'outfit' | 'armour' | 'weapon' | undefined;
+    if (!at || (id && !g) || !['outfit', 'armour', 'weapon'].includes(at)) return false;
+    const wear = { ...(this.save.wear || {}) };
+    if (id) wear[at] = id; else delete wear[at];
+    this.save.wear = wear;
+    const hpWas = this.T.player.hp;
+    this.T = this.tuned();
+    this.p.maxHp = this.T.player.hp; this.p.hp = Math.min(this.p.maxHp, Math.max(1, this.p.hp + this.T.player.hp - hpWas));
+    this.events.push({ type: 'worn', wear }, { type: 'save' });
+    return true;
+  }
+
+  /** A piece of `parts` drops (to the save at once): `force` sets its rarity. */
+  private drop(parts: readonly string[], key: string, force?: string): void {
+    const pool = parts.filter(id => { const P = this.d.parts.get(id); return P && P.slot !== 'body' && P.pieces.length; });
+    if (!pool.length) return;
+    const g = rollGear(this.d, new Rng(derive(this.seed, key)), pool, 'gear:' + key, force);
+    if (this.save.gear.some(x => x.id === g.id)) return;
+    this.save.gear.push(g);
+    this.events.push({ type: 'loot', gear: g }, { type: 'save' });
+  }
+
+  /** Spends points on skill `id`; false (and nothing changes) if it cannot be learned now. */
+  learn(id: string): boolean {
+    const P = this.d.progression;
+    if (cannotLearn(P, this.save.xp, this.save.trees, id)) return false;
+    const tree = P.trees.find(t => t.nodes.some(n => n.id === id))!.id as keyof TreePoints;
+    this.save.trees[tree] = [...(this.save.trees[tree] || []), id];
+    const hpWas = this.T.player.hp;
+    this.T = this.tuned();
+    this.p.maxHp = this.T.player.hp; this.p.hp += this.T.player.hp - hpWas;
+    this.events.push({ type: 'learned', id }, { type: 'save' });
+    return true;
   }
 
   private xp(n: number, why: string): void {
@@ -752,6 +831,83 @@ export class World {
   }
 
   // ---- captains -----------------------------------------------------------------------------------------------------
+
+  /** A captain on his knees within reach, or null. */
+  brokenNear(): Foe | null {
+    const p = this.p;
+    for (const e of this.active) if (e.captain && e.broken && e.st === FS.DOWN && e.alive() && Math.hypot(e.x - p.x, e.z - p.z) < 3.2) return e;
+    return null;
+  }
+
+  /** The captain joins the player's crew: gone from his island for good, at the player's side from now on. */
+  private recruit(e: Foe): void {
+    const C = e.captain!, crew = this.save.crew || (this.save.crew = []);
+    if (!crew.some(c => c.id === C.id)) crew.push({ id: C.id, island: e.island.id });
+    if (e.rec && e.recIndex >= 0) this.recDead[e.recIndex] = this.step;
+    this.endCaptainFight('recruited');
+    this.xp(this.d.progression.rewards.captain, 'recruited');
+    this.events.push({ type: 'recruited', id: C.id, name: C.name }, { type: 'save' });
+    this.sleep(e);
+    this.musterCrew();
+  }
+
+  /** The crew comes ashore with the player (up to recruit.ashore of them), at his side. */
+  musterCrew(): void {
+    for (const a of [...this.allies]) this.sleep(a);
+    const p = this.p, I = p.island;
+    if (!I || I.placeholder || p.st === PS.SAIL) return;
+    const crew = (this.save.crew || []).slice(-this.T.recruit.ashore);
+    crew.forEach((c, i) => {
+      if (!this.free.length) return;
+      this.island(c.island);
+      const C = this.captainDef(c.id), a = p.yaw + Math.PI + (i - (crew.length - 1) / 2) * 1.2;
+      const r: FoeRecord = { id: 'crew:' + c.id, island: I.id, archetype: C.archetype, region: C.region, seed: C.seed, x: p.x + Math.sin(a) * 3, z: p.z + Math.cos(a) * 3, camp: -1, captain: C.id };
+      const e = this.activate(r, -1);
+      this.active.splice(this.active.indexOf(e), 1);
+      e.ally = true; e.alert = true; e.st = FS.CIRCLE; e.rules = null; e.maxHp = e.hp = e.maxHp * 2;
+      this.allies.push(e);
+    });
+  }
+
+  /** A crewman's step: to the nearest foe in a fight and at him, else at the player's heels. Nobody strikes back at
+   *  him yet (goal 3's first layer): he cannot fall. */
+  private ally(e: Foe): void {
+    const p = this.p, T = this.T, F = T.foe;
+    e.t += DT;
+    if (e.island !== p.island && p.island) { e.island = p.island; e.x = p.x - Math.sin(p.yaw) * 3; e.z = p.z - Math.cos(p.yaw) * 3; }
+    let t = e.foeOf && e.foeOf.alive() && e.foeOf.alert ? e.foeOf : null;
+    if (!t && this.step % 20 === e.slot % 20) {
+      let bd = 26;
+      for (const o of this.active) { if (!o.alive() || !o.alert || o.st === FS.FLEE) continue; const d = Math.hypot(o.x - e.x, o.z - e.z); if (d < bd) { bd = d; t = o; } }
+      e.foeOf = t;
+    }
+    let gx: number, gz: number, stop: number;
+    if (t) { gx = t.x; gz = t.z; stop = 1.5 + t.radius; } else { gx = p.x - Math.sin(p.yaw + 0.6) * 2.6; gz = p.z - Math.cos(p.yaw + 0.6) * 2.6; stop = 1.2; }
+    const dx = gx - e.x, dz = gz - e.z, d = Math.hypot(dx, dz);
+    if (e.st === FS.ACTIVE) {
+      if (e.t > 0.35) { e.st = FS.CIRCLE; e.t = 0; this.endAttack(e); }
+    } else if (t && d <= stop + 0.3) {
+      e.yaw = turnTo(e.yaw, Math.atan2(dx, dz), F.turn * DT);
+      if ((e.cd -= DT) <= 0) {
+        e.cd = T.recruit.attackEvery * this.rng.range(0.8, 1.2); e.st = FS.ACTIVE; e.t = 0; e.atk = e.moves.attacks.find(a => !a.projectile) || e.moves.attacks[0]; e.hit = 0;
+        this.hurtFoe(t, T.recruit.damage, 'ally');
+      }
+    }
+    const sp = d > stop ? Math.min(e.b.speed * (d > 8 ? 1.25 : 1), (d - stop) / DT) : 0;
+    e.vx = sp ? dx / d * sp : 0; e.vz = sp ? dz / d * sp : 0;
+    if (sp) { e.yaw = turnTo(e.yaw, Math.atan2(dx, dz), F.turn * DT); e.x += e.vx * DT; e.z += e.vz * DT; if (e.st !== FS.ACTIVE) e.st = FS.CIRCLE; }
+    else if (e.st === FS.CIRCLE && !t) e.st = FS.IDLE;
+    else if (e.st === FS.IDLE && t) e.st = FS.CIRCLE;
+    if (p.island) e.y = heightAt(p.island, e.x, e.z);
+  }
+
+  /** A captain by id: hand-made (captains/*.json) or generated with an island already made. */
+  captainDef(id: string): CaptainDef {
+    const C = this.d.captains.get(id);
+    if (C) return C;
+    for (const I of this.made.values()) { const G = I.captains.find(c => c.id === id); if (G) return G; }
+    throw new Error('unknown captain ' + id);
+  }
 
   memory(C: CaptainDef): CaptainMemory {
     return this.save.captains[C.id] || (this.save.captains[C.id] = freshMemory(C));
@@ -789,7 +945,7 @@ export class World {
   // wait), rebuilt allocation-free for 300 foes: the ring is an index array sorted in place, re-placed every 6 steps.
 
   private crowd(): void {
-    const C = this.d.tuning.crowd, p = this.p;
+    const C = this.T.crowd, p = this.p;
     let n = 0, held = 0;
     for (let i = 0; i < this.active.length; i++) {
       const e = this.active[i];
@@ -819,7 +975,7 @@ export class World {
 
   /** May `e` start a blow now? */
   private mayAttack(e: Foe): boolean {
-    const C = this.d.tuning.crowd;
+    const C = this.T.crowd;
     if (e.captain || e.b.ignoresTurns) return true;
     if (e.moves.attacks.every(a => a.projectile || a.weight <= 0)) return this.sinceStart > C.gap * 0.5;
     return e.engaged && this.attackers < C.attackers && this.sinceStart >= C.gap;
@@ -830,7 +986,7 @@ export class World {
   private endAttack(e: Foe): void { e.atk = null; e.hit = 0; }
 
   private foe(e: Foe): void {
-    const T = this.d.tuning, F = T.foe, p = this.p;
+    const T = this.T, F = T.foe, p = this.p;
     e.t += DT; e.stateTime = e.t; e.sinceStrike += DT;
     braceStep(e, DT);
     if (e.calm > 0) e.calm -= DT;
@@ -941,7 +1097,7 @@ export class World {
   }
 
   private throwAt(e: Foe): void {
-    const p = this.p, F = this.d.tuning.foe;
+    const p = this.p, F = this.T.foe;
     const q = this.proj.find(x => !x.live);
     if (!q) return;
     // aimed where the player will be
@@ -995,7 +1151,7 @@ export class World {
         }
       }
       if (p.st !== PS.SAIL) {
-        const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz), rr = e.radius + this.d.tuning.player.radius;
+        const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz), rr = e.radius + this.T.player.radius;
         if (d < rr && d > 1e-4 && p.st !== PS.VAULT) { e.x += dx / d * (rr - d); e.z += dz / d * (rr - d); }
       }
     }
@@ -1005,7 +1161,7 @@ export class World {
 
   /** What a frame needs, packed: returns the floats used. `out` must hold HEAD + maxActive * FOE_STRIDE + MAX_PROJ * PROJ_STRIDE. */
   snapshot(out: Float32Array): number {
-    const p = this.p, s = this.ship, T = this.d.tuning;
+    const p = this.p, s = this.ship, T = this.T;
     const lv = levelOf(this.d.progression, this.save.xp);
     out[0] = this.step; out[1] = p.x; out[2] = p.y; out[3] = p.z; out[4] = p.yaw; out[5] = p.st; out[6] = p.t; out[7] = p.hp; out[8] = p.maxHp;
     out[9] = this.might.value / T.might.max; out[10] = p.combo; out[11] = s.x; out[12] = s.z; out[13] = s.yaw; out[14] = s.speed;
@@ -1013,14 +1169,16 @@ export class World {
     out[19] = Math.hypot(p.vx, p.vz); out[20] = this.islands.indexOf(p.island!);
     out[21] = this.captainFight ? this.captainFight.foe.slot : -1;
     out[22] = this.captainFight ? this.captainFight.foe.hp / this.captainFight.foe.maxHp : 0;
-    out[23] = p.st === PS.SAIL ? (this.dockNear(s.x, s.z) ? 1 : 0) : (Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange ? 2 : this.chestNear() ? 3 : 0);
+    out[23] = p.st === PS.SAIL ? (this.dockNear(s.x, s.z) ? 1 : 0) : (this.brokenNear() ? 4 : Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange ? 2 : this.chestNear() ? 3 : 0);
     out[24] = this.active.length; out[25] = p.dur;
     out[28] = this.executeReady() ? 1 : 0;
     let k = HEAD, n = 0;
-    for (const e of this.active) {
+    const nA = this.active.length, nAll = Math.min(T.world.maxActive, nA + this.allies.length);
+    for (let j = 0; j < nAll; j++) {
+      const e = j < nA ? this.active[j] : this.allies[j - nA];
       out[k] = e.slot; out[k + 1] = e.x; out[k + 2] = e.y; out[k + 3] = e.z; out[k + 4] = e.yaw; out[k + 5] = e.st;
       out[k + 6] = e.t; out[k + 7] = e.hp / e.maxHp; out[k + 8] = e.alive() ? e.sign(T.counter.hold) : 0;
-      out[k + 9] = Math.hypot(e.vx, e.vz); out[k + 10] = (e.alert ? 1 : 0) | (e.engaged ? 2 : 0) | (e.captain ? 4 : 0);
+      out[k + 9] = Math.hypot(e.vx, e.vz); out[k + 10] = (e.alert ? 1 : 0) | (e.engaged ? 2 : 0) | (e.captain ? 4 : 0) | (e.ally ? 8 : 0);
       out[k + 11] = e.atk ? (e.st === FS.WINDUP ? e.t / (e.atk.hits[e.hit].startup / e.b.attackRate) : 1) : 0;
       out[k + 12] = e.atk ? e.moves.attacks.indexOf(e.atk) : -1; out[k + 13] = e.b.scale;
       k += FOE_STRIDE; n++;
@@ -1051,9 +1209,9 @@ export class World {
   }
 
   /** Island stats for the bench and the map. */
-  densityOf(id: string) { return density(this.island(id), this.d.tuning.player.run); }
+  densityOf(id: string) { return density(this.island(id), this.T.player.run); }
 
-  bufferSize(): number { return HEAD + this.d.tuning.world.maxActive * FOE_STRIDE + MAX_PROJ * PROJ_STRIDE; }
+  bufferSize(): number { return HEAD + this.T.world.maxActive * FOE_STRIDE + MAX_PROJ * PROJ_STRIDE; }
 }
 
 const noWall = () => false;

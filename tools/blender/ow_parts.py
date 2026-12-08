@@ -175,11 +175,21 @@ fort.box((5, 4, 3.2), (0, 6, 1.6), DARK_WOOD).box((5.4, 4.4, 1.6), (0, 6, 4.0), 
 
 # ---- the sea: the ship, the raft ----------------------------------------------------------------------------------------
 ship = Piece('ship-hull')
-ship.box((3.4, 11, 1.6), (0, 0, 0.3), DARK_WOOD, taper=(1.2, 0.95)).box((3.2, 3.5, 1.4), (0, -6.0, 0.3), DARK_WOOD, taper=(0.15, 0.7))   # hull, bow
-ship.box((3.0, 10.6, 0.12), (0, 0.2, 1.15), WOOD).box((3.3, 2.6, 1.2), (0, 4.7, 1.7), DARK_WOOD).box((0.1, 10.5, 0.4), (1.62, 0.2, 1.3), WOOD).box((0.1, 10.5, 0.4), (-1.62, 0.2, 1.3), WOOD)
-ship.cyl(0.14, 0.11, 9.5, (0, -0.8, 1.1), WOOD).box((4.6, 0.14, 0.14), (0, -0.8, 7.4), WOOD).box((0.1, 4.2, 0.1), (0, -5.2, 1.6), WOOD, rot=(0.35, 0, 0))
+PAINT = (0.42, 0.14, 0.1); GOLD = (0.78, 0.62, 0.3)
+ship.box((2.0, 9.6, 0.9), (0, 0.2, -0.15), DARK_WOOD, taper=(1.6, 1.04))   # the keel side: narrow below, flaring up
+ship.box((3.3, 10.0, 0.75), (0, 0.2, 0.62), PAINT, taper=(1.04, 1))       # a painted band at the waterline
+ship.box((3.4, 10.0, 0.45), (0, 0.2, 1.05), WOOD)                           # the upper strakes
+ship.box((3.4, 3.4, 2.0), (0, -6.3, 0.55), DARK_WOOD, rot=(math.pi / 2, 0, 0), taper=(0.06, 0.55))   # the bow, to a point
+ship.box((3.0, 10.0, 0.1), (0, 0.2, 1.25), (0.55, 0.4, 0.24))               # the deck
+ship.box((3.3, 2.6, 1.3), (0, 4.6, 1.9), DARK_WOOD).box((3.5, 2.8, 0.12), (0, 4.6, 2.6), WOOD)   # the stern castle and its roof
+for x in (-0.9, 0.0, 0.9): ship.box((0.4, 0.04, 0.35), (x, 5.92, 1.95), GOLD)                    # its windows
+for side in (-1, 1):
+    ship.box((0.08, 9.2, 0.08), (side * 1.62, -0.2, 1.75), WOOD)              # the rail
+    for k in range(8): ship.box((0.07, 0.07, 0.5), (side * 1.62, -4.3 + k * 1.2, 1.5), DARK_WOOD)   # its posts
+ship.cyl(0.15, 0.11, 9.5, (0, -0.8, 1.1), WOOD).box((4.8, 0.16, 0.16), (0, -0.8, 7.4), WOOD).box((0.12, 4.4, 0.12), (0, -6.6, 1.7), WOOD, rot=(0.35, 0, 0))
+ship.box((0.5, 0.5, 0.25), (0, -0.8, 9.0), DARK_WOOD)                       # the crow's nest
 ship.done()
-Piece('ship-sail').box((4.4, 0.06, 4.8), (0, 0, -2.5), CLOTH, taper=(1.1, 1)).done()   # hangs from the yard; the view swells it
+Piece('ship-sail').box((4.4, 0.06, 4.8), (0, 0, -2.5), (0.93, 0.88, 0.76), taper=(1.1, 1)).box((4.5, 0.08, 0.7), (0, 0, -1.6), PAINT, taper=(1.02, 1)).done()   # hangs from the yard; the view swells it
 raft = Piece('raft')
 for i in range(-6, 7):
     raft.cyl(0.45, 0.45, 26, (i * 0.95, 13, 0.0), WOOD if i % 2 else DARK_WOOD, rot=(math.pi / 2, 0, 0), seg=7)
