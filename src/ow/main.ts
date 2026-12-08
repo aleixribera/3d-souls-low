@@ -94,7 +94,7 @@ async function main(): Promise<void> {
   // an overlord's entrance is skipped by any key, click or touch
   addEventListener('keydown', () => { hud.skipEntrance(); }, true);
   addEventListener('pointerdown', () => { hud.skipEntrance(); }, true);
-  const rig = new CameraRig({ distance: 4.6, crowdWide: 1.6, crowdPull: 0.35, maxPull: 3.5 });
+  const rig = new CameraRig({ distance: 4.6, crowdWide: 1.6, crowdPull: 0.35, maxPull: 3.5, followAfter: 0.8, followRate: 1.8, followMax: 2.6 });   // a turn back on the open map: the view is round behind him in about 1.5 s (the third review: the camera faced him on long walks)
   const camBodies: CamBody[] = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, radius: 0.5, height: 1.8 }));
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
@@ -419,15 +419,20 @@ async function main(): Promise<void> {
   const marks = new Map<string, HTMLElement>();
   const compassEl = document.getElementById('ow-compass')!;
   for (const i of d.islands) { const m = document.createElement('div'); m.className = 'mark'; m.textContent = i.name; compassEl.appendChild(m); marks.set(i.id, m); }
+  // labels never overlap: nearest islands first, and a label too close to one already shown is left out
+  const shown: number[] = [];
   const compass = (yaw: number, x: number, z: number, here: number) => {
-    for (const [k, i] of d.islands.entries()) {
+    const order = d.islands.map((i, k) => ({ i, k, dist: Math.hypot(i.x - x, i.z - z) })).sort((a, b) => a.dist - b.dist);
+    shown.length = 0;
+    for (const { i, k, dist } of order) {
       let m = marks.get(i.id)!;
       if (!m) { m = document.createElement('div'); m.className = 'mark'; compassEl.appendChild(m); marks.set(i.id, m); }   // a long-tail island, found as the ship sails
       const a = Math.atan2(Math.sin(Math.atan2(i.x - x, i.z - z) - yaw), Math.cos(Math.atan2(i.x - x, i.z - z) - yaw));
-      const dist = Math.hypot(i.x - x, i.z - z);
-      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500 && k !== here;   // not the island you stand on   // the near islands only: the outer rings would crowd the bar
+      const left = 50 - a / 1.2 * 45;
+      // not the island you stand on, the near ones only, and room for the label (about 16% of the bar)
+      const on = Math.abs(a) < 1.2 && dist > 120 && dist < 3500 && k !== here && shown.every(l => Math.abs(l - left) > 16);
       m.style.display = on ? '' : 'none';
-      if (on) { m.style.left = (50 - a / 1.2 * 45).toFixed(1) + '%'; m.textContent = `${i.name} ${dist > 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}`; }
+      if (on) { shown.push(left); m.style.left = left.toFixed(1) + '%'; m.textContent = `${i.name} ${dist > 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}`; }
     }
   };
 
