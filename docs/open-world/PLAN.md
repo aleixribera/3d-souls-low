@@ -116,6 +116,27 @@ The game is finished when every row of [`finish-line.md`](finish-line.md) reads 
 the output of its check from the current version. The rows come from `VISION.md` and this plan; a row is met only by
 its check, never by an agent's say-so. Then the bar rises (below) and work goes on.
 
+## Quality before breadth (standing rule, 2026-12-08)
+
+Aleix, 2026-12-08, after the first day of passes: the work went wide before it was good (four rings, warchiefs and
+sieges while the reviewer graded feel, look and camera Fails and the hero was drawn as legs). So:
+
+- **Feel, look, camera and beating the bar come first.** These are the foundation rows of `finish-line.md` (4, 11, 12
+  and 21). Until all four are Met, breadth is frozen: no new rings, islands, bosses, captain ranks, nemesis events,
+  progression or gear. A pass takes a foundation row, an open note of Aleix's, or a bug players hit.
+  `tools/finish-line.cjs` prints the freeze and the next pass under "## Next pass"; follow it.
+- **The bar.** The Open World's combat was built fresh so that it comes out better than the old one; it must prove it.
+  The fresh reviewer gets an Open World fight and a Story fight unlabelled, side by side, and picks the better one with
+  Shadow of War in mind (`reviewer.md`). Row 21 is Met when the Open World wins in two reviews running. The old combat
+  is the bar to beat, never code to copy (decision 1 stands).
+- **The library's bar.** A part, prop or biome joins the library only when a frame of it in the game, next to the best
+  models, looks finished. The generator multiplies whatever is in the library, slab tents included.
+- **Screenshots for Aleix.** A release that carries foundation work puts a before and after contact sheet in
+  `docs/open-world/shots/` (`<version>-before.jpg`, `<version>-after.jpg`, from the release's page run), shown in its
+  PR description. Screenshots, not video (Aleix).
+- **One pass at a time.** A pass does not start while another Open World pass's PR is open: finish, merge or close it
+  first. At most one release a day, unless it fixes a bug players hit.
+
 ## Shadow of War parity (standing rule, 2026-12-08)
 
 Aleix, 2026-12-08: "the goal is to make this game as close to Shadow of War with a One Piece style and world", and
@@ -153,7 +174,8 @@ The bounty and the ship are the One Piece world's own and stay.
 ## Milestones, in order
 
 Each is a run of passes, not a single pass. A later milestone can start while an earlier one is still being polished;
-the order is the default when nothing else ranks higher.
+the order is the default when nothing else ranks higher. While breadth is frozen ("Quality before breadth"), only
+milestones 2 and 3's feel, look and camera work goes ahead; the rest waits.
 
 1. **The measuring kit.** `tools/bench/ow-ten.cjs`: the first ten minutes of a new game, played by the test bot from
    the title (headless, seeded, a few minutes), writing JSON and a contact sheet of frames and short clips: time to the
@@ -184,18 +206,21 @@ A pass is one focused change, about one to four hours, that ends live. Before a 
 
 1. **Measure.** Run `ow-ten.cjs` and `finish-line.cjs` (cheap, no browser) on the current main. The page run and the
    fresh reviewer come once per release, not per pass, and only in the cloud container (`AGENTS.md`, Bench budget).
+   Check `gh pr list` first: if another Open World pass's PR is open, finish, merge or close it before starting.
 2. **List the problems** from three sources, newest first: Aleix's playtest notes (`playtest-log.md`), the rows that
    are not Met, and the reviewer's findings.
-3. **Rank them.** Aleix's open notes first. Then by how much of the first ten minutes a problem spoils, then how many
-   finish-line rows it blocks, then cost. A weak foundation is fixed or rebuilt before anything is built on it.
+3. **Rank them.** Take the row `finish-line.cjs` names under "## Next pass": Aleix's open notes first, then, while
+   breadth is frozen, the foundation rows. Within a row, by how much of the first ten minutes a problem spoils, then
+   cost. A weak foundation is fixed or rebuilt before anything is built on it.
 4. **Write the reason** in `progress.md` before starting: "Pass N: <problem>, because <evidence>; follows Shadow of
    War's <system> (its row in the parity map, and how that game does it); done when <check>". A pass that departs from
    Shadow of War says why (the vision's words, or the One Piece world).
-5. **Do it, check it, release it** (`AGENTS.md`, Release), and update the preview link. "Published" means live and
-   reachable, not merged.
+5. **Do it, check it, release it** (`AGENTS.md`, Release; at most one release a day unless it fixes a bug players hit),
+   and update the preview link. "Published" means live and reachable, not merged. A release with foundation work puts
+   its before and after contact sheets in its PR.
 6. **Record:** the numbers before and after, the rows it moved, and any note it closed.
 
-Passes that touch different files may run side by side in separate threads.
+One pass at a time ("Quality before breadth").
 
 ## The fresh reviewer
 

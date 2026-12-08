@@ -12,6 +12,13 @@ drawn procedurally from one shared library of parts, moves, abilities, traits an
 to be a cool new boss, without needing to write a new one"). The map from its systems to ours is
 `docs/open-world/PLAN.md`, "Shadow of War parity".
 
+## Quality before breadth
+
+Feel, look, camera and beating the old combat come before anything wide: until they pass, no new rings, bosses,
+captain ranks or systems. `node tools/finish-line.cjs` prints the freeze and the next pass to take; one pass at a time,
+and a release with feel, look or camera work shows before and after screenshots in its PR (`docs/open-world/PLAN.md`,
+"Quality before breadth").
+
 ## Agents do everything themselves
 
 Aleix does nothing by hand (Aleix, 2026-12-07: "I don't do anything manually, all claude agents should do everything by

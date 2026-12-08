@@ -3,7 +3,8 @@
 The Open World is finished at this level when every row reads **Met** on the live build, each with its check's output
 from the current version. Rows come from `VISION.md` and `PLAN.md` (its "Shadow of War parity" map); their quotes bind. A row is met only by its check.
 `node tools/finish-line.cjs` runs the automated ones and prints this table (to be built in milestone 1). A row marked
-"reviewer" needs two fresh reviews in a row grading it Met (`reviewer.md`).
+"reviewer" needs two fresh reviews in a row grading it Met (`reviewer.md`). Rows 4, 11, 12 and 21 are the foundation:
+until all four are Met, breadth is frozen (PLAN, "Quality before breadth").
 
 When every row is Met, write level 2 below it: the same rows with stricter targets, the vision unchanged, each with its
 reason, and keep going (Aleix, 2026-12-08: "Continue polishing, but with way higher standards ...").
@@ -32,3 +33,4 @@ State on 2026-12-08, v7.337.0. "No check" means the check does not exist yet.
 | 18 | **Health of the code:** typecheck, the Node group, smoke tests green; Story, Boss Rush and Practice green in CI | CI | Met |
 | 19 | **Aleix's notes:** every note in `playtest-log.md` closed with evidence | the log | Open: one general note |
 | 20 | **Live:** the latest release is live on the homelab and the preview link | the version shown at the play link | Met (v7.337.0) |
+| 21 | **Beats the bar:** an Open World fight beats a Story fight in the fresh reviewer's blind side-by-side, with Shadow of War in mind (PLAN, "Quality before breadth") | reviewer, two reviews running | Not met: not graded yet |

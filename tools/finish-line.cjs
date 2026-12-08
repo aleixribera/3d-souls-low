@@ -7,6 +7,8 @@
 // reports in .scratch. --page also runs them (a 3-minute page run and a 90-second phone run, about 5 minutes of a
 // browser at full CPU): at most once per release, in the cloud container only (AGENTS.md, Bench budget).
 // Needs `npm run build` for the page runs. Exits 0 only when every row of the level is Met.
+// It also picks the next pass ("## Next pass"): while a foundation row (beating the bar, feel, look, camera) is not Met,
+// breadth is frozen and the pass takes a foundation row (docs/open-world/PLAN.md, "Quality before breadth").
 const fs = require('node:fs'), path = require('node:path'), { execFileSync, spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -139,15 +141,34 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   row(18, 'Health of the code', [ci ? { met: ci.length > 0 && ci.every(c => c.conclusion === 'success' || c.conclusion === 'skipped'), why: `main CI: ${ci.filter(c => c.conclusion === 'success').length}/${ci.length} green` } : { met: false, why: 'CI not reachable' }]);
   const log = fs.readFileSync(path.join(root, 'docs/open-world/playtest-log.md'), 'utf8').split('\n').filter(l => /^\|\s*\d{4}-/.test(l));
   const open = log.filter(l => /\|\s*Open\b[^|]*\|\s*$/.test(l));
+  const steering = open.filter(l => !/\|\s*Open:\s*general/.test(l));   // a general note steers the whole plan; it never takes a pass of its own
   row(19, "Aleix's notes", [{ met: open.length === 0, why: `${open.length} open of ${log.length}` }]);
   const live = readJson(path.join(root, 'docs/open-world/live.json'));
   row(20, 'Live', [live ? { met: live.image === version && live.preview === version, why: `image ${live.image}, preview ${live.preview}, this build ${version}` } : { met: false, why: 'no live record (docs/open-world/live.json)' }]);
+
+  // Beats the bar (PLAN.md, "Quality before breadth"): the fresh reviewer's blind A/B of an Open World fight against a
+  // Story fight, and its knowledge of Shadow of War; Met only when it picks the Open World in two reviews running.
+  row(21, 'Beats the bar', [reviewer(21)]);
 
   // ---- the table -----------------------------------------------------------------------------------------------------
   const met = rows.filter(r => r.state === 'Met').length;
   console.log(`Finish line, level ${LEVEL}: ${met}/${rows.length} rows Met (v${version}, ${new Date().toISOString().slice(0, 16)}Z)\n`);
   console.log('| # | Row | State | Evidence |\n|---|---|---|---|');
   for (const r of rows) console.log(`| ${r.n} | ${r.name} | ${r.state} | ${r.evidence.join('; ').replace(/\|/g, '/')} |`);
-  if (opt('json')) fs.writeFileSync(path.resolve(root, opt('json')), JSON.stringify({ level: LEVEL, version, rows }, null, 2) + '\n');
+  // ---- the next pass ------------------------------------------------------------------------------------------------
+  // Aleix's open notes first; then, while any foundation row is not Met, only foundation rows (breadth is frozen); then
+  // the first row not Met. Bug fixes players hit are always allowed.
+  const FOUNDATION = [21, 4, 11, 12];
+  const openFound = FOUNDATION.map(n => rows.find(r => r.n === n)).filter(r => r && r.state !== 'Met');
+  const frozen = openFound.length > 0;
+  const firstOpen = rows.find(r => r.state !== 'Met');
+  const pick = steering.length ? { n: 19, why: `Aleix's open note: ${steering[0].split('|')[3].trim()}` }
+    : frozen ? { n: openFound[0].n, why: `${openFound[0].name}: ${openFound[0].evidence.join('; ')}` }
+    : firstOpen ? { n: firstOpen.n, why: `${firstOpen.name}: ${firstOpen.evidence.join('; ')}` } : null;
+  console.log('\n## Next pass\n');
+  console.log(frozen ? `Breadth is frozen: ${openFound.map(r => `row ${r.n} (${r.name})`).join(', ')} not Met. No new rings, islands, bosses, captain ranks, nemesis events, progression or gear: only foundation rows, Aleix's notes and bug fixes players hit.`
+    : 'Breadth is open: every foundation row is Met.');
+  console.log(pick ? `Take row ${pick.n}. ${pick.why}` : 'Every row is Met: raise the bar (finish-line.md).');
+  if (opt('json')) fs.writeFileSync(path.resolve(root, opt('json')), JSON.stringify({ level: LEVEL, version, rows, frozen, next: pick }, null, 2) + '\n');
   process.exit(met === rows.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
