@@ -261,9 +261,11 @@ before it, remain as test beds.
 - **Spectacular bosses.** Each boss is its own idea, with its own meaning and backstory, its own moveset, big effects
   and high-quality animation. No two bosses share attacks. Big effects on impacts, signature moments and phase
   changes; during a wind-up nothing covers the boss's body or weapon (Aleix, 2026-11-20).
-- **One art style for the whole game:** cel-shaded anime (Aleix's pick, 2026-11-20), moving toward a brighter,
-  bolder, more colourful look with more contrast, in the spirit of One Piece and never its look: not everything dark
-  and moody, without going too far (Aleix, 2026-12-03). The look is **Bright and Bold** (Aleix's pick from five
+- **One art style for the whole game:** cel-shaded anime (Aleix's pick, 2026-11-20), moving toward a
+  bolder, more colourful look with more contrast, in the spirit of One Piece and never its look, its mood darkened
+  island by island — dusk, storm-light, moonlight, ash (Aleix, 2026-12-09: "far more dark and obscure, not that
+  family-friendy"; this retires the 2026-12-03 line "not everything dark and moody, without going too far"), while
+  the look stays cel-shaded and readable, icons and glowing weapons never lost in it. The look is **Bright and Bold** (Aleix's pick from five
   style boards, 2026-12-03: "I am decided"): look C carried out to sea, noon sun, full colour, the game's own ink and
   light bands (`docs/style/board-1-boardc.jpg`). Bright means bold colour, never blown-out light (Aleix, 2026-12-03,
   on Corvel: "way way way too bright, overexposed"), nor so much contrast that icons, the UI or a foe's glowing
