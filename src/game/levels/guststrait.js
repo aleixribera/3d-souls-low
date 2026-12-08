@@ -241,12 +241,12 @@ const GUSTSTRAIT = (() => {
       cutscenes: [
         // The opening: from your shoulder out over the strait, the mills turning, the great lock far off. (pass 455: one shot, STORY.md "How it is told")
         { id: 'gs-opening', at: 'start', then: { goal: [WALKS.quay.from[0], 3.6, WALKS.quay.from[1]] }, shots: [
-          { time: 2.8, from: [-18, 6, -12], to: [-16, 6.6, -9], look: [40, 6, 10], lookTo: [120, 10, 10], line: 'Gust Strait. Everything here pays a toll.' },
+          { time: 2.8, from: [-18, 6, -12], to: [-16, 6.6, -9], look: [40, 6, 10], lookTo: [120, 10, 10], line: 'Gust Strait. Everything here pays a toll. Everything.' },
         ] },
         // His entrance: onto the great lock's south end, him on the gate, his lantern lit.
         { id: 'gs-ostrey', trigger: [GATE_IN[0] - 6, GATE_IN[0] + 6, GATE_IN[1] - 2, GATE_IN[1] + 6], then: { goal: [OSTREY[0], G.y + 3, OSTREY[2]] }, shots: [
           { time: 2.4, from: [GATE_IN[0], G.y + 3.5, GATE_IN[1] - 2], to: [GATE_IN[0], G.y + 4, GATE_IN[1]], look: [OSTREY[0], G.y + 4, OSTREY[2]], lookTo: [OSTREY[0], G.y + 4.5, OSTREY[2]],
-            line: 'The toll is everything you carry.' },
+            line: 'The toll is everything you carry. Including the years.' },
         ] },
         // His fall: round him as he goes down on his gate, then the way out (the door along the gate)
         { id: 'gs-end', at: 'end', delay: 0.3, then: { goal: [DOOR[0], G.y + 1.5, DOOR[1]] }, shots: [

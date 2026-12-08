@@ -232,12 +232,12 @@ const BRASSDEEP = (() => {
       cutscenes: [
         // The opening: from your shoulder out over the rafts and the drowned spires to the great crane on the horizon. (pass 455: one shot, STORY.md "How it is told")
         { id: 'bd-opening', at: 'start', then: { goal: [WALKS.landing.from[0], 2.2, WALKS.landing.from[1]] }, shots: [
-          { time: 2.8, from: [-8, 5, -18], to: [-7, 5.6, -15], look: [4, 3, 20], lookTo: [0, 8, 90], line: 'Brassdeep. Nobody dives alone here.' },
+          { time: 2.8, from: [-8, 5, -18], to: [-7, 5.6, -15], look: [4, 3, 20], lookTo: [0, 8, 90], line: 'Brassdeep. Nobody dives alone. Nobody surfaces alone.' },
         ] },
         // Their entrance: off the end of the causeway, the two of them on the bell's deck, the hose between them.
         { id: 'bd-sisters', trigger: [BELL_IN[0] - 6, BELL_IN[0] + 6, BELL_IN[1] - 6, BELL_IN[1] + 2].map(r3), then: { goal: [BELL.c[0], BELL.y + 3, BELL.c[1]] }, shots: [
           { time: 2.6, from: [BELL_IN[0], BELL.y + 3.5, BELL_IN[1]], to: [r3(BELL_IN[0] + bu[0] * 2), BELL.y + 4, r3(BELL_IN[1] + bu[1] * 2)],
-            look: [BELL.c[0], BELL.y + 4, BELL.c[1]], lookTo: [BELL.c[0], BELL.y + 4.5, BELL.c[1]], line: 'One suit. One line. Two of us.' },
+            look: [BELL.c[0], BELL.y + 4, BELL.c[1]], lookTo: [BELL.c[0], BELL.y + 4.5, BELL.c[1]], line: 'One suit. One star. Two of us — until there aren\'t two.' },
         ] },
         // Their fall: round the bell's deck as the last goes down, then the way off it (the door at its far side).
         { id: 'bd-end', at: 'end', delay: 0.3, then: { goal: [DOOR[0], BELL.y + 1.5, DOOR[1]] }, shots: [

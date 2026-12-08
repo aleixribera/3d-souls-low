@@ -260,7 +260,7 @@ const CONFETTIKEY = (() => {
       cutscenes: [
         // The opening: from your shoulder over the quay to the first revellers dancing off. (pass 455: one shot, STORY.md "How it is told")
         { id: 'ck-opening', at: 'start', then: { goal: [0, 2, 14] }, shots: [
-          { time: 3.4, from: [-6, 4, -14], to: [-5, 4.5, -12], look: [4, 2.5, 4], lookTo: [20, 3, 4], line: 'Confetti Key. The parade marches to the king. Whoever gets there plays for him.' },
+          { time: 3.4, from: [-6, 4, -14], to: [-5, 4.5, -12], look: [4, 2.5, 4], lookTo: [20, 3, 4], line: 'Confetti Key. The parade never ends. No one leaves while it rolls.' },
         ] },
         // His entrance: down the stage steps, him at its heart and his band round him.
         { id: 'ck-oswin', trigger: [244, 256, 96, 103],   // half way up his steps: his band (Game.spawnBand, on the steps' foot) already on the stage as he shows

@@ -389,7 +389,7 @@ const CORVEL = (() => {
         // The scene's start (Aleix: "a shot from the player to the thing that matters"): from your shoulder across the bay to
         // his ship, then the shot glides back to you (js/story-cutscene.js; pass 455: the pan up the town is cut).
         { id: 'cv-opening', at: 'start', then: { goal: [32, 1.2, -60] }, shots: [
-          { time: 3, from: [-9, 3.2, -99], to: [-7, 3.6, -96], look: [87, 7, -44], lookTo: [87, 9, -44], line: 'His ship. Everything that shines goes aboard her.' },
+          { time: 3, from: [-9, 3.2, -99], to: [-7, 3.6, -96], look: [87, 7, -44], lookTo: [87, 9, -44], line: 'His ship. He burns what he can\'t carry.' },
         ] },
         // (pass 409) The first lantern lit (Aleix: "a short cinematic works for the first introduced one"): close on its
         // flame catching; it leaves you beside it, facing on up the street (pass 455: the shot up it is cut).
@@ -399,7 +399,7 @@ const CORVEL = (() => {
         // His entrance (the old wharf's, pass 252, on his own deck now): as you step onto the gangway, him at the deck's
         // far end in the low sun, then closer; it leaves you at the gangway's head, facing him.
         { id: 'cv-brann', trigger: poly(GANGWAY), cast: 'cv-brann', then: { at: [92.5, -44], goal: [BRANN[0], 6.6, BRANN[2]] }, shots: [
-          { time: 2.2, from: [99, 6.6, -45], to: [98, 6.8, -46], look: [BRANN[0], 6.8, BRANN[2]], lookTo: [BRANN[0], 7, BRANN[2]], line: 'My ship? Come and take her!',
+          { time: 2.2, from: [99, 6.6, -45], to: [98, 6.8, -46], look: [BRANN[0], 6.8, BRANN[2]], lookTo: [BRANN[0], 7, BRANN[2]], line: 'My ship? Then come and take her — if you can get past the fire.',
             move: { from: BRANN, to: BRANN, yaw: brannZone.enemies[0].spawn.yaw } },
           { time: 2, from: [92.4, 7.5, -48.2], to: [91.8, 7.7, -49.2], look: [BRANN[0], 7.9, BRANN[2]], lookTo: [BRANN[0], 8.2, BRANN[2]],   // (pass 339) back and up: his hat in the frame
             move: { from: BRANN, to: BRANN, yaw: brannZone.enemies[0].spawn.yaw } },
@@ -413,7 +413,7 @@ const CORVEL = (() => {
           // from his side (he faces you, so he falls across the shot), far enough back for all of him
           { time: 2.4, around: 'cv-brann', fall: 0.3, from: [10, 6, 3], to: [8.6, 5.2, 2.6], look: [0, 1.8, 0], lookTo: [0, 0.7, 0] },
           { time: 3, glideIn: 1.3, from: [96, 9, -50], to: [97.5, 7.4, -48.5], look: [108, 4.8, -40], lookTo: [108, 5, -40], title: 'Gemini, the Lightkeeper' },
-          { time: 2.6, from: [102.4, 5.6, -41.2], to: [102.9, 5.7, -40.9], look: [108, 6.9, -40], line: 'One down. Twelve to go, and then me.' },   // (pass 355) low, up at her mask: she stands 2.4x, her face near 7.4 m
+          { time: 2.6, from: [102.4, 5.6, -41.2], to: [102.9, 5.7, -40.9], look: [108, 6.9, -40], line: 'One paid. Twelve to pay. Then me.' },   // (pass 355) low, up at her mask: she stands 2.4x, her face near 7.4 m
         ] },
       ],
     },

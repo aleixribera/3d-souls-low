@@ -142,7 +142,7 @@ const GULL_ROCK = (() => {
         // the first. (pass 455, STORY.md "How it is told": one shot, and no scene of your boat when the drill is done: her
         // lit wheel, its beam, the card and the camera turning to her show the way, js/story-run.js wayOn)
         { id: 'gr-opening', at: 'start', then: { goal: [DUMMIES[0][0], 1.2, DUMMIES[0][1]] }, shots: [
-          { time: 3.4, from: [5, 3.2, -2], to: [7, 3.6, -1], look: [470, 30, 10], lookTo: [470, 34, 10], line: 'Corvel is burning. One last drill, then the boat.' },
+          { time: 3.4, from: [5, 3.2, -2], to: [7, 3.6, -1], look: [470, 30, 10], lookTo: [470, 34, 10], line: 'Corvel burns. One last drill. Then the boat.' },
         ] },
       ],
     },

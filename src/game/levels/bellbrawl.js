@@ -226,7 +226,7 @@ const BELLBRAWL = (() => {
       cutscenes: [
         // The opening: from your shoulder over the weigh-in ring. (pass 455: one shot, STORY.md "How it is told")
         { id: 'bb-opening', at: 'start', then: { goal: [0, 2.2, 14] }, shots: [
-          { time: 3.4, from: [-4, 3.5, -20], to: [-3, 4, -17], look: [0, 3, 14], lookTo: [10, 4, 34], line: 'Bellbrawl. Every deck a ring. The ropes give back what you give them.' },
+          { time: 3.4, from: [-4, 3.5, -20], to: [-3, 4, -17], look: [0, 3, 14], lookTo: [10, 4, 34], line: 'Bellbrawl. Every deck a ring. Ring one and you never leave it.' },
         ] },
         // Her entrance: up the gangplank onto the champion's junk, her in the ring under the bell.
         { id: 'bb-ringer', trigger: [125.5, 131, 138, 144], then: { goal: [RINGER[0], 6, RINGER[2]] }, shots: [

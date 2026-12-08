@@ -214,11 +214,11 @@ const STARSPIRE = (() => {
       cutscenes: [
         // The opening: from your boat up the ridge, the tower on the peak, its beam turning over the cloud. (pass 455: one shot, STORY.md "How it is told")
         { id: 'ss-opening', at: 'start', then: { goal: [4, 2.2, 30] }, shots: [
-          { time: 2.8, from: [-6, 3, -24], to: [-5, 4, -20], look: [0, 10, 60], lookTo: [0, 40, 260], line: 'Starspire. Where the stars are kept.' },
+          { time: 2.8, from: [-6, 3, -24], to: [-5, 4, -20], look: [0, 10, 60], lookTo: [0, 40, 260], line: 'Starspire. Where the stars are kept — and what they keep.' },
         ] },
         // Her entrance: up the last stair, her alone on the gallery under the turning lens.
         { id: 'ss-gemini', trigger: [-4, 4, 512, 516], then: { goal: [GEMINI[0], 73, GEMINI[2]] }, shots: [
-          { time: 2.6, from: [0, 74, 514], to: [0.5, 74.5, 517], look: [GEMINI[0], 73, GEMINI[2]], lookTo: [GEMINI[0], 74, GEMINI[2]], line: 'You came all this way to see the stars. Look, then.' },
+          { time: 2.6, from: [0, 74, 514], to: [0.5, 74.5, 517], look: [GEMINI[0], 73, GEMINI[2]], lookTo: [GEMINI[0], 74, GEMINI[2]], line: 'You came all this way to see the stars. Look, then — while you still can.' },
         ] },
       ],
     },
