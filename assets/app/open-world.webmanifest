@@ -1,0 +1,18 @@
+{
+  "id": "../../open-world.html",
+  "name": "Combat Arena: Open World",
+  "short_name": "Open World",
+  "description": "Sail a sea of islands and fight crowds and captains, anime action at your fingertips.",
+  "start_url": "../../open-world.html",
+  "scope": "../../",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b1620",
+  "theme_color": "#0b1620",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -17,6 +17,48 @@ const PHONE = args.includes('--phone');
 const out = path.resolve(root, opt('out', PHONE ? '.scratch/ow-ten-phone' : '.scratch/ow-ten-page'));
 const GL = args.includes('--gpu') ? ['--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 
+// Thumbs on the glass: the left stick held forward, a drag on the right half, taps on attack and dodge. What moved, turned
+// and was pressed, read back from the page (window.__ow).
+async function touchDrive(ctx, page) {
+  const cdp = await ctx.newCDPSession(page);
+  const vp = page.viewportSize(), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  const at = () => page.evaluate(() => ({ x: window.__ow.x, z: window.__ow.z, yaw: window.__ow.yaw, ...window.__ow.touch, shown: !document.getElementById('ow-touch').hidden }));
+  const before = await at();
+  const sx = Math.round(vp.width * 0.18), sy = Math.round(vp.height * 0.7);
+  await touch('touchStart', [{ x: sx, y: sy, id: 1 }]);
+  for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: sx, y: sy - i * 10, id: 1 }]); await page.waitForTimeout(16); }
+  await page.waitForTimeout(1800);
+  await touch('touchEnd', []);
+  const walked = await at();
+  const lx = Math.round(vp.width * 0.6), ly = Math.round(vp.height * 0.4);
+  await touch('touchStart', [{ x: lx, y: ly, id: 2 }]);
+  for (let i = 1; i <= 8; i++) { await touch('touchMove', [{ x: lx - i * 15, y: ly, id: 2 }]); await page.waitForTimeout(16); }
+  await touch('touchEnd', []);
+  await page.waitForTimeout(200);
+  const turned = await at();
+  const centre = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), w: Math.round(r.width) }; }, sel);
+  const btns = {};
+  for (const id of ['attack', 'counter', 'dodge', 'stun', 'jump', 'execute', 'blast', 'pause']) btns[id] = await centre('.tp-' + id);
+  for (const id of ['attack', 'attack', 'dodge', 'attack']) {
+    await touch('touchStart', [{ x: btns[id].x, y: btns[id].y, id: 3 }]); await page.waitForTimeout(60); await touch('touchEnd', []); await page.waitForTimeout(350);
+  }
+  // the menu opens from its button and closes from Resume, by touch
+  await touch('touchStart', [{ x: btns.pause.x, y: btns.pause.y, id: 4 }]); await touch('touchEnd', []); await page.waitForTimeout(200);
+  const menu = await page.evaluate(() => document.getElementById('ow-pause').classList.contains('on'));
+  await page.tap('#ow-resume'); await page.waitForTimeout(200);
+  const closed = await page.evaluate(() => !document.getElementById('ow-pause').classList.contains('on'));
+  const after = await at();
+  await cdp.detach();
+  // every button inside the screen and big enough for a thumb (44 px, the platforms' minimum)
+  const fit = Object.values(btns).every(b => b.x > 0 && b.y > 0 && b.x < vp.width && b.y < vp.height && b.w >= 44);
+  const t = {
+    shown: before.shown, walkedM: +Math.hypot(walked.x - before.x, walked.z - before.z).toFixed(2), turnedRad: +Math.abs(turned.yaw - walked.yaw).toFixed(3),
+    presses: after.presses - before.presses, menu: menu && closed, buttonsFit: fit,
+  };
+  t.ok = t.shown && t.walkedM > 2 && t.turnedRad > 0.3 && t.presses >= 4 && t.menu && t.buttonsFit;
+  return t;
+}
+
 (async () => {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
@@ -36,6 +78,8 @@ const GL = args.includes('--gpu') ? ['--enable-gpu', '--ignore-gpu-blocklist'] :
     await page.waitForFunction(() => window.__ow && window.__ow.ready, null, { timeout: 120000 });
     report.navMs = Date.now() - t0;
     report.loadMs = await page.evaluate(() => window.__ow.loadMs);
+    // the phone: a person's thumbs first, through real touch events (the stick, the camera drag, the buttons), then the bot
+    if (PHONE) report.touch = await touchDrive(ctx, page);
     await page.evaluate(([s]) => { window.__ow.log = []; window.__ow.bot(true, 'new', 0.6); window.__ow.speed(s); window.__ow.resetFrames(); }, [SPEED]);
     const shots = [];
     const gameT = () => page.evaluate(() => (window.__ow.simSteps || 0) / 60);
@@ -81,6 +125,7 @@ const GL = args.includes('--gpu') ? ['--enable-gpu', '--ignore-gpu-blocklist'] :
   console.log(`ow-ten-page${PHONE ? ' (phone)' : ''}: load ${report.loadMs} ms (page ${report.navMs} ms), console errors ${report.errors.length}, frames ${report.frames.length}`);
   console.log(`  camera: player hidden ${(report.cam.blockedShare * 100).toFixed(2)}% of frames (longest ${report.cam.blockedMostS} s), biggest jump ${report.cam.maxJumpM} m, too close ${(report.cam.closeShare * 100).toFixed(2)}%`);
   console.log(`  fps ${report.fps && report.fps.mean} (1% low ${report.fps && report.fps.low1}); ended level ${report.end.level} on ${report.end.island}; events ${JSON.stringify(report.events)}`);
+  if (report.touch) console.log(`  touch: ${report.touch.ok ? 'ok' : 'FAILED'} ${JSON.stringify(report.touch)}`);
   for (const e of report.errors.slice(0, 5)) console.log('  error: ' + e.slice(0, 200));
   console.log(`  ${path.relative(root, path.join(out, 'sheet.jpg'))}`);
 })().catch(e => { console.error(e); process.exit(2); });

@@ -2,12 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png">
+<!-- the home-screen app (finish-line row 16): its own manifest, full screen and sideways -->
+<link rel="manifest" href="assets/app/open-world.webmanifest" vite-ignore>
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<meta name="theme-color" content="#0b1620">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Open World">
 <title>Open World · Combat Arena 3D</title>
 <!-- The Open World mode (docs/open-world/PLAN.md): its own page and code (src/ow), opened from the title menu. -->
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1620; color: #efe6cf; font-family: Georgia, 'Times New Roman', serif; user-select: none; }
+  :root { --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); }
+  html, body { margin: 0; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; height: 100%; overflow: hidden; background: #0b1620; color: #efe6cf; font-family: Georgia, 'Times New Roman', serif; user-select: none; }
   #ow-view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   .ow-hud { position: fixed; pointer-events: none; text-shadow: 0 1px 3px #000a; }
   #ow-bars { left: 28px; bottom: 28px; width: 300px; }
@@ -52,6 +61,48 @@
   #ow-pause .ow-node.have { border-color: #e6b23c; background: #e6b23c22; } #ow-pause .ow-node.can { border-color: #7fb6d9; }
   #ow-pause .ow-node.no { opacity: 0.45; cursor: default; }
   #ow-keys { font-size: 13px; opacity: 0.8; max-width: 560px; text-align: center; line-height: 1.6; }
+  #ow-install-how { font-size: 14px; opacity: 0.85; } #ow-install-how:empty { display: none; }
+  #ow-install[hidden] { display: none; }
+
+  /* ---- the phone: touch controls (src/ow/view/touch.ts), a HUD clear of the thumbs, landscape only ---------------- */
+  #ow-touch { position: fixed; inset: 0; z-index: 5; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #ow-touch[hidden], #ow-loading:not(.gone) ~ #ow-touch, #ow-pause.on ~ #ow-touch { display: none; }
+  .tp-btn { position: absolute; box-sizing: border-box; border-radius: 50%; background: #0b1620a8; border: 2px solid #e8dcc0aa; display: grid; place-items: center; box-shadow: 0 2px 6px #0008; }
+  .tp-btn svg { width: 44%; height: 44%; fill: none; stroke: #f4ead2; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tp-btn span { position: absolute; bottom: -1.35em; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; opacity: 0.8; text-shadow: 0 1px 2px #000; }
+  .tp-btn.down { background: #f3d98a66; border-color: #fff3cf; transform: scale(0.94); }
+  .tp-attack { border-color: #f4ead2; background: #2a1a12b0; } .tp-attack span { display: none; }
+  .tp-counter { border-color: #6fb7ff; } .tp-counter svg { stroke: #9fd0ff; }
+  .tp-execute, .tp-blast { opacity: 0.35; } .tp-execute.ready, .tp-blast.ready { opacity: 1; border-color: #e6b23c; box-shadow: 0 0 12px #e6b23c99; }
+  .tp-execute svg, .tp-blast svg { stroke: #f0c86a; }
+  .tp-interact { display: none; border-color: #f3d98a; } .tp-interact.on { display: grid; } .tp-interact span { font-size: 13px; color: #f3d98a; opacity: 1; }
+  .tp-pause { right: calc(var(--safe-r) + 12px); top: calc(var(--safe-t) + 10px); border-radius: 8px; }
+  .tp-stick { position: absolute; border-radius: 50%; border: 2px solid #f4ead255; background: #0b162040; transform: translate(-50%, -50%); display: none; pointer-events: none; }
+  .tp-stick.on { display: block; }
+  .tp-knob { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; border-radius: 50%; background: #f4ead2b0; transform: translate(-50%, -50%); }
+  html.touch #ow-bars { left: calc(var(--safe-l) + 16px); top: calc(var(--safe-t) + 44px); bottom: auto; width: min(240px, 28vw); }
+  html.touch #ow-where { left: calc(var(--safe-l) + 16px); top: calc(var(--safe-t) + 12px); font-size: 16px; }
+  html.touch #ow-toasts { right: calc(var(--safe-r) + 70px); top: calc(var(--safe-t) + 60px); bottom: auto; font-size: 12px; }
+  html.touch #ow-coop { right: calc(var(--safe-r) + 70px); }
+  html.touch #ow-prompt { display: none; }
+  html.touch #ow-combo { right: auto; left: calc(var(--safe-l) + 16px); top: 34%; font-size: 26px; }
+  html.touch #ow-pause { justify-content: flex-start; overflow-y: auto; padding: calc(var(--safe-t) + 14px) 0 20px; z-index: 7; }
+  html.touch #ow-pause button, html.touch #ow-pause a { min-height: 40px; }
+  html.touch #ow-trees { max-height: none; overflow: visible; }
+  html.touch #ow-pause > * { flex-shrink: 0; }
+  @media (max-height: 500px) {
+    #ow-banner { top: 22%; } #ow-banner-title { font-size: 28px; } #ow-banner-sub { font-size: 13px; }
+    #ow-captain { width: min(520px, 70vw); bottom: 8%; padding: 8px 12px; } #ow-cap-name { font-size: 18px; } #ow-cap-line { font-size: 14px; margin: 4px 0; } #ow-cap-powers { font-size: 12px; }
+    #ow-cap-bar { width: min(420px, 50vw); top: calc(var(--safe-t) + 52px); }
+    #ow-goal { font-size: 13px; top: 36px; } #ow-compass .mark { font-size: 11px; }
+    #ow-compass { left: 22%; right: 22%; }
+    #ow-pause a, #ow-pause button { font-size: 18px; }
+    #ow-trees { grid-template-columns: repeat(5, minmax(150px, 1fr)); }
+    #ow-skills { overflow-x: auto; }
+  }
+  #ow-turn { position: fixed; inset: 0; z-index: 9; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; background: #0b1620; font-size: 22px; text-align: center; }
+  #ow-turn svg { width: 72px; height: 72px; fill: none; stroke: #efe6cf; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (orientation: portrait) { html.touch #ow-turn { display: flex; } }
 </style>
 </head>
 <body>
@@ -76,10 +127,13 @@
   <button id="ow-resume">Resume</button>
   <button id="ow-friends">Play with friends</button>
   <div id="ow-coop-link"></div>
+  <button id="ow-install" hidden>Install on the home screen</button>
+  <div id="ow-install-how"></div>
   <a href="combat-arena-3d.html">Back to the title</a>
   <div id="ow-skills"><div id="ow-points"></div><div id="ow-trees"></div></div>
   <div id="ow-keys">Move WASD · Attack J or left mouse · Counter L or right mouse (on a blue sign) · Dodge Space (toward a foe: vault) · Stun E · Execution F and Might Blast G (full Might) · Interact T (board, land, chests) · Click to steer the camera with the mouse</div>
 </div>
+<div id="ow-turn" role="alert"><svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="3"/><path d="M28 39h8"/><path d="M10 50c4 6 12 8 20 7"/><path d="M26 53l4 4-4 4"/></svg>Turn your phone sideways</div>
 <div id="ow-loading">The sea is filling in…</div>
 <script type="module" src="./src/ow/main.ts"></script>
 </body>
