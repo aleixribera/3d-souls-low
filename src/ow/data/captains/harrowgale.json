@@ -1,0 +1,18 @@
+{
+  "id": "harrowgale",
+  "name": "Harrowgale, the Storm King",
+  "boss": "ring-boss",
+  "region": "stormsea",
+  "seed": 9377,
+  "level": 12,
+  "hpMul": 4.2,
+  "pin": { "weapon": "weapon-greatsword", "armour": "armour-horned", "outfit": "outfit-cape" },
+  "lines": {
+    "first": "Nobody sails the Stormcrown. You sailed it. Now nobody will find you.",
+    "won": "The storm threw you back once. It never tires.",
+    "scarred": "You cut the storm. The storm does not forget.",
+    "fled": "You turned before the lightning. Smart. Not smart enough.",
+    "stronger": "Every captain the sea sends me, the thunder grows.",
+    "enraged": "Enough. Let the sky fall on you."
+  }
+}

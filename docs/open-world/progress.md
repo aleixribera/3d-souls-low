@@ -218,3 +218,31 @@ takes 30 to 60 s for the skilled bot.
   comes running; the player has 150 health.
 - Bench after: skilled crowd 31 s, captain (Skarn's fort) 49 s, Ash Belt boss 75 s (was 40.5, now inside 45 to 90);
   the new player wins every crowd and 2 of 6 fort captains. Ten minutes: fighting 108 to 157 s (was 79 to 113).
+
+## Pass 4 (2026-12-08): four rings and their overlords (milestone 5)
+
+Pass 4: finish-line rows 7 and 8 were Not met (three rings, about 22 islands, the Deep had no boss, Skarn and Vorga
+were captains written by hand), because the sea had no fourth ring and bosses were not drawn from the library; done
+when the finish line's row 7 reads Met and row 8's automated half does, and every ring boss fight takes 45 to 90 s for
+the skilled bot. Aleix, 2026-12-08: "not standalone bosses ... bosses just grab some to be a cool new boss, without
+needing to write a new one". Built:
+- **The boss library** (`data/bosses.json`, `src/ow/sim/boss.ts`): boss recipes (size, health, how many attacks,
+  strengths and weaknesses) and 27 attacks any boss can draw (seven each for blades, heavy weapons and polearms, six
+  for any weapon), with new moves every foe can use: `leap` (closes the gap in the wind-up), `volley` (a fan of
+  throws) and `summon` (a war cry that calls the island's foes). A captain with `boss` set is drawn at load: the
+  `warlord` archetype's big pools, his pinned look, a weapon no ring boss before him holds, attacks no ring boss
+  before him drew, two strengths and a weakness they do not cancel. Overlords stand their ground: an Execution or a
+  Might Blast staggers them instead of flooring them, a counter only rocks them, and finishers take a fifth of a
+  captain's share. Their entrance ("Overlord of The Ash Belt") holds the first blow for 2.5 s; any key skips it.
+- **The library grows** (`tools/blender/ow_parts.py`): a cape, a fur mantle, a robe; a horned helm, a war plate, a
+  crown, coral crust, a whale-rib cage, spiked pauldrons; an anchor maul, a great axe, a war hammer, a glaive, a
+  trident, a great sword, a hooked sword. The Deep's and the Stormcrown's foes wear some of them too, and all are
+  loot.
+- **The sea:** a fourth ring, the Stormcrown (its own region and `storm-isle` recipe), a hull level for it, the Deep's
+  overlord Ulmora and the Stormcrown's Harrowgale, each in a fortress island the ring generates (`bossIsland`); every
+  ring generates more islands (54 in all). Past the Stormcrown's overlord the sea goes on for ever
+  (`tuning.world.longTail`): islands rise by cell as the ship sails, the same in every world, and every few holds a
+  boss drawn from the library, stronger further out.
+- **The bench:** every ring's overlord in his fortress (skilled bot, after pass 3's tougher captains: Skarn
+  63 s, Vorga 68 s, Ulmora 79 s, Harrowgale 65 s; the bot no longer vaults for ever over a stale run of strikes); the rank-and-file captain fight is now a generated Shallows captain at his camp (Skarn is a ring boss).
+  `tests/ow-bosses.cjs` proves the draws, the entrance, the new moves and the long tail.

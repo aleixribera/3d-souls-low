@@ -332,7 +332,8 @@
   "ship": {
     "hull": [
       { "cost": 120, "desc": "Iron-banded hull: holds in the Ash Belt's swell.", "effect": { "add": { "ship.hull": 1 } } },
-      { "cost": 420, "desc": "Deepwater keel: holds in the Deep.", "effect": { "add": { "ship.hull": 1 } } }
+      { "cost": 420, "desc": "Deepwater keel: holds in the Deep.", "effect": { "add": { "ship.hull": 1 } } },
+      { "cost": 900, "desc": "Storm-ribbed hull: holds in the Stormcrown and past it.", "effect": { "add": { "ship.hull": 1 } } }
     ],
     "sails": [
       { "cost": 80, "desc": "Patched canvas: 12% faster.", "effect": { "mul": { "ship.speed": 1.12, "ship.accel": 1.15 } } },

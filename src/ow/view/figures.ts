@@ -21,11 +21,15 @@ import type { FoeBuild } from '../sim/foes.ts';
 /** What a figure is doing, as the pose reads it. */
 export const ACT = { IDLE: 0, RUN: 1, WINDUP: 2, STRIKE: 3, RECOVER: 4, STAGGER: 5, STUN: 6, DOWN: 7, DEAD: 8, COUNTER: 9, DODGE: 10, VAULT: 11, EXECUTE: 12, BLAST: 13, HURT: 14, SAIL: 15, WHIFF: 16, FOLLOW: 17, GROUND: 18 } as const;
 /** A weapon's swing. */
-export const SWING = { SIDE: 0, OVER: 1, THRUST: 2, THROW: 3 } as const;
+export const SWING = { SIDE: 0, OVER: 1, THRUST: 2, THROW: 3, LEAP: 5, SPIN: 6, STOMP: 7, ROAR: 8 } as const;
+/** A library attack's `pose` (bosses.json) as a swing. */
+const POSE_SWING: Record<string, number> = { side: SWING.SIDE, over: SWING.OVER, thrust: SWING.THRUST, throw: SWING.THROW, leap: SWING.LEAP, spin: SWING.SPIN, stomp: SWING.STOMP, roar: SWING.ROAR };
 /** The outline's colour: ink, a blue tell, a red tell, a captain's. */
 export const TELL = { NONE: 0, BLUE: 1, RED: 2, CAPTAIN: 3 } as const;
 
-export interface Look { pieces: Int32Array; bones: Int32Array; colors: Float32Array; scale: THREE.Vector3; swing: number }
+export interface Look { pieces: Int32Array; bones: Int32Array; colors: Float32Array; scale: THREE.Vector3; swing: number;
+  /** per attack (a boss's library attacks): its swing, or -1 for the weapon's */
+  swings: Int8Array }
 
 /** What draw() reads besides where and what: set the fields, then call draw (one object, reused: no allocation). */
 export interface DrawOpts {
@@ -41,6 +45,8 @@ export interface DrawOpts {
   combat: boolean;
   /** Near enough the camera to ink. */
   outline: boolean;
+  /** the attack under way (its index in the figure's moveset), or -1 */
+  atk: number;
 }
 
 const SWING_OF: Record<string, number> = { blade: SWING.SIDE, heavy: SWING.OVER, reach: SWING.THRUST, thrown: SWING.THROW };
@@ -194,7 +200,7 @@ export class Figures {
   readonly d: OwData;
   readonly cap: number;
   /** draw()'s options: set its fields, then call draw. */
-  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true };
+  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1 };
 
   constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData, capacity = 400) {
     this.d = d;
@@ -273,7 +279,9 @@ export class Figures {
     for (const [set, keys] of [['B', BLADE], ['O', OVER], ['T', THRUST], ['W', THROW]] as const) for (const [k, v] of Object.entries(keys)) all[set + '.' + k] = v;
     for (const [k, v] of Object.entries(all)) this.K[k] = compile(v);
     // by SWING, then the blade's backhand
-    this.swings = [['B.coil', 'B.hit', 'B.through'], ['O.coil', 'O.hit', 'O.through'], ['T.coil', 'T.hit', 'T.through'], ['W.coil', 'W.hit', 'W.through'], ['B.coilB', 'B.hitB', 'B.throughB']]
+    // then the library's: a leap onto the target, a full turn, a stamp that shakes the ground, a war cry
+    this.swings = [['B.coil', 'B.hit', 'B.through'], ['O.coil', 'O.hit', 'O.through'], ['T.coil', 'T.hit', 'T.through'], ['W.coil', 'W.hit', 'W.through'], ['B.coilB', 'B.hitB', 'B.throughB'],
+      ['LEAP', 'SLAM', 'SLAM'], ['B.coil', 'B.hit', 'B.through'], ['O.coil', 'SLAM', 'SLAM'], ['TUCK', 'BLAST_P', 'BLAST_P']]
       .map(ks => ks.map(k => this.K[k]));
     const n = capacity + 8;
     this.last = new Float32Array(n * this.ch); this.from = new Float32Array(n * this.ch);
@@ -283,7 +291,7 @@ export class Figures {
   }
 
   /** A figure's look: its parts' pieces on their bones, coloured (skin, the region's tint, armour and weapons as made). */
-  look(b: FoeBuild, extraTint = 1): Look {
+  look(b: FoeBuild, extraTint = 1, moves?: { attacks: { pose?: string }[] }): Look {
     const pieces: number[] = [], bones: number[] = [], colors: number[] = [];
     const scale = new THREE.Vector3(1, 1, 1);
     for (const s of ['body', 'outfit', 'armour', 'weapon'] as Slot[]) {
@@ -295,7 +303,8 @@ export class Figures {
       for (const [mesh, bone] of P.pieces) { pieces.push(this.meshIndex.get(mesh)!); bones.push(this.boneIndex.get(bone)!); colors.push(this.c.r, this.c.g, this.c.b); }
     }
     scale.multiplyScalar(b.scale);
-    return { pieces: Int32Array.from(pieces), bones: Int32Array.from(bones), colors: Float32Array.from(colors), scale, swing: SWING_OF[b.moveset] ?? SWING.SIDE };
+    const swings = Int8Array.from((moves?.attacks || []).map(a => a.pose && POSE_SWING[a.pose] !== undefined ? POSE_SWING[a.pose] : -1));
+    return { pieces: Int32Array.from(pieces), bones: Int32Array.from(bones), colors: Float32Array.from(colors), scale, swing: SWING_OF[b.moveset] ?? SWING.SIDE, swings };
   }
 
   /** A new figure in slot `id`: it starts from its pose, with no blend or recoil left from the last one there. */
@@ -330,6 +339,9 @@ export class Figures {
     else if (ph < 2) this.mix(out, coil, hit, snapOut(ph - 1));
     else if (ph < 3) this.mix(out, hit, thr, easeOut(ph - 2));
     else this.mix(out, thr, guard, smooth(clamp01(ph - 3)));
+    // a spin turns the whole body once through the blow; a leap rises in the wind-up and drops on the blow
+    if (swing === SWING.SPIN && ph >= 1 && ph < 3) out[this.nb * 3 + 3] += smooth(clamp01((ph - 1) / 1.6)) * Math.PI * 2;
+    if (swing === SWING.LEAP && ph < 1) out[this.nb * 3] += Math.sin(clamp01(ph) * Math.PI * 0.9) * 0.6;
   }
 
   /** Poses and draws one figure, `id` its slot (keeps its blend and recoil). `p`: 0..1 through the action (seconds,
@@ -339,18 +351,19 @@ export class Figures {
     const stride = Math.min(1, o.speed / 6), run = o.run;
     const guard = o.combat ? this.key('GUARD') : this.key('STAND');
     const alt = o.alt & 1;
+    const swing = o.atk >= 0 && o.atk < L.swings.length && L.swings[o.atk] >= 0 ? L.swings[o.atk] : L.swing;
     let blendIn = 0.14;
     // ---- the act's pose ----
     switch (act) {
       case ACT.WINDUP: {
-        this.swingPose(out, L.swing, alt === 1, p, this.key('GUARD'));
+        this.swingPose(out, swing, alt === 1, p, this.key('GUARD'));
         // the last fifth of a wind-up trembles: the blow is coming
         if (p > 0.75) { const s = Math.sin(this.time * 70) * 0.035 * (p - 0.75) * 4; this.add(out, 'armR', s, 0, s); this.add(out, 'spine', 0, s, 0); }
         blendIn = 0.1; break;
       }
-      case ACT.STRIKE: case ACT.WHIFF: this.swingPose(out, L.swing, alt === 1, 1 + clamp01(p), this.key('GUARD')); blendIn = 0.03; break;
-      case ACT.FOLLOW: this.swingPose(out, L.swing, alt === 1, 2 + clamp01(p), this.key('GUARD')); blendIn = 0.05; break;
-      case ACT.RECOVER: this.swingPose(out, L.swing, alt === 1, 3 + clamp01(p), this.key('GUARD')); blendIn = 0.08; break;
+      case ACT.STRIKE: case ACT.WHIFF: this.swingPose(out, swing, alt === 1, 1 + clamp01(p), this.key('GUARD')); blendIn = 0.03; break;
+      case ACT.FOLLOW: this.swingPose(out, swing, alt === 1, 2 + clamp01(p), this.key('GUARD')); blendIn = 0.05; break;
+      case ACT.RECOVER: this.swingPose(out, swing, alt === 1, 3 + clamp01(p), this.key('GUARD')); blendIn = 0.08; break;
       case ACT.COUNTER: {
         // the parry, then the riposte
         if (p < 0.35) this.mix(out, this.key('GUARD'), this.key('PARRY'), easeOut(p / 0.35));

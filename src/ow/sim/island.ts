@@ -251,7 +251,7 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
   if (fort) {
     crew(999, fort.x, fort.z, R.campSize[1] + 1 + campSize, 11);
     if (def.captain) {
-      const C = d.captains.get(def.captain)!;
+      const C = d.captains.get(def.captain) || def.bossDef!;
       I.foes.push({ id: `${def.id}:captain:${C.id}`, island: def.id, archetype: C.archetype, region: C.region, seed: C.seed, x: fort.x, z: fort.z + 3, camp: 999, captain: C.id });
     }
   }

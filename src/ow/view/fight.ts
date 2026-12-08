@@ -5,7 +5,7 @@
 //
 // View code: reads the snapshot and the sim's events, never writes the sim. Allocates nothing per frame.
 import * as THREE from 'three';
-import type { OwData } from '../sim/data.ts';
+import type { OwData, Moveset } from '../sim/data.ts';
 import type { FoeBuild } from '../sim/foes.ts';
 import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, type WorldEvent } from '../sim/world.ts';
 import { Figures, ACT, TELL, type Look } from './figures.ts';
@@ -33,6 +33,8 @@ export class FightView {
   readonly looks: (Look | null)[] = [];
   readonly builds: (FoeBuild | null)[] = [];
   readonly captainSlot: boolean[] = [];
+  /** each slot's attacks (a boss's are his own draw from the library) */
+  private readonly movesOf: (Moveset | null)[] = [];
   private readonly n: number;
   private readonly hero: number;   // the player's figure id; friends follow
   // per slot: where it stood (last snapshot), its run phase, hit flash, last state, last sign
@@ -87,7 +89,8 @@ export class FightView {
   onEvent(e: WorldEvent, now: number): void {
     switch (e.type) {
       case 'build':
-        this.builds[e.slot] = e.build; this.looks[e.slot] = this.figures.look(e.build, e.captain ? 0.6 : 1); this.captainSlot[e.slot] = !!e.captain;
+        this.builds[e.slot] = e.build; this.looks[e.slot] = this.figures.look(e.build, e.captain ? 0.6 : 1, e.moves); this.captainSlot[e.slot] = !!e.captain;
+        this.movesOf[e.slot] = e.moves || this.d.movesets.get(e.build.moveset)!;
         this.figures.reset(e.slot); this.lastSt[e.slot] = -1; this.flashOf[e.slot] = 0; this.prevX[e.slot] = NaN; break;
       case 'free': this.builds[e.slot] = null; this.looks[e.slot] = null; this.captainSlot[e.slot] = false; break;
       case 'hit': {
@@ -160,7 +163,7 @@ export class FightView {
       if (Math.abs(x - px) > 140 || Math.abs(z - pz) > 140) continue;
       const st = S[k + 5], t = S[k + 6], sp = S[k + 9], flags = S[k + 10];
       this.phase[slot] += sp * dt * 1.7;
-      const atk = S[k + 12] >= 0 ? this.d.movesets.get(b.moveset)!.attacks[S[k + 12]] : null;
+      const ai = S[k + 12], atk = ai >= 0 ? this.movesOf[slot]?.attacks[ai] ?? null : null;
       let act: number = ACT.IDLE, p = 0;
       switch (st) {
         case FS.CIRCLE: case FS.FLEE: case FS.HOME: case FS.IDLE: act = ACT.RUN; break;
@@ -183,7 +186,7 @@ export class FightView {
       // draw
       const fwdX = Math.sin(yaw), fwdZ = Math.cos(yaw), spd = Math.hypot(vx, vz);
       o.run = this.phase[slot]; o.speed = Math.min(sp, spd + 0.5); o.strafe = spd > 0.3 ? (vx * fwdZ - vz * fwdX) / spd : 0;
-      o.alt = slot; o.flash = this.flashOf[slot];
+      o.alt = slot; o.flash = this.flashOf[slot]; o.atk = ai;
       o.combat = (flags & 3) !== 0; o.outline = dCam < 24 && st !== FS.DEAD && (o.combat || sign !== SIGN.NONE || this.captainSlot[slot]);
       o.tell = sign !== SIGN.NONE ? (st === FS.WINDUP ? 0.35 + 0.65 * Math.min(1, p) : 1) : 0;
       o.tellKind = sign === SIGN.RED ? TELL.RED : sign === SIGN.BLUE ? TELL.BLUE : this.captainSlot[slot] ? TELL.CAPTAIN : TELL.NONE;
