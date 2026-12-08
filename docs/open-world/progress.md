@@ -293,7 +293,7 @@ flee. The overlord takes `1 - ward x warchiefs standing` of his damage (never be
 many still stand, and the objective line sends the player to the warchiefs first. Captain memory carries `rank` so the
 nemesis' promotions can feed it. After: warchief 57.5 s 6/6, siege with every warchief standing 143 s (beaten first:
 72.4 s), every ring boss 72 to 85 s.
-## Pass 7 (2026-12-08): controller first, on PC (milestone 7, was the phone)
+## Pass 8 (2026-12-08): controller first, on PC (milestone 7, was the phone)
 
 Aleix: "Make the game controller first, PS4 or XBOX, and built for a PC, with keyboard and mouse also working like in
 Shadow of War, drop every other thing (phone)". Finish-line row 16 is now Controller first. Shadow of War's layout on a

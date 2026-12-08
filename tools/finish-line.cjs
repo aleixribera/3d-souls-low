@@ -30,7 +30,8 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   run('node', ['tools/bench/ow-bench.cjs']);
   const bench = readJson(S('ow-bench.json'));
   const tests = run('node', ['tests/run-all.cjs', 'ow-data', 'ow-sim', 'ow-coop', 'ow-nemesis', 'ow-bosses', 'ow-input', 'input-binds', 'music-one-song']);
-  const testOk = name => new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out) || (tests.ok && tests.out.includes(name));
+  const summary = (() => { try { return fs.readFileSync(S('test-logs/summary.txt'), 'utf8'); } catch { return ''; } })();
+  const testOk = name => new RegExp(`(^|\\n)${name}\\s+pass\\b`).test(summary) || new RegExp(`(^|\\n)\\s*(ok|PASS)\\s+${name}\\b`).test(tests.out);
   if (!FAST) {
     run('node', ['tools/bench/ow-ten-page.cjs', '--minutes', '3'], 900000);
   }
