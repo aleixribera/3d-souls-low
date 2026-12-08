@@ -124,14 +124,14 @@ async function main(): Promise<void> {
     switch (e.type) {
       case 'build': case 'free': case 'hit': case 'kill': case 'hurt': case 'stun': case 'deflect': case 'vault': fight.onEvent(e, performance.now()); break;
       case 'captain': hud.captain(e); sfx.play('roar'); break;
-      case 'captainDown': hud.banner('Captain beaten', 'He will remember this.'); break;
+      case 'captainDown': hud.captainGone(); hud.banner('Captain beaten', 'He will remember this.'); break;
       case 'enraged': hud.banner('Enraged', e.line); break;
       case 'found': hud.banner(e.name, e.modifiers.map(id => d.modifiers.get(id)!.name).join('  ·  ') || 'An island'); break;
       case 'land': if (e.island === 'start') hud.banner(d.islands.find(i => i.id === 'start')!.name, 'The open sea'); break;
       case 'level': hud.banner(`Level ${e.level}`, 'A skill point to spend (Esc)'); break;
       case 'worn': queueMicrotask(() => { dressPlayer(); drawSkills(); }); break;
-      case 'broken': hud.banner('He kneels', 'T to recruit him, or finish him'); sfx.play('roar', 0.6); break;
-      case 'recruited': hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
+      case 'broken': hud.captainGone(); hud.banner('He kneels', 'T to recruit him, or finish him'); sfx.play('roar', 0.6); break;
+      case 'recruited': hud.captainGone(); hud.banner(`${e.name} joins your crew`, 'He fights at your side'); break;
       case 'loot': hud.toast(`Picked up: ${e.gear.rarity} ${e.gear.part.replace(/^\w+-/, '')}`); break;
       case 'learned': { const n = d.progression.trees.flatMap(t => t.nodes).find(x => x.id === e.id); hud.toast(`Learned: ${n?.name ?? e.id}`); queueMicrotask(drawSkills); break; }
       case 'xp': { const sv = d.progression.salvage[(e.why === 'recruited' ? 'captain' : e.why) as keyof typeof d.progression.salvage]; hud.toast(`+${e.amount} xp${sv ? `  +${sv} salvage` : ''}  ${e.why}`); break; }

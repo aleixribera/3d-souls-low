@@ -13,6 +13,8 @@
   #ow-bars { left: 28px; bottom: 28px; width: 300px; }
   .bar { height: 10px; background: #0008; border: 1px solid #fff3; margin-top: 6px; }
   .bar > div { height: 100%; width: 0; }
+  #ow-bars .bar[data-label] { position: relative; margin-top: 16px; }
+  #ow-bars .bar[data-label]::before { content: attr(data-label); position: absolute; left: 0; bottom: 12px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
   #ow-hp-fill { background: #c8443a; } #ow-might-fill { background: #e6b23c; } #ow-xp-fill { background: #7fb6d9; }
   #ow-xp { height: 4px; } #ow-might.on { box-shadow: 0 0 10px #e6b23c; }
   #ow-level { font-size: 14px; letter-spacing: 0.08em; }
@@ -23,19 +25,19 @@
   #ow-prompt { left: 50%; bottom: 120px; transform: translateX(-50%); font-size: 18px; background: #0007; padding: 4px 12px; border-radius: 3px; }
   #ow-prompt:empty { display: none; }
   #ow-toasts { right: 28px; bottom: 28px; text-align: right; white-space: pre; font-size: 14px; opacity: 0.85; }
-  #ow-banner { left: 50%; top: 18%; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity 0.6s; }
+  #ow-banner { left: 50%; top: 18%; transform: translateX(-50%); text-align: center; max-width: 92vw; text-shadow: 0 2px 6px #000, 0 0 2px #000; opacity: 0; transition: opacity 0.6s; }
   #ow-banner.on { opacity: 1; }
-  #ow-banner-title { font-size: 44px; letter-spacing: 0.1em; } #ow-banner-sub { font-size: 16px; opacity: 0.8; margin-top: 4px; }
+  #ow-banner-title { font-size: clamp(22px, 4.2vw, 44px); white-space: nowrap; letter-spacing: 0.1em; } #ow-banner-sub { font-size: 16px; opacity: 0.8; margin-top: 4px; }
   #ow-captain { left: 50%; bottom: 16%; transform: translateX(-50%); width: 640px; text-align: center; background: #160a08c0; border-top: 2px solid #b8452f; padding: 12px 18px; opacity: 0; transition: opacity 0.5s; }
   #ow-captain.on { opacity: 1; }
   #ow-cap-name { font-size: 24px; color: #f0c088; } #ow-cap-line { font-size: 18px; font-style: italic; margin: 8px 0; } #ow-cap-powers { font-size: 13px; opacity: 0.85; }
   #ow-cap-bar { left: 50%; top: 4%; transform: translateX(-50%); width: 420px; display: none; }
   #ow-cap-bar.on { display: block; } #ow-cap-fill { background: #b8452f; }
   #ow-compass { left: 15%; right: 15%; top: 14px; height: 22px; }
-  #ow-goal { left: 50%; top: 40px; transform: translateX(-50%); font-size: 15px; color: #f3d98a; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+  #ow-goal { left: 50%; top: 40px; transform: translateX(-50%); font-size: 15px; font-weight: 600; color: #f3d98a; text-shadow: 0 1px 2px #000, 0 0 5px #000; background: #0006; padding: 2px 10px; border-radius: 3px; white-space: nowrap; }
   #ow-goal:empty { display: none; }
   #ow-compass .mark.goal { color: #f3d98a; font-size: 12px; top: 17px; opacity: 1; }
-  #ow-compass .mark { position: absolute; transform: translateX(-50%); font-size: 13px; white-space: nowrap; opacity: 0.85; }
+  #ow-compass .mark { position: absolute; transform: translateX(-50%); font-size: 13px; white-space: nowrap; opacity: 0.95; font-weight: 600; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
   #ow-loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b1620; font-size: 22px; letter-spacing: 0.1em; transition: opacity 0.4s; }
   #ow-loading.gone { opacity: 0; pointer-events: none; }
   #ow-pause { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
@@ -62,8 +64,8 @@
 <div class="ow-hud" id="ow-bars">
   <div id="ow-level"></div>
   <div class="bar" id="ow-xp"><div id="ow-xp-fill"></div></div>
-  <div class="bar" id="ow-hp"><div id="ow-hp-fill"></div></div>
-  <div class="bar" id="ow-might"><div id="ow-might-fill"></div></div>
+  <div class="bar" id="ow-hp" data-label="Health"><div id="ow-hp-fill"></div></div>
+  <div class="bar" id="ow-might" data-label="Might"><div id="ow-might-fill"></div></div>
 </div>
 <div class="ow-hud" id="ow-coop"></div>
 <div class="ow-hud" id="ow-combo"></div>
