@@ -26,6 +26,10 @@ RUN cd server && npm ci --omit=dev && npm cache clean --force
 COPY --from=build /src/dist ./dist
 COPY src/package.json ./src/
 COPY src/game/late.js src/game/net-protocol.js src/game/lobby-host.js src/game/ui-theme.js ./src/game/
+# the Open World's co-op worlds run its simulation on the server (server/ow-worlds.mjs imports the TypeScript as is)
+COPY src/ow/sim ./src/ow/sim
+COPY src/ow/data ./src/ow/data
+COPY src/sim/combat ./src/sim/combat
 COPY replays ./replays
 COPY server ./server
 COPY --from=build /src/engine/engine.mjs ./server/engine.built.mjs

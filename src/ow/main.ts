@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { FILES } from './data/files.ts';
 import { loadData } from './sim/data.ts';
-import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
+import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, freshSave, type Save, type WorldEvent } from './sim/world.ts';
+import { RemoteSim } from './net.ts';
 import type { FoeBuild } from './sim/foes.ts';
 import { heightAt, wallPush } from './sim/island.ts';
 import { levelOf, pointsLeft, cannotLearn, cannotUpgrade } from './sim/progress.ts';
@@ -127,7 +128,19 @@ async function main(): Promise<void> {
   dressPlayer();
 
   // ---- the Worker ----------------------------------------------------------------------------------------------------
-  const worker = new Worker(new URL('./sim/worker.ts', import.meta.url), { type: 'module' });
+  // alone, the sim runs in a Worker; in co-op (?coop to host, ?join=CODE to join) on the server, through RemoteSim
+  const coop = params.has('join') ? params.get('join')! : params.has('coop') ? '' : null;
+  const worker = coop !== null ? new RemoteSim(coop, d.tuning.world.maxActive) : new Worker(new URL('./sim/worker.ts', import.meta.url), { type: 'module' });
+  if (worker instanceof RemoteSim) worker.onstatus = st => {
+    const link = st.code ? `${location.origin}${location.pathname}?join=${st.code}` : '';
+    if (st.state === 'open') hud.set('ow-coop', `Co-op world ${st.code}${st.hero ? '' : '  ·  friends join at ' + link}`);
+    else if (st.state === 'connecting') hud.set('ow-coop', 'Joining the world…');
+    else { hud.set('ow-coop', ''); hud.banner(st.state === 'error' ? 'Co-op failed' : 'Co-op ended', st.message); }
+    document.getElementById('ow-coop-link')!.textContent = st.state === 'open' && !st.hero ? `Invite: ${link}` : '';
+  };
+  ow.coop = worker instanceof RemoteSim ? worker.status : null;
+  document.getElementById('ow-friends')!.style.display = coop !== null ? 'none' : '';
+  document.getElementById('ow-friends')!.addEventListener('click', () => { const q = new URLSearchParams(location.search); q.delete('fresh'); q.set('coop', ''); location.search = q.toString(); });
   let snap: Float32Array | null = null, spare: ArrayBuffer | null = null, ready = false;
   const tally: Record<string, number> = {};
   ow.tally = tally;
@@ -271,6 +284,32 @@ async function main(): Promise<void> {
     return best;
   };
 
+  // a hero's pose from its state and time in it (the player's, and in co-op each friend's)
+  let actP = 0;
+  const heroAct = (pst: number, pt: number): number => {
+    let act: number = ACT.IDLE, p = 0;
+    const T = d.tuning;
+    switch (pst) {
+      case PS.FREE: case PS.ZIP: act = ACT.RUN; break;
+      case PS.STRIKE: if (pt < T.strike.hitAt) { act = ACT.WINDUP; p = pt / T.strike.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.strike.hitAt) / 0.12); } break;
+      case PS.COUNTER: case PS.WHIFF: case PS.STUN: act = ACT.STRIKE; p = Math.min(1, pt / 0.15); break;
+      case PS.FLURRY: if (pt < T.flurry.hitAt) { act = ACT.WINDUP; p = pt / T.flurry.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.flurry.hitAt) / 0.08); } break;
+      case PS.GROUND: act = ACT.EXECUTE; p = pt / T.ground.time; break;
+      case PS.DODGE: act = ACT.DODGE; p = pt / T.player.dodge.time; break;
+      case PS.VAULT: act = ACT.VAULT; p = pt / T.player.vault.time; break;
+      case PS.EXECUTE: act = ACT.EXECUTE; p = pt / T.execute.time; break;
+      case PS.BLAST: act = ACT.BLAST; p = pt / 0.6; break;
+      case PS.HURT: case PS.GLANCE: act = ACT.HURT; p = pt / 0.4; break;
+      case PS.DEAD: act = ACT.DEAD; p = pt; break;
+      case PS.SAIL: act = ACT.SAIL; break;
+    }
+    actP = p;
+    return act;
+  };
+  // the friends in a co-op world wear the player's parts in another coat
+  const friendLooks = [0x7a2e24, 0x2f6a3a, 0x6a5a20].map(tint => figures.look({ ...playerBuild, tint }));
+  const friendPhase = new Float32Array(4);
+
   const frame = (now: number) => {
     requestAnimationFrame(frame);
     const start = performance.now();
@@ -337,22 +376,7 @@ async function main(): Promise<void> {
     } else targetRing.visible = false;
 
     // the player
-    let act: number = ACT.IDLE, p = 0;
-    const T = d.tuning;
-    switch (pst) {
-      case PS.FREE: case PS.ZIP: act = ACT.RUN; break;
-      case PS.STRIKE: if (pt < T.strike.hitAt) { act = ACT.WINDUP; p = pt / T.strike.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.strike.hitAt) / 0.12); } break;
-      case PS.COUNTER: case PS.WHIFF: case PS.STUN: act = ACT.STRIKE; p = Math.min(1, pt / 0.15); break;
-      case PS.FLURRY: if (pt < T.flurry.hitAt) { act = ACT.WINDUP; p = pt / T.flurry.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.flurry.hitAt) / 0.08); } break;
-      case PS.GROUND: act = ACT.EXECUTE; p = pt / T.ground.time; break;
-      case PS.DODGE: act = ACT.DODGE; p = pt / T.player.dodge.time; break;
-      case PS.VAULT: act = ACT.VAULT; p = pt / T.player.vault.time; break;
-      case PS.EXECUTE: act = ACT.EXECUTE; p = pt / T.execute.time; break;
-      case PS.BLAST: act = ACT.BLAST; p = pt / 0.6; break;
-      case PS.HURT: case PS.GLANCE: act = ACT.HURT; p = pt / 0.4; break;
-      case PS.DEAD: act = ACT.DEAD; p = pt; break;
-      case PS.SAIL: act = ACT.SAIL; break;
-    }
+    const act = heroAct(pst, pt), p = actP;
     const pspeed = S[19];
     phase[phase.length - 1] += pspeed * dt * 1.6;
     // the ship (and the player at its helm while sailing)
@@ -364,6 +388,14 @@ async function main(): Promise<void> {
       figures.draw(playerLook, hx, 2.3 + bob, hz, syaw, act, p, 0, 0, 0);
     } else figures.draw(playerLook, px, py, pz, pyaw, act, p, phase[phase.length - 1], pspeed, S[10], playerFlash * 0.6);
     if (playerFlash > 0) playerFlash = Math.max(0, playerFlash - dt * 5);
+    // the other heroes (co-op): aboard, at the ship's rail; ashore, where they stand
+    const hk = HEAD + d.tuning.world.maxActive * FOE_STRIDE + MAX_PROJ * PROJ_STRIDE;
+    for (let i = 0; i < S[hk]; i++) {
+      const k = hk + 1 + i * HERO_STRIDE, hi = S[k], hst = S[k + 5], fa = heroAct(hst, S[k + 6]), L = friendLooks[(hi - 1 + 3) % 3];
+      friendPhase[i] += S[k + 8] * dt * 1.6;
+      if (hst === PS.SAIL) { const side = i % 2 ? 1 : -1; figures.draw(L, sx + Math.cos(syaw) * side * 1.4, 2.3 + bob, sz - Math.sin(syaw) * side * 1.4, syaw, fa, actP, 0, 0, 0); }
+      else figures.draw(L, S[k + 1], S[k + 2], S[k + 3], S[k + 4], fa, actP, friendPhase[i], S[k + 8], 0);
+    }
     // the player's own sounds: a swing as a blow starts, a whoosh for a dodge
     if (pst !== lastPst) {
       if (pst === PS.STRIKE || pst === PS.FLURRY || pst === PS.GROUND || pst === PS.EXECUTE) sfx.play('swing');

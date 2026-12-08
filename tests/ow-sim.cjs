@@ -195,5 +195,32 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     assert.ok(w.upgrade('crew') && w.T.recruit.ashore === d.tuning.recruit.ashore + 1, 'crew bunks bring one more ashore');
     assert.ok(w.save.salvage < 500 && new World(d, { seed: 1, save: w.save }).T.ship.hull === 1, 'and the save keeps the ship');
   }
+  // Co-op (goal 5): a friend joins as a second hero with their own progression; foes turn on whichever hero they
+  // notice; the two clear a crowd together; it stays deterministic; everyone aboard lands together.
+  {
+    const run = () => {
+      const w = new World(d, { seed: 6 }), I = w.island('palmrest');
+      w.teleport('palmrest', I.x, I.z);
+      const g = w.join({ ...w.save, xp: 0, gear: [], trees: { combat: [], will: [], sea: [] }, captains: {}, chests: [], found: [] });
+      const crowd = w.spawnCrowd(16, 'palmrest', 4);
+      const bots = [new Bot(3), new Bot(4)], ev = [];
+      let steps = 0;
+      for (; steps < 60 * 120 && crowd.some(e => e.live && e.st !== FS.DEAD && e.alert); steps++) {
+        w.h = g; const gi = bots[1].think(w); w.h = w.heroes[0];
+        w.tick(bots[0].think(w), [gi]); ev.push(...w.events); w.events.length = 0;
+      }
+      return { w, g, ev, steps, hash: w.hash() };
+    };
+    const a = run(), b = run();
+    assert.equal(a.hash, b.hash, 'two heroes: same seed, same inputs, same hash');
+    assert.ok(a.steps < 60 * 120, `two heroes clear the crowd (${(a.steps / 60).toFixed(0)} s)`);
+    assert.ok(a.ev.some(e => e.type === 'hurt' && e.h === 1) || a.ev.some(e => e.type === 'xp' && e.h === 1), 'the friend fights too (their own events)');
+    assert.ok(a.g.save.xp > 0 && a.g.save !== a.w.ws, 'and earns their own experience');
+    const w = a.w; w.teleport('palmrest', w.ship.x + 2, w.ship.z); w.heroes[1].p.x = w.ship.x - 2; w.heroes[1].p.z = w.ship.z;
+    w.tick({ mx: 0, mz: 0, press: BTN.interact, hold: 0 }, [{ mx: 0, mz: 0, press: BTN.interact, hold: 0 }]);
+    assert.ok(w.heroes.every(h => h.p.st === PS.SAIL) && w.helm() === w.heroes[0], 'both board; the host steers');
+    for (let i = 0; i < 120; i++) w.tick({ mx: 1, mz: 0, press: 0, hold: 0 }, [{ mx: -1, mz: 0, press: 0, hold: 0 }]);
+    assert.ok(Math.hypot(w.heroes[1].p.x - w.ship.x, w.heroes[1].p.z - w.ship.z) < 0.01, 'the friend rides along');
+  }
   console.log('ow-sim: ok');
 })().catch(e => { console.error(e); process.exit(1); });

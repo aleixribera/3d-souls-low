@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { createSimulation, build, root } from './engine.mjs';
+import { createOwWorlds, OW_PATH } from './ow-worlds.mjs';
 
 const require = createRequire(import.meta.url);
 const { ArenaNet: net } = require('../src/game/net-protocol.js');
@@ -164,10 +165,22 @@ function createServer(options = {}) {
     threshold: C.compressionThreshold, serverNoContextTakeover: true, clientNoContextTakeover: true,
     concurrencyLimit: C.compressionConcurrency, zlibDeflateOptions: { level: C.compressionLevel },
   } });
+  // Open World co-op worlds (server/ow-worlds.mjs): their own socket path, their own sessions.
+  const owWorlds = createOwWorlds({ root });
+  const owWss = new WebSocketServer({ noServer: true, maxPayload: 512 * 1024 });
+  owWss.on('connection', ws => { ws._socket.setNoDelay(true); owWorlds.connect(ws); });
   server.on('upgrade', (req, socket, head) => {
     let origin;
     try { origin = new URL(req.headers.origin); } catch { socket.destroy(); return; }
     const address = clientAddress(req, trustProxy);
+    if (req.url === OW_PATH && origin.host === req.headers.host) {
+      if (address && (addresses.get(address) || 0) >= C.connectionsPerAddress) { socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'); return; }
+      owWss.handleUpgrade(req, socket, head, ws => {
+        if (address) { addresses.set(address, (addresses.get(address) || 0) + 1); ws.on('close', () => { const n = (addresses.get(address) || 1) - 1; if (n > 0) addresses.set(address, n); else addresses.delete(address); }); }
+        owWss.emit('connection', ws);
+      });
+      return;
+    }
     if (req.url !== C.path || origin.host !== req.headers.host) { socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return; }
     // Joining sockets hold no player slot, but only a few may wait at once and each address has its own budget.
     if (clients.size >= capacity || pending.size >= C.pendingConnections || address && (addresses.get(address) || 0) >= C.connectionsPerAddress) {
@@ -201,13 +214,14 @@ function createServer(options = {}) {
     lobby.sweep();
   }, C.heartbeat); heartbeat.unref();
   const timer = setInterval(() => lobby.tick(), 1000 / C.tickRate); timer.unref();
+  const owTimer = setInterval(() => owWorlds.tick(), 1000 / 60); owTimer.unref();
   function close() {
-    clearInterval(timer); clearInterval(heartbeat); lobby.close();
+    clearInterval(timer); clearInterval(heartbeat); clearInterval(owTimer); lobby.close(); owWorlds.close(); owWss.close();
     if (replays) { replays.close(); replays.stop(); replayServer.close(); }
     for (const ws of wss.clients) ws.terminate(); wss.close();
     return Promise.all([new Promise(resolve => server.close(resolve)), vite?.then(v => v.close())]);
   }
-  return { server, replayServer, replays, devices, close, sim, lobby, clients, pending, get session() { return lobby.session; }, get leader() { return lobby.leader; }, get metrics() { return lobby.metrics; } };
+  return { server, replayServer, replays, devices, close, sim, lobby, owWorlds, clients, pending, get session() { return lobby.session; }, get leader() { return lobby.leader; }, get metrics() { return lobby.metrics; } };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // Log everything; an uncaught exception leaves unknown state, so exit and let Docker restart the service.
