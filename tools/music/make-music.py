@@ -6,6 +6,7 @@ Run (from this repo; an RTX card with 8 GB is enough: the 2B turbo model and the
     uv run --project <ace> python tools/music/make-music.py [track ...] [--takes N] [--ace <ace>]
       track      ids from tracks.json (default: all of them)
       --takes N  candidates per track (seeds seed, seed+1, ...); each lands in .scratch/music/<id>-<seed>.wav
+      --offload  keep the models in system memory between uses (slower; fits an 8 GB card next to open apps)
       --pick ID=SEED   cut that take into assets/music/<file> (ffmpeg on PATH) without generating anything
 Every track's prompt, tempo, key, length and chosen seed live in tools/music/tracks.json, so any track can be made again.
 """
@@ -22,14 +23,14 @@ def load():
         return json.load(f)
 
 
-def generate(tracks, ids, takes, ace):
+def generate(tracks, ids, takes, ace, offload=False):
     sys.path.insert(0, ace)
     os.chdir(ace)
     from acestep.handler import AceStepHandler
     from acestep.llm_inference import LLMHandler
     from acestep.inference import GenerationParams, GenerationConfig, generate_music
     dit = AceStepHandler()
-    msg, ok = dit.initialize_service(project_root=ace, config_path='acestep-v15-turbo', device='auto', offload_to_cpu=False)
+    msg, ok = dit.initialize_service(project_root=ace, config_path='acestep-v15-turbo', device='auto', offload_to_cpu=offload)
     if not ok:
         sys.exit(f'DiT failed: {msg}')
     from acestep.model_downloader import ensure_lm_model
@@ -38,7 +39,7 @@ def generate(tracks, ids, takes, ace):
         sys.exit(f'LM download failed: {msg}')
     lm = LLMHandler()
     msg, ok = lm.initialize(checkpoint_dir=os.path.join(ace, 'checkpoints'), lm_model_path='acestep-5Hz-lm-0.6B',
-                            backend='pt', device='auto', offload_to_cpu=False, dtype=None)
+                            backend='pt', device='auto', offload_to_cpu=offload, dtype=None)
     if not ok:
         sys.exit(f'LM failed: {msg}')
     os.makedirs(SCRATCH, exist_ok=True)
@@ -104,6 +105,7 @@ def main():
     ap.add_argument('--takes', type=int, default=1)
     ap.add_argument('--ace', default=os.environ.get('ACE_STEP'), help='the ACE-Step checkout (or set ACE_STEP)')
     ap.add_argument('--pick', action='append', default=[])
+    ap.add_argument('--offload', action='store_true')
     a = ap.parse_args()
     data = load()
     tracks = data['tracks']
@@ -115,7 +117,7 @@ def main():
             json.dump(data, f, indent=2)
             f.write('\n')
         return
-    generate(tracks, a.ids or list(tracks), a.takes, os.path.abspath(a.ace))
+    generate(tracks, a.ids or list(tracks), a.takes, os.path.abspath(a.ace), a.offload)
 
 
 if __name__ == '__main__':

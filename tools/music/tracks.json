@@ -302,7 +302,7 @@
       "caption": "bright instrumental open sea sailing adventure, wind in the sails over warm shallow turquoise water, accordion and fiddle trading a hopeful melody, tin whistle, plucked mandolin, stomping folk drums, rolling waves rhythm, swelling strings, cheerful, free, anime pirate adventure game soundtrack",
       "bpm": 104,
       "key": "A major",
-      "seconds": 120,
+      "seconds": 90,
       "seed": 20101
     },
     "ow-ashbelt": {
@@ -310,7 +310,7 @@
       "caption": "tense instrumental sailing music on a grey sea of drifting ash and burning islands, hurdy gurdy drone, low string ostinato, slow pounding war drums, smouldering brass swells, crackling embers, a lonely bowed fiddle melody, smoky and dangerous, dark pirate adventure game soundtrack",
       "bpm": 116,
       "key": "C minor",
-      "seconds": 120,
+      "seconds": 90,
       "seed": 20201
     },
     "ow-deep": {
@@ -318,7 +318,7 @@
       "caption": "vast dark instrumental music for a black open ocean far from land at night, slow deep heartbeat drums, huge low brass like a sea creature calling, glassy harp and celesta, distant wordless choir, cold undertow strings, lonely and menacing, deep sea fantasy adventure game soundtrack",
       "bpm": 80,
       "key": "D minor",
-      "seconds": 120,
+      "seconds": 90,
       "seed": 20301
     },
     "ow-ring-4": {
@@ -326,7 +326,7 @@
       "caption": "vast instrumental music for black water under thunderheads and lightning at the edge of the known sea, rolling thunder drums, wind torn strings, a frantic fiddle and accordion against crashing waves, a soaring heroic brass theme breaking through, wordless choir, ominous and epic, pirate adventure game soundtrack",
       "bpm": 100,
       "key": "B minor",
-      "seconds": 120,
+      "seconds": 90,
       "seed": 20401
     },
     "ow-boss-skarn": {
