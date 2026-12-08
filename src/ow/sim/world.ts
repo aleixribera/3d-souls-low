@@ -7,7 +7,7 @@
 // one is, never a finished copy) until the player is close: then a record wakes into one of a fixed pool of active
 // foes, built from its archetype, region variant and seed. Far records cost nothing per step.
 import { Rng, derive } from './rng.ts';
-import type { OwData, Moveset, AttackDef, CaptainDef, ShipPart } from './data.ts';
+import { reachOf, type OwData, type Moveset, type AttackDef, type CaptainDef, type ShipPart } from './data.ts';
 import { generateIsland, heightAt, onLand, coastAt, density, wallPush, route, type Island, type FoeRecord } from './island.ts';
 import { buildFoe, type FoeBuild } from './foes.ts';
 import { levelOf, rollGear, applySkills, cannotLearn, cannotUpgrade, type GearItem, type TreePoints, type Worn, type ShipLevels } from './progress.ts';
@@ -195,7 +195,7 @@ export class World {
     this.gNext = new Int32Array(N);
     this.ringIdx = new Int32Array(N);
     for (const def of d.islands) this.islands.push(this.islandStub(def.id));
-    const start = d.islands.find(i => i.id === (o.start || '')) || d.islands.find(i => i.placeholder) || d.islands[0];
+    const start = d.islands.find(i => i.id === (o.start || '')) || d.islands.find(i => i.start) || d.islands.find(i => i.placeholder) || d.islands[0];
     const s = this.island(start.id);
     this.p.hp = this.p.maxHp = T.player.hp;
     this.spawnAt(s);
@@ -236,7 +236,7 @@ export class World {
   /** A cheap stand-in until the island is generated (its centre and an outer bound), for the streamer and the map. */
   private islandStub(id: string): Island {
     const def = this.d.islands.find(i => i.id === id)!;
-    const R = def.placeholder ? 14 : this.d.recipes.get(def.recipe!)!.radius[1] * 1.35;
+    const R = def.placeholder ? 14 : reachOf(this.d, def) * 1.35;
     return { id, name: def.name, recipe: def.recipe || '', seed: def.seed || 0, x: def.x, z: def.z, placeholder: !!def.placeholder, radius: R, height: 0,
       coast: new Float32Array(0), bumps: new Float32Array(8), modifiers: [], look: { grass: '', sand: '', rock: '', trees: 0, rocks: 0, tree: '', fog: 0 },
       sight: 1, attackRate: 1, traits: {}, pois: [], paths: [], foes: [], props: [], captains: [], dock: { x: def.x, z: def.z, yaw: 0 } };

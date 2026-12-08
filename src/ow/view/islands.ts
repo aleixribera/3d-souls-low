@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { IslandStreamer, type IslandEntry } from '../../world/streaming.ts';
 import { generateIsland, heightAt, coastAt, type Island } from '../sim/island.ts';
-import type { OwData } from '../sim/data.ts';
+import { reachOf, type OwData } from '../sim/data.ts';
 
 /** m between the land mesh's vertices. */
 const CELL = 4;
@@ -27,12 +27,14 @@ export class Islands {
   readonly built = new Map<string, Island>();
   /** The longest piece of island building done in one go (ms): the build yields to frames between pieces. */
   longestSlice = 0;
+  /** set once the page is up: builds started before (the start island, under the loading screen) are not counted */
+  counting = false;
   /** True while an island is being built. */
   building = false;
 
   constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData) {
     this.scene = scene; this.geoms = geoms; this.d = d;
-    const entries: IslandEntry[] = d.islands.map(i => ({ id: i.id, x: i.x, z: i.z, radius: i.placeholder ? 16 : d.recipes.get(i.recipe!)!.radius[1] * 1.3 }));
+    const entries: IslandEntry[] = d.islands.map(i => ({ id: i.id, x: i.x, z: i.z, radius: i.placeholder ? 16 : reachOf(d, i) * 1.3 }));
     this.streamer = new IslandStreamer<IslandScene>(entries, {
       load: e => this.build(e.id),
       unload: (_e, s) => { this.scene.remove(s.group); s.group.traverse(o => { if (o instanceof THREE.Mesh && o.userData.own) o.geometry.dispose(); }); },
@@ -49,12 +51,12 @@ export class Islands {
   }
 
   private async buildSliced(id: string): Promise<IslandScene> {
-    const t0 = performance.now();
+    const t0 = performance.now(), count = this.counting;
     let t = performance.now();
     const step = async () => {
       const now = performance.now();
       if (now - t < SLICE_MS) return;
-      this.longestSlice = Math.max(this.longestSlice, now - t);
+      if (count) this.longestSlice = Math.max(this.longestSlice, now - t);
       await new Promise(r => setTimeout(r, 0));
       t = performance.now();
     };
@@ -88,7 +90,7 @@ export class Islands {
       const dock = this.pier(I); group.add(dock);
     }
     this.scene.add(group);
-    this.longestSlice = Math.max(this.longestSlice, performance.now() - t);
+    if (count) this.longestSlice = Math.max(this.longestSlice, performance.now() - t);
     this.loadMs[id] = performance.now() - t0;
     return { group, island: I };
   }

@@ -197,6 +197,8 @@ async function main(): Promise<void> {
     if (!ready) { ready = true; }
   };
   worker.onerror = e => console.error('open world worker: ' + e.message);
+  // a new game: where to go first on Firstlight Isle
+  if (!save && coop === null) setTimeout(() => hud.banner(d.islands.find(i => i.start)?.name ?? '', 'Raiders camp west of the ruin. The ship waits at the pier (T).'), 1200);
   worker.postMessage({ type: 'init', seed: Number(params.get('seed') || 1), save: save || freshSave(), start: params.get('start') || undefined });
 
   // ---- pause ------------------------------------------------------------------------------------------------------------
@@ -458,7 +460,7 @@ async function main(): Promise<void> {
     const js = performance.now() - start;
     renderer.render(scene, camera);
     ow.jsMs = js; ow.renderMs = performance.now() - start - js; ow.calls = renderer.info.render.calls; ow.tris = renderer.info.render.triangles;
-    if (!ow.ready && ready) { ow.ready = true; ow.loadMs = Math.round(performance.now() - t0); ow.readyAt = Math.round(performance.now()); document.getElementById('ow-loading')!.classList.add('gone'); }
+    if (!ow.ready && ready) { ow.ready = true; islands.counting = true; ow.loadMs = Math.round(performance.now() - t0); ow.readyAt = Math.round(performance.now()); document.getElementById('ow-loading')!.classList.add('gone'); }
     ow.state = pst; ow.x = px; ow.z = pz; ow.island = isl?.id; ow.sailing = sailing; ow.hp = hp; ow.foes = foes; ow.level = level; ow.xp = levelOf(d.progression, save?.xp ?? 0);
   };
 

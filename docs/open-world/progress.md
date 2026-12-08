@@ -4,7 +4,8 @@ Goal 1 (the foundation slice, `goal-1.md`) is on main. Aleix played it (2026-12-
 
 ## What to try in 10 minutes
 
-1. On the title, pick **Open World**. You stand on a small raft at sea. Press **T** by the ship to board.
+1. On the title, pick **Open World**. You stand on the pier of Firstlight Isle. Explore it, or press **T** by the ship
+   to board.
 2. Hold **W** and steer with A and D. The compass at the top points to the three islands. Sail to **Palmrest**
    (about 45 s away) and press **T** at its pier to land.
 3. Walk inland to a camp. Fight the crowd: **J** attacks and zips to the next foe, **L** counters on a blue sign,
@@ -23,6 +24,19 @@ Frames: [sailing](frames/0-sailing.jpg) ·
 [Grimhold landing](frames/grimhold-landing.jpg), [fight](frames/grimhold-fight.jpg).
 They come from `node tools/ow-frames.cjs` on software GL, so the look is placeholder: mannequin-like figures and flat
 colours. Goal 1 is about mechanics.
+
+## Goal 6: hand-made core islands
+
+- **Hand-made layouts:** an island file can carry a `layout`: its radius, height, coast, the pier's bearing, each
+  place where it stands (camps with their size and kinds, chests, towers, ruins, a wreck, the fort), its modifiers,
+  captains and colours. The recipe still gives its foes and props. The validator checks every place is on the land.
+- **Firstlight Isle** replaces the raft as the start: off the pier a chest on the beach, the old ruin on the hill, a
+  camp of three raiders to the west for the first fight, a lookout tower, a wreck on the far beach. The pier faces
+  Palmrest. A new game says where to go first.
+- **Blackspire**, the Ash Belt's boss island, is laid out by hand: a black crag, two war camps and a lieutenant on
+  the climb, two towers, Vorga's fort on the summit.
+
+Frames: [Firstlight Isle's pier](frames/0-start.jpg), [inland](frames/0-start-inland.jpg).
 
 ## Goal 5: co-op
 
