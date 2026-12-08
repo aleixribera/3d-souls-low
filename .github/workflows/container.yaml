@@ -89,7 +89,9 @@ jobs:
             echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # The version's own tag run publishes it unless it already failed: no second build or restart for one version.
-          tagrun="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow container.yaml --branch "$version" --event push --limit 1 --json status,conclusion,url -q '.[0] | "\(.status) \(.conclusion) \(.url)"')"
+          # `.[0] // empty`: with no tag run at all (a release merged by PR whose tag was never pushed) `.[0]` is null and
+          # printed "null null null", read as a run in progress, so the catch-up never came (v7.333.0 sat unpublished).
+          tagrun="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow container.yaml --branch "$version" --event push --limit 1 --json status,conclusion,url -q '.[0] // empty | "\(.status) \(.conclusion) \(.url)"')"
           read -r tstatus tconclusion turl <<<"${tagrun:-none none none}"
           if [[ "$tstatus" != none && ( "$tstatus" != completed || "$tconclusion" == success ) ]]; then
             echo "$version's tag run ($tstatus $tconclusion) publishes it: $turl"
