@@ -32,10 +32,12 @@ export function remember(m: CaptainMemory, outcome: Outcome): CaptainMemory {
 export interface CaptainRules {
   damageTaken: number; damageDealt: number; stunImmune: boolean; redEvery: number;
   stunKnocksDown: boolean; vaultStuns: boolean; executeShare: number; counterWide: number;
+  /** what an Execution's or a ground finisher's share of his health is multiplied by */
+  shareMul: number;
 }
 export function captainRules(d: OwData, C: CaptainDef, m: CaptainMemory): CaptainRules {
-  const r: CaptainRules = { damageTaken: 1, damageDealt: 1 + 0.12 * (m.level - C.level), stunImmune: false, redEvery: 0, stunKnocksDown: false, vaultStuns: false, executeShare: d.tuning.execute.captainShare, counterWide: 1 };
-  for (const id of [C.strength, C.weakness]) {
+  const r: CaptainRules = { damageTaken: 1, damageDealt: 1 + 0.12 * (m.level - C.level), stunImmune: false, redEvery: 0, stunKnocksDown: false, vaultStuns: false, executeShare: d.tuning.execute.captainShare, counterWide: 1, shareMul: 1 };
+  for (const id of [C.strength, C.weakness, ...(C.also || [])]) {
     const P: Power = d.powers.get(id)!;
     if (P.damageTaken !== undefined) r.damageTaken *= P.damageTaken;
     if (P.damageDealt !== undefined) r.damageDealt *= P.damageDealt;
@@ -45,6 +47,7 @@ export function captainRules(d: OwData, C: CaptainDef, m: CaptainMemory): Captai
     if (P.vaultStuns) r.vaultStuns = true;
     if (P.executeShare !== undefined) r.executeShare = P.executeShare;
     if (P.counterWide !== undefined) r.counterWide = P.counterWide;
+    if (P.shareMul !== undefined) r.shareMul *= P.shareMul;
   }
   return r;
 }

@@ -7,6 +7,7 @@
     { "id": "counter-proof", "kind": "strength", "desc": "Counter-proof: every third blow is red.", "redEvery": 3 },
     { "id": "stun-shy", "kind": "weakness", "desc": "Stun-shy: a stun knocks him down.", "stunKnocksDown": true },
     { "id": "vault-dizzy", "kind": "weakness", "desc": "Vault-dizzy: vaulting him stuns him.", "vaultStuns": true },
+    { "id": "warlord", "kind": "strength", "desc": "Warlord: Executions and finishers barely dent him.", "shareMul": 0.2 },
     { "id": "execution-prone", "kind": "weakness", "desc": "Execution-prone: an Execution takes half his health.", "executeShare": 0.5 },
     { "id": "slow-guard", "kind": "weakness", "desc": "Slow guard: his blows open longer to counters.", "counterWide": 1.6 }
   ]

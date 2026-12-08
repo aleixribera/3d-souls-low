@@ -5,6 +5,8 @@
 //
 // Simulation code: no DOM, no Three.
 
+import { Rng } from './rng.ts';
+
 export type Vec3 = [number, number, number];
 export type Weights = Record<string, number>;
 
@@ -83,18 +85,46 @@ export interface Recipe {
   modifiers: { pool: string[]; count: [number, number] };
 }
 
-export interface Names { first: string[]; epithet: string[]; lines: Record<'first' | 'won' | 'scarred' | 'fled' | 'stronger' | 'enraged', string[]> }
+export interface Names {
+  first: string[]; epithet: string[]; lines: Record<'first' | 'won' | 'scarred' | 'fled' | 'stronger' | 'enraged', string[]>;
+  /** generated islands' names: a head and a tail ("Cinder" + "maw") */
+  islands: { head: string[]; tail: string[] };
+}
 
-export interface IslandDef { id: string; name: string; recipe?: string; seed?: number; x: number; z: number; placeholder?: boolean; captain?: string }
+export interface IslandDef {
+  id: string; name: string; recipe?: string; seed?: number; x: number; z: number; placeholder?: boolean; captain?: string;
+  /** the region its foes come from, if not the recipe's (an outer ring's islands are its region's) */
+  region?: string;
+  /** the danger ring it lies in (set when the data loads) */
+  ring?: number;
+}
+
+/** A danger ring of the sea (rings.json): from the ring before's radius out to its own. */
+export interface Ring {
+  id: string; name: string; radius: number;
+  /** the ship's hull level needed to sail into it */
+  hull: number;
+  /** the captain whose defeat opens the next ring */
+  boss?: string;
+  region?: string; seed?: number;
+  /** islands generated across the ring: how many, the least gap between any two, and the recipes they draw from */
+  islands?: { count: number; gap: number; recipes: Record<string, number> };
+}
+
+/** One upgrade level of a ship part: what it costs in salvage and what it does to the tuning. */
+export interface ShipLevel { cost: number; desc: string; effect: TreeNode['effect'] }
+export type ShipPart = 'hull' | 'sails' | 'crew';
 
 export interface Power {
   id: string; kind: 'strength' | 'weakness'; desc: string;
   damageTaken?: number; damageDealt?: number; stunImmune?: boolean; redEvery?: number;
-  stunKnocksDown?: boolean; vaultStuns?: boolean; executeShare?: number; counterWide?: number;
+  stunKnocksDown?: boolean; vaultStuns?: boolean; executeShare?: number; counterWide?: number; shareMul?: number;
 }
 export interface CaptainDef {
   id: string; name: string; archetype: string; region: string; seed: number; level: number; hpMul: number;
   strength: string; weakness: string; weapon?: string;
+  /** more strengths: a ring's boss has more than one */
+  also?: string[];
   lines: { first: string; won: string; scarred: string; fled: string; stronger: string; enraged?: string };
 }
 
@@ -104,6 +134,10 @@ export interface TreeNode { id: string; name: string; desc: string; cost: number
 export interface Progression {
   xp: { base: number; growth: number; maxLevel: number };
   rewards: Record<'kill' | 'captain' | 'captainRepeat' | 'discover' | 'chest' | 'landmark', number>;
+  /** salvage (what the ship is upgraded with) from each kind of deed */
+  salvage: Record<'kill' | 'captain' | 'chest' | 'discover', number>;
+  /** the ship's parts: each level's cost and effect, in order */
+  ship: Record<ShipPart, ShipLevel[]>;
   trees: { id: string; name: string; desc: string; nodes: TreeNode[] }[];
   rarities: { id: string; perks: number; weight: number }[];
   /** A gear perk: an effect on the wearer's tuning, as a skill's. */
@@ -129,7 +163,7 @@ export interface Tuning {
   crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
   foe: { sight: number; leash: number; turn: number; stagger: number; knockdown: number; cooldown: [number, number]; projectileSpeed: number };
   world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number };
-  ship: { speed: number; accel: number; turn: number; boardRange: number; dockRange: number };
+  ship: { speed: number; accel: number; turn: number; boardRange: number; dockRange: number; hull: number };
 }
 
 /** Everything, by id. */
@@ -143,6 +177,7 @@ export interface OwData {
   modifiers: Map<string, Modifier>;
   recipes: Map<string, Recipe>;
   islands: IslandDef[];
+  rings: Ring[];
   captains: Map<string, CaptainDef>;
   /** generated captains' names and lines */
   names: Names;
@@ -187,14 +222,41 @@ export function loadData(files: DataFiles): OwData {
     powers: byId(list<Power>('powers.json', 'powers'), 'powers', errs),
     recipes: byId(folder(files, 'recipes') as Recipe[], 'recipes', errs),
     islands: [...byId(folder(files, 'islands') as IslandDef[], 'islands', errs).values()],
+    rings: list<Ring>('rings.json', 'rings'),
     captains: byId(folder(files, 'captains') as CaptainDef[], 'captains', errs),
     names: file(files, 'names.json') as Names,
     progression: file(files, 'progression.json') as Progression,
     tuning: file(files, 'tuning.json') as Tuning,
   };
+  if (!errs.length) ringIslands(d, errs);
   validate(d, errs);
   if (errs.length) throw new Error('open world data:\n  ' + errs.join('\n  '));
   return d;
+}
+
+/** Each island's ring, and the islands each ring generates from its seed (the same every load). */
+export function ringIslands(d: OwData, errs: string[]): void {
+  const ringOf = (r: number) => { const k = d.rings.findIndex(g => r < g.radius); return k < 0 ? d.rings.length - 1 : k; };
+  for (const i of d.islands) i.ring = ringOf(Math.hypot(i.x, i.z));
+  const N = d.names?.islands, used = new Set(d.islands.map(i => i.name));
+  d.rings.forEach((g, k) => {
+    if (!g.islands) return;
+    if (!N?.head?.length || !N.tail?.length) { errs.push('names.json: islands.head and islands.tail'); return; }
+    const rng = new Rng(g.seed || k + 1), inner = k ? d.rings[k - 1].radius : 0;
+    for (let n = 0, tries = 0; n < g.islands.count && tries < 400; tries++) {
+      const recipe = rng.weighted(g.islands.recipes), R = d.recipes.get(recipe);
+      if (!R) { errs.push(`ring ${g.id}: unknown recipe ${recipe}`); return; }
+      const edge = R.radius[1] * 1.4 + 200, a = rng.next() * Math.PI * 2, r = rng.range(inner + edge, g.radius - edge);
+      const x = Math.round(Math.sin(a) * r), z = Math.round(Math.cos(a) * r);
+      const reach = (o: IslandDef) => Math.max(g.islands!.gap, (R.radius[1] + (o.placeholder ? 30 : d.recipes.get(o.recipe!)?.radius[1] ?? 0)) * 1.3 + 150);
+      if (d.islands.some(o => Math.hypot(o.x - x, o.z - z) < reach(o))) continue;
+      let name = '';
+      for (let t = 0; t < 20 && (!name || used.has(name)); t++) name = rng.pick(N.head) + rng.pick(N.tail);
+      used.add(name);
+      d.islands.push({ id: `${g.id}-${n}`, name, recipe, seed: Math.floor(rng.next() * 1e9), x, z, region: g.region, ring: k });
+      n++;
+    }
+  });
 }
 
 const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
@@ -289,7 +351,16 @@ export function validate(d: OwData, errs: string[]): void {
     if (!Object.keys(r.archetypes || {}).length) errs.push(`recipe ${r.id}: no archetypes`);
     for (const m of r.modifiers?.pool || []) if (!d.modifiers.has(m)) errs.push(`recipe ${r.id}: unknown modifier ${m}`);
   }
+  d.rings.forEach((g, k) => {
+    if (!pos(g.radius) || (k && g.radius <= d.rings[k - 1].radius)) errs.push(`ring ${g.id}: radius must grow outward`);
+    if (!num(g.hull) || g.hull > (d.progression?.ship?.hull?.length ?? 0)) errs.push(`ring ${g.id}: hull ${g.hull} is past the ship's last hull level`);
+    if (g.boss && !d.captains.has(g.boss)) errs.push(`ring ${g.id}: unknown boss ${g.boss}`);
+    if (g.boss && !d.islands.some(i => i.captain === g.boss)) errs.push(`ring ${g.id}: no island has its boss ${g.boss}`);
+    if (g.region && !d.regions.has(g.region)) errs.push(`ring ${g.id}: unknown region ${g.region}`);
+  });
+  if (!d.rings.length) errs.push('rings.json: at least one ring');
   for (const i of d.islands) {
+    if (i.region && !d.regions.has(i.region)) errs.push(`island ${i.id}: unknown region ${i.region}`);
     if (!num(i.x) || !num(i.z)) errs.push(`island ${i.id}: position`);
     if (!i.placeholder) {
       if (!d.recipes.has(i.recipe || '')) errs.push(`island ${i.id}: unknown recipe ${i.recipe}`);
@@ -306,6 +377,7 @@ export function validate(d: OwData, errs: string[]): void {
     if (!d.regions.has(c.region)) errs.push(`captain ${c.id}: unknown region ${c.region}`);
     if (d.powers.get(c.strength)?.kind !== 'strength') errs.push(`captain ${c.id}: ${c.strength} is not a strength`);
     if (d.powers.get(c.weakness)?.kind !== 'weakness') errs.push(`captain ${c.id}: ${c.weakness} is not a weakness`);
+    for (const a of c.also || []) if (d.powers.get(a)?.kind !== 'strength') errs.push(`captain ${c.id}: ${a} is not a strength`);
     if (c.weapon && d.parts.get(c.weapon)?.slot !== 'weapon') errs.push(`captain ${c.id}: ${c.weapon} is not a weapon`);
     for (const k of ['first', 'won', 'scarred', 'fled', 'stronger'] as const) if (typeof c.lines?.[k] !== 'string') errs.push(`captain ${c.id}: line ${k}`);
   }
@@ -319,6 +391,12 @@ export function validate(d: OwData, errs: string[]): void {
   if (!N || !(N.first?.length && N.epithet?.length) || !N.lines || !['first', 'won', 'scarred', 'fled', 'stronger', 'enraged'].every(k => N.lines[k as keyof Names['lines']]?.length)) errs.push('names.json: first, epithet and every line kind');
   // every effect names a number the tuning has (a skill's or a perk's)
   const effects: [string, TreeNode['effect']][] = [...(P?.trees || []).flatMap(t => t.nodes.map(n => [n.id, n.effect] as [string, TreeNode['effect']])), ...(P?.perks || []).map(k => [k.id, k.effect] as [string, TreeNode['effect']])];
+  for (const part of ['hull', 'sails', 'crew'] as const) {
+    const L = P?.ship?.[part];
+    if (!Array.isArray(L)) { errs.push(`progression: ship.${part} levels`); continue; }
+    L.forEach((l, i) => { if (!pos(l.cost)) errs.push(`progression: ship.${part}[${i}] cost`); effects.push([`ship.${part}[${i}]`, l.effect]); });
+  }
+  for (const k of ['kill', 'captain', 'chest', 'discover'] as const) if (!num(P?.salvage?.[k])) errs.push(`progression: salvage.${k}`);
   const at = (path: string) => path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), d.tuning);
   for (const [id, eff] of effects) for (const [kind, m] of Object.entries(eff || {})) for (const [path, v] of Object.entries(m || {})) {
     if (!num(at(path))) errs.push(`progression: ${id} ${kind}s ${path}, which tuning.json does not have`);

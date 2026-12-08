@@ -9,7 +9,7 @@ import { Bot } from './bot.ts';
 type In = { type: 'init'; seed: number; save: Save | null; start?: string }
   | { type: 'frame'; dt: number; input: Input; buf: ArrayBuffer | null }
   | { type: 'teleport'; island: string; poi?: string }
-  | { type: 'bot'; on: boolean } | { type: 'crowd'; n: number } | { type: 'learn'; id: string } | { type: 'wear'; id: string; slot?: 'outfit' | 'armour' | 'weapon' };
+  | { type: 'bot'; on: boolean } | { type: 'crowd'; n: number } | { type: 'learn'; id: string } | { type: 'wear'; id: string; slot?: 'outfit' | 'armour' | 'weapon' } | { type: 'upgrade'; part: 'hull' | 'sails' | 'crew' } | { type: 'sailAt'; x: number; z: number; yaw: number };
 
 let world: World | null = null, acc = 0, bot: Bot | null = null;
 const spare: ArrayBuffer[] = [];
@@ -32,8 +32,10 @@ self.onmessage = (ev: MessageEvent<In>) => {
     return;
   }
   // the bench's hooks: the test bot plays instead of the keys; a crowd woken round the player
+  if (m.type === 'sailAt') { world.sailAt(m.x, m.z, m.yaw); return; }
   if (m.type === 'learn') { world.learn(m.id); return; }
   if (m.type === 'wear') { world.wear(m.id, m.slot); return; }
+  if (m.type === 'upgrade') { world.upgrade(m.part); return; }
   if (m.type === 'bot') { bot = m.on ? new Bot(7) : null; return; }
   if (m.type === 'crowd') { const I = world.p.island!; world.spawnCrowd(m.n, I.placeholder ? world.islands.find(i => !i.placeholder)!.id : I.id, 21); return; }
   if (m.buf) spare.push(m.buf);

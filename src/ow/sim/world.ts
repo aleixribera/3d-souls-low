@@ -7,10 +7,10 @@
 // one is, never a finished copy) until the player is close: then a record wakes into one of a fixed pool of active
 // foes, built from its archetype, region variant and seed. Far records cost nothing per step.
 import { Rng, derive } from './rng.ts';
-import type { OwData, Moveset, AttackDef, CaptainDef } from './data.ts';
+import type { OwData, Moveset, AttackDef, CaptainDef, ShipPart } from './data.ts';
 import { generateIsland, heightAt, onLand, coastAt, density, wallPush, route, type Island, type FoeRecord } from './island.ts';
 import { buildFoe, type FoeBuild } from './foes.ts';
-import { levelOf, rollGear, applySkills, cannotLearn, type GearItem, type TreePoints, type Worn } from './progress.ts';
+import { levelOf, rollGear, applySkills, cannotLearn, cannotUpgrade, type GearItem, type TreePoints, type Worn, type ShipLevels } from './progress.ts';
 import { freshMemory, greeting, remember, captainRules, captainHp, type CaptainMemory, type CaptainRules, type Outcome } from './captain.ts';
 import { MightMeter } from '../../sim/combat/might.ts';
 import { stunLanded, stunReel, braceStep, type StunDef } from '../../sim/combat/stun.ts';
@@ -41,6 +41,9 @@ export interface Save {
   wear?: Worn;
   /** recruited captains: they sail and fight with the player (may be missing in older saves) */
   crew?: { id: string; island: string }[];
+  /** salvage to upgrade the ship with, and its upgrade levels (goal 4: may be missing in older saves) */
+  salvage?: number;
+  ship?: ShipLevels;
 }
 export const freshSave = (): Save => ({ v: 1, xp: 0, captains: {}, chests: [], found: [], gear: [], trees: { combat: [], will: [], sea: [] } });
 
@@ -68,6 +71,9 @@ export type WorldEvent =
   | { type: 'chest'; poi: string; gear: GearItem }
   | { type: 'board' } | { type: 'land'; island: string }
   | { type: 'died' } | { type: 'respawn' }
+  | { type: 'storm'; ring: number; need: 'boss' | 'hull' }
+  | { type: 'ring'; ring: number }
+  | { type: 'upgraded'; part: ShipPart; level: number }
   | { type: 'save' };
 
 /** How a blow landed: a plain strike, a counter, a flurry hit on a stunned foe, an Execution (by Might or by combo), a
@@ -136,6 +142,8 @@ export class World {
   };
   readonly might: MightMeter;
   readonly ship = { x: 0, z: 0, yaw: 0, speed: 0, moored: '' as string };
+  private stormAt = -1e9;
+  private ringNow = 0;
   // the active foes
   readonly pool: Foe[] = [];
   readonly active: Foe[] = [];
@@ -327,6 +335,14 @@ export class World {
     const I = this.island(id), p = this.p;
     p.island = I; p.home = I.id; p.x = x; p.z = z; p.y = heightAt(I, x, z); p.st = PS.FREE; p.t = 0;
     p.yaw = Math.atan2(I.x - x, I.z - z) || 0;   // facing inland
+  }
+
+  /** Puts the player aboard the ship at sea at (x, z), heading `yaw` (the frames tool, the dev menu). */
+  sailAt(x: number, z: number, yaw: number): void {
+    const p = this.p, s = this.ship;
+    for (const a of [...this.allies]) this.sleep(a);
+    s.x = x; s.z = z; s.yaw = yaw; s.speed = 0; s.moored = '';
+    p.st = PS.SAIL; p.t = 0; p.x = x; p.z = z; p.y = 1.6; p.yaw = yaw; p.island = this.nearestIsland(x, z);
   }
 
   private sleep(e: Foe): void {
@@ -522,7 +538,7 @@ export class World {
     if (!best) return false;
     const e = best;
     p.target = e; p.st = PS.GROUND; p.t = 0; p.dur = T.ground.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
-    if (e.captain && !e.broken) this.hurtFoe(e, e.maxHp * T.ground.captainShare / (e.rules?.damageTaken ?? 1), 'ground');
+    if (e.captain && !e.broken) this.hurtFoe(e, e.maxHp * T.ground.captainShare * (e.rules?.shareMul ?? 1) / (e.rules?.damageTaken ?? 1), 'ground');
     else if (e.captain) this.hurtFoe(e, e.hp + 1, 'ground');
     else if (this.hurtFoe(e, e.hp + 1, 'ground')) this.terrify(e.x, e.z, T.fear.execute * 0.5, T.fear.radius);
     this.landed();
@@ -646,7 +662,7 @@ export class World {
     p.target = e; p.st = PS.EXECUTE; p.t = 0; p.dur = T.execute.time; p.iframes = T.execute.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
     this.endAttack(e);
     // a captain takes a share of his health (half of it from a combo's Execution); anyone else dies
-    const share = (e.rules?.executeShare ?? this.T.execute.captainShare) * (byCombo ? T.execute.comboCaptainMul : 1);
+    const share = (e.rules?.executeShare ?? this.T.execute.captainShare) * (e.rules?.shareMul ?? 1) * (byCombo ? T.execute.comboCaptainMul : 1);
     this.hurtFoe(e, e.captain ? e.maxHp * share / (e.rules?.damageTaken ?? 1) : e.hp + 1, 'execute');
     if (e.alive()) { e.st = FS.DOWN; e.t = 0; e.stunFor = T.foe.knockdown; }
     else this.terrify(e.x, e.z, T.fear.execute, T.fear.radius);
@@ -753,9 +769,15 @@ export class World {
       const a = Math.atan2(nx - I.x, nz - I.z), r = Math.hypot(nx - I.x, nz - I.z), keep = coastAt(I, a) + 7;
       if (r < keep) { nx = I.x + Math.sin(a) * keep; nz = I.z + Math.cos(a) * keep; s.speed *= 0.9; }
     }
-    // the sea's edge
-    const lim = 8000;
-    nx = Math.max(-lim, Math.min(lim, nx)); nz = Math.max(-lim, Math.min(lim, nz));
+    // the rings: rough water turns the ship back from a ring it may not sail yet, and the last ring is the sea's edge
+    const open = this.ringOpen(), edge = this.d.rings[open.ring].radius - 30, r = Math.hypot(nx, nz);
+    if (r > edge) {
+      nx *= edge / r; nz *= edge / r; s.speed *= 0.6;
+      if (open.need && this.step - this.stormAt > 180) this.events.push({ type: 'storm', ring: open.ring + 1, need: open.need });
+      this.stormAt = this.step;
+    }
+    const ring = this.ringAt(Math.hypot(nx, nz));
+    if (ring !== this.ringNow) { this.ringNow = ring; this.events.push({ type: 'ring', ring }); }
     s.x = nx; s.z = nz;
     p.x = s.x; p.z = s.z; p.y = 1.6; p.yaw = s.yaw; p.vx = Math.sin(s.yaw) * s.speed; p.vz = Math.cos(s.yaw) * s.speed;
     p.island = this.nearestIsland(p.x, p.z);
@@ -781,7 +803,7 @@ export class World {
   /** The tuning with the learned skills and the worn gear's perks. */
   private tuned(): OwData['tuning'] {
     const perks = Object.values(this.save.wear || {}).flatMap(id => this.save.gear.find(g => g.id === id)?.perks || []);
-    return applySkills(this.d.tuning, this.d.progression, this.save.trees, perks);
+    return applySkills(this.d.tuning, this.d.progression, this.save.trees, perks, this.save.ship);
   }
 
   /** Puts on gear `id` (or takes off what is in `slot` when id is ''). */
@@ -822,7 +844,44 @@ export class World {
     return true;
   }
 
+  /** Upgrades part `part` of the ship with salvage, if there is enough. */
+  upgrade(part: ShipPart): boolean {
+    const P = this.d.progression, ship = { ...(this.save.ship || {}) };
+    if (cannotUpgrade(P, ship, this.save.salvage || 0, part)) return false;
+    this.save.salvage = (this.save.salvage || 0) - P.ship[part][ship[part] || 0].cost;
+    ship[part] = (ship[part] || 0) + 1;
+    this.save.ship = ship;
+    this.T = this.tuned();
+    this.events.push({ type: 'upgraded', part, level: ship[part]! }, { type: 'save' });
+    if (part === 'crew') this.musterCrew();
+    return true;
+  }
+
+  /** The ring at distance r from the start. */
+  ringAt(r: number): number {
+    const k = this.d.rings.findIndex(g => r < g.radius);
+    return k < 0 ? this.d.rings.length - 1 : k;
+  }
+
+  /** Whether ring k's boss is beaten (or recruited). */
+  bossBeaten(k: number): boolean {
+    const b = this.d.rings[k]?.boss, m = b ? this.save.captains[b] : null;
+    return !b || !!m && (m.losses > 0 || m.last === 'recruited');
+  }
+
+  /** The outermost ring the ship may sail in, and what keeps it out of the next one. */
+  ringOpen(): { ring: number; need: 'boss' | 'hull' | null } {
+    const G = this.d.rings;
+    for (let k = 1; k < G.length; k++) {
+      if (!this.bossBeaten(k - 1)) return { ring: k - 1, need: 'boss' };
+      if (this.T.ship.hull < G[k].hull) return { ring: k - 1, need: 'hull' };
+    }
+    return { ring: G.length - 1, need: null };
+  }
+
   private xp(n: number, why: string): void {
+    const sv = this.d.progression.salvage[(why === 'recruited' ? 'captain' : why) as keyof OwData['progression']['salvage']];
+    if (sv) this.save.salvage = (this.save.salvage || 0) + sv;
     const before = levelOf(this.d.progression, this.save.xp).level;
     this.save.xp += n;
     this.events.push({ type: 'xp', amount: n, why });
@@ -921,7 +980,7 @@ export class World {
       this.captainFight = { foe: e, id: C.id };
       m.meetings++;
       const S = this.d.powers.get(C.strength)!, W = this.d.powers.get(C.weakness)!;
-      this.events.push({ type: 'captain', id: C.id, name: C.name, line: g.line, mood: g.mood, strength: S.desc, weakness: W.desc, level: m.level, scars: m.scars });
+      this.events.push({ type: 'captain', id: C.id, name: C.name, line: g.line, mood: g.mood, strength: [S, ...(C.also || []).map(id => this.d.powers.get(id)!)].map(x => x.desc).join(' '), weakness: W.desc, level: m.level, scars: m.scars });
     }
     // the camp hears it
     for (const o of this.active) if (o !== e && !o.alert && o.alive() && o.calm <= 0 && o.rec && e.rec && o.rec.camp === e.rec.camp && o.island === e.island && Math.hypot(o.x - e.x, o.z - e.z) < 30) {
@@ -1172,6 +1231,7 @@ export class World {
     out[23] = p.st === PS.SAIL ? (this.dockNear(s.x, s.z) ? 1 : 0) : (this.brokenNear() ? 4 : Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange ? 2 : this.chestNear() ? 3 : 0);
     out[24] = this.active.length; out[25] = p.dur;
     out[28] = this.executeReady() ? 1 : 0;
+    { const o = this.ringOpen(); out[29] = this.ringAt(Math.hypot(p.x, p.z)); out[30] = o.ring; out[31] = o.need === 'boss' ? 1 : o.need === 'hull' ? 2 : 0; }
     let k = HEAD, n = 0;
     const nA = this.active.length, nAll = Math.min(T.world.maxActive, nA + this.allies.length);
     for (let j = 0; j < nAll; j++) {

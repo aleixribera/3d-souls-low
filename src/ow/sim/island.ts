@@ -134,7 +134,7 @@ function modsOf(d: OwData, R: Recipe, rng: Rng): Modifier[] {
 /** Generates island `def` from its recipe and seed. */
 export function generateIsland(d: OwData, def: IslandDef): Island {
   if (def.placeholder) return placeholder(def);
-  const R = d.recipes.get(def.recipe!)!, seed = def.seed!;
+  const R0 = d.recipes.get(def.recipe!)!, R = def.region ? { ...R0, region: def.region } : R0, seed = def.seed!;
   const shape = new Rng(derive(seed, 'shape')), place = new Rng(derive(seed, 'places'));
   const mods = modsOf(d, R, new Rng(derive(seed, 'modifiers')));
   const mul = (k: 'camps' | 'chests' | 'landmarks') => mods.reduce((m, x) => m * (x[k] ?? 1), 1);

@@ -2,7 +2,7 @@
 // made of the same parts the foes wear). All numbers come from progression.json.
 //
 // Simulation code: no DOM, no Three. Pure.
-import type { OwData, Progression, Tuning, TreeNode } from './data.ts';
+import type { OwData, Progression, ShipPart, Tuning, TreeNode } from './data.ts';
 import type { Rng } from './rng.ts';
 
 /** Experience needed to go from `level` to the next. */
@@ -55,8 +55,21 @@ export function cannotLearn(P: Progression, xp: number, t: TreePoints, id: strin
   return null;
 }
 
-/** The tuning with the learned nodes' effects and the worn gear's perks on it: a fresh copy, the data's own never changes. */
-export function applySkills(base: Tuning, P: Progression, t: TreePoints, perks: readonly string[] = []): Tuning {
+/** The ship's upgrade levels, by part (0: as found). */
+export type ShipLevels = Partial<Record<ShipPart, number>>;
+
+/** Why part `part` of the ship cannot be upgraded with `salvage`, or null if it can. */
+export function cannotUpgrade(P: Progression, ship: ShipLevels, salvage: number, part: ShipPart): string | null {
+  const L = P.ship[part], at = ship[part] || 0;
+  if (!L) return 'no such part';
+  if (at >= L.length) return 'fully upgraded';
+  if (salvage < L[at].cost) return `needs ${L[at].cost} salvage`;
+  return null;
+}
+
+/** The tuning with the learned nodes' effects, the worn gear's perks and the ship's upgrades on it: a fresh copy, the
+ * data's own never changes. */
+export function applySkills(base: Tuning, P: Progression, t: TreePoints, perks: readonly string[] = [], ship: ShipLevels = {}): Tuning {
   const T = structuredClone(base) as unknown as Record<string, unknown>;
   const edit = (path: string, f: (v: number) => number) => {
     const keys = path.split('.'), last = keys.pop()!;
@@ -64,7 +77,8 @@ export function applySkills(base: Tuning, P: Progression, t: TreePoints, perks: 
     for (const k of keys) o = o[k] as Record<string, unknown>;
     o[last] = f(o[last] as number);
   };
-  const effects = [...learnedNodes(P, t).map(n => n.effect), ...perks.map(id => P.perks.find(k => k.id === id)?.effect).filter(e => !!e)];
+  const upgrades = (Object.keys(ship) as ShipPart[]).flatMap(k => (P.ship?.[k] || []).slice(0, ship[k]).map(l => l.effect));
+  const effects = [...learnedNodes(P, t).map(n => n.effect), ...perks.map(id => P.perks.find(k => k.id === id)?.effect).filter(e => !!e), ...upgrades];
   for (const e of effects) {
     for (const [path, v] of Object.entries(e!.mul || {})) edit(path, x => x * v);
     for (const [path, v] of Object.entries(e!.add || {})) edit(path, x => x + v);
