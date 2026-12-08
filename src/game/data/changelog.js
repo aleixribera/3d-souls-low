@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.334.0', title: 'Open World goes live', text: 'The Open World from v7.333.0 now reaches the server: that build never made it out. Pick Open World on the title to sail between the islands.' },
   { version: 'v7.333.0', title: 'Open World, first slice', text: 'A new mode on the title: Open World. Sail a small ship between three islands, land, and fight camps of raiders and a fort captain who remembers how your last fight ended. Practice now sits under More. This is a first pass: looks and feel come next.' },
   { version: 'v7.332.0', title: 'The rebuild', text: 'The game now runs on a new engine core: faster loading, a steadier camera, and foes and combat rebuilt underneath. Everything should play as before; tell us if anything feels off.' },
   { version: 'v7.331.0', title: 'Camera slider, Hook Rock storm & combo polish', text: 'Camera motion is now a 0-100% slider in Options; Hook Rock now has storm rain, lightning, and clean stair edges; combo hits scale stronger with your streak, the kick lands higher, finisher 4 has a distinct overhead double-spin, and the phone Takedown label is easier to read.' },
