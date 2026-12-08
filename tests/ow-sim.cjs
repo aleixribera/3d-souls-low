@@ -25,7 +25,7 @@ const { readData } = require('../tools/bench/ow-data.cjs');
   // Sailing: board at the start, sail to each island, land there.
   {
     const w = new World(d, { seed: 1 });
-    assert.equal(w.p.island.id, 'start', 'the player starts on the placeholder raft');
+    assert.equal(w.p.island.id, 'start', 'the player starts on Firstlight Isle');
     const landed = [];
     const sailTo = id => {
       w.tick({ ...idle, press: BTN.interact });

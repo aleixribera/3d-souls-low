@@ -136,23 +136,25 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
   if (def.placeholder) return placeholder(def);
   const R0 = d.recipes.get(def.recipe!)!, R = def.region ? { ...R0, region: def.region } : R0, seed = def.seed!;
   const shape = new Rng(derive(seed, 'shape')), place = new Rng(derive(seed, 'places'));
-  const mods = modsOf(d, R, new Rng(derive(seed, 'modifiers')));
+  const L = def.layout;
+  const mods = L ? (L.modifiers || []).map(id => d.modifiers.get(id)!) : modsOf(d, R, new Rng(derive(seed, 'modifiers')));
   const mul = (k: 'camps' | 'chests' | 'landmarks') => mods.reduce((m, x) => m * (x[k] ?? 1), 1);
-  const radius = shape.range(R.radius[0], R.radius[1]);
+  const radius = L ? L.radius : shape.range(R.radius[0], R.radius[1]);
   const coast = ringNoise(shape, 9);
   for (let i = 0; i < coast.length; i++) coast[i] *= R.coastNoise;
+  const handCoast = L?.coast ? Float32Array.from(L.coast) : null;
   const bumps = new Float32Array(8); for (let i = 0; i < 8; i++) bumps[i] = shape.next();
   const traits: Weights = {};
   for (const m of mods) for (const [t, w] of Object.entries(m.traits || {})) traits[t] = (traits[t] || 0) + w;
   const I: Island = {
-    id: def.id, name: def.name, recipe: R.id, seed, x: def.x, z: def.z, placeholder: false, radius, height: R.height, coast, bumps,
+    id: def.id, name: def.name, recipe: R.id, seed, x: def.x, z: def.z, placeholder: false, radius, height: L ? L.height : R.height, coast: handCoast || coast, bumps,
     modifiers: mods.map(m => m.id), traits,
-    look: { ...R.look, fog: mods.reduce((f, m) => Math.max(f, m.fog ?? 0), 0) },
+    look: { ...R.look, ...L?.look, fog: mods.reduce((f, m) => Math.max(f, m.fog ?? 0), 0) },
     sight: mods.reduce((s, m) => s * (m.sight ?? 1), 1), attackRate: mods.reduce((s, m) => s * (m.attackRate ?? 1), 1),
     pois: [], paths: [], foes: [], props: [], dock: { x: 0, z: 0, yaw: 0 }, captain: def.captain, captains: [],
   };
   // The dock: on the coast facing the start of the sea (0, 0), so the first landfall is on the near side.
-  const toStart = Math.atan2(-def.x, -def.z) + shape.range(-0.4, 0.4), dc = coastAt(I, toStart);
+  const jitter = shape.range(-0.4, 0.4), toStart = L ? L.dock * Math.PI / 180 : Math.atan2(-def.x, -def.z) + jitter, dc = coastAt(I, toStart);
   I.dock = { x: def.x + Math.sin(toStart) * (dc + 4), z: def.z + Math.cos(toStart) * (dc + 4), yaw: toStart };
   const area = Math.PI * radius * radius / 1e6;
   const taken: { x: number; z: number }[] = [];
@@ -170,8 +172,9 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
     }
     return null;
   };
-  if (R.fort) {
-    const f = add('fort', def.x + place.range(-20, 20), def.z + place.range(-20, 20), true);
+  const fortAt = L?.places.find(q => q.kind === 'fort');
+  if (L ? fortAt : R.fort) {
+    const f = fortAt ? add('fort', def.x + fortAt.at[0], def.z + fortAt.at[1], true) : add('fort', def.x + place.range(-20, 20), def.z + place.range(-20, 20), true);
     // a level yard, its gate toward the dock (the way the player comes)
     const dock = I.pois[0];
     I.fort = { x: f.x, z: f.z, r: FORT_R, gate: Math.atan2(dock.x - f.x, dock.z - f.z), h: heightAt(I, f.x, f.z) };
@@ -183,13 +186,25 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
   const extra: [Poi['kind'], number][] = [];
   for (const m of mods) for (const [k, n] of Object.entries(m.poi || {})) extra.push([k as Poi['kind'], n]);
   const campSize = mods.reduce((s, m) => s + (m.campSize ?? 0), 0);
-  for (let i = 0; i < camps; i++) { const p = spot(0.15, 0.8, R.spacing); if (p) add('camp', p.x, p.z, true, i); }
-  for (let i = 0; i < marks; i++) { const p = spot(0.1, 0.85, R.spacing * 0.8); if (p) add(markKind, p.x, p.z, true); }
-  for (const [k, n] of extra) for (let i = 0; i < n; i++) {
-    const p = k === 'wreck' ? spot(0.86, 0.95, R.spacing * 0.6) : spot(0.2, 0.85, R.spacing * 0.7);
-    if (p) add(k, p.x, p.z, true);
+  // a hand-made island's places are where its layout puts them; a generated one's are thrown like darts
+  const handSize = new Map<number, { size?: number; archetypes?: Weights }>();
+  if (L) {
+    let camp = 0;
+    for (const q of L.places) {
+      if (q.kind === 'fort') continue;
+      const p = add(q.kind === 'landmark' ? markKind : q.kind, def.x + q.at[0], def.z + q.at[1], true, q.kind === 'camp' ? camp : undefined);
+      if (q.kind === 'camp') handSize.set(camp++, { size: q.size, archetypes: q.archetypes });
+      void p;
+    }
+  } else {
+    for (let i = 0; i < camps; i++) { const p = spot(0.15, 0.8, R.spacing); if (p) add('camp', p.x, p.z, true, i); }
+    for (let i = 0; i < marks; i++) { const p = spot(0.1, 0.85, R.spacing * 0.8); if (p) add(markKind, p.x, p.z, true); }
+    for (const [k, n] of extra) for (let i = 0; i < n; i++) {
+      const p = k === 'wreck' ? spot(0.86, 0.95, R.spacing * 0.6) : spot(0.2, 0.85, R.spacing * 0.7);
+      if (p) add(k, p.x, p.z, true);
+    }
+    for (let i = 0; i < chests; i++) { const p = spot(0.1, 0.88, R.spacing * 0.6); if (p) add('chest', p.x, p.z, true); }
   }
-  for (let i = 0; i < chests; i++) { const p = spot(0.1, 0.88, R.spacing * 0.6); if (p) add('chest', p.x, p.z, true); }
   // Paths: a tree joining every place (Prim's), each leg bent a little so it reads as a trail.
   const P = I.pois, n = P.length, inTree = new Uint8Array(n), best = new Float64Array(n).fill(Infinity), from = new Int32Array(n).fill(-1);
   best[0] = 0;
@@ -202,16 +217,17 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
   // Foes: each camp's crew round its fire; a fort's garrison and the island's captain.
   const archetypes = R.archetypes;
   const crew = (camp: number, cx: number, cz: number, size: number, ring: number) => {
-    const rng = new Rng(derive(seed, 'camp', camp));
+    const rng = new Rng(derive(seed, 'camp', camp)), kinds = handSize.get(camp)?.archetypes || archetypes;
     for (let j = 0; j < size; j++) {
       const a = j / size * TAU + rng.range(-0.3, 0.3), rr = rng.range(ring * 0.6, ring);
-      I.foes.push({ id: `${def.id}:c${camp}:${j}`, island: def.id, archetype: rng.weighted(archetypes), region: R.region, seed: derive(seed, `foe${camp}`, j),
+      I.foes.push({ id: `${def.id}:c${camp}:${j}`, island: def.id, archetype: rng.weighted(kinds), region: R.region, seed: derive(seed, `foe${camp}`, j),
         x: cx + Math.sin(a) * rr, z: cz + Math.cos(a) * rr, camp });
     }
   };
   for (const p of P) if (p.kind === 'camp') {
     const rng = new Rng(derive(seed, 'campsize', p.camp!));
-    crew(p.camp!, p.x, p.z, rng.int(R.campSize[0], R.campSize[1]) + campSize, 7);
+    const n = rng.int(R.campSize[0], R.campSize[1]);
+    crew(p.camp!, p.x, p.z, (handSize.get(p.camp!)?.size ?? n) + campSize, 7);
   }
   const fort = P.find(p => p.kind === 'fort');
   if (fort) {
@@ -222,8 +238,9 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
     }
   }
   // Generated captains: each leads the biggest camps, one camp each
-  if (R.captains) {
-    const cr = new Rng(derive(seed, 'captains')), n = cr.int(R.captains[0], R.captains[1]);
+  const capRange = L ? L.captains : R.captains;
+  if (capRange) {
+    const cr = new Rng(derive(seed, 'captains')), n = cr.int(capRange[0], capRange[1]);
     const camps = P.filter(p => p.kind === 'camp').sort((a, b) => a.camp! - b.camp!);
     for (let k = 0; k < Math.min(n, camps.length); k++) {
       const c = camps[Math.floor(k * camps.length / Math.max(1, n))], C = makeCaptain(d, R, def.id, seed, k);
@@ -233,13 +250,13 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
   }
   // Props: trees and rocks scattered on the land, kept off the places and paths' ends.
   const pr = new Rng(derive(seed, 'props'));
-  const trees = Math.round(area * 420 * R.look.trees), rocks = Math.round(area * 160 * R.look.rocks);
+  const trees = Math.round(area * 420 * I.look.trees), rocks = Math.round(area * 160 * I.look.rocks);
   for (let i = 0; i < trees + rocks; i++) {
     const a = pr.next() * TAU, s = Math.sqrt(pr.range(0.01, 0.86 * 0.86)), c = coastAt(I, a);
     const x = def.x + Math.sin(a) * s * c, z = def.z + Math.cos(a) * s * c;
     const yaw = pr.next() * TAU, sc = pr.range(0.8, 1.3);
     if (P.some(p => Math.hypot(p.x - x, p.z - z) < (p.kind === 'fort' ? FORT_R + 9 : 9))) continue;
-    I.props.push({ kind: i < trees ? R.look.tree : 'prop-rock', x, z, yaw, s: sc });
+    I.props.push({ kind: i < trees ? I.look.tree : 'prop-rock', x, z, yaw, s: sc });
   }
   for (const p of P) if (p.kind !== 'dock') {
     const yaw = pr.next() * TAU;

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { IslandStreamer, type IslandEntry } from '../../world/streaming.ts';
 import { generateIsland, heightAt, coastAt, type Island } from '../sim/island.ts';
-import type { OwData } from '../sim/data.ts';
+import { reachOf, type OwData } from '../sim/data.ts';
 
 /** m between the land mesh's vertices. */
 const CELL = 4;
@@ -32,7 +32,7 @@ export class Islands {
 
   constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData) {
     this.scene = scene; this.geoms = geoms; this.d = d;
-    const entries: IslandEntry[] = d.islands.map(i => ({ id: i.id, x: i.x, z: i.z, radius: i.placeholder ? 16 : d.recipes.get(i.recipe!)!.radius[1] * 1.3 }));
+    const entries: IslandEntry[] = d.islands.map(i => ({ id: i.id, x: i.x, z: i.z, radius: i.placeholder ? 16 : reachOf(d, i) * 1.3 }));
     this.streamer = new IslandStreamer<IslandScene>(entries, {
       load: e => this.build(e.id),
       unload: (_e, s) => { this.scene.remove(s.group); s.group.traverse(o => { if (o instanceof THREE.Mesh && o.userData.own) o.geometry.dispose(); }); },
