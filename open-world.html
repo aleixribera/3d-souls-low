@@ -18,6 +18,8 @@
   #ow-level { font-size: 14px; letter-spacing: 0.08em; }
   #ow-combo { right: 40px; top: 40%; font-size: 34px; font-style: italic; }
   #ow-where { left: 28px; top: 22px; font-size: 20px; letter-spacing: 0.06em; }
+  #ow-coop-link { font-size: 15px; user-select: all; color: #f0c088; }
+  #ow-coop { right: 28px; top: 22px; font-size: 14px; text-align: right; max-width: 40vw; opacity: 0.9; }
   #ow-prompt { left: 50%; bottom: 120px; transform: translateX(-50%); font-size: 18px; background: #0007; padding: 4px 12px; border-radius: 3px; }
   #ow-prompt:empty { display: none; }
   #ow-toasts { right: 28px; bottom: 28px; text-align: right; white-space: pre; font-size: 14px; opacity: 0.85; }
@@ -59,6 +61,7 @@
   <div class="bar" id="ow-hp"><div id="ow-hp-fill"></div></div>
   <div class="bar" id="ow-might"><div id="ow-might-fill"></div></div>
 </div>
+<div class="ow-hud" id="ow-coop"></div>
 <div class="ow-hud" id="ow-combo"></div>
 <div class="ow-hud" id="ow-prompt"></div>
 <div class="ow-hud" id="ow-toasts"></div>
@@ -67,6 +70,8 @@
 <div class="ow-hud" id="ow-captain"><div id="ow-cap-name"></div><div id="ow-cap-line"></div><div id="ow-cap-powers"></div></div>
 <div id="ow-pause">
   <button id="ow-resume">Resume</button>
+  <button id="ow-friends">Play with friends</button>
+  <div id="ow-coop-link"></div>
   <a href="combat-arena-3d.html">Back to the title</a>
   <div id="ow-skills"><div id="ow-points"></div><div id="ow-trees"></div></div>
   <div id="ow-keys">Move WASD · Attack J or left mouse · Counter L or right mouse (on a blue sign) · Dodge Space (toward a foe: vault) · Stun E · Execution F and Might Blast G (full Might) · Interact T (board, land, chests) · Click to steer the camera with the mouse</div>

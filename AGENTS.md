@@ -38,7 +38,10 @@ are rebuilt into the core.
     imported. `view/` only reads the snapshot; the page is `open-world.html`, reached from the title (Practice now
     sits under More). Parts: `tools/blender/ow_parts.py`, baked by `tools/ow-pack.cjs` to `assets/ow/`. Islands build
     in 3 ms pieces between frames. `view/grass.ts` (grass round the player), `view/sparks.ts`, `view/sfx.ts` (Web Audio,
-    no files). Progress: `docs/open-world/progress.md`.
+    no files). Co-op (`?coop` hosts, `?join=CODE` joins): `server/ow-worlds.mjs` runs shared worlds with the same
+    `world.ts` (Node strips the types; the Dockerfile copies `src/ow/sim`, `src/ow/data`, `src/sim/combat`), and
+    `src/ow/net.ts` stands in for the Worker on the page. Hero 0's save is the world's; each friend keeps their own
+    progression. Progress: `docs/open-world/progress.md`.
   - `src/legacy/`: the bridges between the old game's `Game` and the new systems.
 - **`src/game/`, the old game as modules** (plain JS, moved from `js/` by `tools/migrate/to-modules.mjs`):
   - each file imports what it uses from the files before it. A name used before its file loads (a cycle), or written

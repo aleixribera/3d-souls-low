@@ -24,6 +24,21 @@ Frames: [sailing](frames/0-sailing.jpg) ·
 They come from `node tools/ow-frames.cjs` on software GL, so the look is placeholder: mannequin-like figures and flat
 colours. Goal 1 is about mechanics.
 
+## Goal 5: co-op
+
+- **Friends join a world:** on the game's server, the pause screen's **Play with friends** opens the world to others
+  and shows a link (`open-world.html?join=CODE`). Up to four heroes. The static preview has no server, so the button
+  hides there.
+- **Whose world:** the host's save is the world (islands found, captains, chests, the crew, the ship). Each friend
+  brings their own level, skills and gear, and keeps what they earn.
+- **How it runs:** `server/ow-worlds.mjs` steps each shared world at 60 Hz with the same `src/ow/sim/world.ts`, and
+  sends each client a packed snapshot from their own hero's side 30 times a second. `src/ow/net.ts` smooths between
+  snapshots and stands in for the Worker, so the page draws a shared world as it draws its own.
+- **In the world:** foes turn on the hero they notice, and onto another when theirs leaves. Everyone aboard sails
+  with the host at the helm and lands together. Friends wear the player's parts in another coat.
+- **Checks:** `tests/ow-sim.cjs` (two heroes clear a crowd, deterministic, board and land together) and
+  `tests/ow-coop.cjs` (host, join by code, each sees the other, leaving). The solo bench is unchanged to the decimal.
+
 ## Goal 4: the ship and the rings
 
 - **Rings** (`rings.json`): the Shallows (to 3.2 km), the Ash Belt (to 6 km) and the Deep (to 9 km). Each outer ring
