@@ -1,6 +1,6 @@
 'use strict';
 // The first ten minutes of a new game, played by the new-player bot (src/ow/sim/bot.ts NewPlayer), headless and seeded.
-//   node tools/bench/ow-ten.cjs [--seeds 3] [--minutes 10] [--skill 0.6] [--out .scratch/ow-ten.json] [--trace]
+//   node tools/bench/ow-ten.cjs [--seeds 3] [--minutes 10] [--skill 0.6 (runs at it, 0.15 below and 0.15 above)] [--out .scratch/ow-ten.json] [--trace]
 // For each seed, a fresh world from the start island, the bot following the HUD's objective line as a first-time
 // player would. Numbers (finish-line.md row 1 and others):
 //   firstFight   seconds until the first blow lands either way
@@ -29,8 +29,9 @@ const TARGET = { firstFight: 60, quietMost: 60, stallMost: 20 };
   const runs = [];
   for (let s = 0; s < SEEDS; s++) {
     const seed = 1 + s * 977;
-    const w = new World(d, { seed }), bot = new NewPlayer(11 + s * 31, SKILL);
-    const r = { seed, firstFight: null, quietMost: 0, quietAt: 0, stallMost: 0, stallAt: 0, stallWhat: '', deaths: 0, kills: 0, captains: 0, captainsBeaten: 0,
+    const skill = Math.round(Math.max(0.1, Math.min(1, SKILL + [0, -0.15, 0.15][s % 3])) * 100) / 100;   // three kinds of new player, not one
+    const w = new World(d, { seed }), bot = new NewPlayer(11 + s * 31, skill);
+    const r = { seed, skill, firstFight: null, quietMost: 0, quietAt: 0, stallMost: 0, stallAt: 0, stallWhat: '', deaths: 0, kills: 0, captains: 0, captainsBeaten: 0,
       chests: 0, landed: [], level: 0, xp: 0, timeline: [], hurt: 0, counters: 0, fightS: 0 };
     let lastLively = 0, stallFrom = 0, bestD = Infinity, objKey = '';
     const note = (t, what) => r.timeline.push(`${t.toFixed(0).padStart(4)}s ${what}`);
@@ -82,9 +83,9 @@ const TARGET = { firstFight: 60, quietMost: 60, stallMost: 20 };
   const file = path.resolve(root, opt('out', '.scratch/ow-ten.json'));
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
-  console.log(`ow-ten: ${SEEDS} new players, ${MINUTES} min each, skill ${SKILL} (${out.seconds}s)`);
+  console.log(`ow-ten: ${SEEDS} new players, ${MINUTES} min each, skill ${SKILL} ± 0.15 (${out.seconds}s)`);
   for (const r of runs) {
-    console.log(`  seed ${r.seed}: first fight ${r.firstFight ?? 'never'} s, most quiet ${r.quietMost} s (from ${r.quietAt} s), most stuck ${r.stallMost} s (from ${r.stallAt} s${r.stallWhat ? ': ' + r.stallWhat : ''})`);
+    console.log(`  seed ${r.seed} (skill ${r.skill}): first fight ${r.firstFight ?? 'never'} s, most quiet ${r.quietMost} s (from ${r.quietAt} s), most stuck ${r.stallMost} s (from ${r.stallAt} s${r.stallWhat ? ': ' + r.stallWhat : ''})`);
     console.log(`           fighting ${r.fightS.toFixed(0)} s: blows taken ${r.hurt} (${(r.hurt / Math.max(1, r.fightS) * 60).toFixed(1)}/min), counters ${r.counters} (${(r.counters / Math.max(1, r.fightS) * 60).toFixed(1)}/min)`);
     console.log(`           deaths ${r.deaths}, kills ${r.kills}, chests ${r.chests}, captains ${r.captainsBeaten}/${r.captains}, level ${r.level}, landed ${r.landed.join(' ') || 'nowhere'}`);
     if (TRACE || !(r.met.firstFight && r.met.quiet && r.met.stall)) for (const l of r.timeline) console.log('           ' + l);
