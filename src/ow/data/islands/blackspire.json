@@ -25,6 +25,6 @@
     ],
     "modifiers": ["war-drums", "lookout-towers"],
     "captains": [1, 1],
-    "look": { "grass": "#3a3732", "sand": "#5e564c", "rock": "#2a2828", "trees": 0.2 }
+    "look": { "grass": "#5f5864", "sand": "#45403f", "rock": "#4c3a44", "trees": 0.2 }
   }
 }
