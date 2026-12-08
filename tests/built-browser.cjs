@@ -54,6 +54,8 @@ const KNOWN = [/^Model "lancerOfAsh" has \d+ triangles/,   // warnings the game 
     assert.deepEqual(errors, [], 'a clean console in the open world');
     // islands build in pieces between frames (laptop, 2026-12-07: one 150 ms build made sailing hitch).
     const slice = await page.evaluate(() => window.__ow.longestSlice);
+    // Builds started under the loading screen are not counted: the first one there measured 99 ms in a piece on software
+    // GL while the page was still loading (Firstlight Isle, 2026-12-08), and nobody sails then.
     // The bound catches a build done in one go (150+ ms) without failing on a busy software-GL runner, where a garbage
     // collection inside one 3 ms piece measured 25 ms (CI, 2026-12-07); the laptop's longest piece is about 5 ms.
     assert.ok(slice < 50, `an island builds in pieces, not in one go (longest ${slice.toFixed(1)} ms)`);
