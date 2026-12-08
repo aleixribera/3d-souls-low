@@ -15,5 +15,5 @@
   "crowd": { "attackers": 2, "gap": 0.35, "ringNear": 3.2, "ringFar": 6.5, "engaged": 6, "slotSpeed": 0.7 },
   "foe": { "sight": 24, "leash": 60, "turn": 8, "stagger": 0.5, "knockdown": 2.0, "cooldown": [1.0, 2.4], "projectileSpeed": 22 },
   "world": { "activateAt": 220, "deactivateAt": 290, "maxActive": 384, "cell": 32 },
-  "ship": { "speed": 26, "accel": 5, "turn": 0.9, "boardRange": 14, "dockRange": 45, "hull": 0 }
+  "ship": { "speed": 26, "accel": 5, "turn": 0.9, "boardRange": 18, "dockRange": 45, "hull": 0 }
 }
