@@ -4,7 +4,7 @@
 //
 // Simulation code: no DOM, no Three.
 import { Rng } from './rng.ts';
-import { World, Foe, BTN, FS, PS, SIGN, type Input } from './world.ts';
+import { World, Foe, BTN, FS, PS, SIGN, OBJ, type Input } from './world.ts';
 import { route } from './island.ts';
 
 export class Bot {
@@ -87,5 +87,56 @@ export class Bot {
   private aim(I: Input, p: { x: number; z: number }, e: Foe): void {
     const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz) || 1;
     I.mx = dx / d; I.mz = dz / d;
+  }
+}
+
+/**
+ * A new player: follows the HUD's objective line (World.objective) the way a first-time player would. It walks to the
+ * camp and fights with the test bot's hands, opens the chests, goes back aboard, sails for the island the line names
+ * and lands at its pier, and upgrades the hull when the line asks. The first-ten-minutes bench (tools/bench/ow-ten.cjs)
+ * drives it.
+ */
+export class NewPlayer {
+  readonly hands: Bot;
+  private cool = 0;
+  private readonly input: Input = { mx: 0, mz: 0, press: 0, hold: 0 };
+  private readonly way = { x: 0, z: 0 };
+  constructor(seed: number, skill = 0.6) { this.hands = new Bot(seed, skill); }
+
+  think(w: World): Input {
+    const p = w.p, o = w.objective(), I = this.input;
+    if (this.cool > 0) this.cool--;
+    if (p.st === PS.SAIL) {
+      I.press = 0; I.hold = 0;
+      if (o.kind === OBJ.HULL) { w.upgrade('hull'); I.mx = I.mz = 0; return I; }
+      const D = o.at >= 0 ? w.d.islands[o.at] : null;
+      if (!D) { I.mx = I.mz = 0; return I; }
+      // aim at the pier once the island is near enough to know where it is
+      let tx = D.x, tz = D.z;
+      if (Math.hypot(D.x - p.x, D.z - p.z) < 1200) { const isl = w.island(D.id); tx = isl.dock.x; tz = isl.dock.z; }
+      const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1;
+      I.mx = dx / d; I.mz = dz / d;
+      const at = w.dockNear(w.ship.x, w.ship.z);
+      if (at && at.id === D.id && this.cool <= 0) { I.press = BTN.interact; this.cool = 30; }
+      return I;
+    }
+    // ashore: a captain on his knees joins the crew
+    if (w.brokenNear() && this.cool <= 0) { this.cool = 30; return { mx: 0, mz: 0, press: BTN.interact, hold: 0 }; }
+    const d = Math.hypot(o.x - p.x, o.z - p.z);
+    if (this.cool <= 0 && p.st === PS.FREE) {
+      if (o.kind === OBJ.CHEST && d < 2.5) { this.cool = 30; return { mx: 0, mz: 0, press: BTN.interact, hold: 0 }; }
+      if (o.kind === OBJ.SHIP && d < w.T.ship.boardRange - 1) { this.cool = 30; return { mx: 0, mz: 0, press: BTN.interact, hold: 0 }; }
+    }
+    // a foe that has not seen us, in reach: strike first, as a player would
+    if (p.st === PS.FREE && !w.active.some(e => e.alert && e.alive())) {
+      for (const e of w.active) if (e.alive() && e.st !== FS.FLEE && Math.hypot(e.x - p.x, e.z - p.z) < w.T.strike.range) {
+        const dx = e.x - p.x, dz = e.z - p.z, dd = Math.hypot(dx, dz) || 1;
+        return { mx: dx / dd, mz: dz / dd, press: BTN.attack, hold: 0 };
+      }
+    }
+    // walk the objective's way round walls, and fight whatever comes
+    let goal: { x: number; z: number } | null = null;
+    if (o.kind !== OBJ.NONE && o.kind !== OBJ.HULL && p.island && !p.island.placeholder) { route(p.island, p.x, p.z, o.x, o.z, this.way); goal = this.way; }
+    return this.hands.think(w, goal);
   }
 }
