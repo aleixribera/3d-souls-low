@@ -150,7 +150,8 @@ async function main(): Promise<void> {
     if (m.type !== 'snap') return;
     if (snap) spare = snap.buffer as ArrayBuffer;
     snap = new Float32Array(m.buf);
-    for (const e of m.events as WorldEvent[]) onEvent(e);
+    ow.simSteps = ((ow.simSteps as number) || 0) + (m.steps || 0);
+    for (const e of m.events as WorldEvent[]) { onEvent(e); if (ow.log) (ow.log as unknown[]).push([ow.simSteps, e.type]); }
     if (m.save) { save = m.save; writeSave(m.save); }
     if (!ready) { ready = true; }
   };
@@ -257,6 +258,9 @@ async function main(): Promise<void> {
   // the friends in a co-op world wear the player's parts in another coat
   const friendLooks = [0x7a2e24, 0x2f6a3a, 0x6a5a20].map(tint => figures.look({ ...playerBuild, tint }));
   const shipAt = { x: 0, z: 0, yaw: 0, bob: 0 };
+  /** frames drawn; frames and the longest run (s) with the player hidden from the camera; the biggest move between two
+   *  frames that was no cut (m, per 1/60 s); frames closer than 1.6 m */
+  const cam = { frames: 0, blocked: 0, blockedNow: 0, blockedMost: 0, maxJump: 0, close: 0, cut: true, lx: 0, ly: 0, lz: 0 };
 
   const frame = (now: number) => {
     requestAnimationFrame(frame);
@@ -323,7 +327,7 @@ async function main(): Promise<void> {
     // a jump (a landing, a respawn, the dev hook's teleport) cuts the camera: behind the player, facing where they face
     if (Math.hypot(px - lastX, pz - lastZ) > 40) first = true;
     lastX = px; lastZ = pz;
-    if (first) controls.yaw = pyaw;
+    if (first) { controls.yaw = pyaw; cam.cut = true; }
     const shot = rig.update({
       dt, snap: first, yaw: controls.yaw, pitch: controls.pitch, sinceHand: controls.sinceHand, aspect: camera.aspect,
       player: { x: sailing ? sx : px, y: sailing ? 1.5 : py, z: sailing ? sz : pz, radius: 0.45, height: 1.8, vx: sailing ? Math.sin(syaw) * S[14] : Math.sin(pyaw) * pspeed, vz: sailing ? Math.cos(syaw) * S[14] : Math.cos(pyaw) * pspeed, grounded: true, alive: pst !== PS.DEAD, facing: sailing ? syaw : pyaw },
@@ -332,6 +336,16 @@ async function main(): Promise<void> {
     first = false;
     controls.yaw = shot.yaw;
     camera.position.set(shot.x, Math.max(shot.y, groundAt(shot.x, shot.z) + 0.4, 0.6), shot.z); camera.lookAt(shot.lx, shot.ly, shot.lz);
+    // the camera's own numbers for the bench (finish-line row 12): the player hidden from it, a jump, too close
+    {
+      const tx = sailing ? sx : px, ty = (sailing ? 1.5 : py) + 1.4, tz = sailing ? sz : pz, cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+      const seen = boomFit(tx, ty, tz, cx - tx, cy - ty, cz - tz), jump = Math.hypot(cx - cam.lx, cy - cam.ly, cz - cam.lz), near = Math.hypot(cx - tx, cy - ty, cz - tz);
+      cam.frames++;
+      if (seen < 0.99) { cam.blocked++; cam.blockedNow += dt; cam.blockedMost = Math.max(cam.blockedMost, cam.blockedNow); } else cam.blockedNow = 0;
+      if (!cam.cut && cam.frames > 1) cam.maxJump = Math.max(cam.maxJump, jump / Math.max(dt, 1 / 240) * (1 / 60));
+      if (!sailing && near < 1.6) cam.close++;
+      cam.cut = false; cam.lx = cx; cam.ly = cy; cam.lz = cz;
+    }
     if (Math.abs(camera.fov - shot.fov) > 0.01) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
     sea.update(camera.position.x, camera.position.z, time);
     // the rings: the sea darkens outward, and a storm walls off the rings the ship may not sail yet
@@ -407,7 +421,9 @@ async function main(): Promise<void> {
   ow.long = long;
   Object.defineProperty(ow, 'longestSlice', { get: () => islands.longestSlice });
   Object.defineProperty(ow, 'longestAt', { get: () => islands.longestAt });
-  ow.bot = (on: boolean) => worker.postMessage({ type: 'bot', on });
+  ow.bot = (on: boolean, kind?: 'test' | 'new', skill?: number) => worker.postMessage({ type: 'bot', on, kind, skill });
+  ow.speed = (x: number) => worker.postMessage({ type: 'speed', x });
+  ow.cam = cam;
   ow.crowd = (n: number) => worker.postMessage({ type: 'crowd', n });
   requestAnimationFrame(frame);
 }

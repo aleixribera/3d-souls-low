@@ -4,14 +4,14 @@
 import { loadData } from './data.ts';
 import { World, DT, type Input, type Save } from './world.ts';
 import { FILES } from '../data/files.ts';
-import { Bot } from './bot.ts';
+import { Bot, NewPlayer } from './bot.ts';
 
 type In = { type: 'init'; seed: number; save: Save | null; start?: string }
   | { type: 'frame'; dt: number; input: Input; buf: ArrayBuffer | null }
   | { type: 'teleport'; island: string; poi?: string }
-  | { type: 'bot'; on: boolean } | { type: 'crowd'; n: number } | { type: 'learn'; id: string } | { type: 'wear'; id: string; slot?: 'outfit' | 'armour' | 'weapon' } | { type: 'upgrade'; part: 'hull' | 'sails' | 'crew' } | { type: 'sailAt'; x: number; z: number; yaw: number };
+  | { type: 'bot'; on: boolean; kind?: 'test' | 'new'; skill?: number } | { type: 'speed'; x: number } | { type: 'crowd'; n: number } | { type: 'learn'; id: string } | { type: 'wear'; id: string; slot?: 'outfit' | 'armour' | 'weapon' } | { type: 'upgrade'; part: 'hull' | 'sails' | 'crew' } | { type: 'sailAt'; x: number; z: number; yaw: number };
 
-let world: World | null = null, acc = 0, bot: Bot | null = null;
+let world: World | null = null, acc = 0, bot: Bot | NewPlayer | null = null, speed = 1;
 const spare: ArrayBuffer[] = [];
 const input: Input = { mx: 0, mz: 0, press: 0, hold: 0 };
 
@@ -36,12 +36,14 @@ self.onmessage = (ev: MessageEvent<In>) => {
   if (m.type === 'learn') { world.learn(m.id); return; }
   if (m.type === 'wear') { world.wear(m.id, m.slot); return; }
   if (m.type === 'upgrade') { world.upgrade(m.part); return; }
-  if (m.type === 'bot') { bot = m.on ? new Bot(7) : null; return; }
+  // the new-player bot follows the objective line as a first-time player would (tools/bench/ow-ten.cjs --page)
+  if (m.type === 'bot') { bot = !m.on ? null : m.kind === 'new' ? new NewPlayer(11, m.skill ?? 0.6) : new Bot(7); return; }
+  if (m.type === 'speed') { speed = Math.max(0.25, Math.min(8, m.x)); return; }
   if (m.type === 'crowd') { const I = world.p.island!; world.spawnCrowd(m.n, I.placeholder ? world.islands.find(i => !i.placeholder)!.id : I.id, 21); return; }
   if (m.buf) spare.push(m.buf);
   input.mx = m.input.mx; input.mz = m.input.mz; input.hold = m.input.hold;
   let press = m.input.press | carry; carry = 0;
-  acc = Math.min(acc + m.dt, DT * 6);   // a long stall (a hidden tab) is not caught up
+  acc = Math.min(acc + m.dt * speed, DT * 6 * speed);   // a long stall (a hidden tab) is not caught up
   let steps = 0;
   while (acc >= DT - 1e-6) {
     acc -= DT; input.press = press; press = 0;   // a press counts once, on the first step

@@ -174,3 +174,17 @@ or the floor's if lower, as the tour's P1 gate uses (`docs/speed.md`).
 
 The finish line is `finish-line.md`; each pass is picked as `PLAN.md` says, its reason written here first.
 First up: milestone 1, the measuring kit (`ow-ten.cjs`, `finish-line.cjs`, the reviewer's first run).
+
+## Pass 1 (2026-12-08): the measuring kit
+
+Pass 1: the first ten minutes could not be measured, because nothing played them; done when `ow-ten.cjs` and
+`finish-line.cjs` run. Built: `tools/bench/ow-ten.cjs` (headless, the new-player bot from a fresh save, three runs in
+two seconds), `tools/bench/ow-ten-page.cjs` (the built page, sped up four times: frames, a contact sheet, console
+errors, load time and the camera's numbers) and `tools/finish-line.cjs`.
+
+Its first run found the first ten minutes broken on Palmrest: 364 s with nothing happening, a coward that ran and came
+back for ever, blows at foes that had not seen the player swinging at the air, and the objective line sending the
+player back across the island to camps that had refilled. Fixed in the same pass: a coward run down turns at bay;
+any living foe takes a blow; a beaten camp leaves the line; patrols walk the long trails and one comes looking after
+30 s of quiet ashore; landmarks are found by walking up to them; the generator fills empty middles. After: first
+fight 33 s, most quiet 39 s, never stuck over 5 s. Finish line after the pass: 3/20 rows Met.

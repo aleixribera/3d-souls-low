@@ -103,6 +103,9 @@ are rebuilt into the core.
   - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `sim-enemy`, `input-binds`, `open-world`,
     `music-one-song`.
   - Open World: `ow-data` (validator, a change reaching every user), `ow-sim` (determinism, sailing, captain memory).
+    First ten minutes: `node tools/bench/ow-ten.cjs` (the new-player bot, headless, seconds) and
+    `node tools/bench/ow-ten-page.cjs [--phone]` (the built page, a contact sheet, console, camera numbers). The finish
+    line: `node tools/finish-line.cjs [--fast]` prints `docs/open-world/finish-line.md`'s table from the checks.
     Headless bench: `node tools/bench/ow-bench.cjs` (generation, density, bot fights, sim ms with 300 foes; under a
     minute), against `docs/open-world/ow-baseline.json`; `--save` writes it. Page numbers on the laptop:
     `tools/perf-headed.sh --only ow` (the blank WebGL page's 1% low in the same run is the floor). Island frames:
