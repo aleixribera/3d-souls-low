@@ -165,15 +165,15 @@
     expect.near(Math.hypot(p.x - cp.x, p.z - cp.z), 0, 0.2, 'at the lantern');
     expect.ok(zone('gb-pair').gate.open && !zone('gb-pair').actors.length && lanternOf('gb-pair').lit && p.hp === p.maxHp, 'its gate open, its foes gone, its lantern lit, health full');
     expect.ok(Math.abs(storyRun.run.time - time) < 0.05 && storyRun.run.damage === damage, 'the clock and the damage carried');
-    // (pass 409) a save from before the lanterns (version 2: its checkpoint a zone id, no `lit`) carries on at that lantern
     storyRun.quit();
-    { const d = JSON.parse(localStorage.getItem(R.saveKey)); d.v = 2; delete d.lit; localStorage.setItem(R.saveKey, JSON.stringify(d)); }
-    storyRun.load();
-    expect.ok(storyRun.status === 'ok' && storyRun.data.v === R.saveVersion && storyRun.data.lit.join() === 'gb-pair' && storyRun.data.checkpoint === 'gb-pair',
-      `a version 2 save loads, its checkpoint its lantern lit (${storyRun.status}, ${storyRun.data && storyRun.data.lit})`);
     storyRun.open(Game, 'tests');
     Game.menuItems.find(i => i.name === 'New game').go();
     expect.ok(Game.screen === 'storyRunConfirm', 'New game asks before replacing the save');
+    // (darkening, 2026-12-09, docs/darkening/PLAN.md §7) save 5 retires the old tone: a save from before it is dropped
+    // with it, not carried on (pass 409's carry of a version 2 save is history).
+    { const d = JSON.parse(localStorage.getItem(R.saveKey)); d.v = 2; delete d.lit; localStorage.setItem(R.saveKey, JSON.stringify(d)); }
+    storyRun.load();
+    expect.ok(storyRun.status === 'none' && storyRun.data === null, `a save from before save ${R.saveVersion} is dropped with the old tone (${storyRun.status})`);
   }));
 
   // (pass 270) A zone won past the last checkpoint comes back the same way on a reload as on a death: its fighters at
