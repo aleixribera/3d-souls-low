@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.336.0', title: 'Open World: smoother new look', text: 'The new look runs smoother: sailing and big fights hold a steady 60 fps on modest laptops, and islands no longer hitch while they appear.' },
   { version: 'v7.335.0', title: 'Open World: a new look', text: 'The open world is cel-shaded now: clouds drift over a bright sky, far islands fade into the haze, the sea swells and foams with turquoise lagoons round the islands, palms and pines and bushes and flowers fill the land, and the ship moors at a real plank pier. Each ring of the sea has its own light.' },
   { version: 'v7.334.0', title: 'Open World goes live', text: 'The Open World from v7.333.0 now reaches the server: that build never made it out. Pick Open World on the title to sail between the islands.' },
   { version: 'v7.333.0', title: 'Open World, first slice', text: 'A new mode on the title: Open World. Sail a small ship between three islands, land, and fight camps of raiders and a fort captain who remembers how your last fight ended. Practice now sits under More. This is a first pass: looks and feel come next.' },
