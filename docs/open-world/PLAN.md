@@ -184,7 +184,9 @@ A pass is one focused change, about one to four hours, that ends live. Before a 
    are not Met, and the reviewer's findings.
 3. **Rank them.** Aleix's open notes first. Then by how much of the first ten minutes a problem spoils, then how many
    finish-line rows it blocks, then cost. A weak foundation is fixed or rebuilt before anything is built on it.
-4. **Write the reason** in `progress.md` before starting: "Pass N: <problem>, because <evidence>; done when <check>".
+4. **Write the reason** in `progress.md` before starting: "Pass N: <problem>, because <evidence>; follows Shadow of
+   War's <system> (its row in the parity map, and how that game does it); done when <check>". A pass that departs from
+   Shadow of War says why (the vision's words, or the One Piece world).
 5. **Do it, check it, release it** (`AGENTS.md`, Release), and update the preview link. "Published" means live and
    reachable, not merged.
 6. **Record:** the numbers before and after, the rows it moved, and any note it closed.
