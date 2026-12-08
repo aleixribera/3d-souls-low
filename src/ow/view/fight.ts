@@ -44,6 +44,8 @@ export class FightView {
   private playerFlash = 0;
   private stopUntil = 0; private slowUntil = 0; private shakeSlot = -1;
   private tellAt = 0;
+  /** the sign of a blow coming at the player now: 0 none, 1 blue (counter), 2 red (dodge); the touch buttons glow by it */
+  signNear = 0;
   private px = 0; private pz = 0; private pyaw = 0;
   private lastPst = -1;
   private combo = 0;
@@ -141,6 +143,7 @@ export class FightView {
 
   /** Draws every foe in the snapshot and its sign; call between figures.begin and figures.end. */
   drawFoes(S: Float32Array, dt: number, now: number): void {
+    this.signNear = 0;
     this.frameNo++;
     const F = this.figures, o = F.o, px = S[1], pz = S[3];
     this.px = px; this.pz = pz; this.pyaw = S[4]; this.combo = S[10];
@@ -178,6 +181,7 @@ export class FightView {
       if (st === FS.WINDUP && this.lastSt[slot] !== FS.WINDUP && sign !== SIGN.NONE && dHero < 9 && now - this.tellAt > 90) {
         this.tellAt = now; this.sfx.play(sign === SIGN.RED ? 'tellRed' : 'tell', 1 - dHero / 12);
       }
+      if ((st === FS.WINDUP || st === FS.ACTIVE) && sign !== SIGN.NONE && dHero < 7 && (sign === SIGN.RED || this.signNear !== 2)) this.signNear = sign === SIGN.RED ? 2 : 1;
       const startGlint = st === FS.WINDUP && this.lastSt[slot] !== FS.WINDUP && sign !== SIGN.NONE && dCam < 40;
       this.lastSt[slot] = st;
       // draw

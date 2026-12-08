@@ -218,3 +218,14 @@ takes 30 to 60 s for the skilled bot.
   comes running; the player has 150 health.
 - Bench after: skilled crowd 31 s, captain (Skarn's fort) 49 s, Ash Belt boss 75 s (was 40.5, now inside 45 to 90);
   the new player wins every crowd and 2 of 6 fort captains. Ten minutes: fighting 108 to 157 s (was 79 to 113).
+
+## Pass 4 (2026-12-08): the phone (milestone 7)
+
+Pass 4: finish-line row 16 was Not met (no touch controls), because the Open World page read only keys, mouse and a
+pad; done when `ow-ten-page.cjs --phone` drives it by real touch with 0 errors and the row's checks pass. Shadow of War
+has no phone version, so the touch layout is its controller's: the left stick moves (past a short throw at full speed,
+as a held key), the right half turns the camera, and the right thumb holds strike, counter, dodge/vault, stun and jump,
+with the Execution and the Might Blast lit at full Might and the hand shown only when there is something to do. The
+HUD names the keys of the hands in use (none on touch). Landscape with a turn-your-phone screen; installs to the home
+screen as its own full-screen app. After: phone run 0 errors, 43 blows landed, touch drive ok (16.8 m walked, 0.82 rad
+turned, 4 presses, menu by touch, every button on screen and 44 px or more). Row 16 waits on the reviewer.

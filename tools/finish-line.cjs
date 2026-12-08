@@ -127,7 +127,8 @@ if (!L) { console.error(`no level ${LEVEL} yet: write it in finish-line.md and h
   ]);
   row(16, 'Phone', [
     phone ? { met: phone.errors.length === 0 && (phone.events.hit || 0) > 0, why: `phone run: ${phone.errors.length} errors, ${phone.events.hit || 0} blows landed` } : { met: false, why: 'no phone run' },
-    { met: /touch/i.test(fs.readFileSync(path.join(root, 'src/ow/view/input.ts'), 'utf8')), why: 'touch controls in the open world' },
+    phone && phone.touch ? { met: !!phone.touch.ok, why: `touch: walked ${phone.touch.walkedM} m, turned ${phone.touch.turnedRad} rad, ${phone.touch.presses} presses, menu ${phone.touch.menu ? 'ok' : 'failed'}, buttons ${phone.touch.buttonsFit ? 'fit' : 'do not fit'}` } : { met: false, why: 'no touch drive in the phone run' },
+    { met: (() => { try { const m = JSON.parse(fs.readFileSync(path.join(root, 'assets/app/open-world.webmanifest'), 'utf8')); return m.orientation === 'landscape' && /open-world\.html/.test(m.start_url) && /open-world\.webmanifest/.test(fs.readFileSync(path.join(root, 'open-world.html'), 'utf8')); } catch { return false; } })(), why: 'home-screen app: its manifest, landscape' },
     reviewer(16),
   ]);
   row(17, 'UI', [reviewer(17)]);
