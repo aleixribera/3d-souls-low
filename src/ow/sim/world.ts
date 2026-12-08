@@ -273,7 +273,11 @@ export class World {
   private spawnAt(I: Island): void {
     const p = this.p;
     if (I.placeholder) { p.x = I.x; p.z = I.z + I.radius * 0.6; }
-    else { const dock = I.pois.find(q => q.kind === 'dock')!; p.x = dock.x; p.z = dock.z; }
+    else {
+      // a few steps up the pier from the moored ship, so the camera behind the player clears its hull
+      const dock = I.pois.find(q => q.kind === 'dock')!, dx = I.x - dock.x, dz = I.z - dock.z, dl = Math.hypot(dx, dz) || 1;
+      p.x = dock.x + dx / dl * 6; p.z = dock.z + dz / dl * 6;
+    }
     p.island = I; p.home = I.id; p.y = heightAt(I, p.x, p.z); p.st = PS.FREE; p.t = 0;
     // facing inland, or on the raft toward the ship
     p.yaw = I.placeholder ? Math.atan2(I.dock.x - p.x, I.dock.z - p.z) : Math.atan2(I.x - p.x, I.z - p.z) || 0;

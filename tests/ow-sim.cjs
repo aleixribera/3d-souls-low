@@ -26,6 +26,9 @@ const { readData } = require('../tools/bench/ow-data.cjs');
   {
     const w = new World(d, { seed: 1 });
     assert.equal(w.p.island.id, 'start', 'the player starts on Firstlight Isle');
+    // the camera sits ~5 m behind the player: at 10 m from the moored ship it was inside the hull (2026-12-08)
+    const shipGap = Math.hypot(w.p.x - w.ship.x, w.p.z - w.ship.z);
+    assert.ok(shipGap > 14 && shipGap < d.tuning.ship.boardRange, `the player starts clear of the ship and in boarding range (${shipGap.toFixed(1)} m)`);
     const landed = [];
     const sailTo = id => {
       w.tick({ ...idle, press: BTN.interact });

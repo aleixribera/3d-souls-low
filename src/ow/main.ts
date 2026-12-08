@@ -273,9 +273,16 @@ async function main(): Promise<void> {
   const boomFit = (x: number, y: number, z: number, ox: number, oy: number, oz: number) => {
     for (let i = 1; i <= 6; i++) {
       const f = i / 6, px = x + ox * f, py = y + oy * f, pz = z + oz * f;
-      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz)) return (i - 1) / 6;
+      if (py < groundAt(px, pz) + 0.5 || inWall(px, py, pz) || inShip(px, py, pz)) return (i - 1) / 6;
     }
     return 1;
+  };
+  // ashore, the moored ship stops the boom too: from the pier the camera sat inside its hull, under the sail (2026-12-08)
+  let onShip = false;
+  const inShip = (x: number, y: number, z: number) => {
+    if (onShip) return false;
+    const dx = x - ship.position.x, dz = z - ship.position.z, c = Math.cos(ship.rotation.y), s = Math.sin(ship.rotation.y);
+    return y < 11 && Math.abs(dx * c - dz * s) < 2.6 && Math.abs(dx * s + dz * c) < 8.5;
   };
   // the fort's walls stop the camera's boom as the ground does (wallPush with no radius: inside the wall's thickness)
   const wallTmp = { x: 0, z: 0 };
@@ -329,6 +336,7 @@ async function main(): Promise<void> {
     if (!snap) return;
     const S = snap, px = S[1], py = S[2], pz = S[3], pyaw = S[4], pst = S[5], pt = S[6];
     const sailing = pst === PS.SAIL;
+    onShip = sailing;
     islands.streamer.update(px, pz, sailing ? Math.sin(S[13]) * S[14] : 0, sailing ? Math.cos(S[13]) * S[14] : 0);
 
     // the figures
