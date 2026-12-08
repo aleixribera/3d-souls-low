@@ -246,3 +246,14 @@ needing to write a new one". Built:
 - **The bench:** every ring's overlord in his fortress (skilled bot, after pass 3's tougher captains: Skarn
   63 s, Vorga 68 s, Ulmora 79 s, Harrowgale 65 s; the bot no longer vaults for ever over a stale run of strikes); the rank-and-file captain fight is now a generated Shallows captain at his camp (Skarn is a ring boss).
   `tests/ow-bosses.cjs` proves the draws, the entrance, the new moves and the long tail.
+
+## Pass 5 (2026-12-08): the phone (milestone 7)
+
+Pass 5: finish-line row 16 was Not met (no touch controls), because the Open World page read only keys, mouse and a
+pad; done when `ow-ten-page.cjs --phone` drives it by real touch with 0 errors and the row's checks pass. Shadow of War
+has no phone version, so the touch layout is its controller's: the left stick moves (past a short throw at full speed,
+as a held key), the right half turns the camera, and the right thumb holds strike, counter, dodge/vault, stun and jump,
+with the Execution and the Might Blast lit at full Might and the hand shown only when there is something to do. The
+HUD names the keys of the hands in use (none on touch). Landscape with a turn-your-phone screen; installs to the home
+screen as its own full-screen app. After: phone run 0 errors, 43 blows landed, touch drive ok (16.8 m walked, 0.82 rad
+turned, 4 presses, menu by touch, every button on screen and 44 px or more). Row 16 waits on the reviewer.
