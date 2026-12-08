@@ -12,9 +12,11 @@ export interface CaptainMemory {
   meetings: number; last: Outcome | null; scars: number; wins: number; losses: number; level: number;
   /** dead for good; times he cheated death (nemesis.ts; may be missing in older saves) */
   dead?: boolean; cheated?: number;
+  /** his rank (captain, warchief, overlord): promotions can raise it */
+  rank?: 'captain' | 'warchief' | 'overlord';
 }
 
-export const freshMemory = (C: CaptainDef): CaptainMemory => ({ meetings: 0, last: null, scars: 0, wins: 0, losses: 0, level: C.level });
+export const freshMemory = (C: CaptainDef): CaptainMemory => ({ meetings: 0, last: null, scars: 0, wins: 0, losses: 0, level: C.level, rank: C.rank ?? 'captain' });
 
 /** What he says on meeting the player, from his memory of their last fight. */
 export function greeting(C: CaptainDef, m: CaptainMemory): { line: string; mood: 'first' | 'stronger' | 'scarred' | 'taunting' } {

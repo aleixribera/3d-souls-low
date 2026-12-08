@@ -413,9 +413,13 @@ export class World {
     e.b = buildFoe(this.d, C?.boss ? C.archetype : r.archetype, C?.boss ? C.region : r.region, C?.boss ? C.seed : r.seed, I.traits, C?.pin ? C.pin : C?.weapon ? { weapon: C.weapon } : undefined);
     // a boss: his size and his attacks, drawn from the library (boss.ts)
     if (C?.scale) e.b.scale = C.scale;
+    // a bodyguard: tougher, presses in without waiting his turn, never runs
+    if (r.guard) e.b = { ...e.b, hp: Math.round(e.b.hp * this.T.siege.guardHp), ignoresTurns: true, fleeBelow: 0, fleeWhenAlone: -1, scale: e.b.scale * 1.08 };
     e.moves = C?.moves || this.d.movesets.get(e.b.moveset)!;
     e.live = true; e.rec = r; e.recIndex = k; e.island = I; e.captain = C;
     e.rules = C && mem ? captainRules(this.d, C, mem) : null;
+    // the siege: an overlord is warded by each warchief of his ring still standing
+    if (C && e.rules && C.rank === 'overlord') { const n = this.wardens(C.id).length; if (n) e.rules = { ...e.rules, damageTaken: e.rules.damageTaken * Math.max(this.T.siege.floor, 1 - this.T.siege.ward * n) }; }
     patrolAt(I, r, this.step, this.tmp);
     e.x = this.tmp.x; e.z = this.tmp.z; e.y = heightAt(I, e.x, e.z); e.yaw = this.rng.next() * Math.PI * 2; e.vx = e.vz = 0;
     e.maxHp = e.hp = C && mem ? Math.round(captainHp(C, mem, e.b.hp) * this.T.captain.hp) : e.b.hp;
@@ -1348,13 +1352,26 @@ export class World {
         if (D.placeholder || D.start || this.ws.found.includes(D.id) || (D.ring ?? 0) > o.ring) return;
         const dd = Math.hypot(D.x - sx, D.z - sz); if (dd < sd) { sd = dd; sail = i; }
       });
-      if (sail < 0 && o.need === 'boss') { const b = this.d.rings[o.ring].boss; sail = this.defs.findIndex(D => D.captain === b); }
+      // the ring's warchiefs first (the siege), then the overlord's fortress
+      if (sail < 0 && o.need === 'boss') { const b = this.d.rings[o.ring].boss!, w = this.wardens(b); sail = this.defs.findIndex(D => D.captain === (w.length ? w[0] : b)); }
       if (kind === OBJ.NONE && sail >= 0) { const D = this.defs[sail]; kind = this.ws.found.includes(D.id) ? OBJ.BOSS : OBJ.SAIL; x = D.x; z = D.z; at = sail; }
       else if (kind === OBJ.NONE && o.need === 'hull') kind = OBJ.HULL;
       else if (kind === OBJ.SHIP) at = sail;   // back aboard, then on to that island (-1: nowhere new)
     }
     const o = this.obj; o.kind = kind; o.x = x; o.z = z; o.at = at;
     return o;
+  }
+
+  /** The warchiefs of overlord `boss`'s ring who still stand (not beaten, recruited or dead): his wards in the siege. */
+  wardens(boss: string): string[] {
+    const k = this.d.rings.findIndex(g => g.boss === boss);
+    if (k < 0) return [];
+    const out: string[] = [];
+    for (let n = 0; n < (this.d.rings[k].warchiefs || 0); n++) {
+      const id = `${this.d.rings[k].id}-wc${n}`, m = this.ws.captains[id];
+      if (this.d.captains.has(id) && !(m && (m.losses > 0 || m.dead || m.last === 'recruited'))) out.push(id);
+    }
+    return out;
   }
 
   /** Whether ring k's boss is beaten (or recruited). */
@@ -1486,9 +1503,10 @@ export class World {
       m.meetings++;
       const S = this.d.powers.get(C.strength)!, W = this.d.powers.get(C.weakness)!;
       // an overlord's entrance (Shadow of War's: a short reveal, skippable): he holds his first blow while it plays
-      const ring = C.drawn ? this.d.rings.findIndex(g => g.boss === C.id) : -1, title = !C.drawn ? undefined : ring >= 0 ? `Overlord of ${this.d.rings[ring].name}` : 'Overlord of the far sea';
+      const ring = C.drawn ? this.d.rings.findIndex(g => g.boss === C.id || C.id.startsWith(g.id + '-wc')) : -1;
+      const title = !C.drawn ? undefined : ring < 0 ? 'Overlord of the far sea' : C.rank === 'warchief' ? `Warchief of ${this.d.rings[ring].name}` : `Overlord of ${this.d.rings[ring].name}`;
       if (title) e.cd = Math.max(e.cd, ENTRANCE);
-      this.ev({ type: 'captain', id: C.id, name: C.name, line: g.line, mood: g.mood, strength: [S, ...(C.also || []).map(id => this.d.powers.get(id)!)].map(x => x.desc).join(' '), weakness: W.desc, level: m.level, scars: m.scars, title });
+      this.ev({ type: 'captain', id: C.id, name: C.name, line: g.line, mood: g.mood, strength: [S, ...(C.also || []).map(id => this.d.powers.get(id)!)].map(x => x.desc).join(' ') + (C.rank === 'overlord' && this.wardens(C.id).length ? ` Warded: ${this.wardens(C.id).length} warchiefs still stand.` : ''), weakness: W.desc, level: m.level, scars: m.scars, title });
     }
     // the camp hears it
     for (const o of this.active) if (o !== e && !o.alert && o.alive() && o.calm <= 0 && o.rec && e.rec && o.rec.camp === e.rec.camp && o.island === e.island && Math.hypot(o.x - e.x, o.z - e.z) < 30) {

@@ -14,6 +14,8 @@ export interface FoeRecord {
   id: string; island: string; archetype: string; region: string; seed: number; x: number; z: number; camp: number; captain?: string;
   /** a patrol's trail (an index into the island's paths), its start along it (m) and its place beside the leader (m) */
   patrol?: number; phase?: number; side?: number;
+  /** a bodyguard of this warchief or overlord: tougher, and never waits his turn */
+  guard?: string;
 }
 export interface Path { a: number; b: number; pts: number[]; length: number }
 export interface Prop { kind: string; x: number; z: number; yaw: number; s: number }
@@ -315,6 +317,12 @@ export function generateIsland(d: OwData, def: IslandDef): Island {
     if (def.captain) {
       const C = d.captains.get(def.captain) || def.bossDef!;
       I.foes.push({ id: `${def.id}:captain:${C.id}`, island: def.id, archetype: C.archetype, region: C.region, seed: C.seed, x: fort.x, z: fort.z + 3, camp: 999, captain: C.id });
+      // a warchief's or an overlord's bodyguards stand at his shoulders (Shadow of War's: they fight at his side)
+      if (C.rank === 'warchief' || C.rank === 'overlord') {
+        const gr = new Rng(derive(seed, 'guards')), kinds = Object.keys(R.archetypes).includes('hulk') ? { hulk: 2, soldier: 1 } : R.archetypes;
+        for (let j = 0; j < d.tuning.siege.guards; j++) I.foes.push({ id: `${def.id}:guard:${j}`, island: def.id, archetype: gr.weighted(kinds), region: C.region,
+          seed: derive(seed, 'guard', j), x: fort.x + (j ? 2.5 : -2.5), z: fort.z + 2, camp: 999, guard: C.id });
+      }
     }
   }
   // Patrols: small bands walking the longest trails, so a long walk meets someone (2026-12-08: a 400 m walk on Palmrest
