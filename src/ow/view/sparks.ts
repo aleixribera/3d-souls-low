@@ -62,7 +62,7 @@ export class Sparks {
   private readonly trailColor = new THREE.Color(1, 0.85, 0.6);
 
   constructor() {
-    const g = new THREE.OctahedronGeometry(0.05, 0);
+    const g = new THREE.OctahedronGeometry(0.065, 0);
     this.mesh = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }), MAX);
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;

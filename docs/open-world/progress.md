@@ -342,3 +342,15 @@ rounder skull. The boulder: a dark weathered base, a paler rounded top with moss
 the same footprint. The wreck: a hull run aground on its side with a keel, a pointed bow and stern, planked sides, ribs
 standing where the deck broke away, a snapped mast and a torn three-cornered rag. `tools/ow-props` shows props on their
 own (`node tools/ow-cloth-sheet.cjs --page ow-props`). Frames: `docs/open-world/frames/pass12/`.
+
+## Pass 13 (2026-12-10): fights that read and land (rows 4, 12, 17)
+
+The fifth review (`reviews/2026-12-10-v7.348.0.md`): fights don't read or land, the camera sits low so the crowd queues
+up behind the foe struck, hits are small sparks, and the Story fights beat it on all three counts. Now in a fight the
+view rises to a three-quarter look down on the ring (rest pitch 0.22, a crowd adds 0.2, a foe on the boom at most 0.8
+rad down) and stays close (the crowd lets the boom out 0.6 m, at most 2.2). A landed blow throws dark grit with its
+sparks, its slash is half again as big and lives longer, and hitstop is longer (a strike 0.07 s, a counter 0.11, an
+Execution 0.16). The page run's 8.1 m camera jump was a captain's entrance whipping the camera 30 m and more in half a
+second: the entrance is now a clean cut in and out, as Shadow of War's introductions are. The captain card shows 4 s at
+the bottom (was 7 s over the fight) and the captain's bar carries his name. The page run now names the biggest jump's
+cause (`maxJumpWhy`).

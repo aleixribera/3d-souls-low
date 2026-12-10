@@ -14,13 +14,13 @@ import type { Sfx } from './sfx.ts';
 
 /** A blow's weight on the page: hitstop (s), the victim's recoil, sparks (colour, count, speed), the slash's size. */
 const BLOW: Record<string, { stop: number; power: number; spark: [number, number, number]; slash: number; ring: number; sound: Parameters<Sfx['play']>[0] }> = {
-  strike: { stop: 0.05, power: 0.75, spark: [0xffb060, 12, 5], slash: 1.1, ring: 0, sound: 'hit' },
-  flurry: { stop: 0.025, power: 0.35, spark: [0xffd080, 6, 4], slash: 0.9, ring: 0, sound: 'hit' },
-  counter: { stop: 0.09, power: 1.1, spark: [0x6fc4ff, 18, 7], slash: 1.5, ring: 0, sound: 'counter' },
-  execute: { stop: 0.14, power: 1.5, spark: [0xff4030, 30, 8], slash: 1.9, ring: 2.6, sound: 'execute' },
-  ground: { stop: 0.1, power: 1.3, spark: [0xff5a40, 20, 6], slash: 1.5, ring: 2.2, sound: 'execute' },
-  blast: { stop: 0.1, power: 1.2, spark: [0xffe0a0, 8, 9], slash: 0, ring: 4.0, sound: 'blast' },
-  glance: { stop: 0.03, power: 0.25, spark: [0xffffff, 8, 6], slash: 0.8, ring: 0, sound: 'glance' },
+  strike: { stop: 0.07, power: 0.85, spark: [0xffb060, 16, 6], slash: 1.8, ring: 0, sound: 'hit' },
+  flurry: { stop: 0.035, power: 0.45, spark: [0xffd080, 9, 5], slash: 1.4, ring: 0, sound: 'hit' },
+  counter: { stop: 0.11, power: 1.2, spark: [0x6fc4ff, 24, 8], slash: 2.3, ring: 1.4, sound: 'counter' },
+  execute: { stop: 0.16, power: 1.6, spark: [0xff4030, 36, 9], slash: 2.8, ring: 2.8, sound: 'execute' },
+  ground: { stop: 0.12, power: 1.4, spark: [0xff5a40, 24, 7], slash: 2.2, ring: 2.4, sound: 'execute' },
+  blast: { stop: 0.12, power: 1.3, spark: [0xffe0a0, 12, 10], slash: 0, ring: 4.2, sound: 'blast' },
+  glance: { stop: 0.03, power: 0.25, spark: [0xffffff, 8, 6], slash: 0.9, ring: 0, sound: 'glance' },
   ally: { stop: 0, power: 0.6, spark: [0xffb060, 8, 4], slash: 1.0, ring: 0, sound: 'hit' },
 };
 
@@ -104,7 +104,9 @@ export class FightView {
         const hx = x - dx / dl * 0.3, hy = y + 1.15 * (this.builds[s]?.scale ?? 1), hz = z - dz / dl * 0.3;
         const k = fin ? 1.5 : 1;
         this.sparks.burst(hx, hy, hz, B.spark[0], Math.round(B.spark[1] * k), B.spark[2] * k);
-        if (B.slash) this.sparks.flash(FX.SLASH, hx, hy, hz, e.kind === 'counter' ? 0xa8dcff : e.kind === 'execute' ? 0xff8060 : 0xfff0d0, B.slash * k, 0.14, (this.combo & 1 ? 0.5 : -0.5) + (e.kind === 'execute' || e.kind === 'ground' ? 1.2 : 0));
+        // a landed blow throws dark grit with the sparks (the Story fights' debris: the hit reads as weight, not light)
+        if (e.kind !== 'glance') this.sparks.burst(hx, hy - 0.2, hz, 0x2a1c14, Math.round(B.spark[1] * 0.5 * k), B.spark[2] * 0.6 * k);
+        if (B.slash) this.sparks.flash(FX.SLASH, hx, hy, hz, e.kind === 'counter' ? 0xa8dcff : e.kind === 'execute' ? 0xff8060 : 0xfff0d0, B.slash * k, 0.2, (this.combo & 1 ? 0.5 : -0.5) + (e.kind === 'execute' || e.kind === 'ground' ? 1.2 : 0));
         if (B.ring) this.sparks.flash(FX.RING, x, y + 0.06, z, B.spark[0], B.ring, 0.35);
         if (fin) this.sparks.flash(FX.RING, x, y + 0.06, z, 0xffc070, 2.2, 0.28);
         this.flashOf[s] = e.kind === 'glance' ? 0.35 : 1;
