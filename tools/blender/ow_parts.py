@@ -248,6 +248,27 @@ Piece('weapon-greatsword').cyl(0.026, 0.026, 0.26, (0, 0, -0.12), LEATHER, seg=8
 Piece('weapon-hooksword').cyl(0.022, 0.022, 0.14, (0, 0, -0.07), LEATHER, seg=8).box((0.12, 0.04, 0.03), (0, 0, -0.1), BRASS) \
     .box((0.06, 0.016, 0.6), (0, 0, -0.42), STEEL).box((0.12, 0.016, 0.05), (0.04, 0, -0.73), STEEL, rot=(0, -0.6, 0), taper=(0.3, 1)).done()   # a long hooked sword
 
+# ---- headwear and hair (2026-12-10, the fourth review: "every crowd foe is the same raider"): the look slot `head`. White
+# takes the region's tint (a bandana's cloth); the rest keeps its own colours. Over the head ball (centre 0.15 m over the
+# neck joint, top at 0.31, brow at 0.2, face toward -Y). A pirate crowd reads at a glance by its hats.
+FELT = (0.16, 0.13, 0.12); STRAW = (0.86, 0.72, 0.4); RED_BAND = (0.66, 0.14, 0.12); BLACK_HAIR = (0.08, 0.06, 0.05)
+Piece('head-bandana').ball(0.152, (0, 0.012, 0.19), WHITE, (0.95, 1.02, 0.78), seg=10, rings=6) \
+    .ball(0.035, (0, 0.165, 0.2), WHITE).box((0.05, 0.02, 0.14), (0.025, 0.175, 0.12), WHITE, rot=(0.3, 0, 0.25), taper=(0.6, 1)) \
+    .box((0.05, 0.02, 0.12), (-0.025, 0.175, 0.13), WHITE, rot=(0.25, 0, -0.3), taper=(0.6, 1)).done()   # cap, knot, two tails
+Piece('head-tricorn').cyl(0.17, 0.15, 0.13, (0, 0.01, 0.24), FELT, seg=10, scale=(0.95, 1.0)) \
+    .cyl(0.31, 0.31, 0.035, (0, 0.01, 0.245), FELT, rot=(0, 0, math.pi / 2), seg=3) \
+    .cyl(0.155, 0.155, 0.025, (0, 0.01, 0.27), BRASS, seg=10, scale=(0.96, 1.0)).done()   # crown, three-cornered brim (a point forward), band
+Piece('head-straw').cyl(0.32, 0.31, 0.022, (0, 0.005, 0.245), STRAW, seg=14) \
+    .cyl(0.16, 0.15, 0.13, (0, 0.005, 0.255), STRAW, seg=12).cyl(0.162, 0.162, 0.035, (0, 0.005, 0.262), RED_BAND, seg=12).done()   # brim, crown, red band
+Piece('head-mohawk').box((0.055, 0.3, 0.12), (0, 0.02, 0.31), BLACK_HAIR, taper=(0.5, 0.85)) \
+    .box((0.05, 0.06, 0.1), (0, -0.12, 0.3), BLACK_HAIR, rot=(-0.5, 0, 0)).done()   # crest, a forelock swept up
+Piece('head-crop').ball(0.156, (0, 0.02, 0.2), HAIR, (0.95, 1.02, 0.66), seg=10, rings=6) \
+    .box((0.26, 0.1, 0.05), (0, 0.11, 0.1), HAIR).done()   # cropped hair, the nape
+Piece('head-topknot').ball(0.154, (0, 0.02, 0.2), BLACK_HAIR, (0.95, 1.02, 0.64), seg=10, rings=6).ball(0.06, (0, 0.03, 0.34), BLACK_HAIR) \
+    .box((0.17, 0.07, 0.1), (0, -0.115, 0.03), BLACK_HAIR, taper=(0.6, 1)).box((0.2, 0.04, 0.025), (0, -0.14, 0.08), BLACK_HAIR).done()   # hair, knot, beard, moustache
+Piece('head-scarf').ball(0.158, (0, 0.012, 0.185), WHITE, (0.97, 1.04, 0.8), seg=10, rings=6) \
+    .box((0.22, 0.05, 0.24), (0, 0.15, 0.06), WHITE, rot=(0.2, 0, 0), taper=(0.7, 1)).done()   # a head-cloth down the neck
+
 # ---- the sea: the ship, the raft ----------------------------------------------------------------------------------------
 ship = Piece('ship-hull')
 PAINT = (0.42, 0.14, 0.1); GOLD = (0.78, 0.62, 0.3)

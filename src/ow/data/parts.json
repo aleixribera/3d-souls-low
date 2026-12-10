@@ -1,6 +1,14 @@
 {
   "note": "Every part a foe, a captain or the player can wear. A part is pieces (a baked mesh from assets/ow/parts.bin on a skeleton bone) plus what it does in a fight. Change a part here and every foe that wears it changes the next time it is generated.",
   "parts": [
+    { "id": "head-none", "slot": "head", "pieces": [] },
+    { "id": "head-bandana", "slot": "head", "pieces": [["head-bandana", "head"]], "tint": true },
+    { "id": "head-scarf", "slot": "head", "pieces": [["head-scarf", "head"]], "tint": true },
+    { "id": "head-tricorn", "slot": "head", "pieces": [["head-tricorn", "head"]] },
+    { "id": "head-straw", "slot": "head", "pieces": [["head-straw", "head"]] },
+    { "id": "head-mohawk", "slot": "head", "pieces": [["head-mohawk", "head"]] },
+    { "id": "head-crop", "slot": "head", "pieces": [["head-crop", "head"]] },
+    { "id": "head-topknot", "slot": "head", "pieces": [["head-topknot", "head"]] },
     { "id": "body-lean", "slot": "body", "pieces": [["body-lean.torso", "chest"], ["body.hips", "hips"], ["body.head", "head"], ["body.arm", "armL"], ["body.arm", "armR"], ["body.fore", "foreL"], ["body.fore", "foreR"], ["body.thigh", "legL"], ["body.thigh", "legR"], ["body.shin", "shinL"], ["body.shin", "shinR"]], "scale": [0.95, 1.0, 0.95], "hp": 0 },
     { "id": "body-stocky", "slot": "body", "pieces": [["body-stocky.torso", "chest"], ["body.hips", "hips"], ["body.head", "head"], ["body.arm", "armL"], ["body.arm", "armR"], ["body.fore", "foreL"], ["body.fore", "foreR"], ["body.thigh", "legL"], ["body.thigh", "legR"], ["body.shin", "shinL"], ["body.shin", "shinR"]], "scale": [1.18, 0.97, 1.12], "hp": 20 },
     { "id": "body-tall", "slot": "body", "pieces": [["body-lean.torso", "chest"], ["body.hips", "hips"], ["body.head", "head"], ["body.arm", "armL"], ["body.arm", "armR"], ["body.fore", "foreL"], ["body.fore", "foreR"], ["body.thigh", "legL"], ["body.thigh", "legR"], ["body.shin", "shinL"], ["body.shin", "shinR"]], "scale": [1.0, 1.12, 1.0], "hp": 10 },

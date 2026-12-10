@@ -4,12 +4,12 @@
 //
 // The weapon decides the moveset; the traits decide the behaviour; the parts decide the look, toughness and guard.
 // Simulation code: no DOM, no Three.
-import { Rng } from './rng.ts';
+import { Rng, derive } from './rng.ts';
 import { SLOTS, type OwData, type Slot, type Weights, type Moveset, type Trait } from './data.ts';
 
 export interface FoeBuild {
   archetype: string; region: string; seed: number;
-  parts: Record<Slot, string>;
+  parts: Record<Slot, string> & { head?: string };
   traits: string[];
   moveset: string;
   hp: number; speed: number; scale: number;
@@ -27,7 +27,7 @@ export const hex = (s: string) => parseInt(s.slice(1), 16);
 
 /** Builds the foe `seed` of `archetype` in `region`. `extraTraits`: weights an island's modifiers add. `force`: parts
  *  a captain or a test pins. */
-export function buildFoe(d: OwData, archetype: string, region: string, seed: number, extraTraits?: Weights, force?: Partial<Record<Slot, string>>): FoeBuild {
+export function buildFoe(d: OwData, archetype: string, region: string, seed: number, extraTraits?: Weights, force?: Partial<Record<Slot | 'head', string>>): FoeBuild {
   const A = d.archetypes.get(archetype), R = d.regions.get(region);
   if (!A || !R) throw new Error(`buildFoe: unknown ${A ? 'region ' + region : 'archetype ' + archetype}`);
   const V = R.archetypes[archetype] || {};
@@ -44,7 +44,7 @@ export function buildFoe(d: OwData, archetype: string, region: string, seed: num
   }
   traits.sort();
   const parts = {} as Record<Slot, string>;
-  const pinned: Partial<Record<Slot, string>> = { ...force };
+  const pinned: Partial<Record<Slot | 'head', string>> = { ...force };
   for (const id of traits) {
     const T = d.traits.get(id)!;
     for (const p of T.needs || []) pinned[d.parts.get(p)!.slot] = p;
@@ -55,6 +55,9 @@ export function buildFoe(d: OwData, archetype: string, region: string, seed: num
     }
   }
   for (const s of SLOTS) { const drawn = rng.weighted(pools[s]); parts[s] = pinned[s] || drawn; }   // always draw: a pin never shifts the seed's later draws
+  // headwear and hair from a seed of its own: the look only, and no other draw moves for it
+  const heads = add(A.slots.head || {}, V.slots?.head);
+  const head = pinned.head || (Object.values(heads).some(w => w > 0) ? new Rng(derive(seed, 'head')).weighted(heads) : undefined);
   // a weapon whose moveset a trait forbids (a thrower's javelins on a foe with no throwing trait is fine: it throws)
   const weapon = d.parts.get(parts.weapon)!, moveset = weapon.moveset!;
   const tint = hex(rng.pick(R.tints)), skin = hex(rng.pick(R.skin));
@@ -62,7 +65,7 @@ export function buildFoe(d: OwData, archetype: string, region: string, seed: num
   let hp = A.hp * R.hpMul, speed = A.speed, guard = 0;
   for (const s of SLOTS) { const p = d.parts.get(parts[s])!; hp += p.hp || 0; guard += p.guard || 0; speed *= p.speed || 1; }
   const b: FoeBuild = {
-    archetype, region, seed, parts, traits, moveset, hp: 0, speed: 0, scale: 0, guard: Math.min(0.6, guard),
+    archetype, region, seed, parts: head ? { ...parts, head } : parts, traits, moveset, hp: 0, speed: 0, scale: 0, guard: Math.min(0.6, guard),
     tint, skin, attackRate: 1, redChance: 0, fleeBelow: 0, fleeWhenAlone: -1, fearMul: 1, guardFront: false, ignoresTurns: false,
     keepAway: isRangedOnly(d.movesets.get(moveset)!) ? 9 : 0,
   };

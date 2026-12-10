@@ -312,10 +312,14 @@ export class Figures {
   look(b: FoeBuild, extraTint = 1, moves?: { attacks: { pose?: string }[] }): Look {
     const pieces: number[] = [], bones: number[] = [], colors: number[] = [], cloth: number[] = [], clothCol: number[] = [];
     const scale = new THREE.Vector3(1, 1, 1);
-    for (const s of ['body', 'outfit', 'armour', 'weapon'] as Slot[]) {
-      const P = this.d.parts.get(b.parts[s])!;
+    // headwear only where no helm already sits on the head
+    const helmed = this.d.parts.get(b.parts.armour)?.pieces.some(([, bone]) => bone === 'head');
+    for (const s of ['body', 'outfit', 'armour', 'weapon', 'head'] as (Slot | 'head')[]) {
+      const id = s === 'head' ? (helmed ? undefined : b.parts.head) : b.parts[s];
+      const P = id ? this.d.parts.get(id) : undefined;
+      if (!P) continue;
       if (P.scale) scale.set(P.scale[0], P.scale[1], P.scale[2]);
-      const col = s === 'body' ? b.skin : s === 'outfit' ? b.tint : 0xffffff;
+      const col = s === 'body' ? b.skin : s === 'outfit' || P.tint ? b.tint : 0xffffff;
       this.c.setHex(col);
       if (s === 'outfit') this.c.multiplyScalar(extraTint);
       for (const [mesh, bone] of P.pieces) { pieces.push(this.meshIndex.get(mesh)!); bones.push(this.boneIndex.get(bone)!); colors.push(this.c.r, this.c.g, this.c.b); }

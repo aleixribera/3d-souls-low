@@ -1,6 +1,6 @@
 'use strict';
 // Screenshots tools/ow-cloth (the outfits in motion at the same moments) from a Vite dev server.
-//   node tools/ow-cloth-sheet.cjs [--out file.png] [--query nocloth]
+//   node tools/ow-cloth-sheet.cjs [--out file.png] [--query nocloth] [--page ow-heads]
 const path = require('node:path');
 const { chromium } = require('playwright');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -14,7 +14,7 @@ const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--
   try {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
     page.on('pageerror', e => console.error(e.message));
-    await page.goto(`http://127.0.0.1:${port}/tools/ow-cloth/index.html?${opt('query', '')}`);
+    await page.goto(`http://127.0.0.1:${port}/tools/${opt('page', 'ow-cloth')}/index.html?${opt('query', '')}`);
     await page.waitForFunction(() => window.done, null, { timeout: 60000 });
     await page.screenshot({ path: opt('out', 'reports/ow-cloth.png') });
   } finally { await browser.close(); await server.close(); }

@@ -323,3 +323,13 @@ throwers. The first ring's islands (green-isle) now draw raiders 4, soldiers 2 (
 hulks 1; Greenreach raiders weigh in helms, pauldrons and javelins. Data only: every foe is still drawn from the one
 library. Benches unchanged in kind: ow-ten 0 deaths in three runs, quiet at most 32.7 s; ow-bench every fight 6/6 except
 the boss novice rows (as before).
+
+## Pass 11 (2026-12-10): heads that read apart (rows 5 and 11)
+
+A crowd of pirates reads by its hats. The library gains a look slot, `head` (src/ow/data/parts.json): a bandana and a
+head-cloth in the region's tint, a tricorn, a straw hat with a red band, a mohawk, cropped hair, and a topknot with a
+beard. Every archetype weighs its own (raiders mostly cloth and hats, soldiers tricorns and crops, hulks mohawks and
+topknots); a helm covers it. It is drawn from a seed of its own, so no foe's other draws moved, and it has no fight
+numbers. Made in `tools/blender/ow_parts.py` (run with the `bpy` wheel), baked by `tools/ow-pack.cjs`; the old meshes
+are byte-identical in size and bounds. `tools/ow-heads` lines them up (`node tools/ow-cloth-sheet.cjs --page ow-heads`):
+`docs/open-world/frames/pass11/heads.jpg`.
