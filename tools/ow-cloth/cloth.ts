@@ -25,6 +25,7 @@ const base: FoeBuild = { archetype: 'x', region: '', seed: 0, parts: { body: 'bo
 const rows = [
   { name: 'coat (the player)', L: figures.look(base) },
   { name: 'cape (a captain)', L: figures.look({ ...base, parts: { body: 'body-tall', outfit: 'outfit-cape', armour: 'armour-horned', weapon: 'weapon-greatsword' }, tint: 0x7a2420, scale: 1.1 }) },
+  { name: 'sash (a raider)', L: figures.look({ ...base, parts: { body: 'body-lean', outfit: 'outfit-sash', armour: 'armour-none', weapon: 'weapon-club' }, tint: 0xa8432f }) },
   { name: 'robe', L: figures.look({ ...base, parts: { body: 'body-stocky', outfit: 'outfit-robe', armour: 'armour-crown', weapon: 'weapon-glaive' }, tint: 0x2c3e6a }) },
 ];
 const shots = [[1.0, 'run'], [1.75, 'hard turn'], [2.3, 'stop'], [3.1, 'out of a roll'], [3.45, 'swing'], [5.0, 'still, in the air']] as const;
