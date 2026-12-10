@@ -100,7 +100,7 @@ async function main(): Promise<void> {
   ow.touch = controls.touch.stats;
   Object.defineProperty(ow, 'yaw', { get: () => controls.yaw });
   const hud = new Hud();
-  const rig = new CameraRig({ distance: 5.4, crowdWide: 1.6, crowdPull: 0.35, maxPull: 3.5, followAfter: 0.8, followRate: 1.8, followMax: 2.6 });   // a turn back on the open map: the view is round behind him in about 1.5 s (the third review: the camera faced him on long walks)
+  const rig = new CameraRig({ distance: 5.4, pitch: 0.22, crowdWide: 0.6, crowdPull: 0.3, maxPull: 2.2, crowdRaise: 0.2, crowdCentre: 0.35, maxDown: 0.72, foeDown: 0.8, foeCrane: 0.3, followAfter: 0.8, followRate: 1.8, followMax: 2.6 });   // in a fight the view rises to a three-quarter look down on the ring (the fourth review: a low camera queued the crowd up behind the foe struck; the Story fights look down at about 35 degrees)   // a turn back on the open map: the view is round behind him in about 1.5 s (the third review: the camera faced him on long walks)
   const camBodies: CamBody[] = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, radius: 0.5, height: 1.8 }));
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
@@ -310,7 +310,8 @@ async function main(): Promise<void> {
   const shipAt = { x: 0, z: 0, yaw: 0, bob: 0 };
   /** frames drawn; frames and the longest run (s) with the player hidden from the camera; the biggest move between two
    *  frames that was no cut (m, per 1/60 s); frames closer than 1.6 m */
-  const cam = { frames: 0, blocked: 0, blockedNow: 0, blockedMost: 0, maxJump: 0, close: 0, running: 0, front: 0, frontNow: 0, frontMost: 0, maxJumpAt: 0, maxJumpSail: false, cut: true, lx: 0, ly: 0, lz: 0 };
+  let lastEb = 0;
+  const cam = { frames: 0, blocked: 0, blockedNow: 0, blockedMost: 0, maxJump: 0, close: 0, running: 0, front: 0, frontNow: 0, frontMost: 0, maxJumpAt: 0, maxJumpSail: false, maxJumpWhy: '', cut: true, lx: 0, ly: 0, lz: 0 };
 
   const solo = !(worker instanceof RemoteSim);
   const captainsNear: CaptainNear[] = [];
@@ -409,7 +410,10 @@ async function main(): Promise<void> {
       entrance.start(S[21], entranceDue.big, entranceDue.first); entranceDue = null;
       entranceAt = null;
     } else if (entranceDue && S[21] < 0) entranceDue = null;
-    const eb = solo ? entrance.blend() : 0;
+    // Shadow of War cuts to a captain's introduction and cuts back: a swing of 30 m or more in half a second read as the
+    // camera whipping across the island (the fourth review's 8.1 m jump), so the entrance is a clean cut both ways
+    const eb = solo && entrance.on && entranceAt ? 1 : 0;
+    if (eb !== lastEb) { cam.cut = true; lastEb = eb; }
     if (entrance.on) for (let i = 0; i < foes; i++) {
       const k = HEAD + i * FOE_STRIDE;
       if (S[k] !== entrance.slot) continue;
@@ -430,7 +434,7 @@ async function main(): Promise<void> {
       const seen = boomFit(tx, ty, tz, cx - tx, cy - ty, cz - tz), jump = Math.hypot(cx - cam.lx, cy - cam.ly, cz - cam.lz), near = Math.hypot(cx - tx, cy - ty, cz - tz);
       cam.frames++;
       if (seen < 0.99) { cam.blocked++; cam.blockedNow += dt; cam.blockedMost = Math.max(cam.blockedMost, cam.blockedNow); } else cam.blockedNow = 0;
-      if (!cam.cut && cam.frames > 1) { const j = jump / Math.max(dt, 1 / 240) * (1 / 60); if (j > cam.maxJump) { cam.maxJump = j; cam.maxJumpAt = time; cam.maxJumpSail = sailing; } }
+      if (!cam.cut && cam.frames > 1) { const j = jump / Math.max(dt, 1 / 240) * (1 / 60); if (j > cam.maxJump) { cam.maxJump = j; cam.maxJumpAt = time; cam.maxJumpSail = sailing; cam.maxJumpWhy = `dt ${dt.toFixed(3)} step ${jump.toFixed(2)} m, entrance ${eb.toFixed(2)}${entrance.on ? ' on' : ''}, fighting ${fighting.length}, focus ${capFocus}`; } }
       if (!sailing && near < 1.6) cam.close++;
       // running toward the lens: the camera looks back at his face with the way ahead off screen (the reviews' worst camera note)
       if (!sailing && pspeed > 2) {

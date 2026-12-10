@@ -34,7 +34,8 @@ export class Hud {
     el('ow-cap-name').textContent = `${e.name}  ·  level ${e.level}${e.scars ? `  ·  ${e.scars} scar${e.scars > 1 ? 's' : ''}` : ''}`;
     el('ow-cap-line').textContent = `“${e.line}”`;
     el('ow-cap-powers').textContent = `${e.strength}   ${e.weakness}`;
-    this.captainT = 7; this.show('ow-captain', true);
+    el('ow-cap-bar-name').textContent = e.name;
+    this.captainT = 4; this.show('ow-captain', true);   // long enough to read, gone before the fight is under way (the reviews: the card hid the fight)
   }
 
   /** The captain's fight is over (recruited, killed, fled): his hostile card goes. */

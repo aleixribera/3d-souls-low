@@ -107,7 +107,7 @@ async function touchDrive(ctx, page) {
     const ms = st.frames.filter(x => x > 0).sort((a, b) => a - b);
     report.fps = ms.length ? { frames: ms.length, mean: +(1000 / (ms.reduce((s, x) => s + x, 0) / ms.length)).toFixed(1), low1: +(1000 / ms[Math.floor(ms.length * 0.99)]).toFixed(1), worstMs: Math.round(ms[ms.length - 1]) } : null;
     const c = st.cam;
-    report.cam = { frames: c.frames, blockedShare: +(c.blocked / Math.max(1, c.frames)).toFixed(4), blockedMostS: +c.blockedMost.toFixed(2), maxJumpM: +c.maxJump.toFixed(2), closeShare: +(c.close / Math.max(1, c.frames)).toFixed(4), frontShare: +((c.front || 0) / Math.max(1, c.running || 0)).toFixed(4), frontMostS: +(c.frontMost || 0).toFixed(2), maxJumpAt: +(c.maxJumpAt || 0).toFixed(1), maxJumpSail: !!c.maxJumpSail };
+    report.cam = { frames: c.frames, blockedShare: +(c.blocked / Math.max(1, c.frames)).toFixed(4), blockedMostS: +c.blockedMost.toFixed(2), maxJumpM: +c.maxJump.toFixed(2), closeShare: +(c.close / Math.max(1, c.frames)).toFixed(4), frontShare: +((c.front || 0) / Math.max(1, c.running || 0)).toFixed(4), frontMostS: +(c.frontMost || 0).toFixed(2), maxJumpAt: +(c.maxJumpAt || 0).toFixed(1), maxJumpSail: !!c.maxJumpSail, maxJumpWhy: c.maxJumpWhy || '' };
     for (const [, type] of st.log) report.events[type] = (report.events[type] || 0) + 1;
     report.end = { level: st.level, island: st.island };
     report.frames = shots;
@@ -124,7 +124,7 @@ async function touchDrive(ctx, page) {
   } finally { await browser.close(); app.server.close(); }
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(`ow-ten-page${PHONE ? ' (phone)' : ''}: load ${report.loadMs} ms (page ${report.navMs} ms), console errors ${report.errors.length}, frames ${report.frames.length}`);
-  console.log(`  camera: player hidden ${(report.cam.blockedShare * 100).toFixed(2)}% of frames (longest ${report.cam.blockedMostS} s), biggest jump ${report.cam.maxJumpM} m, too close ${(report.cam.closeShare * 100).toFixed(2)}%, facing the lens ${(report.cam.frontShare * 100).toFixed(1)}% of running (longest ${report.cam.frontMostS} s)`);
+  console.log(`  camera: player hidden ${(report.cam.blockedShare * 100).toFixed(2)}% of frames (longest ${report.cam.blockedMostS} s), biggest jump ${report.cam.maxJumpM} m, too close ${(report.cam.closeShare * 100).toFixed(2)}%, facing the lens ${(report.cam.frontShare * 100).toFixed(1)}% of running (longest ${report.cam.frontMostS} s); biggest jump at ${report.cam.maxJumpAt} s: ${report.cam.maxJumpWhy}`);
   console.log(`  fps ${report.fps && report.fps.mean} (1% low ${report.fps && report.fps.low1}); ended level ${report.end.level} on ${report.end.island}; events ${JSON.stringify(report.events)}`);
   if (report.touch) console.log(`  touch: ${report.touch.ok ? 'ok' : 'FAILED'} ${JSON.stringify(report.touch)}`);
   for (const e of report.errors.slice(0, 5)) console.log('  error: ' + e.slice(0, 200));
