@@ -57,6 +57,8 @@ export const CAMERA_TUNING = {
   lockAfter: 0.3,      // s after a look by hand before a lock turns the view again
   lockRate: 3,         // 1/s: how fast a lock closes the angle
   lockMax: 3,          // rad/s at most
+  breakSpeed: 3,       // m/s: a run this fast away from the crowd is a break-away, followed instead of framed
+  breakAfter: 0.4,     // s it must last (a dodge or a vault is not a break-away)
   followStart: 0.6,    // s a run eases its follow in over (a tap barely turns the view)
   holdRate: 3,         // 1/s: how fast it closes on a held point (the way on, a sight)
   holdMax: 2.6,        // rad/s at most
@@ -72,7 +74,10 @@ export const CAMERA_TUNING = {
   feetLow: 0.88,       // and the player's feet over this depth (as a share of the lower half frame)
   // walls
   minBoom: 0.55,       // share of the boom it never folds under
-  crane: 0.9,          // rad the camera may crane up over an obstacle
+  crane: 0.9,
+  foeCrane: 0.45,     // rad the camera cranes up over a foe standing on the boom
+  foeClear: 0.6,
+  foeDown: 1.0,       // rad it may look down at most to clear one (steeper than maxDown: over a head, not a wall)      // m a foe's edge may come to the boom before it counts as in the way          // rad the camera may crane up over an obstacle
   maxDown: 0.72,       // rad the view may look down at most (craned, in a crowd): past it the boom shortens instead
   probeAhead: 0.35,    // s of the turn under way the boom looks ahead along, for walls it is about to meet
   probeSide: 0.12,     // rad either side it also looks
@@ -196,7 +201,14 @@ export class CameraRig {
       turn = clamp(angDiff(Math.atan2(f.focus.x - p.x, f.focus.z - p.z), yaw) * T.lockRate, -T.lockMax, T.lockMax); omega = T.settleOmega;
     } else if (!snap && (f.sinceHand > T.followAfter || (f.hold && f.sinceHand > 0))) {
       const extra = f.focus && !f.fighting.includes(f.focus) ? f.focus : null;
-      if ((f.fighting.length || extra) && p.alive) {
+      // a break-away: a sustained run heading away from the foes' middle is followed, not framed (Shadow of War never
+      // holds the view on a chase behind him, which would have him running at the lens with the way ahead off screen)
+      let away = false;
+      if (n && speed > T.breakSpeed && this.runT > T.breakAfter) {
+        const toCrowd = Math.atan2(mx / n - p.x, mz / n - p.z), run = Math.atan2(p.vx, p.vz);
+        away = Math.abs(angDiff(run, toCrowd)) > Math.PI * 0.55;
+      }
+      if ((f.fighting.length || extra) && p.alive && !away) {
         let lo = Infinity, hi = -Infinity;
         for (let i = 0, n = f.fighting.length + (extra ? 1 : 0); i < n; i++) {
           const e = i < f.fighting.length ? f.fighting[i] : extra!;
@@ -252,6 +264,19 @@ export class CameraRig {
         }
         crane = bestC; fit = best;
       }
+    }
+    // A foe standing on the boom between the lens and the player (a crowd closing round him from behind): the camera
+    // cranes up to look over its head, as Shadow of War's does, instead of filling the frame with its back.
+    if (p.alive && f.fighting.length) {
+      const d0 = dir(pitch + crane), bx = d0.x * len, bz = d0.z * len, L2 = bx * bx + bz * bz;
+      let over = 0;
+      for (const e of f.fighting) {
+        const ex = e.x - lx, ez = e.z - lz, t = clamp((ex * bx + ez * bz) / Math.max(L2, 1e-6), 0, 1);
+        if (t * Math.sqrt(L2) < 1) continue;   // at his side, not on the boom
+        const miss = Math.hypot(ex - bx * t, ez - bz * t) - e.radius;
+        if (miss < T.foeClear) over = Math.max(over, 1 - Math.max(0, miss) / T.foeClear);
+      }
+      crane = Math.max(crane, Math.min(T.foeCrane * over, Math.max(0, Math.max(downCap, T.foeDown) - pitch)));
     }
     const craneNow = this.craneS.to(crane, T.boomInOmega * 0.5, dt, snap);
     // The level is a hard limit: the boom eases out, but never stands past what the level allows (inside a wall);

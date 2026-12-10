@@ -18,7 +18,7 @@ function tuftGeometry(): THREE.BufferGeometry {
     for (let k = 0; k < 2; k++) col.push(0.5, 0.56, 0.45, 0.5, 0.56, 0.45, 1.12, 1.15, 0.98);
   };
   for (let k = 0; k < 5; k++) {
-    const a = k * 2.4, w = 0.045, h = 0.32 + (k % 3) * 0.09, lean = 0.12 + (k % 2) * 0.06;
+    const a = k * 2.4, w = 0.03, h = 0.2 + (k % 3) * 0.06, lean = 0.08 + (k % 2) * 0.04;   // ankle-high (the reviews: knee-high blades hid feet and fights)
     const c = Math.cos(a), s = Math.sin(a), ox = s * 0.05, oz = c * 0.05;
     tri(ox - c * w, 0, oz + s * w, ox + c * w, 0, oz - s * w, ox + s * lean, h, oz + c * lean);
   }
@@ -98,7 +98,7 @@ export class Grass {
     if (ok && I.fort && Math.hypot(x - I.fort.x, z - I.fort.z) < I.fort.r + 2) ok = false;
     if (ok) for (const q of I.pois) if (Math.abs(q.x - x) < 7 && Math.abs(q.z - z) < 7) { ok = false; break; }
     if (ok && I.towns.length && townGround(I, x, z)) ok = false;
-    const sc = ok ? 0.8 + r3 * 0.7 : 0;
+    const sc = ok ? 0.75 + r3 * 0.45 : 0;
     this.q.setFromAxisAngle(this.up, r1 * 6.283);
     this.m.compose(this.v.set(x, y - 0.03, z), this.q, this.s.setScalar(sc));
     this.mesh.setMatrixAt(i, this.m);

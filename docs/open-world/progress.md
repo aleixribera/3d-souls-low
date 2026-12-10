@@ -303,3 +303,42 @@ R Might Blast, T interact). Every word on screen names the buttons of the hands 
 pad's id; the menu works on a pad (D-pad or stick, A/✕ choose, B/○ back); the pad rumbles on a blow taken, an
 Execution, a counter and a captain's fall; the left stick has a radial dead zone and the right a response curve.
 The touch pad is switched off (its code stays). `tests/ow-input.cjs` proves it on a fake page.
+
+## Pass 9 (2026-12-10): the camera behind the run (row 12)
+
+The reviews' worst problem: the camera looked back at the player's face while he ran, the way ahead off screen, and lost
+him in a crowd. The cause: foes chasing within 14 m counted as "fighting", and the rig's framing held the view on them,
+so a break-away run went straight at the lens. Shadow of War follows the run and looks over the crowd. Now a sustained
+run (over 3 m/s for 0.4 s) heading away from the foes' middle is followed, not framed; a foe standing on the boom between
+the lens and the player cranes the camera up over its head (up to 1 rad down); the boom is 5.4 m (was 4.6), so his feet
+stay in frame; the grass is ankle-high (it stood knee-high and hid feet and fights). `tests/camera-rig.cjs` proves the
+break-away and the crane; the page run measures a new number, the share of running time the camera faces him.
+Page run (3 min): player hidden 0.2% of frames (was 2.0%), longest 0.4 s (was 3.7 s), biggest jump 0.7 m, facing him
+1.4% of running. Before and after: `docs/open-world/frames/pass9/`.
+
+## Pass 10 (2026-12-10): mixed crowds on the first ring (row 5)
+
+The reviews: every crowd foe on both islands was the same raider. Shadow of War's camps mix shields, spears, brutes and
+throwers. The first ring's islands (green-isle) now draw raiders 4, soldiers 2 (coat or tunic, shield, spear, helm) and
+hulks 1; Greenreach raiders weigh in helms, pauldrons and javelins. Data only: every foe is still drawn from the one
+library. Benches unchanged in kind: ow-ten 0 deaths in three runs, quiet at most 32.7 s; ow-bench every fight 6/6 except
+the boss novice rows (as before).
+
+## Pass 11 (2026-12-10): heads that read apart (rows 5 and 11)
+
+A crowd of pirates reads by its hats. The library gains a look slot, `head` (src/ow/data/parts.json): a bandana and a
+head-cloth in the region's tint, a tricorn, a straw hat with a red band, a mohawk, cropped hair, and a topknot with a
+beard. Every archetype weighs its own (raiders mostly cloth and hats, soldiers tricorns and crops, hulks mohawks and
+topknots); a helm covers it. It is drawn from a seed of its own, so no foe's other draws moved, and it has no fight
+numbers. Made in `tools/blender/ow_parts.py` (run with the `bpy` wheel), baked by `tools/ow-pack.cjs`; the old meshes
+are byte-identical in size and bounds. `tools/ow-heads` lines them up (`node tools/ow-cloth-sheet.cjs --page ow-heads`):
+`docs/open-world/frames/pass11/heads.jpg`.
+
+## Pass 12 (2026-12-10): faces, rocks and the wreck (row 11)
+
+The fourth review's look notes, in `tools/blender/ow_parts.py`. The face: two drawn brows instead of a slab, a small
+wedge nose, dark eyes with a glint set flush to the skull (so the ink outline never rings them like spectacles), a
+rounder skull. The boulder: a dark weathered base, a paler rounded top with moss on its crown, stones at its foot, in
+the same footprint. The wreck: a hull run aground on its side with a keel, a pointed bow and stern, planked sides, ribs
+standing where the deck broke away, a snapped mast and a torn three-cornered rag. `tools/ow-props` shows props on their
+own (`node tools/ow-cloth-sheet.cjs --page ow-props`). Frames: `docs/open-world/frames/pass12/`.

@@ -18,8 +18,12 @@ export interface Skeleton { id: string; bones: Bone[] }
 
 export type Slot = 'body' | 'outfit' | 'armour' | 'weapon';
 export const SLOTS: readonly Slot[] = ['body', 'outfit', 'armour', 'weapon'];
+/** Headwear and hair: a look slot only (no fight numbers), drawn from its own seed so adding it shifted no foe's other draws. */
+export type LookSlot = Slot | 'head';
 export interface Part {
-  id: string; slot: Slot;
+  id: string; slot: LookSlot;
+  /** Its white takes the wearer's region tint (a bandana), else it keeps its own colours (a straw hat). */
+  tint?: boolean;
   /** [baked mesh name, bone id] */
   pieces: [string, string][];
   scale?: Vec3;
@@ -90,11 +94,11 @@ export interface Trait {
 
 export interface Archetype {
   id: string; hp: number; speed: number; scale: [number, number];
-  slots: Record<Slot, Weights>;
+  slots: Record<Slot, Weights> & { head?: Weights };
   traits: Weights;
   traitCount: [number, number];
 }
-export interface RegionArchetype { slots?: Partial<Record<Slot, Weights>>; traits?: Weights }
+export interface RegionArchetype { slots?: Partial<Record<LookSlot, Weights>>; traits?: Weights }
 export interface Region { id: string; tints: string[]; skin: string[]; hpMul: number; archetypes: Record<string, RegionArchetype> }
 
 export interface Modifier {
@@ -427,7 +431,7 @@ export function validate(d: OwData, errs: string[]): void {
   }
   if (!bones.size) errs.push('skeleton: no bones');
   for (const p of d.parts.values()) {
-    if (!SLOTS.includes(p.slot)) errs.push(`part ${p.id}: slot ${p.slot} is not one of ${SLOTS.join(', ')}`);
+    if (!SLOTS.includes(p.slot as Slot) && p.slot !== 'head') errs.push(`part ${p.id}: slot ${p.slot} is not one of ${SLOTS.join(', ')}, head`);
     if (!Array.isArray(p.pieces)) errs.push(`part ${p.id}: no pieces`);
     else for (const [mesh, bone] of p.pieces) {
       if (typeof mesh !== 'string' || !mesh) errs.push(`part ${p.id}: a piece with no mesh`);
@@ -464,9 +468,9 @@ export function validate(d: OwData, errs: string[]): void {
     for (const k of ['hpMul', 'speedMul', 'attackRateMul', 'scaleMul'] as const) if (t[k] !== undefined && !pos(t[k])) errs.push(`trait ${t.id}: ${k} must be > 0`);
     if (t.fearMul !== undefined && !(num(t.fearMul) && t.fearMul >= 0)) errs.push(`trait ${t.id}: fearMul must be >= 0`);
   }
-  const slotsOk = (where: string, slots: Partial<Record<Slot, Weights>>) => {
-    for (const s of Object.keys(slots) as Slot[]) {
-      if (!SLOTS.includes(s)) errs.push(`${where}: unknown slot ${s}`);
+  const slotsOk = (where: string, slots: Partial<Record<LookSlot, Weights>>) => {
+    for (const s of Object.keys(slots) as LookSlot[]) {
+      if (!SLOTS.includes(s as Slot) && s !== 'head') errs.push(`${where}: unknown slot ${s}`);
       for (const [pid, w] of Object.entries(slots[s] || {})) {
         const p = d.parts.get(pid);
         if (!p) errs.push(`${where}: unknown part ${pid}`);

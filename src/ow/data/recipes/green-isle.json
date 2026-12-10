@@ -20,6 +20,6 @@
   "chestsPerKm2": 12,
   "landmarksPerKm2": 5,
   "landmarkKind": "totem",
-  "archetypes": { "raider": 5, "hulk": 1 },
+  "archetypes": { "raider": 4, "soldier": 2, "hulk": 1 },
   "modifiers": { "pool": ["war-camp", "buried-hoard", "old-ruins", "fog-bank", "war-drums", "berserk-brew", "lean-season", "wreck-shore"], "count": [1, 3] }
 }
