@@ -28,7 +28,7 @@ const rows = [
   { name: 'sash (a raider)', L: figures.look({ ...base, parts: { body: 'body-lean', outfit: 'outfit-sash', armour: 'armour-none', weapon: 'weapon-club' }, tint: 0xa8432f }) },
   { name: 'robe', L: figures.look({ ...base, parts: { body: 'body-stocky', outfit: 'outfit-robe', armour: 'armour-crown', weapon: 'weapon-glaive' }, tint: 0x2c3e6a }) },
 ];
-const shots = [[1.0, 'run'], [1.75, 'hard turn'], [2.3, 'stop'], [3.1, 'out of a roll'], [3.45, 'swing'], [5.0, 'still, in the air']] as const;
+const shots = [[1.0, 'run'], [1.75, 'hard turn'], [2.3, 'stop'], [3.1, 'out of a roll'], [3.45, 'swing'], [4.36, 'struck'], [5.0, 'still, in the air']] as const;
 const cols = shots.length, cw = innerWidth / cols, chh = innerHeight / rows.length;
 const camera = new THREE.PerspectiveCamera(34, cw / chh, 0.1, 200);
 renderer.setScissorTest(true); renderer.autoClear = false; renderer.setClearColor(0x9cb8c4);
@@ -50,6 +50,7 @@ for (let f = 0; f <= 5.0 / dt + 1 && shot < cols; f++) {
     else if (t < 3.75) { act = ACT.FOLLOW; p = (t - 3.35) / 0.4; }
     s.x += Math.sin(s.yaw) * speed * dt; s.z += Math.cos(s.yaw) * speed * dt; s.run += speed * dt * 1.6;
     Object.assign(o, { run: s.run, speed: act === ACT.RUN ? speed : 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: t > 2.0, outline: true, atk: -1, sim: true });
+    if (Math.abs(t - 4.3) < dt / 2) figures.hit(i, Math.sin(s.yaw), Math.cos(s.yaw), s.yaw, 1.2);
     figures.draw(row.L, i, s.x, 0, s.z, s.yaw, act, p);
   });
   figures.end();
