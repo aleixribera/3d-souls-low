@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.346.0', title: 'Cloth that moves', text: 'Coats, capes and robes are real cloth now: they swing when you run, flare on a hard turn and settle in the sea breeze, and never pass through the body.' },
   { version: 'v7.345.0', title: 'The story, dark and obscure', text: 'Story mode darkened: the star spends the holder, the foes\' shouts cold, the islands at dusk, storm, moon and ash. Story runs retire once with the new tone (save 5).' },
   { version: 'v7.344.0', title: 'Every sea has its song', text: 'Open World: each of the four rings now has its own song, and each ring\'s overlord his own, fading into each other with no hard cuts. A captain or overlord shows himself with a short entrance any key skips; other captains bring a sting and lift the ring\'s song while they fight you.' },
   { version: 'v7.343.0', title: 'Controller first, built for PC', text: 'Plays with a PS4 or Xbox controller in Shadow of War\'s layout: X/Square strike, Y/Triangle counter, A/Cross evade and vault, B/Circle stun, Y+B Execution, X+A Might Blast, RB/R1 interact. Every prompt names your controller\'s buttons, the menu works with the pad, and it rumbles on the blows that matter. Keyboard and mouse use Shadow of War\'s PC keys (left click strike, right click counter, Space evade, E stun, F Execution, R Might Blast). The phone version is gone.' },

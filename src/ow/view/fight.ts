@@ -191,6 +191,7 @@ export class FightView {
       const fwdX = Math.sin(yaw), fwdZ = Math.cos(yaw), spd = Math.hypot(vx, vz);
       o.run = this.phase[slot]; o.speed = Math.min(sp, spd + 0.5); o.strafe = spd > 0.3 ? (vx * fwdZ - vz * fwdX) / spd : 0;
       o.alt = slot; o.flash = this.flashOf[slot]; o.atk = ai;
+      o.sim = dCam < 30;
       o.combat = (flags & 3) !== 0; o.outline = dCam < 24 && st !== FS.DEAD && (o.combat || sign !== SIGN.NONE || this.captainSlot[slot]);
       o.tell = sign !== SIGN.NONE ? (st === FS.WINDUP ? 0.35 + 0.65 * Math.min(1, p) : 1) : 0;
       o.tellKind = sign === SIGN.RED ? TELL.RED : sign === SIGN.BLUE ? TELL.BLUE : this.captainSlot[slot] ? TELL.CAPTAIN : TELL.NONE;
@@ -249,7 +250,7 @@ export class FightView {
     let combat = false;
     for (let i = 0, n = S[26]; i < n && !combat; i++) { const k = HEAD + i * FOE_STRIDE; if (S[k + 5] !== FS.DEAD && S[k + 10] & 2 && Math.abs(S[k + 1] - S[1]) < 12 && Math.abs(S[k + 3] - S[3]) < 12) combat = true; }
     o.run = this.playerPhase.v; o.speed = pspeed; o.strafe = 0; o.alt = S[10]; o.flash = this.playerFlash * 0.6;
-    o.tell = 0; o.tellKind = TELL.NONE; o.combat = combat; o.outline = true;
+    o.tell = 0; o.tellKind = TELL.NONE; o.combat = combat; o.outline = true; o.sim = true;
     if (sailing) {
       const hx = ship.x - Math.sin(ship.yaw) * 4.2, hz = ship.z - Math.cos(ship.yaw) * 4.2;
       o.speed = 0; o.combat = false;
