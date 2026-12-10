@@ -103,5 +103,27 @@ const assert = require('node:assert/strict');
     assert.ok(past < 0.09, `settling, it never passes his facing (${past.toFixed(3)} rad)`);
     assert.ok(Math.abs(t.yaw - facing) < 0.05, `stood a while, it settles behind his facing (${t.yaw.toFixed(2)})`);
   }
-  console.log('Camera rig: still, smooth through a run, crowd and wall, no boom collapse (cranes up), crowd widens, boss kept whole, the way on held, settles behind his facing passed.');
+
+  // A break-away (Shadow of War: the camera follows the run, it never holds on the foes behind): he runs from two foes
+  // chasing 8 m behind, starting with the camera facing him; within 2.5 s the camera is round behind the run (the open
+  // world's tuning, src/ow/main.ts).
+  {
+    const rig = new CameraRig({ followAfter: 0.8, followRate: 1.8, followMax: 2.6 }); let yaw = Math.PI, s = rig.update(frame({ snap: true, yaw }));
+    let off = Math.PI;
+    for (let i = 0; i < 150; i++) {
+      const pz = i * dt * 6, fighting = [body(0.8, pz - 8), body(-0.8, pz - 8.5)];
+      s = rig.update(frame({ yaw, fighting, player: { ...body(0, pz), vx: 0, vz: 6, grounded: true, alive: true, facing: 0 } }));
+      yaw = s.yaw; off = Math.abs(Math.atan2(Math.sin(yaw), Math.cos(yaw)));
+    }
+    assert.ok(off < 0.6, `running from a chase, the camera comes round behind the run (still ${off.toFixed(2)} rad off)`);
+  }
+
+  // A foe on the boom (closing in from behind him): the camera cranes up over its head instead of filling the frame
+  // with its back; a foe at his side leaves the shot alone.
+  {
+    const run = (foe) => { const rig = new CameraRig(); let s = rig.update(frame({ snap: true })); for (let i = 0; i < 120; i++) s = rig.update(frame({ fighting: [foe] })); return s; };
+    const clear = run(body(2.5, 0)), behind = run(body(0, -2.5));
+    assert.ok(behind.y - behind.ly > clear.y - clear.ly + 0.8, `a foe behind him: the camera rises over it (${(behind.y - behind.ly).toFixed(2)} m over the aim, ${(clear.y - clear.ly).toFixed(2)} without)`);
+  }
+  console.log('Camera rig: still, smooth through a run, crowd and wall, no boom collapse (cranes up), crowd widens, boss kept whole, the way on held, settles behind his facing, follows a break-away run, cranes over a foe on the boom passed.');
 })().catch(e => { console.error(e); process.exit(1); });

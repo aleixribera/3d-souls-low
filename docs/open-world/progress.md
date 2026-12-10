@@ -303,3 +303,15 @@ R Might Blast, T interact). Every word on screen names the buttons of the hands 
 pad's id; the menu works on a pad (D-pad or stick, A/✕ choose, B/○ back); the pad rumbles on a blow taken, an
 Execution, a counter and a captain's fall; the left stick has a radial dead zone and the right a response curve.
 The touch pad is switched off (its code stays). `tests/ow-input.cjs` proves it on a fake page.
+
+## Pass 9 (2026-12-10): the camera behind the run (row 12)
+
+The reviews' worst problem: the camera looked back at the player's face while he ran, the way ahead off screen, and lost
+him in a crowd. The cause: foes chasing within 14 m counted as "fighting", and the rig's framing held the view on them,
+so a break-away run went straight at the lens. Shadow of War follows the run and looks over the crowd. Now a sustained
+run (over 3 m/s for 0.4 s) heading away from the foes' middle is followed, not framed; a foe standing on the boom between
+the lens and the player cranes the camera up over its head (up to 1 rad down); the boom is 5.4 m (was 4.6), so his feet
+stay in frame; the grass is ankle-high (it stood knee-high and hid feet and fights). `tests/camera-rig.cjs` proves the
+break-away and the crane; the page run measures a new number, the share of running time the camera faces him.
+Page run (3 min): player hidden 0.2% of frames (was 2.0%), longest 0.4 s (was 3.7 s), biggest jump 0.7 m, facing him
+1.4% of running. Before and after: `docs/open-world/frames/pass9/`.
