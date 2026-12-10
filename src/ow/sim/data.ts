@@ -31,6 +31,21 @@ export interface Part {
   shield?: boolean;
   /** A weapon's moveset. */
   moveset?: string;
+  /** Cloth that hangs from it and moves (view/cloth.ts). */
+  cloth?: ClothSpec;
+}
+
+/** A band of cloth round a bone, in the bone's frame (metres; x right, y up, z forward): a curve at the top (pinned to
+ *  the bone) to a curve at the bottom. Each curve is an arc of an ellipse round (0, y, z): [y, half width, half depth];
+ *  the arc runs from `arc[0]` to `arc[1]` degrees (0 in front, 180 behind; a span of 360 closes it). The baked mesh
+ *  `mesh` loses its triangles whose middle lies below `cut` (the cloth takes their place). */
+export interface ClothSpec {
+  mesh: string; cut: number; bone: string; arc: [number, number]; z: number;
+  top: Vec3; bottom: Vec3; cols: number; rows: number;
+  /** pull toward the rest shape per step (0 loose, 0.1 stiff) */
+  keep: number;
+  /** the trunk's radius it hangs round (m) */
+  trunk: number;
 }
 
 export interface Hit { startup: number; active: number; follow: number; damage: number; reach: number; arc: number }
@@ -421,6 +436,16 @@ export function validate(d: OwData, errs: string[]): void {
     if (p.slot === 'weapon' && !d.movesets.has(p.moveset || '')) errs.push(`part ${p.id}: weapon with unknown moveset ${p.moveset}`);
     if (p.slot !== 'weapon' && p.moveset) errs.push(`part ${p.id}: only a weapon has a moveset`);
     if (p.guard !== undefined && !(num(p.guard) && p.guard >= 0 && p.guard < 1)) errs.push(`part ${p.id}: guard must be 0..1`);
+    const c = p.cloth;
+    if (c !== undefined) {
+      const v3 = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every(num);
+      if (!p.pieces?.some(x => x[0] === c.mesh)) errs.push(`part ${p.id}: cloth mesh ${c.mesh} is not one of its pieces`);
+      if (!bones.has(c.bone)) errs.push(`part ${p.id}: cloth bone ${c.bone} is not on the skeleton`);
+      if (!v3(c.top) || !v3(c.bottom) || !num(c.cut) || !num(c.z) || !Array.isArray(c.arc) || c.arc.length !== 2 || !c.arc.every(num) || !(c.arc[1] > c.arc[0]))
+        errs.push(`part ${p.id}: cloth needs top, bottom, cut, z and an arc that runs forward`);
+      if (!(Number.isInteger(c.cols) && c.cols >= 3 && Number.isInteger(c.rows) && c.rows >= 3 && c.cols * c.rows <= 160)) errs.push(`part ${p.id}: cloth is 3+ by 3+ particles, 160 at most`);
+      if (!(num(c.keep) && c.keep >= 0 && c.keep <= 0.3) || !pos(c.trunk)) errs.push(`part ${p.id}: cloth keep 0..0.3 and a trunk radius`);
+    }
   }
   for (const m of d.movesets.values()) {
     if (!pos(m.range)) errs.push(`moveset ${m.id}: range`);

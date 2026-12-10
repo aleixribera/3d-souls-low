@@ -43,7 +43,9 @@ are rebuilt into the core.
     shader's shore foam, tide, lagoon tint and caustics, the view-only bushes and flowers); `view/props.ts` (palms,
     pines, rocks, bushes, flowers and the pier, built in code). `view/grass.ts` (grass round the player),
     `view/figures.ts` (every humanoid: toon shading, ink outlines that burn blue or red on a foe winding up, keyed poses
-    blended per figure, recoil), `view/fight.ts` (poses from the snapshot, signs, hitstop, slashes, the blade's trail;
+    blended per figure, recoil), `view/cloth.ts` (a part's `cloth`: coats, capes and robes simulated on the figures near
+    the camera, each step followed by a safety pass out of the body's capsules; frames: `node tools/ow-cloth-sheet.cjs`,
+    `--query nocloth` for the baked look), `view/fight.ts` (poses from the snapshot, signs, hitstop, slashes, the blade's trail;
     poses: `node tools/ow-pose-sheet.cjs`, fight frames: `node tools/ow-fight-shots.cjs`), `view/sparks.ts`, `view/sfx.ts` (Web Audio, no files). Co-op (`?coop` hosts, `?join=CODE` joins): `server/ow-worlds.mjs` runs shared worlds with the same
     `world.ts` (Node strips the types; the Dockerfile copies `src/ow/sim`, `src/ow/data`, `src/sim/combat`), and
     `src/ow/net.ts` stands in for the Worker on the page. Hero 0's save is the world's; each friend keeps their own
