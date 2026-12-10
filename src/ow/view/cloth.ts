@@ -28,7 +28,7 @@ interface Kind {
   rest: Float32Array;   // n * 3, bone frame
   /** constraints: pairs of particle indices and rest lengths (bone frame, scaled per figure) */
   ca: Uint16Array; cb: Uint16Array; cl: Float32Array; nc: number;
-  mesh: THREE.Mesh; pos: Float32Array; nor: Float32Array; col: Float32Array; drawn: number; perIdx: number;
+  mesh: THREE.Mesh; ink: THREE.Mesh; pos: Float32Array; nor: Float32Array; col: Float32Array; edge: Float32Array; drawn: number; perIdx: number;
 }
 
 /** A simulated band: which figure, its particles now and a step ago. */
@@ -49,6 +49,21 @@ export class Cloth {
     const steps = new THREE.DataTexture(new Uint8Array([70, 70, 70, 255, 150, 150, 150, 255, 255, 255, 255, 255]), 3, 1);
     steps.minFilter = steps.magFilter = THREE.NearestFilter; steps.needsUpdate = true;
     const mat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: THREE.DoubleSide });
+    // the ink, as the figures' (an outline as wide on screen near and far): a sheet has no inside to turn out, so its copy
+    // sits just behind it as the camera sees it, and its free edges (the hem, a cape's sides) reach past it
+    const ink = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      vertexShader: `attribute vec3 edge;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vec3 n = normalize((modelMatrix * vec4(normal, 0.0)).xyz), toP = wp.xyz - cameraPosition;
+          if (dot(n, toP) < 0.0) n = -n;
+          float w = clamp(length(toP) * 0.0042, 0.014, 0.07);
+          wp.xyz += (n * 0.7 + edge * 1.2) * w;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: 'void main() { gl_FragColor = vec4(0.045, 0.035, 0.03, 1.0); }',
+    });
     let maxN = 0;
     for (const spec of specs) {
       const ring = spec.arc[1] - spec.arc[0] >= 360, cols = spec.cols, rows = spec.rows, n = cols * rows;
@@ -83,18 +98,21 @@ export class Cloth {
         idx[q++] = a; idx[q++] = cc; idx[q++] = b; idx[q++] = b; idx[q++] = cc; idx[q++] = dd;
       }
       const g = new THREE.BufferGeometry();
-      const pos = new Float32Array(DRAWN * n * 3), nor = new Float32Array(DRAWN * n * 3), col = new Float32Array(DRAWN * n * 3);
+      const pos = new Float32Array(DRAWN * n * 3), nor = new Float32Array(DRAWN * n * 3), col = new Float32Array(DRAWN * n * 3), edge = new Float32Array(DRAWN * n * 3);
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
       g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
       g.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('edge', new THREE.BufferAttribute(edge, 3).setUsage(THREE.DynamicDrawUsage));
       g.setIndex(new THREE.BufferAttribute(idx, 1));
       g.setDrawRange(0, 0);
       const mesh = new THREE.Mesh(g, mat);
       mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
-      scene.add(mesh);
+      const inkMesh = new THREE.Mesh(g, ink);
+      inkMesh.frustumCulled = false;
+      scene.add(mesh, inkMesh);
       const bone = boneIndex.get(spec.bone);
       if (bone === undefined) throw new Error(`cloth: no bone ${spec.bone}`);
-      this.kinds.push({ spec, bone, cols, rows, ring, n, rest, ca: Uint16Array.from(A), cb: Uint16Array.from(B), cl, nc, mesh, pos, nor, col, drawn: 0, perIdx: quads * 6 });
+      this.kinds.push({ spec, bone, cols, rows, ring, n, rest, ca: Uint16Array.from(A), cb: Uint16Array.from(B), cl, nc, mesh, ink: inkMesh, pos, nor, col, edge, drawn: 0, perIdx: quads * 6 });
     }
     for (let i = 0; i < SIMS; i++) this.sims.push({ owner: -1, kind: -1, used: -1, x: new Float32Array(maxN * 3), p: new Float32Array(maxN * 3), scale: 1 });
   }
@@ -137,7 +155,7 @@ export class Cloth {
       const g = K.mesh.geometry;
       g.setDrawRange(0, K.drawn * K.perIdx);
       if (!K.drawn) continue;
-      for (const name of ['position', 'normal', 'color']) {
+      for (const name of ['position', 'normal', 'color', 'edge']) {
         const a = g.getAttribute(name) as THREE.BufferAttribute;
         a.clearUpdateRanges(); a.addUpdateRange(0, K.drawn * K.n * 3); a.needsUpdate = true;
       }
@@ -268,6 +286,14 @@ export class Cloth {
       let nx = vy * uz - vz * uy, ny = vz * ux - vx * uz, nz = vx * uy - vy * ux;
       const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
       N[i] = nx; N[i + 1] = ny; N[i + 2] = nz;
+      // a free edge's outward direction along the cloth (the pinned top row is not one: the body inks it)
+      let ex = 0, ey = 0, ez = 0;
+      if (r === rows - 1) { ex += P[i] - P[U]; ey += P[i + 1] - P[U + 1]; ez += P[i + 2] - P[U + 2]; }
+      if (!K.ring && r > 0 && c === 0) { ex += P[i] - P[Rr]; ey += P[i + 1] - P[Rr + 1]; ez += P[i + 2] - P[Rr + 2]; }
+      if (!K.ring && r > 0 && c === cols - 1) { ex += P[i] - P[L]; ey += P[i + 1] - P[L + 1]; ez += P[i + 2] - P[L + 2]; }
+      const el = Math.sqrt(ex * ex + ey * ey + ez * ez);
+      if (el > 1e-6) { ex /= el; ey /= el; ez /= el; }
+      const E = K.edge; E[i] = ex; E[i + 1] = ey; E[i + 2] = ez;
     }
   }
 }
