@@ -354,3 +354,13 @@ Execution 0.16). The page run's 8.1 m camera jump was a captain's entrance whipp
 second: the entrance is now a clean cut in and out, as Shadow of War's introductions are. The captain card shows 4 s at
 the bottom (was 7 s over the fight) and the captain's bar carries his name. The page run now names the biggest jump's
 cause (`maxJumpWhy`).
+
+## Pass 14 (2026-12-10): the camp, the chest, the ruin, rocks, bushes, ground (row 11)
+
+The fifth review's crude primitives. Tents are A-frames (two canvas sheets on a ridge pole and uprights, a dark
+doorway, a patch, guy lines and pegs, three canvas shades). The chest is a sea chest (planked body, rounded lid, iron
+bands, brass corners, hasp and lock, rope handles). The ruin is a fallen shrine (a stepped floor, columns on bases with
+capitals, one snapped, a mossy lintel, a fallen drum, blocks in the grass). Rocks and bushes in the game are the code
+ones (src/ow/view/props.ts, which replace the baked `prop-rock`): now rounded and soft-shaded (normals shared before the
+faces split), finer meshes, five lumps to a bush. The ground swings wider (sun-dried straw, deep green, a warm clover
+band), and the dunes biome is greener. Frames: `docs/open-world/frames/pass14/`.

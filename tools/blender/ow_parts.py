@@ -175,13 +175,38 @@ Piece('prop-rock').ball(1.0, (0, 0, 0.18), DARK_STONE, (1.45, 1.12, 0.6), seg=11
     .ball(0.28, (-1.25, -0.5, 0.05), DARK_STONE, (1.1, 0.9, 0.7), seg=8, rings=5).ball(0.2, (0.3, -1.05, 0.02), STONE, (1.2, 1, 0.6), seg=7, rings=4).done()
 
 camp = Piece('poi-camp')
-for k in range(3):   # tents round a fire
+CANVAS = [(0.74, 0.64, 0.46), (0.62, 0.5, 0.36), (0.7, 0.58, 0.5)]; PATCH = (0.5, 0.38, 0.26)
+for k in range(3):   # tents round a fire: (the fifth review: "tents are slabs") an A-frame of two canvas sheets on a
+    # ridge pole and two uprights, a dark doorway, a patch, pegs and guy lines
     a = k / 3 * math.tau + 0.4
-    camp.box((1.7, 2.1, 1.35), (math.sin(a) * 4.2, math.cos(a) * 4.2, 0.67), (0.66, 0.56, 0.4), rot=(0, 0, -a), taper=(0.05, 1))
+    cx, cy, R = math.sin(a) * 4.2, math.cos(a) * 4.2, (0, 0, -a)
+    cv = CANVAS[k]
+    def at(lx, ly, lz):   # tent-local (x across, y along the ridge, z up) to camp space
+        return (cx + lx * math.cos(a) + ly * math.sin(a), cy - lx * math.sin(a) + ly * math.cos(a), lz)
+    for side in (-1, 1):
+        camp.box((1.72, 2.2, 0.05), at(side * 0.5, 0, 0.68), cv, rot=(0, side * 0.94, -a))
+    camp.box((0.08, 2.4, 0.08), at(0, 0, 1.36), DARK_WOOD, rot=R)
+    for e in (-1, 1): camp.box((0.07, 0.07, 1.36), at(0, e * 1.12, 0.68), DARK_WOOD, rot=R)
+    camp.box((0.5, 0.04, 0.75), at(0, -1.1, 0.38), DARK_WOOD, rot=R, taper=(0.15, 1))
+    camp.box((0.34, 0.3, 0.03), at(0.52, 0.3, 0.7), PATCH, rot=(0, 0.94, -a))
+    for e in (-1, 1):
+        for side in (-1, 1):
+            camp.box((0.02, 0.02, 1.2), at(side * 1.05, e * 1.15, 0.55), ROPE, rot=(0, side * -0.95, -a))
+            camp.box((0.06, 0.06, 0.18), at(side * 1.45, e * 1.15, 0.05), DARK_WOOD, rot=R)
 camp.cyl(0.6, 0.6, 0.2, (0, 0, 0), STONE, seg=8).cyl(0.35, 0.0, 0.7, (0, 0, 0.15), EMBER, seg=6).box((1.5, 0.12, 0.12), (0, 0, 0.25), DARK_WOOD, rot=(0, 0, 0.8))
 camp.cyl(0.07, 0.07, 3.2, (2.5, -2.5, 0), WOOD).box((0.9, 0.03, 0.6), (2.95, -2.5, 2.8), (0.7, 0.15, 0.12)).done()   # a banner
-chest = Piece('poi-chest').box((0.9, 0.6, 0.5), (0, 0, 0.25), WOOD).box((0.92, 0.62, 0.22), (0, 0, 0.6), DARK_WOOD, taper=(1, 0.75)) \
-    .box((0.96, 0.08, 0.6), (0, 0, 0.4), BRASS).box((0.12, 0.05, 0.12), (0, -0.33, 0.45), BRASS)
+IRON = (0.22, 0.22, 0.24)
+# (the fifth review: "the chest is a plain box") a sea chest: a planked body, a rounded lid, iron bands over both, brass
+# corners, a hasp and a lock, rope handles
+chest = Piece('poi-chest').box((0.9, 0.6, 0.48), (0, 0, 0.24), WOOD)
+for z in (0.12, 0.28, 0.42): chest.box((0.91, 0.61, 0.018), (0, 0, z), DARK_WOOD)
+chest.cyl(0.31, 0.31, 0.9, (-0.45, 0, 0.48), WOOD, rot=(0, math.pi / 2, 0), seg=10, scale=(0.55, 1.0))
+for x in (-0.3, 0.3):
+    chest.box((0.06, 0.63, 0.5), (x, 0, 0.24), IRON).cyl(0.325, 0.325, 0.06, (x - 0.03, 0, 0.48), IRON, rot=(0, math.pi / 2, 0), seg=10, scale=(0.57, 1.0))
+for x in (-1, 1):
+    for y in (-1, 1): chest.box((0.08, 0.08, 0.5), (x * 0.43, y * 0.28, 0.24), BRASS)
+    chest.cyl(0.06, 0.06, 0.03, (x * 0.46, 0, 0.32), ROPE, rot=(0, math.pi / 2, 0), seg=8)
+chest.box((0.1, 0.05, 0.16), (0, -0.32, 0.47), BRASS).box((0.12, 0.06, 0.1), (0, -0.33, 0.37), IRON)
 chest.done()
 totem = Piece('poi-totem')
 for i, c in enumerate([WOOD, (0.55, 0.2, 0.15), WOOD, (0.2, 0.35, 0.5)]):
@@ -193,10 +218,18 @@ for x in (-1, 1):
         tower.cyl(0.14, 0.12, 7.0, (x * 1.2, y * 1.2, 0), WOOD, seg=5)
 tower.box((3.4, 3.4, 0.25), (0, 0, 7.0), DARK_WOOD).box((3.4, 0.1, 0.9), (0, 1.65, 7.5), WOOD).box((3.4, 0.1, 0.9), (0, -1.65, 7.5), WOOD) \
     .box((3.6, 3.6, 0.2), (0, 0, 9.2), CLOTH, taper=(0.1, 0.1)).cyl(0.1, 0.1, 1.9, (1.6, 1.6, 7.0), WOOD).done()
-ruin = Piece('poi-ruin')
-for i, (x, y, h) in enumerate([(-2.5, 0, 4.5), (0, 0.4, 2.2), (2.6, -0.2, 3.6)]):
-    ruin.box((1.3, 1.3, h), (x, y, h / 2), STONE, rot=(0, 0.04 * (i - 1), 0.2 * i))
-ruin.box((6.5, 1.1, 0.7), (-0.2, 0.2, 4.8), STONE, rot=(0, 0.12, 0)).box((1.2, 1.0, 0.6), (1.3, 1.6, 0.3), STONE).done()
+# (the fifth review: "the ruin is a grey box") a fallen shrine: a stepped stone floor, columns on bases and capitals (two
+# standing, one snapped), a lintel still across the first two, blocks fallen in the grass, moss in the joints
+PALE_STONE = (0.68, 0.65, 0.6)
+ruin = Piece('poi-ruin').box((7.6, 3.4, 0.35), (0, 0.3, 0.17), DARK_STONE).box((6.8, 2.8, 0.3), (0, 0.3, 0.45), STONE)
+for i, (x, y, h) in enumerate([(-2.6, 0, 4.4), (0.0, 0.4, 4.4), (2.6, -0.1, 2.0)]):
+    ruin.box((1.15, 1.15, 0.35), (x, y, 0.77), PALE_STONE).cyl(0.44, 0.38, h - 0.7, (x, y, 0.95), STONE, seg=10)
+    if h > 3: ruin.box((1.1, 1.1, 0.3), (x, y, 0.95 + h - 0.7 + 0.15), PALE_STONE)
+    else: ruin.cyl(0.38, 0.2, 0.4, (x, y, 0.95 + h - 0.7), STONE, rot=(0.3, 0.2, 0), seg=6)   # snapped
+ruin.box((3.9, 1.0, 0.6), (-1.3, 0.2, 4.95), PALE_STONE, rot=(0, 0.04, 0.15)).box((3.7, 0.9, 0.12), (-1.3, 0.2, 5.3), MOSS, rot=(0, 0.04, 0.15), taper=(0.9, 0.8))
+ruin.cyl(0.4, 0.38, 2.2, (3.2, 2.2, 0.38), STONE, rot=(math.pi / 2, 0, 0.6), seg=10)   # a fallen drum
+ruin.box((1.0, 0.8, 0.55), (1.4, 2.1, 0.27), PALE_STONE, rot=(0, 0, 0.4)).box((0.7, 0.6, 0.45), (-3.4, -1.6, 0.22), STONE, rot=(0.1, 0, -0.3)) \
+    .box((0.5, 0.45, 0.35), (-1.9, 2.0, 0.17), DARK_STONE, rot=(0, 0.2, 0.9)).ball(0.5, (-3.1, 1.2, 0.1), MOSS, (1.4, 1.0, 0.4), seg=8, rings=4).done()
 # (2026-12-10, the fourth review: "a flat dark slab with a square grey sail") a hull run aground on its side: a keel and
 # a pointed bow, planked sides, ribs standing where the deck broke away, a snapped mast and a torn three-cornered rag
 wreck = Piece('poi-wreck').box((2.6, 7.0, 1.5), (0, 0, 0.2), DARK_WOOD, taper=(1.3, 1.0)) \

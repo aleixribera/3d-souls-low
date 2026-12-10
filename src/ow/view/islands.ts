@@ -192,7 +192,9 @@ export class Islands {
     const N = Math.ceil(reach * 2 / CELL), x0 = I.x - N * CELL / 2, z0 = I.z - N * CELL / 2;
     const n = (N + 1) * (N + 1), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
     const grass = new THREE.Color(I.look.grass), sand = new THREE.Color(I.look.sand), rock = new THREE.Color(I.look.rock), dirt = new THREE.Color('#8a6e4a');
-    const dry = grass.clone().lerp(new THREE.Color('#b8a65a'), 0.45), lush = grass.clone().multiplyScalar(0.72), tone = new THREE.Color();
+    // (the fifth review: "flat olive ground with no colour bands") wider swings: sun-dried straw, deep lush green, and
+    // a warm clover tint in between, so a slope reads in bands from far off
+    const dry = grass.clone().lerp(new THREE.Color('#c9b35e'), 0.6), lush = grass.clone().lerp(new THREE.Color('#2f6a2a'), 0.55), warm = grass.clone().lerp(new THREE.Color('#8a9a3a'), 0.5), tone = new THREE.Color();
     const c = new THREE.Color();
     const segs: number[] = [];
     for (const p of I.paths) for (let k = 2; k < p.pts.length; k += 2) segs.push(p.pts[k - 2], p.pts[k - 1], p.pts[k], p.pts[k + 1]);
@@ -224,7 +226,9 @@ export class Islands {
         // meadow patches: two slow noises shift the grass between lush, dark and dry, so a field is never one flat tone
         const n1 = Math.sin(x * 0.021 + Math.sin(z * 0.017) * 2.1) * Math.cos(z * 0.019 - Math.sin(x * 0.013) * 1.7);
         const n2 = Math.sin(x * 0.083 + z * 0.061) * Math.sin(z * 0.077 - x * 0.049);
-        tone.copy(grass).lerp(n1 > 0 ? dry : lush, Math.min(1, Math.abs(n1) * 1.3 + n2 * 0.15));
+        const n3 = Math.sin(x * 0.047 - z * 0.031 + Math.sin(z * 0.029) * 1.5);
+        tone.copy(grass).lerp(n1 > 0 ? dry : lush, Math.min(1, Math.abs(n1) * 1.6 + n2 * 0.2));
+        if (n3 > 0.35) tone.lerp(warm, (n3 - 0.35) * 0.9);
         c.copy(tone).lerp(rock, Math.min(1, Math.max(0, (slope - 0.9) * 0.9) + Math.max(0, (y - I.height * 0.85) / (I.height * 0.3))));
         const pd = pathD(x, z);
         if (pd < 3) c.lerp(dirt, Math.min(1, (3 - pd) / 1.5) * 0.85);
