@@ -15,7 +15,8 @@
 // View code: reads the sim, never writes it. Allocates nothing per frame.
 import * as THREE from 'three';
 import { toCreasedNormals, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { OwData, Slot } from '../sim/data.ts';
+import type { OwData, Slot, ClothSpec } from '../sim/data.ts';
+import { Cloth } from './cloth.ts';
 import type { FoeBuild } from '../sim/foes.ts';
 
 /** What a figure is doing, as the pose reads it. */
@@ -29,7 +30,9 @@ export const TELL = { NONE: 0, BLUE: 1, RED: 2, CAPTAIN: 3 } as const;
 
 export interface Look { pieces: Int32Array; bones: Int32Array; colors: Float32Array; scale: THREE.Vector3; swing: number;
   /** per attack (a boss's library attacks): its swing, or -1 for the weapon's */
-  swings: Int8Array }
+  swings: Int8Array;
+  /** its cloth: the kinds (Figures.cloth's), and each one's colour */
+  cloth: Int16Array; clothCol: Float32Array }
 
 /** What draw() reads besides where and what: set the fields, then call draw (one object, reused: no allocation). */
 export interface DrawOpts {
@@ -47,10 +50,14 @@ export interface DrawOpts {
   outline: boolean;
   /** the attack under way (its index in the figure's moveset), or -1 */
   atk: number;
+  /** Near enough the camera to simulate its cloth. */
+  sim: boolean;
 }
 
 const SWING_OF: Record<string, number> = { blade: SWING.SIDE, heavy: SWING.OVER, reach: SWING.THRUST, thrown: SWING.THROW };
 const WHITE_HOT = new THREE.Color(2.2, 2.0, 1.8);
+/** The baked cloth's own colour (tools/blender/ow_parts.py, CLOTH), under the region's tint. */
+const CLOTH_RGB = [0.92, 0.9, 0.84];
 const INK = new THREE.Color(0.045, 0.035, 0.03);
 const TELL_COL = [INK, new THREE.Color(0.3, 0.72, 1.0), new THREE.Color(1.0, 0.18, 0.06), new THREE.Color(0.32, 0.22, 0.06)];
 
@@ -200,11 +207,18 @@ export class Figures {
   readonly d: OwData;
   readonly cap: number;
   /** draw()'s options: set its fields, then call draw. */
-  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1 };
+  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, sim: true };
+  /** The cloth that hangs from parts (a coat's skirt, a cape, a robe), or null when drawn as baked. */
+  readonly cloth: Cloth | null;
+  private readonly clothKind = new Map<string, number>();   // part id → kind
+  private readonly clothBones: { legL: number; shinL: number; legR: number; shinR: number; hips: number; chest: number };
 
-  constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData, capacity = 400) {
+  constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData, capacity = 400, cloth = true) {
     this.d = d;
     this.cap = capacity;
+    // the parts whose cloth moves: their baked mesh loses what the cloth replaces
+    const specs: ClothSpec[] = [], cutOf = new Map<string, number>();
+    if (cloth) for (const p of d.parts.values()) if (p.cloth) { this.clothKind.set(p.id, specs.length); specs.push(p.cloth); cutOf.set(p.cloth.mesh, p.cloth.cut); }
     const steps = new THREE.DataTexture(new Uint8Array([70, 70, 70, 255, 150, 150, 150, 255, 255, 255, 255, 255]), 3, 1);
     steps.minFilter = steps.magFilter = THREE.NearestFilter; steps.needsUpdate = true;
     const mat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps });
@@ -235,7 +249,8 @@ export class Figures {
     const names = new Set<string>();
     for (const p of d.parts.values()) for (const [mesh] of p.pieces) names.add(mesh);
     for (const name of [...names].sort()) {
-      const g0 = geoms.get(name);
+      const baked = geoms.get(name);
+      const g0 = baked && cutOf.has(name) ? cutBelow(baked, cutOf.get(name)!) : baked;
       if (!g0) throw new Error(`open world: part mesh ${name} is not in assets/ow/parts.bin (run tools/blender/ow_parts.py and tools/ow-pack.cjs)`);
       const per = [...d.parts.values()].reduce((n, p) => Math.max(n, p.pieces.filter(x => x[0] === name).length), 1);
       // round where the mesh is round, hard at its edges
@@ -288,11 +303,14 @@ export class Figures {
     this.actOf = new Int16Array(n).fill(-1); this.altOf = new Int16Array(n); this.blendT = new Float32Array(n); this.blendDur = new Float32Array(n);
     this.seen = new Uint8Array(n);
     this.recoil = new Float32Array(n * 2); this.recoilV = new Float32Array(n * 2); this.kick = new Float32Array(n * 3);
+    const bi = (b: string) => this.boneIndex.get(b)!;
+    this.clothBones = { legL: bi('legL'), shinL: bi('shinL'), legR: bi('legR'), shinR: bi('shinR'), hips: bi('hips'), chest: bi('chest') };
+    this.cloth = specs.length ? new Cloth(scene, specs, this.boneIndex) : null;
   }
 
   /** A figure's look: its parts' pieces on their bones, coloured (skin, the region's tint, armour and weapons as made). */
   look(b: FoeBuild, extraTint = 1, moves?: { attacks: { pose?: string }[] }): Look {
-    const pieces: number[] = [], bones: number[] = [], colors: number[] = [];
+    const pieces: number[] = [], bones: number[] = [], colors: number[] = [], cloth: number[] = [], clothCol: number[] = [];
     const scale = new THREE.Vector3(1, 1, 1);
     for (const s of ['body', 'outfit', 'armour', 'weapon'] as Slot[]) {
       const P = this.d.parts.get(b.parts[s])!;
@@ -301,16 +319,20 @@ export class Figures {
       this.c.setHex(col);
       if (s === 'outfit') this.c.multiplyScalar(extraTint);
       for (const [mesh, bone] of P.pieces) { pieces.push(this.meshIndex.get(mesh)!); bones.push(this.boneIndex.get(bone)!); colors.push(this.c.r, this.c.g, this.c.b); }
+      const ck = this.clothKind.get(P.id);
+      if (ck !== undefined) { cloth.push(ck); clothCol.push(this.c.r * CLOTH_RGB[0], this.c.g * CLOTH_RGB[1], this.c.b * CLOTH_RGB[2]); }
     }
     scale.multiplyScalar(b.scale);
     const swings = Int8Array.from((moves?.attacks || []).map(a => a.pose && POSE_SWING[a.pose] !== undefined ? POSE_SWING[a.pose] : -1));
-    return { pieces: Int32Array.from(pieces), bones: Int32Array.from(bones), colors: Float32Array.from(colors), scale, swing: SWING_OF[b.moveset] ?? SWING.SIDE, swings };
+    return { pieces: Int32Array.from(pieces), bones: Int32Array.from(bones), colors: Float32Array.from(colors), scale, swing: SWING_OF[b.moveset] ?? SWING.SIDE, swings,
+      cloth: Int16Array.from(cloth), clothCol: Float32Array.from(clothCol) };
   }
 
   /** A new figure in slot `id`: it starts from its pose, with no blend or recoil left from the last one there. */
   reset(id: number): void {
     this.actOf[id] = -1; this.seen[id] = 0;
     this.recoil[id * 2] = this.recoil[id * 2 + 1] = this.recoilV[id * 2] = this.recoilV[id * 2 + 1] = 0; this.kick[id * 3 + 2] = 0;
+    this.cloth?.reset(id);
   }
 
   /** A blow landed on figure `id`, from the direction (dx, dz) (world, toward the figure), `power` 0..1.5. */
@@ -325,6 +347,7 @@ export class Figures {
 
   begin(dt = 1 / 60): void {
     this.counts.fill(0); this.inkCounts.fill(0); this.dt = dt; this.time += dt;
+    this.cloth?.begin(dt);
   }
 
   private key(name: string): Float32Array { return this.K[name]; }
@@ -485,6 +508,12 @@ export class Figures {
       const par = this.boneParent[i];
       this.world[i].multiplyMatrices(par < 0 ? this.root : this.world[par], this.m);
     }
+    // ---- its cloth, on the bones just posed ----
+    if (this.cloth) for (let k = 0; k < L.cloth.length; k++) {
+      let r = L.clothCol[k * 3], g = L.clothCol[k * 3 + 1], b = L.clothCol[k * 3 + 2];
+      if (o.flash > 0) { r += (WHITE_HOT.r - r) * o.flash; g += (WHITE_HOT.g - g) * o.flash; b += (WHITE_HOT.b - b) * o.flash; }
+      this.cloth.draw(L.cloth[k], id, this.world, this.clothBones, o.sim, y, (S.x + S.y + S.z) / 3, r, g, b);
+    }
     // ---- the pieces, and their ink ----
     const tc = TELL_COL[o.tellKind] || INK, tell = o.tellKind === TELL.CAPTAIN ? 1 : o.tell;
     const inkW = 1 + (o.tellKind === TELL.BLUE || o.tellKind === TELL.RED ? 1.6 * o.tell : o.tellKind === TELL.CAPTAIN ? 0.4 : 0);
@@ -509,6 +538,7 @@ export class Figures {
   }
 
   end(): void {
+    this.cloth?.end();
     for (let i = 0; i < this.meshes.length; i++) {
       const im = this.meshes[i];
       im.count = this.counts[i];
@@ -539,4 +569,15 @@ export class Figures {
   boneWorld(id: string, out: THREE.Vector3): THREE.Vector3 { return out.setFromMatrixPosition(this.world[this.boneIndex.get(id)!]); }
   /** A point in a bone's frame, in the world, on the last figure drawn (a weapon's tip: handR, (0, -0.75, 0)). */
   bonePoint(id: string, x: number, y: number, z: number, out: THREE.Vector3): THREE.Vector3 { return out.set(x, y, z).applyMatrix4(this.world[this.boneIndex.get(id)!]); }
+}
+
+/** A copy of a baked mesh without its triangles whose middle lies below `y` (the cloth that moves takes their place). */
+function cutBelow(g: THREE.BufferGeometry, y: number): THREE.BufferGeometry {
+  const out = g.clone(), P = g.getAttribute('position'), I = g.getIndex()!, keep: number[] = [];
+  for (let t = 0; t < I.count; t += 3) {
+    const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2);
+    if ((P.getY(a) + P.getY(b) + P.getY(c)) / 3 >= y) keep.push(a, b, c);
+  }
+  out.setIndex(keep);
+  return out;
 }
