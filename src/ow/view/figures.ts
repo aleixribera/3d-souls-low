@@ -194,6 +194,10 @@ export class Figures {
   private readonly recoil: Float32Array;
   private readonly recoilV: Float32Array;
   private readonly kick: Float32Array;   // x, z, t: a short knock-back, view only
+  /** The body's give: squashed by a blow, it springs back past its shape and settles (an elastic body, as the cloth
+   *  video's soft bodies: the volume kept, so a squash bulges it out). */
+  private readonly squash: Float32Array; private readonly squashV: Float32Array;
+  private readonly sv = new THREE.Vector3();
   private readonly world: THREE.Matrix4[];
   private readonly root = new THREE.Matrix4();
   private readonly m = new THREE.Matrix4();
@@ -303,6 +307,7 @@ export class Figures {
     this.actOf = new Int16Array(n).fill(-1); this.altOf = new Int16Array(n); this.blendT = new Float32Array(n); this.blendDur = new Float32Array(n);
     this.seen = new Uint8Array(n);
     this.recoil = new Float32Array(n * 2); this.recoilV = new Float32Array(n * 2); this.kick = new Float32Array(n * 3);
+    this.squash = new Float32Array(n); this.squashV = new Float32Array(n);
     const bi = (b: string) => this.boneIndex.get(b)!;
     this.clothBones = { legL: bi('legL'), shinL: bi('shinL'), legR: bi('legR'), shinR: bi('shinR'), hips: bi('hips'), chest: bi('chest') };
     this.cloth = specs.length ? new Cloth(scene, specs, this.boneIndex) : null;
@@ -332,6 +337,7 @@ export class Figures {
   reset(id: number): void {
     this.actOf[id] = -1; this.seen[id] = 0;
     this.recoil[id * 2] = this.recoil[id * 2 + 1] = this.recoilV[id * 2] = this.recoilV[id * 2 + 1] = 0; this.kick[id * 3 + 2] = 0;
+    this.squash[id] = this.squashV[id] = 0;
     this.cloth?.reset(id);
   }
 
@@ -343,6 +349,7 @@ export class Figures {
     this.recoilV[id * 2] -= (0.6 + 0.4 * Math.abs(back)) * 9 * power;
     this.recoilV[id * 2 + 1] += side * 7 * power;
     const k = id * 3; this.kick[k] = dx / l * 0.22 * power; this.kick[k + 1] = dz / l * 0.22 * power; this.kick[k + 2] = 1;
+    this.squashV[id] -= 1.8 * power;
   }
 
   begin(dt = 1 / 60): void {
@@ -499,7 +506,16 @@ export class Figures {
     const fw = R[nb3 + 4] * S.z;
     this.e.set(R[nb3 + 1], fy, R[nb3 + 2], 'YXZ'); this.q.setFromEuler(this.e);
     this.v.set(x + Math.sin(yaw) * fw + kx, y + (R[nb3] + plant) * S.y, z + Math.cos(yaw) * fw + kz);
-    this.root.compose(this.v, this.q, S);
+    // the give: an underdamped spring (it wobbles once or twice), stepped finely like the recoil's
+    let sq = this.squash[id], sqv = this.squashV[id];
+    if (sq !== 0 || sqv !== 0) {
+      for (let s = 0; s < steps; s++) { sqv += (-260 * sq - 9 * sqv) * h; sq += sqv * h; }
+      if (!Number.isFinite(sq) || Math.abs(sq) + Math.abs(sqv) < 1e-4) sq = sqv = 0;
+      sq = Math.max(-0.22, Math.min(0.22, sq));
+      this.squash[id] = sq; this.squashV[id] = sqv;
+    }
+    const wide = 1 / Math.sqrt(1 + sq);
+    this.root.compose(this.v, this.q, this.sv.set(S.x * wide, S.y * (1 + sq), S.z * wide));
     const A = this.boneAt;
     for (let i = 0; i < this.nb; i++) {
       this.e.set(R[i * 3], R[i * 3 + 1], R[i * 3 + 2], 'YXZ'); this.q.setFromEuler(this.e);
