@@ -364,3 +364,9 @@ capitals, one snapped, a mossy lintel, a fallen drum, blocks in the grass). Rock
 ones (src/ow/view/props.ts, which replace the baked `prop-rock`): now rounded and soft-shaded (normals shared before the
 faces split), finer meshes, five lumps to a bush. The ground swings wider (sun-dried straw, deep green, a warm clover
 band), and the dunes biome is greener. Frames: `docs/open-world/frames/pass14/`.
+
+## Pass 15 (2026-12-10): a camp lived in, ground broken up (row 9)
+
+The fifth review: "Palmrest is an empty slope with one camp repeated". A raiders' camp now keeps crates of plunder,
+barrels, a rack of spears and blades, logs round the fire and a spit. Bushes grow in thickets of one to three (up to 420
+thickets an island, was 500 lone bushes) and flower patches are nearly twice as many, so the open ground breaks up.

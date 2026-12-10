@@ -328,12 +328,16 @@ export class Islands {
       await step();
     }
     const area = Math.PI * I.radius * I.radius;
-    for (let k = 0, n = Math.min(500, area / 900); k < n; k++) {
-      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * I.radius * 0.85, x = I.x + Math.sin(a) * r, z = I.z + Math.cos(a) * r;
-      if (ok(x, z)) bushes.push({ x, z, s: 0.6 + rnd() * 0.8, c: tint.copy(leaf).multiplyScalar(0.85 + rnd() * 0.35).getHex() });
+    // (the fifth review: "an empty slope") thickets: a bush with one or two more round it, so the open ground breaks up
+    for (let k = 0, n = Math.min(420, area / 1100); k < n; k++) {
+      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * I.radius * 0.85, cx = I.x + Math.sin(a) * r, cz = I.z + Math.cos(a) * r;
+      for (let j = 0, m = 1 + Math.floor(rnd() * 3); j < m; j++) {
+        const x = cx + (j ? (rnd() - 0.5) * 3.2 : 0), z = cz + (j ? (rnd() - 0.5) * 3.2 : 0);
+        if (ok(x, z)) bushes.push({ x, z, s: (j ? 0.5 : 0.7) + rnd() * 0.8, c: tint.copy(leaf).multiplyScalar(0.82 + rnd() * 0.4).getHex() });
+      }
       await step();
     }
-    if (green) for (let k = 0, n = Math.min(90, area / 4000); k < n; k++) {
+    if (green) for (let k = 0, n = Math.min(170, area / 2200); k < n; k++) {
       const a = rnd() * 6.283, r = Math.sqrt(rnd()) * I.radius * 0.85, cx = I.x + Math.sin(a) * r, cz = I.z + Math.cos(a) * r;
       const c = BLOOMS[Math.floor(rnd() * BLOOMS.length)];
       for (let j = 0, m = 4 + Math.floor(rnd() * 7); j < m; j++) {

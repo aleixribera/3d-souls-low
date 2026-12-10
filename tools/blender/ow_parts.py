@@ -174,6 +174,7 @@ Piece('prop-rock').ball(1.0, (0, 0, 0.18), DARK_STONE, (1.45, 1.12, 0.6), seg=11
     .ball(0.55, (0.95, 0.3, 0.16), STONE, (1.0, 0.85, 0.7), seg=9, rings=6, rot=(0.2, 0.3, 1.1)) \
     .ball(0.28, (-1.25, -0.5, 0.05), DARK_STONE, (1.1, 0.9, 0.7), seg=8, rings=5).ball(0.2, (0.3, -1.05, 0.02), STONE, (1.2, 1, 0.6), seg=7, rings=4).done()
 
+IRON = (0.22, 0.22, 0.24)
 camp = Piece('poi-camp')
 CANVAS = [(0.74, 0.64, 0.46), (0.62, 0.5, 0.36), (0.7, 0.58, 0.5)]; PATCH = (0.5, 0.38, 0.26)
 for k in range(3):   # tents round a fire: (the fifth review: "tents are slabs") an A-frame of two canvas sheets on a
@@ -194,8 +195,20 @@ for k in range(3):   # tents round a fire: (the fifth review: "tents are slabs")
             camp.box((0.02, 0.02, 1.2), at(side * 1.05, e * 1.15, 0.55), ROPE, rot=(0, side * -0.95, -a))
             camp.box((0.06, 0.06, 0.18), at(side * 1.45, e * 1.15, 0.05), DARK_WOOD, rot=R)
 camp.cyl(0.6, 0.6, 0.2, (0, 0, 0), STONE, seg=8).cyl(0.35, 0.0, 0.7, (0, 0, 0.15), EMBER, seg=6).box((1.5, 0.12, 0.12), (0, 0, 0.25), DARK_WOOD, rot=(0, 0, 0.8))
-camp.cyl(0.07, 0.07, 3.2, (2.5, -2.5, 0), WOOD).box((0.9, 0.03, 0.6), (2.95, -2.5, 2.8), (0.7, 0.15, 0.12)).done()   # a banner
-IRON = (0.22, 0.22, 0.24)
+camp.cyl(0.07, 0.07, 3.2, (2.5, -2.5, 0), WOOD).box((0.9, 0.03, 0.6), (2.95, -2.5, 2.8), (0.7, 0.15, 0.12))   # a banner
+# (the fifth review: "one two-tent camp repeated on a bare slope") what a raiders' camp keeps: crates of plunder, barrels,
+# a rack of spears and blades, logs to sit on round the fire, a spit
+for (x, y, r, z0) in [(-3.4, -2.6, 0.3, 0), (-2.8, -3.1, -0.2, 0), (-3.1, -2.8, 0.5, 0.62)]:
+    camp.box((0.62, 0.62, 0.62), (x, y, z0 + 0.31), WOOD, rot=(0, 0, r)).box((0.64, 0.08, 0.64), (x, y, z0 + 0.31), DARK_WOOD, rot=(0, 0, r))
+for (x, y) in [(3.6, 1.4), (4.1, 0.9), (3.5, 0.7)]:
+    camp.cyl(0.28, 0.28, 0.8, (x, y, 0), WOOD, seg=10, scale=(1, 1)).cyl(0.3, 0.3, 0.05, (x, y, 0.15), IRON, seg=10).cyl(0.3, 0.3, 0.05, (x, y, 0.62), IRON, seg=10)
+camp.box((1.8, 0.1, 0.1), (0.6, 3.2, 1.1), DARK_WOOD).box((0.1, 0.1, 1.2), (-0.25, 3.2, 0.6), DARK_WOOD).box((0.1, 0.1, 1.2), (1.45, 3.2, 0.6), DARK_WOOD)
+for i in range(4):   # weapons leant on the rack
+    camp.box((0.04, 0.04, 1.7), (-0.05 + i * 0.42, 3.05, 0.85), WOOD if i % 2 else STEEL, rot=(0.18, 0, 0))
+for k in range(3):   # logs round the fire
+    a = k / 3 * math.tau + 1.4
+    camp.cyl(0.16, 0.16, 1.3, (math.sin(a) * 1.6 - math.cos(a) * 0.65, math.cos(a) * 1.6 + math.sin(a) * 0.65, 0.16), WOOD, rot=(math.pi / 2, 0, -a + math.pi / 2), seg=8)
+camp.cyl(0.03, 0.03, 1.1, (-0.55, 0, 0), DARK_WOOD).cyl(0.03, 0.03, 1.1, (0.55, 0, 0), DARK_WOOD).box((1.3, 0.04, 0.04), (0, 0, 1.05), DARK_WOOD).done()   # a spit
 # (the fifth review: "the chest is a plain box") a sea chest: a planked body, a rounded lid, iron bands over both, brass
 # corners, a hasp and a lock, rope handles
 chest = Piece('poi-chest').box((0.9, 0.6, 0.48), (0, 0, 0.24), WOOD)
