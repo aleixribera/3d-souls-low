@@ -21,7 +21,7 @@ const GL = args.includes('--software') ? ['--use-angle=swiftshader', '--enable-u
     await page.goto(`http://127.0.0.1:${app.server.address().port}/open-world.html?fresh`);
     await page.waitForFunction(() => window.__ow && window.__ow.ready, null, { timeout: 60000 });
     const island = opt('island', 'palmrest'), poi = opt('poi', 'camp');
-    await page.evaluate(id => window.__ow.teleport(id), island); await page.waitForTimeout(2500);
+    await page.evaluate(id => window.__ow.teleport(id), island); await page.waitForTimeout(Number(opt('land', 2500)));
     await page.evaluate(([id, poi]) => { window.__ow.teleport(id, poi); window.__ow.bot(true); }, [island, poi]);
     await page.waitForTimeout(Number(opt('wait', 1800)));
     const n = Number(opt('n', 8)), every = Number(opt('every', 350));

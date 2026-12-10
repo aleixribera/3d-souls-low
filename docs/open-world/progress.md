@@ -315,3 +315,11 @@ stay in frame; the grass is ankle-high (it stood knee-high and hid feet and figh
 break-away and the crane; the page run measures a new number, the share of running time the camera faces him.
 Page run (3 min): player hidden 0.2% of frames (was 2.0%), longest 0.4 s (was 3.7 s), biggest jump 0.7 m, facing him
 1.4% of running. Before and after: `docs/open-world/frames/pass9/`.
+
+## Pass 10 (2026-12-10): mixed crowds on the first ring (row 5)
+
+The reviews: every crowd foe on both islands was the same raider. Shadow of War's camps mix shields, spears, brutes and
+throwers. The first ring's islands (green-isle) now draw raiders 4, soldiers 2 (coat or tunic, shield, spear, helm) and
+hulks 1; Greenreach raiders weigh in helms, pauldrons and javelins. Data only: every foe is still drawn from the one
+library. Benches unchanged in kind: ow-ten 0 deaths in three runs, quiet at most 32.7 s; ow-bench every fight 6/6 except
+the boss novice rows (as before).
