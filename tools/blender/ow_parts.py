@@ -86,12 +86,17 @@ def M(at, rot, scale):
 HAIR = (0.16, 0.11, 0.07); TROUSERS = (0.3, 0.26, 0.22); BOOT = (0.24, 0.15, 0.09)
 Piece('body.hips').ball(0.17, (0, 0, -0.04), TROUSERS, (1.1, 0.78, 0.8), seg=8, rings=5) \
     .cyl(0.2, 0.2, 0.07, (0, 0, 0.02), LEATHER, seg=9, scale=(1.02, 0.78)).box((0.08, 0.03, 0.07), (0, -0.16, 0.055), BRASS).done()   # pelvis, belt, buckle
-Piece('body.head').ball(0.15, (0, 0, 0.15), WHITE, (0.9, 0.98, 1.08), seg=10, rings=7) \
-    .ball(0.1, (0, -0.045, 0.06), WHITE, (1.0, 0.9, 0.75), seg=8, rings=5) \
-    .box((0.2, 0.05, 0.035), (0, -0.12, 0.2), SKIN_SHADE) \
-    .box((0.045, 0.06, 0.065), (0, -0.155, 0.13), SKIN_SHADE, taper=(0.6, 1)) \
+EYE = (0.95, 0.93, 0.88); IRIS = (0.1, 0.07, 0.05)
+# (2026-12-10, the fourth review: "flat facets with a slab nose") a rounder skull, a jaw, two drawn brows instead of a
+# slab, a small wedge nose, and dark eyes with a glint, the anime way
+Piece('body.head').ball(0.15, (0, 0, 0.15), WHITE, (0.9, 0.98, 1.08), seg=12, rings=8) \
+    .ball(0.1, (0, -0.045, 0.06), WHITE, (1.0, 0.9, 0.75), seg=10, rings=6) \
+    .box((0.072, 0.014, 0.02), (0.052, -0.134, 0.203), HAIR, rot=(0, -0.22, 0)).box((0.072, 0.014, 0.02), (-0.052, -0.134, 0.203), HAIR, rot=(0, 0.22, 0)) \
+    .box((0.03, 0.012, 0.04), (0.05, -0.131, 0.163), IRIS).box((0.03, 0.012, 0.04), (-0.05, -0.131, 0.163), IRIS) \
+    .box((0.01, 0.006, 0.012), (0.056, -0.138, 0.172), EYE).box((0.01, 0.006, 0.012), (-0.044, -0.138, 0.172), EYE) \
+    .box((0.032, 0.045, 0.055), (0, -0.152, 0.125), SKIN_SHADE, taper=(0.45, 0.6)) \
     .ball(0.032, (0.135, 0, 0.14), WHITE).ball(0.032, (-0.135, 0, 0.14), WHITE) \
-    .ball(0.155, (0, 0.03, 0.21), HAIR, (0.96, 0.98, 0.8), seg=10, rings=5).done()   # skull, jaw, brow, nose, ears, hair
+    .ball(0.155, (0, 0.03, 0.21), HAIR, (0.96, 0.98, 0.8), seg=12, rings=6).done()   # skull, jaw, brows, eyes (set flush, so the ink outline never rings them), their glints, nose, ears, hair
 Piece('body.arm').ball(0.1, (0, 0, -0.01), WHITE, (1.05, 1, 1), seg=8, rings=5).cyl(0.062, 0.082, 0.3, (0, 0, -0.3), WHITE, seg=9) \
     .ball(0.063, (0, 0, -0.3), WHITE, seg=8, rings=5).done()   # shoulder, upper arm, elbow
 Piece('body.fore').cyl(0.05, 0.07, 0.25, (0, 0, -0.25), WHITE, seg=9) \
@@ -160,7 +165,14 @@ pine = Piece('prop-pine').cyl(0.2, 0.15, 1.6, (0, 0, 0), DARK_WOOD, seg=6)
 for i, (r, h) in enumerate([(1.6, 2.2), (1.25, 2.0), (0.85, 1.8)]):
     pine.cyl(r, 0.08, h, (0, 0, 1.4 + i * 1.3), PINE, seg=7)
 pine.done()
-Piece('prop-rock').ball(1.0, (0, 0, 0.3), STONE, (1.4, 1.1, 0.75), seg=7, rings=5).ball(0.6, (0.9, 0.3, 0.2), STONE, (1, 0.9, 0.8), seg=6, rings=4).done()
+DARK_STONE = (0.42, 0.41, 0.4); MOSS = (0.36, 0.47, 0.22)
+# (2026-12-10, the fourth review: "boulders are raw low-poly facets") a boulder of lumps: a dark weathered base, a paler
+# rounded top, moss on its crown, stones at its foot; the same footprint as before (the solids' cylinder holds)
+Piece('prop-rock').ball(1.0, (0, 0, 0.18), DARK_STONE, (1.45, 1.12, 0.6), seg=11, rings=7) \
+    .ball(0.86, (-0.12, 0.05, 0.42), STONE, (1.3, 1.0, 0.62), seg=11, rings=7, rot=(0.12, 0.08, 0.4)) \
+    .ball(0.62, (-0.2, 0.08, 0.78), MOSS, (1.25, 1.0, 0.32), seg=10, rings=5, rot=(0.1, 0.05, 0.4)) \
+    .ball(0.55, (0.95, 0.3, 0.16), STONE, (1.0, 0.85, 0.7), seg=9, rings=6, rot=(0.2, 0.3, 1.1)) \
+    .ball(0.28, (-1.25, -0.5, 0.05), DARK_STONE, (1.1, 0.9, 0.7), seg=8, rings=5).ball(0.2, (0.3, -1.05, 0.02), STONE, (1.2, 1, 0.6), seg=7, rings=4).done()
 
 camp = Piece('poi-camp')
 for k in range(3):   # tents round a fire
@@ -185,8 +197,22 @@ ruin = Piece('poi-ruin')
 for i, (x, y, h) in enumerate([(-2.5, 0, 4.5), (0, 0.4, 2.2), (2.6, -0.2, 3.6)]):
     ruin.box((1.3, 1.3, h), (x, y, h / 2), STONE, rot=(0, 0.04 * (i - 1), 0.2 * i))
 ruin.box((6.5, 1.1, 0.7), (-0.2, 0.2, 4.8), STONE, rot=(0, 0.12, 0)).box((1.2, 1.0, 0.6), (1.3, 1.6, 0.3), STONE).done()
-wreck = Piece('poi-wreck').box((3.2, 9, 2.0), (0, 0, 0.6), DARK_WOOD, rot=(0.12, 0.45, 0.3), taper=(1.2, 0.8)) \
-    .cyl(0.16, 0.12, 6.5, (0.6, 0.8, 1.0), WOOD, rot=(0.0, 0.9, 0.2)).box((2.4, 0.08, 2.0), (1.8, 1, 3.2), CLOTH, rot=(0.0, 0.9, 0.2)).done()
+# (2026-12-10, the fourth review: "a flat dark slab with a square grey sail") a hull run aground on its side: a keel and
+# a pointed bow, planked sides, ribs standing where the deck broke away, a snapped mast and a torn three-cornered rag
+wreck = Piece('poi-wreck').box((2.6, 7.0, 1.5), (0, 0, 0.2), DARK_WOOD, taper=(1.3, 1.0)) \
+    .cyl(1.7, 0.1, 2.6, (0, -3.5, 0.95), DARK_WOOD, rot=(math.pi / 2, 0, 0), seg=4, scale=(0.95, 0.65)) \
+    .cyl(1.45, 0.05, 2.0, (0, 3.5, 0.95), DARK_WOOD, rot=(-math.pi / 2, 0, 0), seg=4, scale=(0.95, 0.5)) \
+    .box((0.25, 9.6, 0.3), (0, 0, -0.55), WOOD)
+for z in (0.0, 0.42, 0.84):   # planks along both sides
+    for x in (-1, 1): wreck.box((0.06, 7.1, 0.12), (x * (1.3 + z * 0.33), 0, z + 0.08), WOOD)
+for i, y in enumerate((-2.4, -1.2, 0.0, 1.2, 2.4)):   # broken ribs over the gap where the deck was
+    for x in (-1, 1): wreck.box((0.16, 0.16, 1.1 - 0.25 * (i % 2)), (x * 1.45, y, 1.45 - 0.12 * (i % 2)), DARK_WOOD, rot=(0, x * 0.35, 0))
+wreck.box((2.7, 2.0, 0.1), (0, 2.6, 1.0), WOOD)   # what is left of the aft deck
+wreck.cyl(0.17, 0.13, 3.6, (0, 0.4, 0.8), WOOD).cyl(0.13, 0.1, 2.6, (0.9, 1.6, 0.05), WOOD, rot=(0.1, 1.35, 0.5))   # the snapped mast, its top in the sand
+wreck.cyl(1.2, 1.2, 0.04, (0.35, 0.4, 3.1), CLOTH, rot=(0, math.pi / 2, 0.15), seg=3, scale=(1.0, 0.8))   # the torn rag on the stump
+bmesh.ops.rotate(wreck.bm, verts=wreck.bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(0.32, 3, 'Y') @ Matrix.Rotation(0.45, 3, 'Z'))
+for v in wreck.bm.verts: v.co.z += 0.35
+wreck.done()
 fort = Piece('poi-fort')
 for k in range(4):   # four walls round a yard, a gap for the gate
     a = k / 4 * math.tau

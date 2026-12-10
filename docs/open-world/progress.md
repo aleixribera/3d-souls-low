@@ -333,3 +333,12 @@ topknots); a helm covers it. It is drawn from a seed of its own, so no foe's oth
 numbers. Made in `tools/blender/ow_parts.py` (run with the `bpy` wheel), baked by `tools/ow-pack.cjs`; the old meshes
 are byte-identical in size and bounds. `tools/ow-heads` lines them up (`node tools/ow-cloth-sheet.cjs --page ow-heads`):
 `docs/open-world/frames/pass11/heads.jpg`.
+
+## Pass 12 (2026-12-10): faces, rocks and the wreck (row 11)
+
+The fourth review's look notes, in `tools/blender/ow_parts.py`. The face: two drawn brows instead of a slab, a small
+wedge nose, dark eyes with a glint set flush to the skull (so the ink outline never rings them like spectacles), a
+rounder skull. The boulder: a dark weathered base, a paler rounded top with moss on its crown, stones at its foot, in
+the same footprint. The wreck: a hull run aground on its side with a keel, a pointed bow and stern, planked sides, ribs
+standing where the deck broke away, a snapped mast and a torn three-cornered rag. `tools/ow-props` shows props on their
+own (`node tools/ow-cloth-sheet.cjs --page ow-props`). Frames: `docs/open-world/frames/pass12/`.
