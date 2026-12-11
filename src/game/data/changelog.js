@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.360.0', title: 'Feet that plant', text: 'Ankles on every figure: the planted foot stays flat on the ground, a lifted foot points its toe through the stride.' },
   { version: 'v7.359.0', title: 'Combat that hits with weight', text: 'Movement and combat rebuilt on a new animation core: momentum, pivots and leans in the run; a strike library (forehand, backhand, thrust, leap, heavy, spin) picked by distance and combo, lunges warped into the target, freeflow speeding up with the combo, finishers, directional recoil and look-at.' },
   { version: 'v7.358.0', title: 'A fight camera that looks down on the crowd', text: 'In a crowd fight the camera rises to look down on the ring, near the Story fights\' angle, so foes read as a ring round the hero instead of a column in front of him.' },
   { version: 'v7.357.0', title: 'Greener ground, softer shadows, inked camps', text: 'Green islands read green under the golden sun; the sun stands higher and shadows are a shade of the ground, not black; the captain card and banners leave on time even on a slow machine; the camp\'s tents, barrels, logs and stones wear the same ink as the fighters.' },
