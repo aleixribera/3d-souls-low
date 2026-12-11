@@ -190,7 +190,7 @@ export class Sparks {
         this.fy0[i] += dt * 0.9; sx = sy = this.fSize[i] * (0.6 + 1.0 * (1 - (1 - t) * (1 - t) * (1 - t)));
         this.q.copy(camera.quaternion); this.q2.setFromAxisAngle(this.z, this.fAng[i] + t * 0.6); this.q.multiply(this.q2);
         this.m.compose(this.v.set(this.fx0[i], this.fy0[i], this.fz0[i]), this.q, this.s.set(sx, sy, 1));
-        const j = cnt[k]++; im.setMatrixAt(j, this.m); this.c.setRGB((1 - t) * (t < 0.12 ? t / 0.12 : 1) * 0.75, this.fCol[i].r, this.fAng[i]); im.setColorAt(j, this.c);
+        const j = cnt[k]++; im.setMatrixAt(j, this.m); this.c.setRGB((1 - t) * (t < 0.12 ? t / 0.12 : 1) * 0.5, this.fCol[i].r, this.fAng[i]); im.setColorAt(j, this.c);
         continue;
       }
       if (k === FX.ARC) { const e = 1 - (1 - t) * (1 - t) * (1 - t); sx = sy = this.fSize[i] * (0.7 + 0.45 * e); a = t < 0.15 ? 1 : 1 - (t - 0.15) / 0.85; }

@@ -396,3 +396,12 @@ crescent across it (orange for a strike, blue for a counter, red for an Executio
 the ground (more for heavy blows, a cloud on a kill), drawn as soft billows blended over the scene, not added light. A
 foe winding up a signed blow charges with a glow that swells to the swing (red or blue) and follows him. Afterimages dim
 where they still overlap the hero. `tools/ow-fx` draws each effect alone. Frames: `docs/open-world/frames/pass18/`.
+
+## Pass 19 (2026-12-11): each island its own light (row 11)
+
+The seventh review: "every frame is noon on the same yellow-green field, with none of the vision's darker mood". An
+island's look now carries a `sky`, drawn from its recipe and biome like its colours: green isles stand in a late
+golden afternoon (a lower, warmer sun and long shadows), their jungles at dusk, their highlands and the storm isles in
+storm-light, rock forts at dusk, scorched isles under ash, Blackspire by moonlight. The air eases to an island's sky as
+the hero lands and back to the ring's at sea, the sun's direction with it (the shadows and the sea's glint follow). Hit
+smoke is thinner, so the struck foe stays readable. Frames: `docs/open-world/frames/pass19/`.

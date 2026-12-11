@@ -461,7 +461,8 @@ async function main(): Promise<void> {
     if (controls.touch.enabled) controls.touch.update(might, act, fight.signNear);
     const isl = d.islands[S[20]] ? d.islands[S[20]] : null;
     // the air eases to the ring's mood; the sun's shadow box follows the player (or the ship)
-    air.update(ringNow, sailing ? S[11] : px, sailing ? S[12] : pz, dt, time, isl && !sailing ? islands.built.get(isl.id)?.look.fog ?? 0 : 0);
+    const isLook = isl && !sailing ? islands.built.get(isl.id)?.look : undefined;
+    air.update(ringNow, sailing ? S[11] : px, sailing ? S[12] : pz, dt, time, isLook?.fog ?? 0, isLook?.sky);
     islands.tick(time);
     grass.update(px, pz, !sailing && isl && islands.streamer.state(isl.id) === 'ready' ? islands.built.get(isl.id) ?? null : null, time);
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);

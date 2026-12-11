@@ -114,7 +114,7 @@ export interface Recipe {
   /** generated captains on each island of this recipe: [min, max] (a hand-made one, as a fort's, comes on top) */
   captains?: [number, number];
   radius: [number, number]; height: number; coastNoise: number;
-  look: { grass: string; sand: string; rock: string; trees: number; rocks: number; tree: string; tree2?: string; treeMix?: number };
+  look: { grass: string; sand: string; rock: string; trees: number; rocks: number; tree: string; tree2?: string; treeMix?: number; /** the light over it (a sky in src/ow/view/atmosphere.ts SKIES: noon, golden, dusk, storm, moon, ash) */ sky?: string };
   /** each island of this recipe draws one (by weight): its own colours and trees over the recipe's look */
   biomes?: { id: string; weight: number; look: Partial<Recipe['look']> }[];
   /** towns on each island: [min, max]; each a plaza with streets of houses leaving it at uneven angles */
@@ -505,6 +505,9 @@ export function validate(d: OwData, errs: string[]): void {
     if (!range(r.campSize) || !range(r.modifiers?.count)) errs.push(`recipe ${r.id}: campSize or modifiers.count`);
     for (const k of ['height', 'spacing', 'campsPerKm2', 'chestsPerKm2', 'landmarksPerKm2', 'patrolsPerKm2'] as const) if (!num(r[k]) || r[k] < 0) errs.push(`recipe ${r.id}: ${k}`);
     for (const k of ['grass', 'sand', 'rock'] as const) if (!colour(r.look?.[k])) errs.push(`recipe ${r.id}: look.${k}`);
+    const SKY = ['noon', 'golden', 'dusk', 'storm', 'moon', 'ash'];
+    if (r.look?.sky !== undefined && !SKY.includes(r.look.sky)) errs.push(`recipe ${r.id}: look.sky ${r.look.sky}`);
+    for (const b of r.biomes || []) if (b.look?.sky !== undefined && !SKY.includes(b.look.sky)) errs.push(`recipe ${r.id}: biome ${b.id} look.sky ${b.look.sky}`);
     for (const b of r.biomes || []) {
       if (!b.id || !num(b.weight) || b.weight <= 0) errs.push(`recipe ${r.id}: biome ${b.id} weight`);
       for (const k of ['grass', 'sand', 'rock'] as const) if (b.look?.[k] !== undefined && !colour(b.look[k])) errs.push(`recipe ${r.id}: biome ${b.id} look.${k}`);

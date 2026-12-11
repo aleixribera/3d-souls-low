@@ -7,7 +7,7 @@
   "radius": [250, 330],
   "height": 52,
   "coastNoise": 0.38,
-  "look": { "grass": "#56655c", "sand": "#3e3f46", "rock": "#5a5f72", "trees": 0.4, "rocks": 1.8, "tree": "prop-pine" },
+  "look": { "grass": "#56655c", "sand": "#3e3f46", "rock": "#5a5f72", "trees": 0.4, "rocks": 1.8, "tree": "prop-pine", "sky": "storm" },
   "towns": [0, 1],
   "townSize": [8, 14],
   "townHeld": 0.9,

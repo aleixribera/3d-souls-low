@@ -12,6 +12,8 @@ interface Mood {
   sun: number; sunI: number; sky: number; ground: number; ambI: number;
   deep: number; shallow: number; foam: number;
   fogNear: number; fogFar: number;
+  /** toward the sun (a low sun throws long shadows); default SUN_DIR */
+  dir?: [number, number, number];
 }
 
 const MOODS: Mood[] = [
@@ -29,7 +31,36 @@ const MOODS: Mood[] = [
     deep: 0x0c2f4f, shallow: 0x1f7584, foam: 0xe8f1f6, fogNear: 180, fogFar: 1500 },
 ];
 
-/** Where the sun stands (unit vector toward it). */
+/**
+ * An island's own light (its look's `sky`, drawn from its recipe and biome), over the ring's: the vision's mood darkened
+ * island by island, "dusk, storm-light, moonlight, ash" (the seventh review: "every frame is noon on the same field").
+ * Each keeps the cel bands readable: the ambient never drops so far that a sign or a glowing blade gets lost.
+ */
+const SKIES: Record<string, Mood> = {
+  noon: MOODS[0],
+  // late afternoon: a lower, warmer sun, long shadows, a deeper sky and a golden horizon
+  golden: { top: 0x2f62b0, horizon: 0xf0c48a, cloud: 0xfff0dc, cloudShade: 0xc09486, cover: 0.45,
+    sun: 0xffdcae, sunI: 2.45, sky: 0xa4c4ee, ground: 0x5a6446, ambI: 1.1,
+    deep: 0x0f4f7c, shallow: 0x2aa6a6, foam: 0xfff3e0, fogNear: 200, fogFar: 1500, dir: [-0.78, 0.36, 0.42] },
+  // the sun on the sea's rim: violet sky, an ember horizon, everything rim-lit and long-shadowed
+  dusk: { top: 0x26346a, horizon: 0xe2845e, cloud: 0xf2b494, cloudShade: 0x684e70, cover: 0.5,
+    sun: 0xff9656, sunI: 2.2, sky: 0x7a82b4, ground: 0x4a3838, ambI: 0.98,
+    deep: 0x0c3456, shallow: 0x226e7c, foam: 0xf0d8c8, fogNear: 150, fogFar: 1200, dir: [-0.82, 0.22, 0.44] },
+  // storm-light: a lid of grey cloud, cold flat light, the far shore lost in rain haze
+  storm: { top: 0x36424e, horizon: 0x87929a, cloud: 0xb4bcc2, cloudShade: 0x48525c, cover: 0.82,
+    sun: 0xdfe6ee, sunI: 1.55, sky: 0x8a98a6, ground: 0x3c4246, ambI: 1.22,
+    deep: 0x123444, shallow: 0x2a6670, foam: 0xe0e8ec, fogNear: 110, fogFar: 850, dir: [-0.4, 0.8, 0.3] },
+  // moonlight: a blue night, the moon a pale disc, light enough to fight by
+  moon: { top: 0x0e1838, horizon: 0x3c4c76, cloud: 0x7f8fb8, cloudShade: 0x283050, cover: 0.38,
+    sun: 0xb0c4ff, sunI: 1.45, sky: 0x6070a8, ground: 0x2c2c3e, ambI: 1.08,
+    deep: 0x081a34, shallow: 0x18485c, foam: 0xb8c8e0, fogNear: 120, fogFar: 1000, dir: [0.35, 0.6, -0.5] },
+  // ash: a smothered amber sun through falling ash
+  ash: { top: 0x46383a, horizon: 0xbe7e5e, cloud: 0xb48e80, cloudShade: 0x58403e, cover: 0.66,
+    sun: 0xffae6c, sunI: 1.85, sky: 0x9e8680, ground: 0x483028, ambI: 1.12,
+    deep: 0x1d3a4a, shallow: 0x3a6a66, foam: 0xd8c8b8, fogNear: 100, fogFar: 850, dir: [-0.6, 0.45, 0.5] },
+};
+
+/** Where the sun stands at noon (unit vector toward it). */
 export const SUN_DIR = new THREE.Vector3(-0.55, 0.75, 0.38).normalize();
 
 let ramp: THREE.DataTexture | null = null;
@@ -46,7 +77,7 @@ export function toonRamp(): THREE.DataTexture {
 }
 
 /** The colours the sea takes from the air, eased with it (linear, as the shaders want them). */
-export interface SeaColours { deep: THREE.Color; shallow: THREE.Color; foam: THREE.Color; horizon: THREE.Color; top: THREE.Color; sun: THREE.Color }
+export interface SeaColours { deep: THREE.Color; shallow: THREE.Color; foam: THREE.Color; horizon: THREE.Color; top: THREE.Color; sun: THREE.Color; /** toward the sun, shared live */ sunDir?: THREE.Vector3 }
 
 export class Atmosphere {
   readonly sun: THREE.DirectionalLight;
@@ -62,6 +93,8 @@ export class Atmosphere {
   private readonly cur: Record<string, number> = {};
   private readonly tmpA = new THREE.Color();
   private first = true;
+  /** toward the sun now (eased between skies) */
+  readonly sunDir = SUN_DIR.clone();
 
   constructor(scene: THREE.Scene, renderer: THREE.WebGLRenderer, shadows: boolean) {
     // Neutral tone mapping keeps the cel palette's colours (ACES pushed the greens to olive and the sea to grey)
@@ -76,7 +109,7 @@ export class Atmosphere {
       this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.6;
     }
     scene.add(this.hemi, this.sun, this.sun.target);
-    this.sea = { deep: new THREE.Color(), shallow: new THREE.Color(), foam: new THREE.Color(), horizon: this.u.uHorizon.value, top: this.u.uTop.value, sun: this.u.uSunCol.value };
+    this.sea = { deep: new THREE.Color(), shallow: new THREE.Color(), foam: new THREE.Color(), horizon: this.u.uHorizon.value, top: this.u.uTop.value, sun: this.u.uSunCol.value, sunDir: this.sunDir };
     this.sky = this.makeSky();
     scene.add(this.sky);
     this.update(0, 0, 0, 0, 0);
@@ -86,10 +119,13 @@ export class Atmosphere {
    * Once a frame: the ring the ship is in (its mood is eased toward), where the shadow box centres (the player or
    * the ship), the frame's dt and the clock, and the local haze of the island underfoot (0 to 1).
    */
-  update(ring: number, fx: number, fz: number, dt: number, t: number, haze = 0): void {
-    const M = MOODS[Math.max(0, Math.min(MOODS.length - 1, ring))], k = this.first ? 1 : 1 - Math.exp(-dt * 0.6);
+  update(ring: number, fx: number, fz: number, dt: number, t: number, haze = 0, sky?: string): void {
+    const M = (sky && SKIES[sky]) || MOODS[Math.max(0, Math.min(MOODS.length - 1, ring))], k = this.first ? 1 : 1 - Math.exp(-dt * 0.6);
     this.first = false;
     const ease = (name: string, to: number) => (this.cur[name] = this.cur[name] === undefined ? to : this.cur[name] + (to - this.cur[name]) * k);
+    const D = M.dir || [SUN_DIR.x, SUN_DIR.y, SUN_DIR.z];
+    this.sunDir.set(ease('dx', D[0]), ease('dy', D[1]), ease('dz', D[2])).normalize();
+    this.u.uSun.value.copy(this.sunDir);
     const col = (out: THREE.Color, name: keyof Mood) => {
       // each colour eased in its own slot (as three numbers), so mixing never allocates
       const c = this.tmpA.setHex(M[name] as number);
@@ -108,7 +144,8 @@ export class Atmosphere {
     this.fog.near = ease('fogNear', M.fogNear) * (1 - h * 0.6); this.fog.far = ease('fogFar', M.fogFar) * (1 - h * 0.55);
     // the sun's shadow box follows the player, snapped to its texels so shadow edges do not crawl
     const snapTo = 90 / 2048, sx = Math.round(fx / snapTo) * snapTo, sz = Math.round(fz / snapTo) * snapTo;
-    this.sun.target.position.set(sx, 0, sz); this.sun.position.set(sx + SUN_DIR.x * 150, SUN_DIR.y * 150, sz + SUN_DIR.z * 150);
+    const L = this.sunDir;
+    this.sun.target.position.set(sx, 0, sz); this.sun.position.set(sx + L.x * 150, L.y * 150, sz + L.z * 150);
   }
 
   /** The sky dome: the gradient, a hard-edged sun with a soft halo, and banded toon clouds drifting on the wind. */

@@ -29,7 +29,7 @@ export interface Shores { nearest(x: number, z: number, out: THREE.Vector4): voi
 
 export function makeSea(colours: SeaColours, shores?: Shores): Sea {
   const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-    uTime: { value: 0 }, uOff: { value: new THREE.Vector2() }, uSun: { value: SUN_DIR.clone() }, uIsle: { value: new THREE.Vector4() },
+    uTime: { value: 0 }, uOff: { value: new THREE.Vector2() }, uSun: { value: colours.sunDir ?? SUN_DIR.clone() }, uIsle: { value: new THREE.Vector4() },
   }]);
   // the colours are shared with the air (eased there), not copied
   Object.assign(uniforms, { uDeep: { value: colours.deep }, uShallow: { value: colours.shallow }, uFoam: { value: colours.foam },
