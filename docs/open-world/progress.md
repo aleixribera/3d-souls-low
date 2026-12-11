@@ -448,3 +448,22 @@ wings edged with teeth, a skull and crossed bones on top and a ragged flag. The 
 sharp bow to a broad transom, round below, a sheer that rises fore and aft, a tarred bottom, a painted band, a planked
 deck closing it, bulwarks with gilded caps and a figurehead (one closed solid; `Piece.quads` shares the points where
 faces meet). Frames: `docs/open-world/frames/pass24/`.
+
+## Pass 25 (2026-12-11): tents of canvas, not slabs (row 11)
+
+The eighth review: "the tents are slabs". Each tent's canvas now sags between the ridge and the eaves, most in the
+middle of its span (so the cel bands break across it), is drawn on both faces, has a darker hem along the ground, a
+closed back and the door's two flaps tied back to the sides (`Piece.quads(..., keep=True)` keeps hand-wound thin
+faces as given). Frames: `docs/open-world/frames/pass25/`.
+
+## Pass 26 (2026-12-11): Firstlight at noon (row 11)
+
+The eighth review: "Firstlight's sky looks nearly the same" as Palmrest's golden afternoon. The hand-made start keeps
+the vision's Bright and Bold noon (its layout's look sets `sky: noon`, validated), so the first crossing goes from
+noon on Firstlight into Palmrest's late gold, and the mood darkens island by island from there.
+
+## Pass 27 (2026-12-11): hands, not balls (row 11)
+
+The eighth review: "limbs read as tubes with ball wrists". Every figure's hand is a fist: a squared palm, a ridge of
+knuckles and a thumb wrapped across, so it reads as a hand at the game's camera (the weapon still hangs from the same
+bone). Frames: `docs/open-world/frames/pass27/`.

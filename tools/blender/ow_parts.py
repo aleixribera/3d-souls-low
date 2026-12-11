@@ -28,6 +28,7 @@ class Piece:
     def __init__(self, name):
         self.name, self.bm = name, bmesh.new()
         self.col = self.bm.loops.layers.color.new('Color')
+        self.keep = set()   # faces wound by hand (both sides of thin canvas): normals left as given
 
     def _paint(self, faces, c):
         for f in faces:
@@ -59,7 +60,7 @@ class Piece:
         def g(bm): bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rings, radius=r)
         return self._add(g, M(at, rot, scale), c)
 
-    def quads(self, quads):
+    def quads(self, quads, keep=False):
         """Raw faces: a list of (corner points, colour), each face 3 or 4 points; points that meet are shared, so a
         lofted shape is one closed solid whose normals turn out together."""
         seen = {}
@@ -73,11 +74,12 @@ class Piece:
             try: f = self.bm.faces.new(list(dict.fromkeys(vs)))
             except ValueError: continue
             self._paint([f], c)
+            if keep: self.keep.add(f)
         return self
 
     def done(self):
         me = bpy.data.meshes.new(self.name)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f not in self.keep])
         self.bm.to_mesh(me); self.bm.free()
         for p in me.polygons: p.use_smooth = False
         if me.color_attributes:
@@ -115,8 +117,12 @@ Piece('body.head').ball(0.15, (0, 0, 0.15), WHITE, (0.9, 0.98, 1.08), seg=12, ri
     .ball(0.155, (0, 0.03, 0.21), HAIR, (0.96, 0.98, 0.8), seg=12, rings=6).done()   # skull, jaw, brows, eyes (set flush, so the ink outline never rings them), their glints, nose, ears, hair
 Piece('body.arm').ball(0.1, (0, 0, -0.01), WHITE, (1.05, 1, 1), seg=12, rings=7).cyl(0.062, 0.082, 0.3, (0, 0, -0.3), WHITE, seg=12) \
     .ball(0.063, (0, 0, -0.3), WHITE, seg=12, rings=7).done()   # shoulder, upper arm, elbow
+# (the eighth review: "limbs read as tubes with ball wrists") a fist: a squared palm, a ridge of knuckles, a thumb
+# wrapped across, so the hand reads as a hand at the game's camera
 Piece('body.fore').cyl(0.05, 0.07, 0.25, (0, 0, -0.25), WHITE, seg=12) \
-    .ball(0.062, (0, -0.005, -0.29), SKIN_SHADE, (1.0, 1.15, 1.05), seg=12, rings=7) \
+    .box((0.1, 0.115, 0.1), (0, -0.005, -0.3), SKIN_SHADE, taper=(1.08, 1.05)) \
+    .cyl(0.028, 0.028, 0.11, (-0.055, -0.06, -0.33), SKIN_SHADE, rot=(0, math.pi / 2, 0), seg=8) \
+    .box((0.035, 0.05, 0.065), (0.055, -0.04, -0.29), SKIN_SHADE, rot=(0.3, 0, 0)) \
     .cyl(0.062, 0.075, 0.12, (0, 0, -0.24), LEATHER, seg=12).done()   # forearm, fist, bracer
 Piece('body.thigh').cyl(0.085, 0.115, 0.44, (0, 0, -0.44), TROUSERS, seg=12).ball(0.082, (0, 0, -0.44), TROUSERS, seg=12, rings=7).done()   # thigh, knee
 Piece('body.shin').cyl(0.066, 0.08, 0.3, (0, 0, -0.3), TROUSERS, seg=12).cyl(0.082, 0.09, 0.17, (0, 0, -0.45), BOOT, seg=12) \
@@ -200,8 +206,30 @@ for k in range(3):   # tents round a fire: (the fifth review: "tents are slabs")
     cv = CANVAS[k]
     def at(lx, ly, lz):   # tent-local (x across, y along the ridge, z up) to camp space
         return (cx + lx * math.cos(a) + ly * math.sin(a), cy - lx * math.sin(a) + ly * math.cos(a), lz)
+    # (the eighth review: "the tents read as slabs") canvas that sags between the poles, both faces of it, a closed back,
+    # the door's flaps tied open, a darker hem
+    TQ = []
+    def sheet(pts, c):   # a canvas quad seen from both sides (outer as given, inner a hair inside, wound back)
+        TQ.append(([at(*v) for v in reversed(pts)], c))
+        TQ.append(([at(v[0] * 0.97, v[1], v[2] - 0.035) for v in pts], PATCH))
+    NY, NX = 4, 2
+    def canvas(side, iy, ix):
+        y, x = -1.1 + 2.2 * iy / NY, ix / NX
+        sag = 0.09 * math.sin(math.pi * iy / NY) * math.sin(math.pi * x)
+        return (side * (0.02 + 1.03 * x) - side * sag * 0.6, y, 1.36 - 1.31 * x - sag)
     for side in (-1, 1):
-        camp.box((1.72, 2.2, 0.05), at(side * 0.5, 0, 0.68), cv, rot=(0, side * 0.94, -a))
+        for iy in range(NY):
+            for ix in range(NX):
+                q = [canvas(side, iy, ix), canvas(side, iy + 1, ix), canvas(side, iy + 1, ix + 1), canvas(side, iy, ix + 1)]
+                if side < 0: q.reverse()
+                sheet(q, cv)
+        sheet([(side * 1.05, -1.12, 0.03), (side * 1.05, 1.12, 0.03), (side * 1.07, 1.12, 0.14), (side * 1.07, -1.12, 0.14)] if side > 0 else
+              [(side * 1.07, -1.12, 0.14), (side * 1.07, 1.12, 0.14), (side * 1.05, 1.12, 0.03), (side * 1.05, -1.12, 0.03)], PATCH)   # the hem
+    sheet([(1.05, 1.1, 0.05), (-1.05, 1.1, 0.05), (0, 1.1, 1.36)], cv)   # the back, closed
+    for side in (-1, 1):   # the door's flaps, tied back to the sides
+        fl = [(side * 0.02, -1.1, 1.34), (side * 0.62, -1.42, 0.55), (side * 1.05, -1.1, 0.05)]
+        sheet(fl if side > 0 else list(reversed(fl)), cv)
+    camp.quads(TQ, keep=True)
     camp.box((0.08, 2.4, 0.08), at(0, 0, 1.36), DARK_WOOD, rot=R)
     for e in (-1, 1): camp.box((0.07, 0.07, 1.36), at(0, e * 1.12, 0.68), DARK_WOOD, rot=R)
     camp.box((0.5, 0.04, 0.75), at(0, -1.1, 0.38), DARK_WOOD, rot=R, taper=(0.15, 1))

@@ -557,6 +557,7 @@ export function validate(d: OwData, errs: string[]): void {
         for (const a of Object.keys(q.archetypes || {})) if (!d.archetypes.has(a)) errs.push(`island ${i.id}: unknown archetype ${a}`);
       }
       for (const k of ['grass', 'sand', 'rock'] as const) if (L.look?.[k] !== undefined && !colour(L.look[k])) errs.push(`island ${i.id}: layout look.${k}`);
+      if (L.look?.sky !== undefined && !['noon', 'golden', 'dusk', 'storm', 'moon', 'ash'].includes(L.look.sky)) errs.push(`island ${i.id}: layout look.sky ${L.look.sky}`);
       for (const m of L.modifiers || []) if (!d.modifiers.has(m)) errs.push(`island ${i.id}: unknown modifier ${m}`);
       if (i.captain && !L.places.some(q => q.kind === 'fort')) errs.push(`island ${i.id}: its captain needs a fort among its places`);
     }
