@@ -84,49 +84,49 @@ def M(at, rot, scale):
 # fists and boots. Rendered toon-shaded with creased normals and an ink outline (src/ow/view/figures.ts), so round
 # shapes need only 10 to 14 segments. Proportions stay heroic: broad shoulders, a big head, thick forearms.
 HAIR = (0.16, 0.11, 0.07); TROUSERS = (0.3, 0.26, 0.22); BOOT = (0.24, 0.15, 0.09)
-Piece('body.hips').ball(0.17, (0, 0, -0.04), TROUSERS, (1.1, 0.78, 0.8), seg=8, rings=5) \
-    .cyl(0.2, 0.2, 0.07, (0, 0, 0.02), LEATHER, seg=9, scale=(1.02, 0.78)).box((0.08, 0.03, 0.07), (0, -0.16, 0.055), BRASS).done()   # pelvis, belt, buckle
+Piece('body.hips').ball(0.17, (0, 0, -0.04), TROUSERS, (1.1, 0.78, 0.8), seg=12, rings=7) \
+    .cyl(0.2, 0.2, 0.07, (0, 0, 0.02), LEATHER, seg=12, scale=(1.02, 0.78)).box((0.08, 0.03, 0.07), (0, -0.16, 0.055), BRASS).done()   # pelvis, belt, buckle
 EYE = (0.95, 0.93, 0.88); IRIS = (0.1, 0.07, 0.05)
 # (2026-12-10, the fourth review: "flat facets with a slab nose") a rounder skull, a jaw, two drawn brows instead of a
 # slab, a small wedge nose, and dark eyes with a glint, the anime way
 Piece('body.head').ball(0.15, (0, 0, 0.15), WHITE, (0.9, 0.98, 1.08), seg=12, rings=8) \
-    .ball(0.1, (0, -0.045, 0.06), WHITE, (1.0, 0.9, 0.75), seg=10, rings=6) \
+    .ball(0.1, (0, -0.045, 0.06), WHITE, (1.0, 0.9, 0.75), seg=12, rings=6) \
     .box((0.072, 0.014, 0.02), (0.052, -0.134, 0.203), HAIR, rot=(0, -0.22, 0)).box((0.072, 0.014, 0.02), (-0.052, -0.134, 0.203), HAIR, rot=(0, 0.22, 0)) \
     .box((0.03, 0.012, 0.04), (0.05, -0.131, 0.163), IRIS).box((0.03, 0.012, 0.04), (-0.05, -0.131, 0.163), IRIS) \
     .box((0.01, 0.006, 0.012), (0.056, -0.138, 0.172), EYE).box((0.01, 0.006, 0.012), (-0.044, -0.138, 0.172), EYE) \
     .box((0.032, 0.045, 0.055), (0, -0.152, 0.125), SKIN_SHADE, taper=(0.45, 0.6)) \
     .ball(0.032, (0.135, 0, 0.14), WHITE).ball(0.032, (-0.135, 0, 0.14), WHITE) \
     .ball(0.155, (0, 0.03, 0.21), HAIR, (0.96, 0.98, 0.8), seg=12, rings=6).done()   # skull, jaw, brows, eyes (set flush, so the ink outline never rings them), their glints, nose, ears, hair
-Piece('body.arm').ball(0.1, (0, 0, -0.01), WHITE, (1.05, 1, 1), seg=8, rings=5).cyl(0.062, 0.082, 0.3, (0, 0, -0.3), WHITE, seg=9) \
-    .ball(0.063, (0, 0, -0.3), WHITE, seg=8, rings=5).done()   # shoulder, upper arm, elbow
-Piece('body.fore').cyl(0.05, 0.07, 0.25, (0, 0, -0.25), WHITE, seg=9) \
-    .ball(0.062, (0, -0.005, -0.29), SKIN_SHADE, (1.0, 1.15, 1.05), seg=8, rings=5) \
-    .cyl(0.062, 0.075, 0.12, (0, 0, -0.24), LEATHER, seg=9).done()   # forearm, fist, bracer
-Piece('body.thigh').cyl(0.085, 0.115, 0.44, (0, 0, -0.44), TROUSERS, seg=9).ball(0.082, (0, 0, -0.44), TROUSERS, seg=8, rings=5).done()   # thigh, knee
-Piece('body.shin').cyl(0.066, 0.08, 0.3, (0, 0, -0.3), TROUSERS, seg=9).cyl(0.082, 0.09, 0.17, (0, 0, -0.45), BOOT, seg=9) \
-    .ball(0.085, (0, -0.06, -0.43), BOOT, (0.8, 1.55, 0.6), seg=8, rings=5).cyl(0.095, 0.095, 0.025, (0, 0, -0.31), BOOT, seg=9).done()   # shin, boot, foot, cuff
-Piece('body-lean.torso').ball(0.2, (0, 0, -0.02), WHITE, (1.18, 0.74, 1.0), seg=10, rings=7) \
-    .cyl(0.15, 0.19, 0.24, (0, 0.005, -0.3), WHITE, seg=9, scale=(1.12, 0.76)) \
-    .ball(0.1, (0.16, 0, 0.12), WHITE, (1.25, 0.95, 0.7), seg=8, rings=5).ball(0.1, (-0.16, 0, 0.12), WHITE, (1.25, 0.95, 0.7), seg=8, rings=5) \
-    .cyl(0.068, 0.062, 0.2, (0, 0, 0.1), WHITE, seg=10).done()   # ribcage, waist, shoulders, neck
-Piece('body-stocky.torso').ball(0.24, (0, 0, -0.04), WHITE, (1.15, 0.8, 0.95), seg=10, rings=7) \
-    .ball(0.22, (0, -0.04, -0.24), WHITE, (1.12, 0.95, 0.8), seg=8, rings=5) \
-    .ball(0.12, (0.18, 0, 0.11), WHITE, (1.25, 1.0, 0.7), seg=8, rings=5).ball(0.12, (-0.18, 0, 0.11), WHITE, (1.25, 1.0, 0.7), seg=8, rings=5) \
-    .cyl(0.088, 0.078, 0.2, (0, 0, 0.08), WHITE, seg=10).done()   # chest, belly, shoulders, neck
+Piece('body.arm').ball(0.1, (0, 0, -0.01), WHITE, (1.05, 1, 1), seg=12, rings=7).cyl(0.062, 0.082, 0.3, (0, 0, -0.3), WHITE, seg=12) \
+    .ball(0.063, (0, 0, -0.3), WHITE, seg=12, rings=7).done()   # shoulder, upper arm, elbow
+Piece('body.fore').cyl(0.05, 0.07, 0.25, (0, 0, -0.25), WHITE, seg=12) \
+    .ball(0.062, (0, -0.005, -0.29), SKIN_SHADE, (1.0, 1.15, 1.05), seg=12, rings=7) \
+    .cyl(0.062, 0.075, 0.12, (0, 0, -0.24), LEATHER, seg=12).done()   # forearm, fist, bracer
+Piece('body.thigh').cyl(0.085, 0.115, 0.44, (0, 0, -0.44), TROUSERS, seg=12).ball(0.082, (0, 0, -0.44), TROUSERS, seg=12, rings=7).done()   # thigh, knee
+Piece('body.shin').cyl(0.066, 0.08, 0.3, (0, 0, -0.3), TROUSERS, seg=12).cyl(0.082, 0.09, 0.17, (0, 0, -0.45), BOOT, seg=12) \
+    .ball(0.085, (0, -0.06, -0.43), BOOT, (0.8, 1.55, 0.6), seg=12, rings=7).cyl(0.095, 0.095, 0.025, (0, 0, -0.31), BOOT, seg=12).done()   # shin, boot, foot, cuff
+Piece('body-lean.torso').ball(0.2, (0, 0, -0.02), WHITE, (1.18, 0.74, 1.0), seg=12, rings=7) \
+    .cyl(0.15, 0.19, 0.24, (0, 0.005, -0.3), WHITE, seg=12, scale=(1.12, 0.76)) \
+    .ball(0.1, (0.16, 0, 0.12), WHITE, (1.25, 0.95, 0.7), seg=12, rings=7).ball(0.1, (-0.16, 0, 0.12), WHITE, (1.25, 0.95, 0.7), seg=12, rings=7) \
+    .cyl(0.068, 0.062, 0.2, (0, 0, 0.1), WHITE, seg=12).done()   # ribcage, waist, shoulders, neck
+Piece('body-stocky.torso').ball(0.24, (0, 0, -0.04), WHITE, (1.15, 0.8, 0.95), seg=12, rings=7) \
+    .ball(0.22, (0, -0.04, -0.24), WHITE, (1.12, 0.95, 0.8), seg=12, rings=7) \
+    .ball(0.12, (0.18, 0, 0.11), WHITE, (1.25, 1.0, 0.7), seg=12, rings=7).ball(0.12, (-0.18, 0, 0.11), WHITE, (1.25, 1.0, 0.7), seg=12, rings=7) \
+    .cyl(0.088, 0.078, 0.2, (0, 0, 0.08), WHITE, seg=12).done()   # chest, belly, shoulders, neck
 
 # ---- outfits (white: the region's colour) ---------------------------------------------------------------------------
-Piece('outfit.sleeve').cyl(0.087, 0.104, 0.22, (0, 0, -0.22), CLOTH, seg=9).cyl(0.09, 0.09, 0.03, (0, 0, -0.235), LEATHER, seg=9).done()
+Piece('outfit.sleeve').cyl(0.087, 0.104, 0.22, (0, 0, -0.22), CLOTH, seg=12).cyl(0.09, 0.09, 0.03, (0, 0, -0.235), LEATHER, seg=12).done()
 # the long coat (on the spine): a fitted body, a skirt that flares to the knees, a collar, a row of buttons
-Piece('outfit-coat').cyl(0.21, 0.245, 0.56, (0, 0, -0.04), CLOTH, seg=10, scale=(1.12, 0.8)) \
-    .cyl(0.33, 0.215, 0.56, (0, 0.015, -0.6), CLOTH, seg=10, scale=(1.08, 0.86)) \
-    .cyl(0.15, 0.17, 0.09, (0, 0.01, 0.5), CLOTH, seg=9, scale=(1.05, 0.95)) \
-    .cyl(0.216, 0.216, 0.06, (0, 0, -0.07), LEATHER, seg=10, scale=(1.13, 0.81)) \
+Piece('outfit-coat').cyl(0.21, 0.245, 0.56, (0, 0, -0.04), CLOTH, seg=12, scale=(1.12, 0.8)) \
+    .cyl(0.33, 0.215, 0.56, (0, 0.015, -0.6), CLOTH, seg=12, scale=(1.08, 0.86)) \
+    .cyl(0.15, 0.17, 0.09, (0, 0.01, 0.5), CLOTH, seg=12, scale=(1.05, 0.95)) \
+    .cyl(0.216, 0.216, 0.06, (0, 0, -0.07), LEATHER, seg=12, scale=(1.13, 0.81)) \
     .box((0.035, 0.02, 0.035), (0, -0.2, 0.28), BRASS).box((0.035, 0.02, 0.035), (0, -0.2, 0.14), BRASS).box((0.035, 0.02, 0.035), (0, -0.2, 0.0), BRASS).done()
-Piece('outfit-tunic').cyl(0.26, 0.22, 0.62, (0, 0, -0.2), CLOTH, seg=10, scale=(1.06, 0.8)) \
-    .cyl(0.215, 0.215, 0.06, (0, 0, -0.08), LEATHER, seg=10, scale=(1.08, 0.82)).cyl(0.15, 0.16, 0.06, (0, 0, 0.4), CLOTH, seg=9).done()
-Piece('outfit-vest').cyl(0.215, 0.245, 0.34, (0, 0, -0.3), CLOTH, seg=10, scale=(1.12, 0.8)) \
+Piece('outfit-tunic').cyl(0.26, 0.22, 0.62, (0, 0, -0.2), CLOTH, seg=12, scale=(1.06, 0.8)) \
+    .cyl(0.215, 0.215, 0.06, (0, 0, -0.08), LEATHER, seg=12, scale=(1.08, 0.82)).cyl(0.15, 0.16, 0.06, (0, 0, 0.4), CLOTH, seg=12).done()
+Piece('outfit-vest').cyl(0.215, 0.245, 0.34, (0, 0, -0.3), CLOTH, seg=12, scale=(1.12, 0.8)) \
     .box((0.05, 0.03, 0.32), (0, -0.19, -0.13), LEATHER).done()   # an open vest: the dark strip is the gap down the front
-Piece('outfit-sash').cyl(0.2, 0.2, 0.09, (0, 0, 0.0), CLOTH, seg=10, scale=(1.05, 0.8)) \
+Piece('outfit-sash').cyl(0.2, 0.2, 0.09, (0, 0, 0.0), CLOTH, seg=12, scale=(1.05, 0.8)) \
     .box((0.08, 0.03, 0.32), (0.13, -0.14, -0.14), CLOTH, rot=(0.15, 0, 0.25), taper=(0.7, 1)).ball(0.05, (0.12, -0.16, 0.03), CLOTH).done()
 
 # ---- armour (its own colours) -----------------------------------------------------------------------------------------
@@ -194,12 +194,29 @@ for k in range(3):   # tents round a fire: (the fifth review: "tents are slabs")
         for side in (-1, 1):
             camp.box((0.02, 0.02, 1.2), at(side * 1.05, e * 1.15, 0.55), ROPE, rot=(0, side * -0.95, -a))
             camp.box((0.06, 0.06, 0.18), at(side * 1.45, e * 1.15, 0.05), DARK_WOOD, rot=R)
-camp.cyl(0.6, 0.6, 0.2, (0, 0, 0), STONE, seg=8).cyl(0.35, 0.0, 0.7, (0, 0, 0.15), EMBER, seg=6).box((1.5, 0.12, 0.12), (0, 0, 0.25), DARK_WOOD, rot=(0, 0, 0.8))
+# (the sixth review: "a cone for a fire") a ring of rounded stones, a teepee of charred sticks, ash, and tongues of flame
+CHAR = (0.12, 0.09, 0.07); FLAME = (1.0, 0.78, 0.3); ASH = (0.3, 0.28, 0.26)
+for k in range(9):
+    a = k / 9 * math.tau
+    camp.ball(0.17, (math.cos(a) * 0.62, math.sin(a) * 0.62, 0.06), STONE if k % 3 else DARK_STONE, (1.2, 0.95, 0.7), seg=7, rings=5, rot=(0, 0, a))
+camp.cyl(0.5, 0.45, 0.04, (0, 0, 0), ASH, seg=12)
+for k in range(5):
+    a = k / 5 * math.tau + 0.3
+    camp.cyl(0.05, 0.035, 0.75, (math.cos(a) * 0.38, math.sin(a) * 0.38, 0.02), CHAR, rot=(0, 0.5, a + math.pi), seg=6)
+for k, (r, h, x, y, c) in enumerate([(0.2, 0.75, 0, 0, EMBER), (0.13, 0.55, 0.12, 0.08, FLAME), (0.12, 0.5, -0.1, -0.1, EMBER), (0.09, 0.42, -0.05, 0.14, FLAME), (0.07, 0.3, 0.02, 0, (1.0, 0.95, 0.7))]):
+    camp.cyl(r, 0.0, h, (x, y, 0.06), c, seg=6, rot=(0.1 * math.sin(k * 2.1), 0.1 * math.cos(k * 1.7), k))
 camp.cyl(0.07, 0.07, 3.2, (2.5, -2.5, 0), WOOD).box((0.9, 0.03, 0.6), (2.95, -2.5, 2.8), (0.7, 0.15, 0.12))   # a banner
 # (the fifth review: "one two-tent camp repeated on a bare slope") what a raiders' camp keeps: crates of plunder, barrels,
 # a rack of spears and blades, logs to sit on round the fire, a spit
 for (x, y, r, z0) in [(-3.4, -2.6, 0.3, 0), (-2.8, -3.1, -0.2, 0), (-3.1, -2.8, 0.5, 0.62)]:
-    camp.box((0.62, 0.62, 0.62), (x, y, z0 + 0.31), WOOD, rot=(0, 0, r)).box((0.64, 0.08, 0.64), (x, y, z0 + 0.31), DARK_WOOD, rot=(0, 0, r))
+    # (the sixth review: "box crates") planked sides, darker corner posts and a lid batten
+    camp.box((0.58, 0.58, 0.6), (x, y, z0 + 0.31), WOOD, rot=(0, 0, r))
+    for zz in (0.1, 0.3, 0.5): camp.box((0.6, 0.6, 0.025), (x, y, z0 + zz), DARK_WOOD, rot=(0, 0, r))
+    for cx_ in (-1, 1):
+        for cy_ in (-1, 1):
+            ox, oy = cx_ * 0.28, cy_ * 0.28
+            camp.box((0.07, 0.07, 0.62), (x + ox * math.cos(r) - oy * math.sin(r), y + ox * math.sin(r) + oy * math.cos(r), z0 + 0.31), DARK_WOOD, rot=(0, 0, r))
+    camp.box((0.62, 0.08, 0.04), (x, y, z0 + 0.62), DARK_WOOD, rot=(0, 0, r + 0.785))
 for (x, y) in [(3.6, 1.4), (4.1, 0.9), (3.5, 0.7)]:
     camp.cyl(0.28, 0.28, 0.8, (x, y, 0), WOOD, seg=10, scale=(1, 1)).cyl(0.3, 0.3, 0.05, (x, y, 0.15), IRON, seg=10).cyl(0.3, 0.3, 0.05, (x, y, 0.62), IRON, seg=10)
 camp.box((1.8, 0.1, 0.1), (0.6, 3.2, 1.1), DARK_WOOD).box((0.1, 0.1, 1.2), (-0.25, 3.2, 0.6), DARK_WOOD).box((0.1, 0.1, 1.2), (1.45, 3.2, 0.6), DARK_WOOD)
@@ -207,7 +224,13 @@ for i in range(4):   # weapons leant on the rack
     camp.box((0.04, 0.04, 1.7), (-0.05 + i * 0.42, 3.05, 0.85), WOOD if i % 2 else STEEL, rot=(0.18, 0, 0))
 for k in range(3):   # logs round the fire
     a = k / 3 * math.tau + 1.4
-    camp.cyl(0.16, 0.16, 1.3, (math.sin(a) * 1.6 - math.cos(a) * 0.65, math.cos(a) * 1.6 + math.sin(a) * 0.65, 0.16), WOOD, rot=(math.pi / 2, 0, -a + math.pi / 2), seg=8)
+    # (the sixth review: "prism logs") rounder, a bark of two tones, pale cut ends
+    lx, ly = math.sin(a) * 1.6 - math.cos(a) * 0.65, math.cos(a) * 1.6 + math.sin(a) * 0.65
+    camp.cyl(0.17, 0.16, 1.3, (lx, ly, 0.17), DARK_WOOD, rot=(math.pi / 2, 0, -a + math.pi / 2), seg=12)
+    dx, dy = math.cos(a), -math.sin(a)   # the log's axis (cyl's +Z turned by rot)
+    camp.cyl(0.175, 0.175, 0.45, (lx + dx * 0.4, ly + dy * 0.4, 0.17), WOOD, rot=(math.pi / 2, 0, -a + math.pi / 2), seg=12)
+    for t in (-0.006, 1.296):
+        camp.cyl(0.14, 0.14, 0.01, (lx + dx * t, ly + dy * t, 0.17), (0.78, 0.62, 0.4), rot=(math.pi / 2, 0, -a + math.pi / 2), seg=12)
 camp.cyl(0.03, 0.03, 1.1, (-0.55, 0, 0), DARK_WOOD).cyl(0.03, 0.03, 1.1, (0.55, 0, 0), DARK_WOOD).box((1.3, 0.04, 0.04), (0, 0, 1.05), DARK_WOOD).done()   # a spit
 # (the fifth review: "the chest is a plain box") a sea chest: a planked body, a rounded lid, iron bands over both, brass
 # corners, a hasp and a lock, rope handles

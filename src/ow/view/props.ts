@@ -174,7 +174,14 @@ export function bush(): THREE.BufferGeometry {
   // (the fifth review: "faceted bushes") five rounded lumps of leaves, soft-shaded
   const at: [number, number, number, number][] = [[0, 0.48, 0, 0.6], [0.45, 0.35, 0.15, 0.45], [-0.3, 0.32, 0.35, 0.42], [-0.2, 0.3, -0.4, 0.4], [0.25, 0.62, -0.2, 0.36]];
   at.forEach(([x, y, z, r], i) => parts.push(paint(lumpy(new THREE.IcosahedronGeometry(r, 1), 0.14, i * 2.3).translate(x, y, z), i % 2 ? [1, 1, 1] : [0.86, 0.9, 0.84], 0.06, i, true)));
-  return merge(parts);
+  // (the sixth review: "bushes still read as blobs") shade from a dark, cool heart at the foot to sunlit tops, so each
+  // reads as a mass of leaves with depth under it, not a flat green lump
+  const g = merge(parts), p = g.attributes.position, c = g.attributes.color;
+  for (let i = 0; i < p.count; i++) {
+    const t = Math.min(1, Math.max(0, p.getY(i) / 0.95)), k = 0.48 + 0.62 * t * t * (3 - 2 * t);
+    c.setXYZ(i, c.getX(i) * k * (1.04 - 0.08 * t), c.getY(i) * k, c.getZ(i) * k * (0.9 + 0.05 * t));
+  }
+  return g;
 }
 
 /** A clump of flowers: a few stems with bright heads (white, its tint comes from the instance colour). */
