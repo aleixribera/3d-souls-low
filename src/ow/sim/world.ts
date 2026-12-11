@@ -1800,7 +1800,7 @@ export class World {
   private separate(): void {
     const A = this.active, head = this.gHead, next = this.gNext, H = this.heroes;
     head.fill(-1);
-    const cell = 2.5, key = (x: number, z: number) => ((Math.floor(x / cell) * 73856093) ^ (Math.floor(z / cell) * 19349663)) & 1023;
+    const space = this.T.crowd.space, cell = 2.5, key = (x: number, z: number) => ((Math.floor(x / cell) * 73856093) ^ (Math.floor(z / cell) * 19349663)) & 1023;
     for (let i = 0; i < A.length; i++) { const e = A[i]; if (!e.alive()) continue; const k = key(e.x, e.z); next[i] = head[k]; head[k] = i; }
     for (let i = 0; i < A.length; i++) {
       const e = A[i];
@@ -1810,8 +1810,11 @@ export class World {
         for (let j = head[((cx + ox) * 73856093 ^ (cz + oz) * 19349663) & 1023]; j >= 0; j = next[j]) {
           if (j === i) continue;
           const o = A[j], dx = e.x - o.x, dz = e.z - o.z, d2 = dx * dx + dz * dz, rr = e.radius + o.radius;
-          if (d2 >= rr * rr || d2 < 1e-8) continue;
-          const d = Math.sqrt(d2), push = (rr - d) * 0.5;
+          // two foes waiting their turn keep a little room between them, eased apart (Shadow of War's ring of orcs, each
+          // readable; the eighth and ninth reviews: "foes still form a line or a knot on the hero")
+          const room = e.st === FS.CIRCLE && o.st === FS.CIRCLE ? rr + space : rr;
+          if (d2 >= room * room || d2 < 1e-8) continue;
+          const d = Math.sqrt(d2), push = d < rr ? (rr - d) * 0.5 : (room - d) * 0.06;
           e.x += dx / d * push; e.z += dz / d * push;
         }
       }

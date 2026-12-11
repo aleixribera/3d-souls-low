@@ -257,7 +257,7 @@ export interface Tuning {
   alarm: { after: number; radius: number };
   recruit: { below: number; time: number; ashore: number; damage: number; attackEvery: number };
   blast: { range: number; knockdown: number; damage: number };
-  crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
+  crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number; /** m of room two waiting foes keep between their bodies */ space: number };
   foe: { sight: number; leash: number; turn: number; stagger: number; knockdown: number; cooldown: [number, number]; projectileSpeed: number };
   world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number; /** s of quiet ashore before a patrol comes, and from how far (m) */ ambushAfter: number; ambushDist: number; /** m out of sight: a beaten patrol walks again (after 150 s) once the player is this far from its post */ patrolBack: number;
     /** the sea past the last ring: a grid of `cell` m, an island in a cell with `chance`, generated within `near` m of

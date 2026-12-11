@@ -467,3 +467,12 @@ noon on Firstlight into Palmrest's late gold, and the mood darkens island by isl
 The eighth review: "limbs read as tubes with ball wrists". Every figure's hand is a fist: a squared palm, a ridge of
 knuckles and a thumb wrapped across, so it reads as a hand at the game's camera (the weapon still hangs from the same
 bone). Frames: `docs/open-world/frames/pass27/`.
+
+## Pass 28 (2026-12-11): room between the waiting foes, a kinder afternoon sun (rows 4, 11)
+
+The ninth review (`reviews/2026-12-11-v7.354.0.md`): "the foes still form a line or a knot on the hero", "Palmrest's
+ground goes olive-yellow, and the shadows are bigger than the fighters". Bodies only pushed apart once they touched,
+so the crowd could stand shoulder to shoulder; now two foes waiting their turn ease apart until a metre of room is
+between them (tuning `crowd.space`), so each reads on its own. Palmrest's golden sun stands higher and less yellow, with
+a bluer sky light, so the shadows shorten and the grass keeps its green. Bench: all checks ok (crowd 36.2 s, horde
+91 s, crowdNovice 5/6); ow-ten row 1 met. Frames: `docs/open-world/frames/pass28/`.

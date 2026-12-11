@@ -40,8 +40,8 @@ const SKIES: Record<string, Mood> = {
   noon: MOODS[0],
   // late afternoon: a lower, warmer sun, long shadows, a deeper sky and a golden horizon
   golden: { top: 0x2f62b0, horizon: 0xf0c48a, cloud: 0xfff0dc, cloudShade: 0xc09486, cover: 0.45,
-    sun: 0xffdcae, sunI: 2.45, sky: 0xa4c4ee, ground: 0x5a6446, ambI: 1.1,
-    deep: 0x0f4f7c, shallow: 0x2aa6a6, foam: 0xfff3e0, fogNear: 200, fogFar: 1500, dir: [-0.78, 0.36, 0.42] },
+    sun: 0xffe6c4, sunI: 2.4, sky: 0xaccef6, ground: 0x566a48, ambI: 1.14,
+    deep: 0x0f4f7c, shallow: 0x2aa6a6, foam: 0xfff3e0, fogNear: 200, fogFar: 1500, dir: [-0.72, 0.52, 0.42] },   // (the ninth review: "the ground goes olive-yellow, the shadows bigger than the fighters") a higher, less yellow sun
   // the sun on the sea's rim: violet sky, an ember horizon, everything rim-lit and long-shadowed
   dusk: { top: 0x26346a, horizon: 0xe2845e, cloud: 0xf2b494, cloudShade: 0x684e70, cover: 0.5,
     sun: 0xff9656, sunI: 2.2, sky: 0x7a82b4, ground: 0x4a3838, ambI: 0.98,
