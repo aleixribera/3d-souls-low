@@ -420,3 +420,12 @@ and the novice bot now loses one crowd fight in six; the rest of the bench holds
 The seventh review: "the fire still reads as a cone on a grey disc during play". Each camp's fire near the hero now
 glows and flickers (a warm light laid over it ten times a second) and throws embers up, so it reads as fire from the
 game's camera, and lights the camp at dusk and by moonlight. Frames: `docs/open-world/frames/pass21/`.
+
+## Pass 22 (2026-12-11): a beaten island's roads walk again (rows 1, 9)
+
+The seventh review's third worst problem: "long empty runs after far goals ... the chest stays 130 to 145 m away for a
+full minute". Pointing a beaten island's objective at the ship instead was tried and made it worse (the walk back and
+the sail were 71 to 86 s of quiet). Instead a beaten patrol walks again after 150 s once the hero is 90 m from its post
+and out of sight (a camp still waits until he is 290 m off), so the ambush that comes after 30 s of quiet still has a
+band to send late in an island, as Shadow of War's roaming bands keep its roads busy. ow-ten: row 1 met, fighting time
+168 / 180 / 171 s (was 168 / 173 / 170).

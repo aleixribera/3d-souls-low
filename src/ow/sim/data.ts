@@ -259,7 +259,7 @@ export interface Tuning {
   blast: { range: number; knockdown: number; damage: number };
   crowd: { attackers: number; gap: number; ringNear: number; ringFar: number; engaged: number; slotSpeed: number };
   foe: { sight: number; leash: number; turn: number; stagger: number; knockdown: number; cooldown: [number, number]; projectileSpeed: number };
-  world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number; /** s of quiet ashore before a patrol comes, and from how far (m) */ ambushAfter: number; ambushDist: number;
+  world: { activateAt: number; deactivateAt: number; maxActive: number; cell: number; /** s of quiet ashore before a patrol comes, and from how far (m) */ ambushAfter: number; ambushDist: number; /** m out of sight: a beaten patrol walks again (after 150 s) once the player is this far from its post */ patrolBack: number;
     /** the sea past the last ring: a grid of `cell` m, an island in a cell with `chance`, generated within `near` m of
      *  the ship; every `bossEvery`-th one holds a boss drawn from the library; danger grows `dangerPerKm` a km out */
     longTail?: { cell: number; chance: number; near: number; bossEvery: number; dangerPerKm: number } };
