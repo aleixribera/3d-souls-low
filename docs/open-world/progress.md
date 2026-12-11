@@ -379,3 +379,11 @@ counters (blue) and executions (ember), eight at a time, each fading over 0.28 s
 trails linger a little longer (0.26 s). The camp's collision is no longer one ring round the fire that pulled the boom
 into the hero's head: each tent, the crates, the barrels and the rack are their own solids (`solids.ts`, shapes with an
 offset turned by the camp's yaw). Frames: `docs/open-world/frames/pass16/` (before: `before-*`, after: `after-*`).
+
+## Pass 17 (2026-12-11): the camp's look, rounder figures, bushes with depth (row 11)
+
+The sixth review's blocks. The fire is a ring of rounded stones on ash, a teepee of charred sticks and five tongues of
+flame (was a cone on a disc). Crates are planked with corner posts and a lid batten, logs are rounder with a band of
+pale bark and cut ends. Every body and outfit piece is 12-sided with more rings (was 8 to 10), so limbs read round
+under the toon ramp. Bushes shade from a dark, cool heart at the foot to sunlit tops. `tools/ow-props` now also draws
+the code props (bush, rock, palm). Frames: `docs/open-world/frames/pass17/`.
