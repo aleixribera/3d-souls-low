@@ -485,3 +485,36 @@ shade smooth (their caps and every box stay crisp), and so does the ship's lofte
 own: skulls, stones, trunks, barrels, logs, limbs and heads read as rounded forms. The pack shrank from 559 KB to
 334 KB, smooth faces sharing their points. `tools/ow-props` draws pack meshes as shaded. Frames:
 `docs/open-world/frames/pass29/`.
+
+## Pass 30 (2026-12-11): a stern cabin, not a box (row 11)
+
+The ninth review: "the box-cabin ship". The stern cabin has planked walls narrowing aft, a door forward under a gilt
+lintel, gilt-framed stern windows lit warm from within, a gilt-trimmed roof railed as a quarterdeck, and a lantern at
+each aft corner. Frame: `docs/open-world/frames/pass29/after-ship-cabin.png`.
+
+## Pass 31 (2026-12-11): the ground between camps (row 9, look)
+
+The ninth review: "long empty runs over bare grass". The open ground now carries drifts of knee-high grass (a dozen
+bent blades per tuft, a few hundred drifts an island, tinted by the island's grass), clusters of half-buried mossy
+stones, and now and then a fallen log beside its stump. All are seeded per island like the thickets and kept off
+paths, camps, towns, beaches and steep ground. Frames: `docs/open-world/frames/pass31/` (before, after, the props).
+
+## Pass 32 (2026-12-11): blows throw foes back (row 4, row 21)
+
+The reviews: "fights are a knot". As in Shadow of War, a blow that staggers a foe now throws it back about 0.7 m
+(`tuning.foe.knockback`, 2.8 m/s easing out over the stagger), and a knockdown throws it a little further, so the ring
+opens out as the hero fights instead of closing into a knot. Captains stand their ground. ow-bench: every check ok;
+crowd 40.5 s, horde 94.7 s (the hero walks a step more between blows); new player crowd 5/6, captain 5/6.
+Frames: `docs/open-world/frames/pass32/after-knockback.jpg`.
+
+## Pass 33 (2026-12-11): the open world opens in under 1.5 s (row 15)
+
+The page run measured the open world's load at 3069 ms against a 3000 ms bound. Timed by stage (software GL, here):
+data and the parts pack 40 ms, the scene 250 ms, then about 2 s building the first island in 3 ms pieces with a frame
+drawn between each. Under the loading screen nobody is sailing, so a build started there now works in 60 ms pieces:
+the first island builds in 45 ms and the open world is ready in 1.35 to 1.65 s (was 3.3 to 3.9 s on the same runs).
+Islands built once play starts still yield every 3 ms.
+
+Also: on a slow machine (software GL, 10 fps here) an island the player stood on took many seconds to build in 3 ms
+pieces, one a frame, and the fight frames showed the crew fighting on bare sea. While the player stands on an island
+not built yet, it now builds in 20 ms pieces (a dropped frame at most, inside the 50 ms bound of built-browser); Palmrest stands within 3 s of landing in the frames, Thornkey and Grimhold build in about 1 s.

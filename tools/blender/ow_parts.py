@@ -492,8 +492,19 @@ for i in range(NS):
 ship.quads(bw)
 w0, t0, _ = hull_at(0.0)
 ship.ball(0.32, (0, Y0 - 0.15, t0 - 0.25), GOLD, (0.9, 1.2, 0.9), seg=10, rings=7).ball(0.12, (0, Y0 - 0.5, t0 - 0.12), GOLD, seg=8, rings=5)   # the figurehead
-ship.box((3.3, 2.6, 1.3), (0, 4.6, 1.9), DARK_WOOD).box((3.5, 2.8, 0.12), (0, 4.6, 2.6), WOOD)   # the stern castle and its roof
-for x in (-0.9, 0.0, 0.9): ship.box((0.4, 0.04, 0.35), (x, 5.92, 1.95), GOLD)                    # its windows
+# (the ninth review: "a box cabin") the stern cabin: planked walls narrowing aft, a door forward, gilt-framed stern
+# windows, a railed roof (the quarterdeck) with a lantern at each aft corner
+ship.box((3.0, 2.5, 1.25), (0, 4.65, 1.88), DARK_WOOD, taper=(0.94, 1.0))
+for z in (1.45, 1.85, 2.25): ship.box((3.04, 2.54, 0.04), (0, 4.65, z), WOOD, taper=(0.94, 1.0))   # plank seams
+ship.box((3.3, 2.8, 0.12), (0, 4.65, 2.56), WOOD).box((3.36, 2.86, 0.05), (0, 4.65, 2.49), GOLD)   # the roof and its gilt trim
+ship.box((0.7, 0.06, 0.95), (0, 3.38, 1.75), (0.2, 0.12, 0.07)).box((0.8, 0.08, 0.08), (0, 3.37, 2.25), GOLD)   # the door, its lintel
+for x in (-0.85, 0.0, 0.85):   # the stern windows: a gilt frame round a dark pane, warm light within
+    ship.box((0.5, 0.05, 0.42), (x, 5.91, 1.98), GOLD).box((0.38, 0.06, 0.3), (x, 5.92, 1.98), (0.95, 0.7, 0.3))
+for x in (-1.5, 1.5):   # the quarterdeck rail
+    ship.box((0.06, 2.7, 0.06), (x, 4.65, 3.0), WOOD)
+    for k in range(4): ship.box((0.05, 0.05, 0.42), (x, 3.45 + k * 0.8, 2.8), DARK_WOOD)
+ship.box((3.06, 0.06, 0.06), (0, 5.98, 3.0), WOOD)
+for x in (-1.5, 1.5): ship.cyl(0.03, 0.03, 0.5, (x, 5.98, 3.0), DARK_WOOD, seg=6).ball(0.11, (x, 5.98, 3.55), EMBER, seg=8, rings=6).box((0.16, 0.16, 0.04), (x, 5.98, 3.68), IRON)   # lanterns
 ship.cyl(0.15, 0.11, 9.5, (0, -0.8, 1.1), WOOD).box((4.8, 0.16, 0.16), (0, -0.8, 7.4), WOOD).box((0.12, 4.4, 0.12), (0, -6.6, 1.7), WOOD, rot=(0.35, 0, 0))
 ship.box((0.5, 0.5, 0.25), (0, -0.8, 9.0), DARK_WOOD)                       # the crow's nest
 ship.done()

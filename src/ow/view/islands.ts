@@ -25,6 +25,10 @@ const BLOOMS = [0xffe066, 0xff7aa8, 0xfff4e8, 0xff9a3c, 0xb79cff, 0xff5a5a];
 const CELL = 4;
 /** ms of island building before it yields to the next frame. */
 const SLICE_MS = 3;
+/** ms of building before a yield while the loading screen is up. */
+const LOAD_SLICE_MS = 60;
+/** ms of building before a yield while the player stands on the island still building: a dropped frame at most. */
+const URGENT_SLICE_MS = 20;
 
 export interface IslandScene { group: THREE.Group; island: Island }
 
@@ -51,6 +55,8 @@ export class Islands {
   longestAt = '';
   /** set once the page is up: builds started before (the start island, under the loading screen) are not counted */
   counting = false;
+  /** set by the page while the player stands on an island not built yet (a teleport, a slow machine): build it in big pieces */
+  urgent = false;
   /** True while an island is being built. */
   building = false;
 
@@ -60,6 +66,7 @@ export class Islands {
     this.geoms = new Map(geoms);
     this.geoms.set('prop-palm', P.palm()); this.geoms.set('prop-pine', P.pine()); this.geoms.set('prop-broadleaf', P.broadleaf()); this.geoms.set('prop-rock', P.rock());
     this.geoms.set('deco-bush', P.bush()); this.geoms.set('deco-flowers', P.flowers());
+    this.geoms.set('deco-grass', P.grass()); this.geoms.set('deco-stones', P.stones()); this.geoms.set('deco-log', P.log());
     // a bush near the camera or the player dissolves (a screen-door fade), so neither is ever inside one
     this.bush = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
     this.bush.onBeforeCompile = sh => {
@@ -134,9 +141,11 @@ export class Islands {
     const t0 = performance.now(), count = this.counting;
     let t = performance.now(), piece = 0;
     const note = (now: number) => { if (count && now - t > this.longestSlice) { this.longestSlice = now - t; this.longestAt = `${id} piece ${piece} at ${(t - t0).toFixed(0)} ms`; } };
+    // under the loading screen nobody is sailing: bigger pieces, so the first island is not spread over dozens of frames
+    // each drawn in between (row 15: the open world loaded in 3.1 s, 2 s of it the first island's build)
     const step = async () => {
       const now = performance.now();
-      if (now - t < SLICE_MS) return;
+      if (now - t < (!count ? LOAD_SLICE_MS : this.urgent ? URGENT_SLICE_MS : SLICE_MS)) return;
       note(now); piece++;
       await new Promise(r => setTimeout(r, 0));
       t = performance.now();
@@ -319,7 +328,7 @@ export class Islands {
       return true;
     };
     type Spot = { x: number; z: number; s: number; c: number };
-    const bushes: Spot[] = [], blooms: Spot[] = [];
+    const bushes: Spot[] = [], blooms: Spot[] = [], tufts: Spot[] = [], stones: Spot[] = [], logs: Spot[] = [];
     const tint = new THREE.Color(), leaf = g.clone().lerp(new THREE.Color(0x3f8a36), green ? 0.5 : 0.15);
     for (const p of I.props) if (p.kind !== 'prop-rock' && !p.kind.startsWith('poi-') && rnd() < 0.45) {
       const a = rnd() * 6.283, r = 1.8 + rnd() * 2;
@@ -346,9 +355,22 @@ export class Islands {
       }
       await step();
     }
+    // (the seventh review: "long empty runs over bare grass") the ground between camps: drifts of tall grass, stone
+    // clusters and now and then a fallen log, so a run across the island passes things, never one flat green sheet
+    const blade = g.clone().lerp(new THREE.Color(0x8fae4a), green ? 0.35 : 0.1);
+    for (let k = 0, n = Math.min(180, area / 2000); k < n; k++) {
+      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * I.radius * 0.88, cx = I.x + Math.sin(a) * r, cz = I.z + Math.cos(a) * r;
+      for (let j = 0, m = 5 + Math.floor(rnd() * 6); j < m; j++) {
+        const d = Math.sqrt(rnd()) * 3, b = rnd() * 6.283, x = cx + Math.sin(b) * d * 1.4, z = cz + Math.cos(b) * d;
+        if (ok(x, z)) tufts.push({ x, z, s: 1.1 - d * 0.12 + rnd() * 0.5, c: tint.copy(blade).multiplyScalar(0.9 + rnd() * 0.35).getHex() });
+      }
+      if (rnd() < 0.35) { const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4; if (ok(x, z)) stones.push({ x, z, s: 0.8 + rnd() * 0.9, c: 0xffffff }); }
+      else if (rnd() < 0.1) { const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4; if (ok(x, z) && ok(x + 2.6, z + 1.1) && ok(x - 1.8, z)) logs.push({ x, z, s: 0.85 + rnd() * 0.3, c: 0xffffff }); }
+      await step();
+    }
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     const out: THREE.InstancedMesh[] = [];
-    for (const [kind, list, shadow] of [['deco-bush', bushes, false], ['deco-flowers', blooms, false]] as const) {
+    for (const [kind, list, shadow] of [['deco-bush', bushes, false], ['deco-flowers', blooms, false], ['deco-grass', tufts, false], ['deco-stones', stones, true], ['deco-log', logs, true]] as const) {
       if (!list.length) continue;
       const im = new THREE.InstancedMesh(this.geoms.get(kind)!, kind === 'deco-bush' ? this.bush : this.props, list.length);
       for (let i = 0; i < list.length; i++) {
