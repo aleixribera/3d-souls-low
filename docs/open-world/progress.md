@@ -611,3 +611,12 @@ phase came from the caller, so its strip stands still; in the game it cycled wit
 - Each blow of the library lands with its own weight on the page: sparks, recoil and hitstop scale from the forehand
   (1) through the thrust (1.1), leap (1.3) and spin (1.4) to the heavy (1.7).
 - Bench: all checks ok; crowd 37.4 s, horde 94.6 s, captain 19.3 s.
+
+## Feel pass: reactions that read the blow (2026-12-11)
+
+- Fresh look at v7.361.0's fight frames: the swings and lunges read, but every foe reacted and died the same way (one
+  recoil pose, one fall on the back), whatever hit it and from where. Shadow of War's reactions sell the blow.
+- Each figure keeps its last blow's side and weight. A stagger is thrown back from the front, pitched forward from
+  behind, twisted toward a side blow, and stumbles two steps to keep its feet. A fall goes the way the blow sent it: on
+  the back from the front, face down from behind, spun by a side blow (further the heavier it was).
+- tools/ow-motion `?set=react` shows them; frames docs/open-world/frames/feel2/reactions.png.

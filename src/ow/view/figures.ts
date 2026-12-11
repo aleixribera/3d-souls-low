@@ -153,6 +153,14 @@ const DAZED: KeyPose = { b: { spine: [0.35, 0, 0], chest: [0.2, 0, 0], head: [0.
 const FALLEN: KeyPose = { b: { spine: [-0.2, 0, 0], chest: [-0.1, 0, 0], head: [-0.35, 0.5, 0],
   armR: [-2.4, 0, -0.9], foreR: [-0.4, 0, 0], armL: [-2.6, 0, 0.7], foreL: [-0.6, 0, 0],
   legL: [-0.5, 0, 0.12], shinL: [0.9, 0, 0], legR: [-0.15, 0, -0.1], shinR: [0.2, 0, 0] }, pitch: -1.5, lift: 0.08, fwd: -0.15 };
+/** struck from behind: thrown forward, arms flung back */
+const RECOIL_FWD: KeyPose = { b: { spine: [0.55, -0.2, 0], chest: [0.25, -0.1, 0], head: [0.35, 0.2, 0],
+  armR: [0.7, 0, -0.5], foreR: [-0.3, 0, 0], handR: [0.3, 0, 0], armL: [0.8, 0, 0.5], foreL: [-0.3, 0, 0],
+  legL: [-0.6, 0, 0.12], shinL: [0.6, 0, 0], legR: [0.5, 0, -0.1], shinR: [0.3, 0, 0] }, pitch: 0.22, fwd: 0.25 };
+/** face down: fallen forward */
+const FALLEN_FWD: KeyPose = { b: { spine: [0.15, 0, 0], chest: [0.1, 0, 0], head: [0.4, -0.6, 0],
+  armR: [-2.2, 0, -0.6], foreR: [-0.9, 0, 0], armL: [-0.4, 0, 0.9], foreL: [-0.5, 0, 0],
+  legL: [-0.2, 0, 0.15], shinL: [0.3, 0, 0], legR: [0.1, 0, -0.15], shinR: [0.9, 0, 0] }, pitch: 1.5, lift: 0.1, fwd: 0.2 };
 const LEAP: KeyPose = { b: { spine: [-0.35, 0, 0], chest: [-0.2, 0, 0], head: [0.2, 0, 0],
   armR: [-3.05, 0, -0.2], foreR: [-0.8, 0, 0], handR: [0.2, 0, 0], armL: [-3.0, 0, 0.3], foreL: [-0.9, 0, 0],
   legL: [-1.4, 0, 0.1], shinL: [1.9, 0, 0], legR: [-0.3, 0, -0.1], shinR: [1.6, 0, 0] }, pitch: -0.2, lift: 0.65, fwd: 0.4 };
@@ -229,6 +237,8 @@ export class Figures {
   private readonly recoilV: Float32Array;
   /** each figure's eased look-at angle */
   private readonly lookA: Float32Array;
+  /** each figure's last blow: how much from the front (1) or behind (-1), from which side, and how hard */
+  private readonly hitBack: Float32Array; private readonly hitSide: Float32Array; private readonly hitPow: Float32Array;
   /** each leg's thigh, shin and foot channels (x), the foot -1 when the skeleton has none */
   private readonly legChain: [number, number, number][];
   private readonly kick: Float32Array;   // x, z, t: a short knock-back, view only
@@ -376,7 +386,7 @@ export class Figures {
       const r = this.nb * 3; a[r] = k.lift ?? 0; a[r + 1] = k.pitch ?? 0; a[r + 2] = k.roll ?? 0; a[r + 3] = k.yaw ?? 0; a[r + 4] = k.fwd ?? 0;
       return a;
     };
-    const all: Record<string, KeyPose> = { STAND, GUARD, PARRY, RECOIL, DAZED, FALLEN, LEAP, SLAM, BLAST_P, TUCK, HELM };
+    const all: Record<string, KeyPose> = { STAND, GUARD, PARRY, RECOIL, RECOIL_FWD, DAZED, FALLEN, FALLEN_FWD, LEAP, SLAM, BLAST_P, TUCK, HELM };
     for (const [set, keys] of [['B', BLADE], ['O', OVER], ['T', THRUST], ['W', THROW]] as const) for (const [k, v] of Object.entries(keys)) all[set + '.' + k] = v;
     for (const [k, v] of Object.entries(all)) this.K[k] = compile(v);
     // by SWING, then the blade's backhand
@@ -412,7 +422,7 @@ export class Figures {
     this.seen = new Uint8Array(n);
     this.gait = new Float32Array(n); this.spd = new Float32Array(n); this.acc = new Float32Array(n);
     this.yawWas = new Float32Array(n); this.yawRate = new Float32Array(n);
-    this.recoil = new Float32Array(n * 2); this.recoilV = new Float32Array(n * 2); this.lookA = new Float32Array(n); this.kick = new Float32Array(n * 3);
+    this.recoil = new Float32Array(n * 2); this.recoilV = new Float32Array(n * 2); this.lookA = new Float32Array(n); this.hitBack = new Float32Array(n).fill(1); this.hitSide = new Float32Array(n); this.hitPow = new Float32Array(n); this.kick = new Float32Array(n * 3);
     this.squash = new Float32Array(n); this.squashV = new Float32Array(n);
     const bi = (b: string) => this.boneIndex.get(b)!;
     this.clothBones = { legL: bi('legL'), shinL: bi('shinL'), legR: bi('legR'), shinR: bi('shinR'), hips: bi('hips'), chest: bi('chest') };
@@ -448,6 +458,7 @@ export class Figures {
     this.actOf[id] = -1; this.seen[id] = 0;
     this.recoil[id * 2] = this.recoil[id * 2 + 1] = this.recoilV[id * 2] = this.recoilV[id * 2 + 1] = 0; this.kick[id * 3 + 2] = 0;
     this.squash[id] = this.squashV[id] = 0;
+    this.hitBack[id] = 1; this.hitSide[id] = this.hitPow[id] = 0; this.lookA[id] = 0;
     this.cloth?.reset(id);
   }
 
@@ -456,6 +467,8 @@ export class Figures {
     const l = Math.hypot(dx, dz) || 1, fx = Math.sin(yaw), fz = Math.cos(yaw);
     // into the figure's frame: how much the blow pushes it back, and how much it turns it
     const back = -(dx * fx + dz * fz) / l, side = (dx * fz - dz * fx) / l;
+    // what the reaction poses read: the last blow's side and weight
+    this.hitBack[id] = back; this.hitSide[id] = side; this.hitPow[id] = power;
     // from the front he is thrown back; struck from behind he pitches forward
     this.recoilV[id * 2] -= (0.2 + 0.8 * back) * 9 * power;
     this.recoilV[id * 2 + 1] += side * 7 * power;
@@ -549,8 +562,18 @@ export class Figures {
         blendIn = 0.03; break;
       }
       case ACT.STAGGER: case ACT.HURT: {
+        // the reaction reads the blow: thrown back from the front, pitched forward from behind, twisted from the side;
+        // a stagger stumbles two steps to keep its feet
         const t = clamp01(p), k = t < 0.15 ? snapOut(t / 0.15) : 1 - smooth((t - 0.15) / 0.85);
-        this.mix(out, o.combat ? this.key('GUARD') : this.key('STAND'), this.key('RECOIL'), k);
+        const fromBehind = this.hitBack[id] < -0.3, side = this.hitSide[id];
+        this.mix(out, o.combat ? this.key('GUARD') : this.key('STAND'), this.key(fromBehind ? 'RECOIL_FWD' : 'RECOIL'), k);
+        out[nb3 + 3] += side * 0.45 * k; out[nb3 + 2] += side * 0.12 * k;
+        this.add(out, 'chest', 0, side * 0.3 * k, 0); this.add(out, 'head', 0, side * 0.35 * k, side * 0.15 * k);
+        if (act === ACT.STAGGER && t > 0.12 && t < 0.75) {
+          const st = Math.sin((t - 0.12) / 0.63 * Math.PI * 2) * 0.35 * (1 - t);
+          this.add(out, 'legL', st, 0, 0); this.add(out, 'legR', -st, 0, 0);
+          this.add(out, 'shinL', Math.max(0, -st) * 1.2, 0, 0); this.add(out, 'shinR', Math.max(0, st) * 1.2, 0, 0);
+        }
         blendIn = 0.03; break;
       }
       case ACT.STUN: {
@@ -563,7 +586,11 @@ export class Figures {
       case ACT.DOWN: case ACT.DEAD: {
         // a fall: slow off the feet, fast to the ground, one small bounce
         const t = clamp01(p / 0.45), f = easeIn(t), bounce = t >= 1 ? Math.max(0, Math.sin(Math.min(1, (p - 0.45) / 0.22) * Math.PI)) * 0.06 : 0;
-        this.mix(out, this.key('RECOIL'), this.key('FALLEN'), f);
+        // the fall goes the way the blow sent it: on the back from the front, face down from behind, spun by a blow
+        // from the side; the heavier the blow, the further the spin
+        const fwd = this.hitBack[id] < -0.3, spin = this.hitSide[id] * Math.min(1.4, 0.5 + 0.6 * this.hitPow[id]);
+        this.mix(out, this.key(fwd ? 'RECOIL_FWD' : 'RECOIL'), this.key(fwd ? 'FALLEN_FWD' : 'FALLEN'), f);
+        out[nb3 + 3] += spin * smooth(t);
         out[nb3] += bounce - (act === ACT.DEAD ? Math.max(0, p - 2.5) * 0.25 : 0);
         if (act === ACT.DOWN && p > 1.2) { const s = Math.sin(p * 3) * 0.12; this.add(out, 'legL', s, 0, 0); this.add(out, 'armR', -s, 0, 0); }
         blendIn = 0.06; break;

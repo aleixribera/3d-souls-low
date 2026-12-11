@@ -25,7 +25,7 @@ const build: FoeBuild = { archetype: 'x', region: '', seed: 0, parts: { body: 'b
 const L = figures.look(build);
 const FR = 10, DT = 1 / 60;
 /** a row: its name, and per 60 Hz step what the figure does (act, phase, speed, combat) */
-type Step = { act: number; p: number; speed: number; combat: boolean; yawRate?: number };
+type Step = { act: number; p: number; speed: number; combat: boolean; yawRate?: number; hit?: [number, number] };
 const swing = (alt: number, sw = -1): Step[] => {
   const out: Step[] = [];
   for (let i = 0; i < 18; i++) out.push({ act: ACT.WINDUP, p: i / 18, speed: 0, combat: true });
@@ -35,7 +35,18 @@ const swing = (alt: number, sw = -1): Step[] => {
   return out.map(s => ({ ...s, alt, sw } as Step & { alt: number; sw: number }));
 };
 const runFor = (n: number, sp: (i: number) => number, combat = false): Step[] => Array.from({ length: n }, (_, i) => ({ act: ACT.RUN, p: 0, speed: sp(i), combat }));
-const rows: [string, Step[]][] = [
+/** a reaction: struck at step 0 from `from` (rad from the figure's facing: 0 the front, π behind), `power` */
+const react = (act: number, from: number, power: number, secs: number, timed: boolean): Step[] => Array.from({ length: Math.round(secs * 60) }, (_, i) =>
+  ({ act, p: timed ? i / 60 : i / (secs * 60), speed: 0, combat: true, hit: i === 0 ? [from, power] : undefined }));
+const reactRows: [string, Step[]][] = [
+  ['stagger, front', react(ACT.STAGGER, 0, 1, 0.5, false)],
+  ['stagger, behind', react(ACT.STAGGER, Math.PI, 1, 0.5, false)],
+  ['stagger, left', react(ACT.STAGGER, -1.4, 1, 0.5, false)],
+  ['fall, front', react(ACT.DEAD, 0, 1.2, 1.0, true)],
+  ['fall, behind', react(ACT.DEAD, Math.PI, 1.2, 1.0, true)],
+  ['fall, side heavy', react(ACT.DEAD, 1.5, 1.7, 1.0, true)],
+];
+const rows: [string, Step[]][] = q.get('set') === 'react' ? reactRows : [
   ['run cycle', runFor(48, () => 7)],
   ['walk cycle', runFor(60, () => 3)],
   ['set off', runFor(30, i => Math.min(7, i * 0.5))],
@@ -59,6 +70,7 @@ rows.forEach(([name, steps], r) => {
   for (let i = 0; i < steps.length && shot < FR; i++) {
     const s = steps[i] as Step & { alt?: number; sw?: number };
     figures.begin(DT);
+    if (s.hit) { const a = yaw + s.hit[0]; figures.hit(id, -Math.sin(a), -Math.cos(a), yaw, s.hit[1]); }
     Object.assign(figures.o, { run: 0, speed: s.speed, strafe: 0, alt: s.alt ?? 0, flash: 0, tell: 0, tellKind: 0, combat: s.combat, outline: true, atk: -1, swing: s.sw ?? -1, sim: false });
     figures.draw(L, id, 0, 0, 0, yaw, s.act, s.p);
     figures.end();
