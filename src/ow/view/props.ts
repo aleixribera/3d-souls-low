@@ -4,16 +4,23 @@
 //
 // View code: geometry only.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 type RGB = [number, number, number];
 const hex = (h: number): RGB => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 
 /** A part: its geometry flattened to separate faces, painted one colour, with a per-face shade jitter. */
-function paint(g: THREE.BufferGeometry, rgb: RGB, jitter = 0.08, seed = 1): THREE.BufferGeometry {
-  const f = g.index ? g.toNonIndexed() : g;
-  f.deleteAttribute('uv');
-  f.computeVertexNormals();
+function paint(g: THREE.BufferGeometry, rgb: RGB, jitter = 0.08, seed = 1, smooth = false): THREE.BufferGeometry {
+  let f: THREE.BufferGeometry;
+  if (smooth) {
+    // rounded: the normals shared across faces before they are split, so the cel ramp shades it in soft bands, not facets
+    g.deleteAttribute('uv'); g.deleteAttribute('normal');
+    const m = mergeVertices(g); m.computeVertexNormals(); f = m.toNonIndexed();
+  } else {
+    f = g.index ? g.toNonIndexed() : g;
+    f.deleteAttribute('uv');
+    f.computeVertexNormals();
+  }
   const n = f.attributes.position.count, col = new Float32Array(n * 3);
   for (let t = 0; t < n; t += 3) {
     const r = Math.sin((t + seed * 97) * 12.9898) * 43758.5453, k = 1 - jitter + (r - Math.floor(r)) * jitter * 2;
@@ -150,9 +157,9 @@ export function houses(list: { x: number; z: number; yaw: number; hw: number; hd
 /** A boulder (about 2.8 by 1.6 m) with a smaller one beside it, mossy on top. */
 export function rock(): THREE.BufferGeometry {
   const make = (r: number, sx: number, sy: number, sz: number, x: number, z: number, seed: number) => {
-    const g = lumpy(new THREE.IcosahedronGeometry(r, 1), 0.18, seed);
+    const g = lumpy(new THREE.IcosahedronGeometry(r, 2), 0.16, seed);
     g.scale(sx, sy, sz); g.translate(x, r * sy * 0.45, z);
-    const f = paint(g, hex(0x8c877c), 0.1, seed);
+    const f = paint(g, hex(0x8c877c), 0.06, seed, true);   // (the fifth review: "faceted boulders") rounded, weathered
     // moss on the faces that look up
     const nor = f.attributes.normal, col = f.attributes.color as THREE.BufferAttribute, moss = hex(0x6f8a4a);
     for (let t = 0; t < nor.count; t += 3) if (nor.getY(t) > 0.72) for (let v = t; v < t + 3; v++) col.setXYZ(v, moss[0], moss[1], moss[2]);
@@ -164,8 +171,9 @@ export function rock(): THREE.BufferGeometry {
 /** A round bush about 1.3 m across, three lumps of leaves (pale: the instance colour gives its green). */
 export function bush(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  const at: [number, number, number, number][] = [[0, 0.45, 0, 0.62], [0.45, 0.35, 0.15, 0.45], [-0.3, 0.32, 0.35, 0.42]];
-  at.forEach(([x, y, z, r], i) => parts.push(paint(lumpy(new THREE.DodecahedronGeometry(r, 0), 0.1, i * 2.3).translate(x, y, z), i ? [1, 1, 1] : [0.86, 0.9, 0.84], 0.1, i)));
+  // (the fifth review: "faceted bushes") five rounded lumps of leaves, soft-shaded
+  const at: [number, number, number, number][] = [[0, 0.48, 0, 0.6], [0.45, 0.35, 0.15, 0.45], [-0.3, 0.32, 0.35, 0.42], [-0.2, 0.3, -0.4, 0.4], [0.25, 0.62, -0.2, 0.36]];
+  at.forEach(([x, y, z, r], i) => parts.push(paint(lumpy(new THREE.IcosahedronGeometry(r, 1), 0.14, i * 2.3).translate(x, y, z), i % 2 ? [1, 1, 1] : [0.86, 0.9, 0.84], 0.06, i, true)));
   return merge(parts);
 }
 
