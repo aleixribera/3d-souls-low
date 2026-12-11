@@ -532,3 +532,12 @@ captain card covers the left third of the screen for the whole fight". The golde
 as long as the fighters are tall) and shadows are a shade of the ground (`shadow.intensity` 0.7), not black. The HUD's
 timers (captain card, banner, toasts) ran on the game's step, capped at 0.1 s a frame, so at 10 fps a 4 s card stayed
 up for most of a fight; they run on the wall clock now. Frames: `docs/open-world/frames/pass35/` (before, after).
+
+## Pass 36 (2026-12-11): the camp wears the fighters' ink (row 11, row 21)
+
+The tenth review: "the props have no outlines" beside the inked fighters. The islands' made things and stones (tents,
+barrels, crates, fires, logs, stone clusters, rocks, the places) now wear the same inverted-hull ink as the figures,
+drawn on each prop's own instance matrices, thinning with distance and gone past about 90 m. Trees, grass, bushes and
+flowers stay soft. A probe of the camp fight's spacing (foes' distance to the hero against their ring, every 2 s) found
+the waiting foes holding their places; the knot in the frames is the hero chasing into them, so that is left for a
+camera pass. Frames: `docs/open-world/frames/pass36/` (before, after).
