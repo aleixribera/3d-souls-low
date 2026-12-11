@@ -101,7 +101,7 @@ async function main(): Promise<void> {
   ow.touch = controls.touch.stats;
   Object.defineProperty(ow, 'yaw', { get: () => controls.yaw });
   const hud = new Hud();
-  const rig = new CameraRig({ distance: 5.4, pitch: 0.22, crowdWide: 0.6, crowdPull: 0.3, maxPull: 2.2, crowdRaise: 0.2, crowdCentre: 0.35, maxDown: 0.72, foeDown: 0.8, foeCrane: 0.3, followAfter: 0.8, followRate: 1.8, followMax: 2.6 });   // in a fight the view rises to a three-quarter look down on the ring (the fourth review: a low camera queued the crowd up behind the foe struck; the Story fights look down at about 35 degrees)   // a turn back on the open map: the view is round behind him in about 1.5 s (the third review: the camera faced him on long walks)
+  const rig = new CameraRig({ distance: 5.4, pitch: 0.22, crowdWide: 0.9, crowdPull: 0.3, maxPull: 2.4, crowdRaise: 0.36, crowdCentre: 0.35, maxDown: 0.72, foeDown: 0.8, foeCrane: 0.3, followAfter: 0.8, followRate: 1.8, followMax: 2.6 });   // in a fight the view rises to a three-quarter look down on the ring (the fourth review: a low camera queued the crowd up behind the foe struck; the Story fights look down at about 35 degrees)   // a turn back on the open map: the view is round behind him in about 1.5 s (the third review: the camera faced him on long walks)
   const camBodies: CamBody[] = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, radius: 0.5, height: 1.8 }));
   const fighting: CamBody[] = [];
   const focus: CamBody = { x: 0, y: 0, z: 0, radius: 0.6, height: 2.2 };
