@@ -370,3 +370,12 @@ band), and the dunes biome is greener. Frames: `docs/open-world/frames/pass14/`.
 The fifth review: "Palmrest is an empty slope with one camp repeated". A raiders' camp now keeps crates of plunder,
 barrels, a rack of spears and blades, logs round the fire and a spit. Bushes grow in thickets of one to three (up to 420
 thickets an island, was 500 lone bushes) and flower patches are nearly twice as many, so the open ground breaks up.
+
+## Pass 16 (2026-12-11): fights that land, the camera out of the tents (rows 4, 12, 21)
+
+The sixth review (`reviews/2026-12-11-v7.349.0.md`): the Story fight has afterimages and our blows don't land; the
+camera was buried in a camp. The hero now leaves fading rim-lit afterimages on vaults, dodges, zips, fast strikes,
+counters (blue) and executions (ember), eight at a time, each fading over 0.28 s (`figures.ts`, `afterimage`). Slash
+trails linger a little longer (0.26 s). The camp's collision is no longer one ring round the fire that pulled the boom
+into the hero's head: each tent, the crates, the barrels and the rack are their own solids (`solids.ts`, shapes with an
+offset turned by the camp's yaw). Frames: `docs/open-world/frames/pass16/` (before: `before-*`, after: `after-*`).

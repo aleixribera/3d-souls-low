@@ -106,7 +106,7 @@ export class FightView {
         this.sparks.burst(hx, hy, hz, B.spark[0], Math.round(B.spark[1] * k), B.spark[2] * k);
         // a landed blow throws dark grit with the sparks (the Story fights' debris: the hit reads as weight, not light)
         if (e.kind !== 'glance') this.sparks.burst(hx, hy - 0.2, hz, 0x2a1c14, Math.round(B.spark[1] * 0.5 * k), B.spark[2] * 0.6 * k);
-        if (B.slash) this.sparks.flash(FX.SLASH, hx, hy, hz, e.kind === 'counter' ? 0xa8dcff : e.kind === 'execute' ? 0xff8060 : 0xfff0d0, B.slash * k, 0.2, (this.combo & 1 ? 0.5 : -0.5) + (e.kind === 'execute' || e.kind === 'ground' ? 1.2 : 0));
+        if (B.slash) this.sparks.flash(FX.SLASH, hx, hy, hz, e.kind === 'counter' ? 0xa8dcff : e.kind === 'execute' ? 0xff8060 : 0xfff0d0, B.slash * k, 0.26, (this.combo & 1 ? 0.5 : -0.5) + (e.kind === 'execute' || e.kind === 'ground' ? 1.2 : 0));
         if (B.ring) this.sparks.flash(FX.RING, x, y + 0.06, z, B.spark[0], B.ring, 0.35);
         if (fin) this.sparks.flash(FX.RING, x, y + 0.06, z, 0xffc070, 2.2, 0.28);
         this.flashOf[s] = e.kind === 'glance' ? 0.35 : 1;
@@ -243,6 +243,8 @@ export class FightView {
     return act;
   }
 
+  private ghostT = 0;
+
   /** Draws the player (and co-op friends), aboard at the helm or ashore, and the blade's trail. */
   drawHeroes(S: Float32Array, dt: number, playerLook: Look, friendLooks: Look[], ship: { x: number; z: number; yaw: number; bob: number }): void {
     const F = this.figures, o = F.o, pst = S[5], pt = S[6], sailing = pst === PS.SAIL;
@@ -257,7 +259,16 @@ export class FightView {
       const hx = ship.x - Math.sin(ship.yaw) * 4.2, hz = ship.z - Math.cos(ship.yaw) * 4.2;
       o.speed = 0; o.combat = false;
       F.draw(playerLook, this.hero, hx, 2.3 + ship.bob, hz, ship.yaw, act, p);
-    } else F.draw(playerLook, this.hero, S[1], S[2], S[3], S[4], act, p);
+    } else {
+      F.draw(playerLook, this.hero, S[1], S[2], S[3], S[4], act, p);
+      // afterimages on the moves that travel: a vault over a foe, an evade, a blow closing in, a counter, an Execution
+      const travel = pst === PS.VAULT || pst === PS.DODGE || pst === PS.ZIP || ((pst === PS.STRIKE || pst === PS.FLURRY) && pspeed > 3) || pst === PS.COUNTER || pst === PS.EXECUTE;
+      this.ghostT -= dt;
+      if (travel && this.ghostT <= 0) {
+        this.ghostT = 0.045;
+        F.afterimage(playerLook, pst === PS.COUNTER ? 0x7fc8ff : pst === PS.EXECUTE ? 0xff7a50 : 0xffe6b8);
+      }
+    }
     // the blade's trail while it cuts
     // only the cut itself, not the wind-up or the return
     const cutting = act === ACT.STRIKE || act === ACT.FOLLOW && p < 0.6 || act === ACT.COUNTER && p > 0.3 && p < 0.85

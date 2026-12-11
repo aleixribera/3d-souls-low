@@ -56,6 +56,8 @@ export interface DrawOpts {
 
 const SWING_OF: Record<string, number> = { blade: SWING.SIDE, heavy: SWING.OVER, reach: SWING.THRUST, thrown: SWING.THROW };
 const WHITE_HOT = new THREE.Color(2.2, 2.0, 1.8);
+const GHOSTS = 8, GHOST_LIFE = 0.28;
+
 /** The baked cloth's own colour (tools/blender/ow_parts.py, CLOTH), under the region's tint. */
 const CLOTH_RGB = [0.92, 0.9, 0.84];
 const INK = new THREE.Color(0.045, 0.035, 0.03);
@@ -211,6 +213,15 @@ export class Figures {
   readonly d: OwData;
   readonly cap: number;
   /** draw()'s options: set its fields, then call draw. */
+  // afterimages (the Story fights' dash ghosts, the sixth review: "B lands better: ... a player afterimage"): pale additive
+  // copies of a figure's pieces left where it was, fading over GHOST_LIFE s
+  private readonly ghosts: THREE.InstancedMesh[] = [];
+  private ghostCounts = new Int32Array(0);
+  private readonly ghostM: THREE.Matrix4[][] = [];   // per snapshot: matrices
+  private readonly ghostP: Int32Array[] = [];   // per snapshot: mesh index per piece
+  private readonly ghostAge = new Float32Array(GHOSTS).fill(9);
+  private readonly ghostCol: THREE.Color[] = Array.from({ length: GHOSTS }, () => new THREE.Color());
+  private ghostNext = 0;
   readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, sim: true };
   /** The cloth that hangs from parts (a coat's skirt, a cape, a robe), or null when drawn as baked. */
   readonly cloth: Cloth | null;
@@ -250,6 +261,24 @@ export class Figures {
         }`,
       fragmentShader: 'varying vec3 vCol;\nvoid main() { gl_FragColor = vec4(vCol, 1.0); }',
     });
+    // a ghost lights where it faces away from the eye (a rim) and is faint across its middle, added onto the scene
+    const ghostMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec3 vCol; varying float vRim;
+        void main() {
+          #ifdef USE_INSTANCING_COLOR
+          vCol = instanceColor;
+          #else
+          vCol = vec3(1.0);
+          #endif
+          mat4 m = modelMatrix * instanceMatrix;
+          vec4 wp = m * vec4(position, 1.0);
+          vec3 n = normalize((m * vec4(normal, 0.0)).xyz);
+          vRim = 1.0 - abs(dot(n, normalize(cameraPosition - wp.xyz)));
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: 'varying vec3 vCol; varying float vRim;\nvoid main() { gl_FragColor = vec4(vCol * (0.25 + 0.95 * smoothstep(0.35, 0.95, vRim)), 1.0); }',
+    });
     const names = new Set<string>();
     for (const p of d.parts.values()) for (const [mesh] of p.pieces) names.add(mesh);
     for (const name of [...names].sort()) {
@@ -277,7 +306,13 @@ export class Figures {
       om.setColorAt(0, INK); om.instanceColor!.setUsage(THREE.DynamicDrawUsage);
       om.count = 0; om.frustumCulled = false; om.castShadow = false; om.receiveShadow = false;
       this.inks.push(om); this.inkWidth.push(w); scene.add(om);
+      const gm = new THREE.InstancedMesh(g, ghostMat, GHOSTS * per * 2);
+      gm.instanceMatrix.setUsage(THREE.DynamicDrawUsage); gm.setColorAt(0, new THREE.Color()); gm.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+      gm.count = 0; gm.frustumCulled = false; gm.castShadow = gm.receiveShadow = false; gm.renderOrder = 3;
+      this.ghosts.push(gm); scene.add(gm);
     }
+    this.ghostCounts = new Int32Array(this.meshes.length);
+    for (let i = 0; i < GHOSTS; i++) { this.ghostM.push(Array.from({ length: 48 }, () => new THREE.Matrix4())); this.ghostP.push(new Int32Array(48).fill(-1)); }
     this.counts = new Int32Array(this.meshes.length);
     this.inkCounts = new Int32Array(this.meshes.length);
     const B = d.skeleton.bones;
@@ -358,6 +393,7 @@ export class Figures {
 
   begin(dt = 1 / 60): void {
     this.counts.fill(0); this.inkCounts.fill(0); this.dt = dt; this.time += dt;
+    for (let i = 0; i < GHOSTS; i++) this.ghostAge[i] += dt;
     this.cloth?.begin(dt);
   }
 
@@ -557,8 +593,33 @@ export class Figures {
     }
   }
 
+  /** Leaves an afterimage of the figure just drawn with `L` (call right after its draw): `color` its light. */
+  afterimage(L: Look, color: number): void {
+    const i = this.ghostNext; this.ghostNext = (this.ghostNext + 1) % GHOSTS;
+    const M = this.ghostM[i], P = this.ghostP[i];
+    P.fill(-1);
+    for (let k = 0; k < L.pieces.length && k < M.length; k++) { M[k].copy(this.world[L.bones[k]]); P[k] = L.pieces[k]; }
+    this.ghostAge[i] = 0; this.ghostCol[i].setHex(color);
+  }
+
   end(): void {
     this.cloth?.end();
+    this.ghostCounts.fill(0);
+    for (let i = 0; i < GHOSTS; i++) {
+      const t = this.ghostAge[i] / GHOST_LIFE;
+      if (t >= 1) continue;
+      const M = this.ghostM[i], P = this.ghostP[i], f = (1 - t) * (1 - t) * 0.55;
+      this.c.copy(this.ghostCol[i]).multiplyScalar(f);
+      for (let k = 0; k < P.length && P[k] >= 0; k++) {
+        const gm = this.ghosts[P[k]], n = this.ghostCounts[P[k]]++;
+        if (n >= gm.instanceMatrix.count) { this.ghostCounts[P[k]]--; continue; }
+        gm.setMatrixAt(n, M[k]); gm.setColorAt(n, this.c);
+      }
+    }
+    for (let i = 0; i < this.ghosts.length; i++) {
+      const gm = this.ghosts[i]; gm.count = this.ghostCounts[i];
+      gm.instanceMatrix.needsUpdate = true; if (gm.instanceColor) gm.instanceColor.needsUpdate = true;
+    }
     for (let i = 0; i < this.meshes.length; i++) {
       const im = this.meshes[i];
       im.count = this.counts[i];
@@ -581,6 +642,8 @@ export class Figures {
       this.meshes[i].setMatrixAt(0, this.m.makeTranslation(0, -1000, 0)); this.inks[i].setMatrixAt(0, this.m);
     }
     this.end();
+    // and the afterimages' material
+    for (let i = 0; i < this.ghosts.length; i++) { this.ghosts[i].setMatrixAt(0, this.m); this.ghosts[i].count = 1; }
     renderer.compile(scene, camera);
     this.begin(0); this.end();
   }
