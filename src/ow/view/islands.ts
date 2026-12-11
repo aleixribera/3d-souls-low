@@ -202,8 +202,9 @@ export class Islands {
     const n = (N + 1) * (N + 1), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
     const grass = new THREE.Color(I.look.grass), sand = new THREE.Color(I.look.sand), rock = new THREE.Color(I.look.rock), dirt = new THREE.Color('#8a6e4a');
     // (the fifth review: "flat olive ground with no colour bands") wider swings: sun-dried straw, deep lush green, and
-    // a warm clover tint in between, so a slope reads in bands from far off
-    const dry = grass.clone().lerp(new THREE.Color('#c9b35e'), 0.6), lush = grass.clone().lerp(new THREE.Color('#2f6a2a'), 0.55), warm = grass.clone().lerp(new THREE.Color('#8a9a3a'), 0.5), tone = new THREE.Color();
+    // a warm clover tint in between, so a slope reads in bands from far off. (The ninth review: "golden light washes it
+    // out") the straw is kept to a tint, so under a warm sun a green island still reads green, not olive.
+    const dry = grass.clone().lerp(new THREE.Color('#b9b45c'), 0.36), lush = grass.clone().lerp(new THREE.Color('#2a6630'), 0.6), warm = grass.clone().lerp(new THREE.Color('#8a9a3a'), 0.5), tone = new THREE.Color();
     const c = new THREE.Color();
     const segs: number[] = [];
     for (const p of I.paths) for (let k = 2; k < p.pts.length; k += 2) segs.push(p.pts[k - 2], p.pts[k - 1], p.pts[k], p.pts[k + 1]);
