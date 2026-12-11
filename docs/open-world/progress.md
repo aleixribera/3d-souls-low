@@ -429,3 +429,13 @@ the sail were 71 to 86 s of quiet). Instead a beaten patrol walks again after 15
 and out of sight (a camp still waits until he is 290 m off), so the ambush that comes after 30 s of quiet still has a
 band to send late in an island, as Shadow of War's roaming bands keep its roads busy. ow-ten: row 1 met, fighting time
 168 / 180 / 171 s (was 168 / 173 / 170).
+
+## Pass 23 (2026-12-11): fights you can read (rows 4, 12, 17, 21)
+
+The eighth review (`reviews/2026-12-11-v7.352.0.md`): "fights are an unreadable knot ... the new effects land inside
+the pile", "grey fog over the knot", outlines thin next to the Story fight's heavy ink, and "the captain card sits on
+top of the fight". The ink round every figure is about half again as thick. Four foes close in at once, not six, on a
+ring 3.8 m out (was 3.2) and the waiting ones 7.5 m out (was 6.5), so the hero stands clear in the middle. Hit smoke is
+thrown out past the foe, away from the hero, smaller and shorter-lived. The captain's card stands at the screen's left
+edge, Shadow of War's way, sliding in, never over the middle. Bench: all checks ok, crowd 39.7 s, horde 93.4 s; ow-ten
+row 1 met. Frames: `docs/open-world/frames/pass23/`.

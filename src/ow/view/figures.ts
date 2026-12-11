@@ -258,7 +258,7 @@ export class Figures {
           vec4 wp = m * vec4(position, 1.0);
           vec3 n = normalize((m * vec4(normal, 0.0)).xyz);
           float d = distance(cameraPosition, wp.xyz);
-          wp.xyz += n * aWidth * clamp(d * 0.0042, 0.014, 0.07);
+          wp.xyz += n * aWidth * clamp(d * 0.0062, 0.02, 0.09);   // (the eighth review: "thin outlines next to the Story fight's heavy ink") about half again as thick
           gl_Position = projectionMatrix * viewMatrix * wp;
         }`,
       fragmentShader: 'varying vec3 vCol;\nvoid main() { gl_FragColor = vec4(vCol, 1.0); }',

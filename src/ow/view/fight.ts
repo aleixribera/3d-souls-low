@@ -116,8 +116,11 @@ export class FightView {
         if (e.kind !== 'glance') {
           const puffs = e.kind === 'flurry' || e.kind === 'ally' ? 1 : e.kind === 'strike' && !fin ? 2 : 4;
           for (let q = 0; q < puffs; q++) {
-            const ox = (Math.sin(now * 0.013 + q * 2.1)) * 0.35, oz = Math.cos(now * 0.017 + q * 1.7) * 0.35;
-            this.sparks.flash(FX.SMOKE, hx + ox, q === 0 ? hy - 0.15 : y + 0.25, hz + oz, q === 0 ? 0x8a8278 : 0x9a8c74, (q === 0 ? 1.3 : 1.6) * k, 0.6 + q * 0.12, q * 1.7 + now * 0.001);
+            // thrown clear of the hit, out past the foe away from the hero, so it marks the blow and never fogs the
+            // fight (the eighth review: "grey fog over the knot, not a mark of impact")
+            const out = 0.7 + q * 0.45, side = (q & 1 ? 1 : -1) * 0.35 * q;
+            const ox = dx / dl * out - dz / dl * side, oz = dz / dl * out + dx / dl * side;
+            this.sparks.flash(FX.SMOKE, x + ox, q === 0 ? hy - 0.1 : y + 0.3, z + oz, q === 0 ? 0x8a8278 : 0x9a8c74, (q === 0 ? 1.0 : 1.25) * k, 0.45 + q * 0.1, q * 1.7 + now * 0.001);
           }
         }
         if (B.ring) this.sparks.flash(FX.RING, x, y + 0.06, z, B.spark[0], B.ring, 0.35);
