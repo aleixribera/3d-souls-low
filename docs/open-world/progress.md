@@ -455,3 +455,9 @@ The eighth review: "the tents are slabs". Each tent's canvas now sags between th
 middle of its span (so the cel bands break across it), is drawn on both faces, has a darker hem along the ground, a
 closed back and the door's two flaps tied back to the sides (`Piece.quads(..., keep=True)` keeps hand-wound thin
 faces as given). Frames: `docs/open-world/frames/pass25/`.
+
+## Pass 26 (2026-12-11): Firstlight at noon (row 11)
+
+The eighth review: "Firstlight's sky looks nearly the same" as Palmrest's golden afternoon. The hand-made start keeps
+the vision's Bright and Bold noon (its layout's look sets `sky: noon`, validated), so the first crossing goes from
+noon on Firstlight into Palmrest's late gold, and the mood darkens island by island from there.
