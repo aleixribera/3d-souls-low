@@ -350,14 +350,14 @@ export class Islands {
     // (the seventh review: "long empty runs over bare grass") the ground between camps: drifts of tall grass, stone
     // clusters and now and then a fallen log, so a run across the island passes things, never one flat green sheet
     const blade = g.clone().lerp(new THREE.Color(0x8fae4a), green ? 0.35 : 0.1);
-    for (let k = 0, n = Math.min(300, area / 1300); k < n; k++) {
+    for (let k = 0, n = Math.min(180, area / 2000); k < n; k++) {
       const a = rnd() * 6.283, r = Math.sqrt(rnd()) * I.radius * 0.88, cx = I.x + Math.sin(a) * r, cz = I.z + Math.cos(a) * r;
-      for (let j = 0, m = 6 + Math.floor(rnd() * 8); j < m; j++) {
+      for (let j = 0, m = 5 + Math.floor(rnd() * 6); j < m; j++) {
         const d = Math.sqrt(rnd()) * 3, b = rnd() * 6.283, x = cx + Math.sin(b) * d * 1.4, z = cz + Math.cos(b) * d;
         if (ok(x, z)) tufts.push({ x, z, s: 1.1 - d * 0.12 + rnd() * 0.5, c: tint.copy(blade).multiplyScalar(0.9 + rnd() * 0.35).getHex() });
       }
-      if (rnd() < 0.22) { const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4; if (ok(x, z)) stones.push({ x, z, s: 0.8 + rnd() * 0.9, c: 0xffffff }); }
-      else if (rnd() < 0.06) { const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4; if (ok(x, z) && ok(x + 2.6, z + 1.1) && ok(x - 1.8, z)) logs.push({ x, z, s: 0.85 + rnd() * 0.3, c: 0xffffff }); }
+      if (rnd() < 0.35) { const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4; if (ok(x, z)) stones.push({ x, z, s: 0.8 + rnd() * 0.9, c: 0xffffff }); }
+      else if (rnd() < 0.1) { const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4; if (ok(x, z) && ok(x + 2.6, z + 1.1) && ok(x - 1.8, z)) logs.push({ x, z, s: 0.85 + rnd() * 0.3, c: 0xffffff }); }
       await step();
     }
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();

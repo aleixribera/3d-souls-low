@@ -195,10 +195,10 @@ export function flowers(): THREE.BufferGeometry {
   return merge(parts);
 }
 
-/** A tuft of tall grass about 0.7 m high: a dozen bent blades fanned from one root (pale: the instance colour greens it). */
+/** A tuft of tall grass about 0.7 m high: seven bent blades fanned from one root (pale: the instance colour greens it). */
 export function grass(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 7; k++) {
     const a = k * 2.39996, lean = 0.25 + (k % 4) * 0.09, h = 0.45 + ((k * 7) % 5) * 0.07, w = 0.05;
     // a blade: two quads that bend outward, darker at the root
     const g = new THREE.BufferGeometry(), r0 = 0.04 + (k % 3) * 0.03;
