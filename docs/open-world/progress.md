@@ -541,3 +541,10 @@ drawn on each prop's own instance matrices, thinning with distance and gone past
 flowers stay soft. A probe of the camp fight's spacing (foes' distance to the hero against their ring, every 2 s) found
 the waiting foes holding their places; the knot in the frames is the hero chasing into them, so that is left for a
 camera pass. Frames: `docs/open-world/frames/pass36/` (before, after).
+
+## Pass 37 (2026-12-11): the fight camera looks down on the crowd (row 12, row 21)
+
+The tenth review: "foes line up into the hero". From a boom about 24 degrees above level in a full crowd, foes
+coming from the camp stacked into one column behind the foe struck. The crowd now raises the look about 33 degrees
+(`crowdRaise` 0.2 to 0.36, near the Story fights' 35), with a little more room (`crowdWide` 0.9, `maxPull` 2.4),
+so the ring reads as a ring. Frames: `docs/open-world/frames/pass37/` (before, after).
