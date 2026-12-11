@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.361.0', title: 'Foes on the same footing', text: 'Foes carry momentum on their feet, the heavy finisher floors a small foe, and every blow lands with its own weight.' },
   { version: 'v7.360.0', title: 'Feet that plant', text: 'Ankles on every figure: the planted foot stays flat on the ground, a lifted foot points its toe through the stride.' },
   { version: 'v7.359.0', title: 'Combat that hits with weight', text: 'Movement and combat rebuilt on a new animation core: momentum, pivots and leans in the run; a strike library (forehand, backhand, thrust, leap, heavy, spin) picked by distance and combo, lunges warped into the target, freeflow speeding up with the combo, finishers, directional recoil and look-at.' },
   { version: 'v7.358.0', title: 'A fight camera that looks down on the crowd', text: 'In a crowd fight the camera rises to look down on the ring, near the Story fights\' angle, so foes read as a ring round the hero instead of a column in front of him.' },
