@@ -37,8 +37,9 @@
   #ow-banner { left: 50%; top: 18%; transform: translateX(-50%); text-align: center; max-width: 92vw; text-shadow: 0 2px 6px #000, 0 0 2px #000; opacity: 0; transition: opacity 0.6s; }
   #ow-banner.on { opacity: 1; }
   #ow-banner-title { font-size: clamp(22px, 4.2vw, 44px); white-space: nowrap; letter-spacing: 0.1em; } #ow-banner-sub { font-size: 16px; opacity: 0.8; margin-top: 4px; }
-  #ow-captain { left: 50%; bottom: 3%; transform: translateX(-50%); width: 560px; text-align: center; background: #160a08c0; border-top: 2px solid #b8452f; padding: 12px 18px; opacity: 0; transition: opacity 0.5s; }
-  #ow-captain.on { opacity: 1; }
+  /* the captain's card stands at the screen's left edge, Shadow of War's way, never over the fight in the middle (the seventh review: "the captain card sits on top of the fight") */
+  #ow-captain { left: 2.5%; top: 34%; width: 380px; text-align: left; background: linear-gradient(90deg, #160a08d8, #160a0880 80%, #160a0800); border-left: 3px solid #b8452f; padding: 12px 18px; opacity: 0; transform: translateX(-24px); transition: opacity 0.4s, transform 0.4s; }
+  #ow-captain.on { opacity: 1; transform: none; }
   #ow-entrance { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none;
     background: radial-gradient(ellipse at center, #0000 35%, #0a0406d0 100%); opacity: 0; transition: opacity 0.35s; }
   #ow-entrance.on { opacity: 1; pointer-events: auto; }
@@ -46,7 +47,7 @@
   #ow-ent-name { font-size: 58px; letter-spacing: 0.06em; margin: 6px 0 10px; text-shadow: 0 3px 0 #000, 0 0 24px #b8452f; }
   #ow-ent-line { font-size: 18px; font-style: italic; max-width: 720px; opacity: 0.9; }
   #ow-ent-skip { position: absolute; bottom: 8%; font-size: 13px; opacity: 0.6; letter-spacing: 0.1em; }
-  #ow-cap-name { font-size: 24px; color: #f0c088; } #ow-cap-line { font-size: 18px; font-style: italic; margin: 8px 0; } #ow-cap-powers { font-size: 13px; opacity: 0.85; }
+  #ow-cap-name { font-size: 24px; color: #f0c088; } #ow-cap-line { font-size: 16px; font-style: italic; margin: 8px 0; } #ow-cap-powers { font-size: 13px; opacity: 0.85; }
   #ow-cap-bar { left: 50%; top: 72px; transform: translateX(-50%); width: 420px; display: none; }
   #ow-cap-bar.on { display: block; } #ow-cap-bar-name { text-align: center; font-size: 17px; color: #ffd29a; text-shadow: 0 1px 3px #000, 0 0 8px #000; margin-bottom: 3px; } #ow-cap-fill { background: #b8452f; }
   #ow-compass { left: 15%; right: 15%; top: 14px; height: 22px; }
@@ -103,7 +104,7 @@
   html.touch #ow-pause > * { flex-shrink: 0; }
   @media (max-height: 500px) {
     #ow-banner { top: 22%; } #ow-banner-title { font-size: 28px; } #ow-banner-sub { font-size: 13px; }
-    #ow-captain { width: min(520px, 70vw); bottom: 8%; padding: 8px 12px; } #ow-cap-name { font-size: 18px; } #ow-cap-line { font-size: 14px; margin: 4px 0; } #ow-cap-powers { font-size: 12px; }
+    #ow-captain { width: min(360px, 46vw); top: 30%; padding: 8px 12px; } #ow-cap-name { font-size: 18px; } #ow-cap-line { font-size: 14px; margin: 4px 0; } #ow-cap-powers { font-size: 12px; }
     #ow-cap-bar { width: min(420px, 50vw); top: calc(var(--safe-t) + 52px); }
     #ow-goal { font-size: 13px; top: 36px; } #ow-compass .mark { font-size: 11px; }
     #ow-compass { left: 22%; right: 22%; }
