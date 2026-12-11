@@ -518,3 +518,9 @@ Islands built once play starts still yield every 3 ms.
 Also: on a slow machine (software GL, 10 fps here) an island the player stood on took many seconds to build in 3 ms
 pieces, one a frame, and the fight frames showed the crew fighting on bare sea. While the player stands on an island
 not built yet, it now builds in 20 ms pieces (a dropped frame at most, inside the 50 ms bound of built-browser); Palmrest stands within 3 s of landing in the frames, Thornkey and Grimhold build in about 1 s.
+
+## Pass 34 (2026-12-11): a green island reads green (row 11)
+
+The ninth review: "golden light washes it out". Half of every meadow was lerped 60% toward straw, which under the
+golden sky read as olive. The straw patches are now a tint (36% toward a greener straw) and the lush patches a little
+deeper, so Palmrest reads green under the warm sun. Frames: `docs/open-world/frames/pass34/` (before, after).
