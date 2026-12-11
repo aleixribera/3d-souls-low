@@ -491,3 +491,10 @@ own: skulls, stones, trunks, barrels, logs, limbs and heads read as rounded form
 The ninth review: "the box-cabin ship". The stern cabin has planked walls narrowing aft, a door forward under a gilt
 lintel, gilt-framed stern windows lit warm from within, a gilt-trimmed roof railed as a quarterdeck, and a lantern at
 each aft corner. Frame: `docs/open-world/frames/pass29/after-ship-cabin.png`.
+
+## Pass 31 (2026-12-11): the ground between camps (row 9, look)
+
+The ninth review: "long empty runs over bare grass". The open ground now carries drifts of knee-high grass (a dozen
+bent blades per tuft, a few hundred drifts an island, tinted by the island's grass), clusters of half-buried mossy
+stones, and now and then a fallen log beside its stump. All are seeded per island like the thickets and kept off
+paths, camps, towns, beaches and steep ground. Frames: `docs/open-world/frames/pass31/` (before, after, the props).

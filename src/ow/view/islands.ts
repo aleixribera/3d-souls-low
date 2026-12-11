@@ -60,6 +60,7 @@ export class Islands {
     this.geoms = new Map(geoms);
     this.geoms.set('prop-palm', P.palm()); this.geoms.set('prop-pine', P.pine()); this.geoms.set('prop-broadleaf', P.broadleaf()); this.geoms.set('prop-rock', P.rock());
     this.geoms.set('deco-bush', P.bush()); this.geoms.set('deco-flowers', P.flowers());
+    this.geoms.set('deco-grass', P.grass()); this.geoms.set('deco-stones', P.stones()); this.geoms.set('deco-log', P.log());
     // a bush near the camera or the player dissolves (a screen-door fade), so neither is ever inside one
     this.bush = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
     this.bush.onBeforeCompile = sh => {
@@ -319,7 +320,7 @@ export class Islands {
       return true;
     };
     type Spot = { x: number; z: number; s: number; c: number };
-    const bushes: Spot[] = [], blooms: Spot[] = [];
+    const bushes: Spot[] = [], blooms: Spot[] = [], tufts: Spot[] = [], stones: Spot[] = [], logs: Spot[] = [];
     const tint = new THREE.Color(), leaf = g.clone().lerp(new THREE.Color(0x3f8a36), green ? 0.5 : 0.15);
     for (const p of I.props) if (p.kind !== 'prop-rock' && !p.kind.startsWith('poi-') && rnd() < 0.45) {
       const a = rnd() * 6.283, r = 1.8 + rnd() * 2;
@@ -346,9 +347,22 @@ export class Islands {
       }
       await step();
     }
+    // (the seventh review: "long empty runs over bare grass") the ground between camps: drifts of tall grass, stone
+    // clusters and now and then a fallen log, so a run across the island passes things, never one flat green sheet
+    const blade = g.clone().lerp(new THREE.Color(0x8fae4a), green ? 0.35 : 0.1);
+    for (let k = 0, n = Math.min(300, area / 1300); k < n; k++) {
+      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * I.radius * 0.88, cx = I.x + Math.sin(a) * r, cz = I.z + Math.cos(a) * r;
+      for (let j = 0, m = 6 + Math.floor(rnd() * 8); j < m; j++) {
+        const d = Math.sqrt(rnd()) * 3, b = rnd() * 6.283, x = cx + Math.sin(b) * d * 1.4, z = cz + Math.cos(b) * d;
+        if (ok(x, z)) tufts.push({ x, z, s: 1.1 - d * 0.12 + rnd() * 0.5, c: tint.copy(blade).multiplyScalar(0.9 + rnd() * 0.35).getHex() });
+      }
+      if (rnd() < 0.22) { const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4; if (ok(x, z)) stones.push({ x, z, s: 0.8 + rnd() * 0.9, c: 0xffffff }); }
+      else if (rnd() < 0.06) { const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4; if (ok(x, z) && ok(x + 2.6, z + 1.1) && ok(x - 1.8, z)) logs.push({ x, z, s: 0.85 + rnd() * 0.3, c: 0xffffff }); }
+      await step();
+    }
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     const out: THREE.InstancedMesh[] = [];
-    for (const [kind, list, shadow] of [['deco-bush', bushes, false], ['deco-flowers', blooms, false]] as const) {
+    for (const [kind, list, shadow] of [['deco-bush', bushes, false], ['deco-flowers', blooms, false], ['deco-grass', tufts, false], ['deco-stones', stones, true], ['deco-log', logs, true]] as const) {
       if (!list.length) continue;
       const im = new THREE.InstancedMesh(this.geoms.get(kind)!, kind === 'deco-bush' ? this.bush : this.props, list.length);
       for (let i = 0; i < list.length; i++) {

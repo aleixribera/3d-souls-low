@@ -195,6 +195,70 @@ export function flowers(): THREE.BufferGeometry {
   return merge(parts);
 }
 
+/** A tuft of tall grass about 0.7 m high: a dozen bent blades fanned from one root (pale: the instance colour greens it). */
+export function grass(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < 12; k++) {
+    const a = k * 2.39996, lean = 0.25 + (k % 4) * 0.09, h = 0.45 + ((k * 7) % 5) * 0.07, w = 0.05;
+    // a blade: two quads that bend outward, darker at the root
+    const g = new THREE.BufferGeometry(), r0 = 0.04 + (k % 3) * 0.03;
+    const pts: number[] = [], cs: number[] = [];
+    const ring = [[0, 0], [0.55, 0.35], [1, 1]] as const;
+    const at = (t: number, side: number) => {
+      const out = r0 + lean * ring[t][1] * h, y = ring[t][0] * h, ww = w * (1 - ring[t][0] * 0.85) * side;
+      return [Math.sin(a) * out + Math.cos(a) * ww, y, Math.cos(a) * out - Math.sin(a) * ww];
+    };
+    for (let t = 0; t < 2; t++) {
+      const A = at(t, -1), B = at(t, 1), C = at(t + 1, -1), D = at(t + 1, 1);
+      // both faces, so the blade shows from either side
+      pts.push(...A, ...B, ...D, ...A, ...D, ...C, ...A, ...D, ...B, ...A, ...C, ...D);
+      const k0 = 0.72 + 0.16 * t, k1 = 0.72 + 0.16 * (t + 1) + (t ? 0.14 : 0);
+      cs.push(k0, k0, k1, k0, k1, k1, k0, k1, k0, k0, k1, k1);
+    }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    g.computeVertexNormals();
+    // blades light like the ground under them (up), so the tuft never flashes dark when seen from behind
+    const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+    const col = new Float32Array(cs.length * 3); cs.forEach((c, i) => { col[i * 3] = c * 0.95; col[i * 3 + 1] = c; col[i * 3 + 2] = c * 0.85; });
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    parts.push(g);
+  }
+  return merge(parts);
+}
+
+/** A cluster of three to five half-buried stones about 1.4 m across, grey with moss on their tops. */
+export function stones(): THREE.BufferGeometry {
+  const at: [number, number, number, number][] = [[0, 0, 0.42, 1], [0.55, 0.2, 0.28, 2], [-0.4, 0.35, 0.22, 3], [0.1, -0.5, 0.18, 4], [-0.55, -0.3, 0.14, 5]];
+  return merge(at.map(([x, z, r, seed]) => {
+    const g = lumpy(new THREE.IcosahedronGeometry(r, 1), 0.2, seed * 1.9);
+    g.scale(1.2, 0.7, 1); g.translate(x, r * 0.25, z);
+    const f = paint(g, hex(seed % 2 ? 0x9a9488 : 0x7f7a70), 0.07, seed, true);
+    const nor = f.attributes.normal, col = f.attributes.color as THREE.BufferAttribute, moss = hex(0x6a8446);
+    // moss blends in by how much each point looks up, so its edge is soft, not a hard-cut patch
+    for (let v = 0; v < nor.count; v++) {
+      const m = Math.min(1, Math.max(0, (nor.getY(v) - 0.55) / 0.35));
+      col.setXYZ(v, col.getX(v) + (moss[0] - col.getX(v)) * m, col.getY(v) + (moss[1] - col.getY(v)) * m, col.getZ(v) + (moss[2] - col.getZ(v)) * m);
+    }
+    return f;
+  }));
+}
+
+/** A fallen log about 3.6 m long with a stub branch and pale cut ends, beside a weathered stump. */
+export function log(): THREE.BufferGeometry {
+  const bark = hex(0x5e4632), cut = hex(0xc9a874), parts: THREE.BufferGeometry[] = [];
+  const trunk = lumpy(new THREE.CylinderGeometry(0.3, 0.36, 3.6, 10, 4, true), 0.06, 2.2);
+  parts.push(paint(trunk.rotateZ(Math.PI / 2).translate(0, 0.3, 0), bark, 0.1, 3, true));
+  for (const sx of [-1.8, 1.8]) {
+    const r = sx < 0 ? 0.36 : 0.3;
+    parts.push(paint(new THREE.CircleGeometry(r, 10).rotateY(sx < 0 ? -Math.PI / 2 : Math.PI / 2).translate(sx, 0.3, 0), cut, 0.05, 7));
+  }
+  parts.push(paint(new THREE.CylinderGeometry(0.06, 0.11, 0.9, 6).rotateZ(-0.7).rotateY(0.5).translate(0.5, 0.75, 0.15), bark, 0.1, 8, true));
+  // the stump it fell from
+  parts.push(paint(lumpy(new THREE.CylinderGeometry(0.4, 0.55, 0.6, 10, 2), 0.05, 5.5).translate(2.6, 0.3, 1.1), bark, 0.1, 9, true));
+  parts.push(paint(new THREE.CircleGeometry(0.4, 10).rotateX(-Math.PI / 2).translate(2.6, 0.605, 1.1), cut, 0.05, 10));
+  return merge(parts);
+}
+
 /**
  * A pier from the shore out to where the ship moors: planks across two stringers on posts driven into the seabed,
  * a rope rail on posts along both sides, and a mooring post with a coil of rope at the end. Built along +z from the
