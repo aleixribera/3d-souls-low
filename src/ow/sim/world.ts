@@ -760,7 +760,10 @@ export class World {
     if (this.hurtFoe(e, T.strike.damage * p.sDmg, 'strike')) { this.landed(); return; }
     this.landed();
     // a blow knocks a foe out of its wind-up, unless it is big (poise) or a captain; a finisher staggers any small foe
-    if ((m?.finisher || e.st === FS.WINDUP || e.st === FS.CIRCLE || e.st === FS.RECOVER) && e.st !== FS.STUN && e.st !== FS.DOWN && !e.captain && e.b.hp < 80) { e.st = FS.STAGGER; e.t = 0; this.endAttack(e); }
+    if (e.st === FS.STUN || e.st === FS.DOWN || e.captain || e.b.hp >= 80) return;
+    // the heavy finisher knocks a small foe off its feet (open to a ground blow); other finishers stagger it
+    if (m?.id === 'heavy') { this.endAttack(e); e.st = FS.DOWN; e.t = 0; e.stunFor = this.T.foe.floored; }
+    else if (m?.finisher || e.st === FS.WINDUP || e.st === FS.CIRCLE || e.st === FS.RECOVER) { e.st = FS.STAGGER; e.t = 0; this.endAttack(e); }
   }
 
   /** A shielded foe facing the player, steady on its feet, turns a blow; a captain turns a run of plain strikes. */
@@ -1761,8 +1764,12 @@ export class World {
       const face = e.st === FS.CIRCLE ? toP : Math.atan2(mvx, mvz);
       if (sp > 0.1 || e.st === FS.CIRCLE) e.yaw = turnTo(e.yaw, face, F.turn * DT * (e.b.guardFront ? 0.45 : 1));
     }
-    e.vx = mvx * sp; e.vz = mvz * sp;
-    if (sp > 0) {
+    // a foe on its feet carries momentum like the hero (it eases into a run and out of it); blows, lunges and
+    // knock-backs move it at once
+    const loco = e.st === FS.CIRCLE || e.st === FS.FLEE || e.st === FS.HOME || e.st === FS.IDLE;
+    if (loco) { const k = Math.min(1, F.accel * DT); e.vx += (mvx * sp - e.vx) * k; e.vz += (mvz * sp - e.vz) * k; sp = Math.hypot(e.vx, e.vz); }
+    else { e.vx = mvx * sp; e.vz = mvz * sp; }
+    if (sp > 0.01) {
       let nx = e.x + e.vx * DT, nz = e.z + e.vz * DT;
       if (!onLand(e.island, nx, nz, 1.2)) { nx = e.x; nz = e.z; }
       if (wallPush(e.island, nx, nz, e.radius, this.tmp)) { nx = this.tmp.x; nz = this.tmp.z; }
