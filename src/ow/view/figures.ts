@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { toCreasedNormals, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { OwData, Slot, ClothSpec } from '../sim/data.ts';
 import { Cloth } from './cloth.ts';
+import { Clip, mirror, overlapLag } from './anim.ts';
 import type { FoeBuild } from '../sim/foes.ts';
 
 /** What a figure is doing, as the pose reads it. */
@@ -50,6 +51,10 @@ export interface DrawOpts {
   outline: boolean;
   /** the attack under way (its index in the figure's moveset), or -1 */
   atk: number;
+  /** the swing to play (SWING), overriding the moveset's (the hero's strike library), or -1 */
+  swing: number;
+  /** where the head looks, as an angle from the body's facing (rad), or NaN for straight ahead */
+  look: number;
   /** Near enough the camera to simulate its cloth. */
   sim: boolean;
 }
@@ -162,6 +167,25 @@ const TUCK: KeyPose = { b: { spine: [0.7, 0, 0], chest: [0.4, 0, 0], head: [0.6,
   legL: [-1.9, 0, 0.05], shinL: [2.3, 0, 0], legR: [-1.9, 0, -0.05], shinR: [2.3, 0, 0] } };
 const HELM: KeyPose = { b: { armR: [-1.3, 0, -0.15], foreR: [-0.3, 0, 0], armL: [-1.3, 0, 0.15], foreL: [-0.3, 0, 0], legL: [-0.15, 0, 0.1], legR: [0.15, 0, -0.1], spine: [0.05, 0, 0] } };
 
+// ---- locomotion keys (the right foot's half of each cycle; the left's is the mirror) ----------------------------------
+// A run: the right heel strikes ahead with the left leg pushing off behind, arms opposite and the chest turned with
+// them; then passing, the right leg under the body taking the weight (the knee gives, the body at its lowest) while the
+// left heel kicks up high on its way through.
+const RUN_CONTACT: KeyPose = { b: { spine: [0.13, 0.12, 0], chest: [0.04, -0.2, 0], head: [-0.2, 0.08, 0],
+  armL: [-0.75, 0, 0.12], foreL: [-1.35, 0, 0], armR: [0.65, 0, -0.12], foreR: [-1.05, 0, 0], handR: [-0.5, 0, 0],
+  legR: [-0.8, 0, 0], shinR: [0.2, 0, 0], legL: [0.55, 0, 0], shinL: [0.65, 0, 0] }, lift: 0.02, pitch: 0.06 };
+const RUN_PASS: KeyPose = { b: { spine: [0.15, 0, 0], chest: [0.05, 0, 0], head: [-0.22, 0, 0],
+  armL: [-0.1, 0, 0.12], foreL: [-1.5, 0, 0], armR: [0.05, 0, -0.12], foreR: [-1.3, 0, 0], handR: [-0.5, 0, 0],
+  legR: [-0.05, 0, 0], shinR: [0.4, 0, 0], legL: [-0.45, 0, 0], shinL: [1.95, 0, 0] }, lift: -0.06, pitch: 0.07 };
+// a walk: a longer, straighter leg, the heel down ahead and the toe off behind; passing, the body rides up over the
+// straight leg under it
+const WALK_CONTACT: KeyPose = { b: { spine: [0.04, 0.08, 0], chest: [0, -0.12, 0], head: [-0.04, 0.05, 0],
+  armL: [-0.35, 0, 0.08], foreL: [-0.35, 0, 0], armR: [0.3, 0, -0.08], foreR: [-0.3, 0, 0], handR: [-0.4, 0, 0],
+  legR: [-0.45, 0, 0], shinR: [0.06, 0, 0], legL: [0.33, 0, 0], shinL: [0.2, 0, 0] }, lift: -0.025 };
+const WALK_PASS: KeyPose = { b: { spine: [0.05, 0, 0], chest: [0, 0, 0], head: [-0.05, 0, 0],
+  armL: [-0.02, 0, 0.08], foreL: [-0.35, 0, 0], armR: [0.0, 0, -0.08], foreR: [-0.3, 0, 0], handR: [-0.4, 0, 0],
+  legR: [0.02, 0, 0], shinR: [0.04, 0, 0], legL: [-0.28, 0, 0], shinL: [0.8, 0, 0] }, lift: 0.02 };
+
 const ROOT = 5;   // lift, pitch, roll, yaw, fwd
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);
 const easeIn = (t: number) => t * t;
@@ -185,7 +209,15 @@ export class Figures {
    *  from, the act, the blend's clock, the recoil spring and the knock-back. */
   private readonly out: Float32Array;
   private readonly K: Record<string, Float32Array> = {};
-  private readonly swings: Float32Array[][];
+  private readonly swings: Clip[];
+  /** the locomotion cycles (phase 0..1, the right heel down at 0 and the left at 0.5) and the overlap's lag */
+  private readonly walkC: Clip; private readonly runC: Clip;
+  private readonly swingLag: Float32Array; private readonly locoLag: Float32Array;
+  private readonly tmpA: Float32Array; private readonly tmpB: Float32Array;
+  private readonly isUpper: Uint8Array;
+  /** per figure: the gait's phase, its smoothed speed and acceleration, its last facing and turn rate */
+  private readonly gait: Float32Array; private readonly spd: Float32Array; private readonly acc: Float32Array;
+  private readonly yawWas: Float32Array; private readonly yawRate: Float32Array;
   private readonly last: Float32Array;
   private readonly from: Float32Array;
   private readonly actOf: Int16Array;
@@ -195,6 +227,8 @@ export class Figures {
   private readonly seen: Uint8Array;
   private readonly recoil: Float32Array;
   private readonly recoilV: Float32Array;
+  /** each figure's eased look-at angle */
+  private readonly lookA: Float32Array;
   private readonly kick: Float32Array;   // x, z, t: a short knock-back, view only
   /** The body's give: squashed by a blow, it springs back past its shape and settles (an elastic body, as the cloth
    *  video's soft bodies: the volume kept, so a squash bulges it out). */
@@ -224,7 +258,7 @@ export class Figures {
   private ghostNext = 0;
   /** where the hero stands now: a ghost still on top of him dims, so he never turns to glass (the seventh review) */
   private ghostAx = 0; private ghostAz = 0;
-  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, sim: true };
+  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, swing: -1, look: NaN, sim: true };
   /** The cloth that hangs from parts (a coat's skirt, a cape, a robe), or null when drawn as baked. */
   readonly cloth: Cloth | null;
   private readonly clothKind = new Map<string, number>();   // part id → kind
@@ -336,14 +370,38 @@ export class Figures {
     for (const [k, v] of Object.entries(all)) this.K[k] = compile(v);
     // by SWING, then the blade's backhand
     // then the library's: a leap onto the target, a full turn, a stamp that shakes the ground, a war cry
+    // a swing as one clip over its phase (0..1 the wind-up, 1..2 the blow, 2..3 the follow-through, 3..4 back to the
+    // guard): from the guard a small anticipation (the weight sinks and the body turns a little away), the coil, the blow
+    // there in a snap (contact at 1.25), carried on past the target into the follow-through, then a settle that eases
+    // home rather than sliding back along the way it came
+    const G = this.K.GUARD, mixK = (a: Float32Array, b: Float32Array, t: number) => { const o = new Float32Array(this.ch); for (let i = 0; i < this.ch; i++) o[i] = a[i] + (b[i] - a[i]) * t; return o; };
+    const swingClip = (coil: Float32Array, hit: Float32Array, thr: Float32Array) => {
+      const antic = mixK(G, coil, 0.45); antic[this.nb * 3] -= 0.04; antic[this.nb * 3 + 1] -= 0.04;
+      const past = mixK(hit, thr, 0.35), settle = mixK(thr, G, 0.55);
+      return new Clip([0, 0.45, 1, 1.25, 1.6, 2.5, 3.25, 4], [G, antic, coil, hit, past, thr, settle, G]);
+    };
     this.swings = [['B.coil', 'B.hit', 'B.through'], ['O.coil', 'O.hit', 'O.through'], ['T.coil', 'T.hit', 'T.through'], ['W.coil', 'W.hit', 'W.through'], ['B.coilB', 'B.hitB', 'B.throughB'],
       ['LEAP', 'SLAM', 'SLAM'], ['B.coil', 'B.hit', 'B.through'], ['O.coil', 'SLAM', 'SLAM'], ['TUCK', 'BLAST_P', 'BLAST_P']]
-      .map(ks => ks.map(k => this.K[k]));
+      .map(ks => swingClip(this.K[ks[0]], this.K[ks[1]], this.K[ks[2]]));
+    // left for right: each bone's partner (itself when it has none)
+    const pairs = new Int32Array(this.nb);
+    B.forEach((b, i) => { const o = b.id.endsWith('L') ? b.id.slice(0, -1) + 'R' : b.id.endsWith('R') ? b.id.slice(0, -1) + 'L' : b.id; pairs[i] = this.boneIndex.get(o) ?? i; });
+    const cycle = (contact: KeyPose, pass: KeyPose) => {
+      const c = compile(contact), p = compile(pass);
+      return new Clip([0, 0.25, 0.5, 0.75, 1], [c, p, mirror(new Float32Array(this.ch), c, pairs, this.nb), mirror(new Float32Array(this.ch), p, pairs, this.nb), c], true);
+    };
+    this.walkC = cycle(WALK_CONTACT, WALK_PASS); this.runC = cycle(RUN_CONTACT, RUN_PASS);
+    this.swingLag = overlapLag(this.boneIndex, this.ch, 0.12);   // in a swing's phase units
+    this.locoLag = overlapLag(this.boneIndex, this.ch, 0.035);   // in a cycle's
+    this.tmpA = new Float32Array(this.ch); this.tmpB = new Float32Array(this.ch);
+    this.isUpper = Uint8Array.from(B.map(b => /^(chest|head|arm|fore|hand)/.test(b.id) ? 1 : 0));
     const n = capacity + 8;
     this.last = new Float32Array(n * this.ch); this.from = new Float32Array(n * this.ch);
     this.actOf = new Int16Array(n).fill(-1); this.altOf = new Int16Array(n); this.blendT = new Float32Array(n); this.blendDur = new Float32Array(n);
     this.seen = new Uint8Array(n);
-    this.recoil = new Float32Array(n * 2); this.recoilV = new Float32Array(n * 2); this.kick = new Float32Array(n * 3);
+    this.gait = new Float32Array(n); this.spd = new Float32Array(n); this.acc = new Float32Array(n);
+    this.yawWas = new Float32Array(n); this.yawRate = new Float32Array(n);
+    this.recoil = new Float32Array(n * 2); this.recoilV = new Float32Array(n * 2); this.lookA = new Float32Array(n); this.kick = new Float32Array(n * 3);
     this.squash = new Float32Array(n); this.squashV = new Float32Array(n);
     const bi = (b: string) => this.boneIndex.get(b)!;
     this.clothBones = { legL: bi('legL'), shinL: bi('shinL'), legR: bi('legR'), shinR: bi('shinR'), hips: bi('hips'), chest: bi('chest') };
@@ -387,7 +445,8 @@ export class Figures {
     const l = Math.hypot(dx, dz) || 1, fx = Math.sin(yaw), fz = Math.cos(yaw);
     // into the figure's frame: how much the blow pushes it back, and how much it turns it
     const back = -(dx * fx + dz * fz) / l, side = (dx * fz - dz * fx) / l;
-    this.recoilV[id * 2] -= (0.6 + 0.4 * Math.abs(back)) * 9 * power;
+    // from the front he is thrown back; struck from behind he pitches forward
+    this.recoilV[id * 2] -= (0.2 + 0.8 * back) * 9 * power;
     this.recoilV[id * 2 + 1] += side * 7 * power;
     const k = id * 3; this.kick[k] = dx / l * 0.22 * power; this.kick[k + 1] = dz / l * 0.22 * power; this.kick[k + 2] = 1;
     this.squashV[id] -= 1.8 * power;
@@ -405,25 +464,61 @@ export class Figures {
 
   /** A swing's pose at phase `ph`: 0..1 winding up (coil), 1..2 the blow (contact), 2..3 its follow-through, 3..4
    *  back to the guard. */
-  private swingPose(out: Float32Array, swing: number, back: boolean, ph: number, guard: Float32Array): void {
-    const keys = this.swings[swing === SWING.SIDE && back ? 4 : swing], coil = keys[0], hit = keys[1], thr = keys[2];
-    if (ph < 1) this.mix(out, guard, coil, easeOut(clamp01(ph)));
-    else if (ph < 2) this.mix(out, coil, hit, snapOut(ph - 1));
-    else if (ph < 3) this.mix(out, hit, thr, easeOut(ph - 2));
-    else this.mix(out, thr, guard, smooth(clamp01(ph - 3)));
+  private swingPose(out: Float32Array, swing: number, back: boolean, ph: number, _guard: Float32Array): void {
+    this.swings[swing === SWING.SIDE && back ? 4 : swing].sample(out, ph, this.swingLag);
     // a spin turns the whole body once through the blow; a leap rises in the wind-up and drops on the blow
     if (swing === SWING.SPIN && ph >= 1 && ph < 3) out[this.nb * 3 + 3] += smooth(clamp01((ph - 1) / 1.6)) * Math.PI * 2;
     if (swing === SWING.LEAP && ph < 1) out[this.nb * 3] += Math.sin(clamp01(ph) * Math.PI * 0.9) * 0.6;
+  }
+
+  /**
+   * Walking and running, as the big games build it: the gait's phase moves with the ground covered (a stride matched
+   * to the speed, so the feet do not skate), the walk and run cycles blend by speed, and on top the body leans into
+   * its acceleration (forward to set off, back to stop) and banks into its turns.
+   */
+  private locomotion(out: Float32Array, id: number, yaw: number, guard: Float32Array): void {
+    const o = this.o, dt = Math.min(this.dt, 0.1), nb3 = this.nb * 3, speed = o.speed;
+    // the motion's own measures, smoothed: speed, acceleration, turn rate
+    const s0 = this.spd[id], sp = s0 + (speed - s0) * Math.min(1, dt * 14);
+    this.acc[id] += ((sp - s0) / Math.max(dt, 1e-3) - this.acc[id]) * Math.min(1, dt * 10); this.spd[id] = sp;
+    let dy = yaw - this.yawWas[id]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.yawWas[id] = yaw;
+    this.yawRate[id] += (dy / Math.max(dt, 1e-3) - this.yawRate[id]) * Math.min(1, dt * 8);
+    // a stride matched to speed: about 1.5 m a cycle (two steps) at a walk, 2.8 m at a full run
+    const runK = smooth(clamp01((sp - 2.6) / 3.2)), cycle = 1.5 + 1.3 * runK + Math.max(0, sp - 7) * 0.12;
+    this.gait[id] = (this.gait[id] + sp * dt / cycle) % 1;
+    const move = smooth(clamp01((sp - 0.15) / 1.2));
+    out.set(guard);
+    if (move > 0) {
+      this.walkC.sample(this.tmpA, this.gait[id], this.locoLag); this.runC.sample(this.tmpB, this.gait[id], this.locoLag);
+      const A = this.tmpA, Bp = this.tmpB, upper = o.combat && sp < 5.5 ? 0.75 : 0;   // in a fight the guard holds the arms up
+      for (let i = 0; i < this.ch; i++) {
+        let v = A[i] + (Bp[i] - A[i]) * runK;
+        // the arms and chest keep the guard in a fight; the legs and hips always take the gait
+        if (upper && i < nb3 && this.isUpper[(i / 3) | 0]) v = v + (guard[i] - v) * upper;
+        out[i] = guard[i] + (v - guard[i]) * move;
+      }
+      // strafing (a fight): the legs step sideways instead of turning the hips
+      if (o.strafe) { this.add(out, 'legL', 0, 0, Math.sin(this.gait[id] * 6.283) * 0.3 * o.strafe); this.add(out, 'legR', 0, 0, Math.sin(this.gait[id] * 6.283) * 0.3 * o.strafe); }
+    } else {
+      // standing: breathing, and the weight drifting slowly from foot to foot
+      const br = Math.sin(this.time * 2.1 + id), w = Math.sin(this.time * 0.6 + id * 1.7);
+      this.add(out, 'chest', br * 0.03, 0, 0); this.add(out, 'head', -br * 0.02, 0, 0);
+      out[nb3 + 2] += w * 0.025; this.add(out, 'legL', 0, 0, w * 0.03); this.add(out, 'legR', 0, 0, w * 0.03); this.add(out, 'spine', 0, 0, -w * 0.03);
+    }
+    // the leans: into the acceleration, and banked into a turn the faster he runs
+    const lean = Math.max(-0.16, Math.min(0.14, this.acc[id] * 0.009)), bank = Math.max(-0.28, Math.min(0.28, -this.yawRate[id] * sp * 0.018));
+    out[nb3 + 1] += lean; out[nb3 + 2] += bank; this.add(out, 'spine', lean * 0.6, 0, 0); this.add(out, 'head', -lean * 0.8, 0, 0);
+    // a hard stop sinks into the knees as it plants
+    if (this.acc[id] < -6 && sp > 0.3) { const k = Math.min(1, (-this.acc[id] - 6) / 20); this.add(out, 'shinL', 0.5 * k, 0, 0); this.add(out, 'shinR', 0.5 * k, 0, 0); this.add(out, 'legL', -0.3 * k, 0, 0); this.add(out, 'legR', -0.2 * k, 0, 0); out[nb3] -= 0.06 * k; }
   }
 
   /** Poses and draws one figure, `id` its slot (keeps its blend and recoil). `p`: 0..1 through the action (seconds,
    *  for the timed ones: stun, down, dead). Options in `this.o`. */
   draw(L: Look, id: number, x: number, y: number, z: number, yaw: number, act: number, p: number): void {
     const o = this.o, out = this.out, nb3 = this.nb * 3, dt = this.dt, ch = this.ch;
-    const stride = Math.min(1, o.speed / 6), run = o.run;
     const guard = o.combat ? this.key('GUARD') : this.key('STAND');
     const alt = o.alt & 1;
-    const swing = o.atk >= 0 && o.atk < L.swings.length && L.swings[o.atk] >= 0 ? L.swings[o.atk] : L.swing;
+    const swing = o.swing >= 0 ? o.swing : o.atk >= 0 && o.atk < L.swings.length && L.swings[o.atk] >= 0 ? L.swings[o.atk] : L.swing;
     let blendIn = 0.14;
     // ---- the act's pose ----
     switch (act) {
@@ -485,22 +580,7 @@ export class Figures {
       }
       case ACT.BLAST: { const t = clamp01(p); this.mix(out, this.key('TUCK'), this.key('BLAST_P'), t < 0.25 ? 0.4 * t / 0.25 : snapOut((t - 0.25) / 0.75)); blendIn = 0.05; break; }
       case ACT.SAIL: out.set(this.key('HELM')); break;
-      default: {   // idle and running: the stance, the run cycle, breathing
-        out.set(guard);
-        const br = Math.sin(this.time * 2.1 + id) * (1 - stride);
-        this.add(out, 'chest', br * 0.03, 0, 0); this.add(out, 'head', -br * 0.02, 0, 0);
-        if (o.speed > 0.2) {
-          // the run: the stance gives way to the stride as speed comes; strafing steps sideways
-          const s = clamp01(o.speed / 3), side = o.strafe, fwdK = 1 - Math.abs(side);
-          this.mix(out, out, o.combat && o.speed < 5 ? this.key('GUARD') : this.key('STAND'), s * (o.combat ? 0.35 : 1));
-          const sw = Math.sin(run) * 0.8 * stride, cw = Math.cos(run);
-          this.add(out, 'legL', sw * fwdK, 0, sw * side * 0.5); this.add(out, 'legR', -sw * fwdK, 0, sw * side * 0.5);
-          this.add(out, 'shinL', Math.max(0, -cw) * 1.2 * stride + 0.15 * stride, 0, 0); this.add(out, 'shinR', Math.max(0, cw) * 1.2 * stride + 0.15 * stride, 0, 0);
-          if (!o.combat || o.speed >= 5) { this.add(out, 'armL', -sw * 0.9, 0, 0); this.add(out, 'armR', sw * 0.9 - 0.15 * stride, 0, 0); this.add(out, 'foreL', -0.5 * stride, 0, 0); this.add(out, 'foreR', -0.5 * stride, 0, 0); }
-          this.add(out, 'chest', 0, Math.sin(run) * 0.2 * stride, 0); this.add(out, 'spine', 0.18 * stride * fwdK, 0, 0);
-          out[nb3] += Math.abs(cw) * 0.07 * stride; out[nb3 + 1] += 0.12 * stride * fwdK; out[nb3 + 2] += -side * 0.12 * stride;
-        }
-      }
+      default: this.locomotion(out, id, yaw, guard);   // idle, walking, running
     }
     // ---- blend from where the figure was ----
     const base = id * ch;
@@ -531,6 +611,12 @@ export class Figures {
     if (rb !== 0 || rt !== 0) {
       this.add(out, 'spine', rb * 0.6, rt * 0.6, 0); this.add(out, 'chest', rb * 0.4, rt * 0.3, 0); this.add(out, 'head', rb * 0.7, rt * 0.4, 0);
       this.add(out, 'armL', rb * 0.5, 0, 0); this.add(out, 'armR', rb * 0.5, 0, 0);
+    }
+    // ---- look-at: the head leads toward what he watches, the chest follows a little (eased, so it never snaps) ----
+    {
+      const want = Number.isNaN(o.look) || act === ACT.DOWN || act === ACT.DEAD || act === ACT.DODGE || act === ACT.VAULT ? 0 : Math.max(-1.3, Math.min(1.3, o.look));
+      const lk = this.lookA[id] += (want - this.lookA[id]) * Math.min(1, dt * 8);
+      if (lk !== 0) { this.add(out, 'head', 0, lk * 0.55, 0); this.add(out, 'chest', 0, lk * 0.25, 0); this.add(out, 'spine', 0, lk * 0.1, 0); }
     }
     const kk = id * 3;
     let kx = 0, kz = 0;

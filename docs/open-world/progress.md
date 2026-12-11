@@ -548,3 +548,49 @@ The tenth review: "foes line up into the hero". From a boom about 24 degrees abo
 coming from the camp stacked into one column behind the foe struck. The crowd now raises the look about 33 degrees
 (`crowdRaise` 0.2 to 0.36, near the Story fights' 35), with a little more room (`crowdWide` 0.9, `maxPull` 2.4),
 so the ring reads as a ring. Frames: `docs/open-world/frames/pass37/` (before, after).
+
+## Pass 38 (2026-12-11): no running at the lens; banners under the captain's bar (rows 12, 17)
+
+The v7.358.0 page run held the view on the player's face for 22.1 s of running (27% of all running; v7.356.0: 1.1 s,
+3.5%). The rig frames a captain in focus even with no crowd round the player, and its break-away (a run away from the
+fight is followed, not framed) only looked at the crowd, so with the crowd empty a run away from a far captain kept the
+camera on him and the player ran at the lens. A lone focus now counts as the crowd for the break-away. The banner moved
+from 18% to 25% of the screen's height, below the captain's health bar (the tenth review: "drawn over the captain's
+health bar"). camera-rig and camera-motion pass.
+
+## Feel foundation, step 1 (2026-12-11): an animation core and a run with weight
+
+Aleix, 2026-12-11: "a fixed walk animation, a fixed swing ... no weight, no responsiveness ... just a fictional arm
+that moves"; the game needs deep core systems, AAA, built the way Arkham, Shadow of War and Red Dead build theirs. The
+foundation plan (posted in the thread): an animation core, locomotion with weight, a combat controller, then the foes
+on the same system. Step 1:
+
+- **Animation core** (`src/ow/view/anim.ts`): a clip is many key poses on their own times, sampled along a
+  Catmull-Rom curve (a move flows through its keys instead of stopping at each), with overlapping action: the chest,
+  head, arms, forearms and hands sample a little behind the hips, so a swing whips out from the body to the blade.
+  Every swing is now one clip of eight keys: guard, an anticipation (the weight sinks and the body turns away), the
+  coil, the blow in a snap, carried on past the target, the follow-through, a settle, the guard.
+- **Locomotion** (`Figures.locomotion`): walk and run cycles built from a contact and a passing key, mirrored for the
+  other foot, blended by speed; the gait's phase moves with the ground covered (about 1.5 m a cycle at a walk, 2.8 m at
+  a run) so the feet do not skate; the body leans into its acceleration and banks into turns; a hard stop sinks into
+  the knees; standing, the weight drifts from foot to foot. In a fight the arms keep the guard over the gait.
+- **Momentum** (sim, `tuning.player`): the run speeds up at 30 m/s² and brakes at 38 (0 to a full run in about 0.25 s),
+  the body turns at 16 rad/s standing and 7.5 at a full run and moves the way it faces, a wide turn gives up a little
+  speed, and a reversal at speed brakes to a plant and turns (a pivot). Every ow-bench check stays ok.
+
+Strips (`tools/ow-motion`, a row per move, a column every few frames): `docs/open-world/frames/feel1/`. The old run's
+phase came from the caller, so its strip stands still; in the game it cycled with one fixed stride at every speed.
+
+## Feel foundation, step 2: the combat controller (2026-12-11)
+
+- The hero's strike is now drawn from a library (`tuning.strike.moves`): forehand and backhand alternate up close, a
+  thrust across a step, a leaping strike from afar, and every fourth hit a finisher (a heavy overhead, or a spin that
+  sweeps every foe in reach when he is ringed). Each has its own timing, contact time and weight.
+- Motion warping replaces most of the zip: the blow's wind-up carries him from where it began to reach of the target
+  (eased so contact lands as the swing does); the zip only runs when the gap is longer than the lunge can cover.
+- The combo quickens each blow (`ramp` 2.2% per hit, up to 45%), as freeflow does.
+- A finisher staggers any small foe it lands on.
+- The view plays each blow's own swing and timing (snapshot out[36] the pose, out[37] the contact time).
+- Frames: docs/open-world/frames/feel2/strikes.png. Bench: all checks ok; captain 19 s (was 32), boss 61.8 s (was 72.4).
+- Reactions read the blow's side: struck from the front a figure is thrown back, from behind it pitches forward.
+- Look-at: the hero's head and chest lead toward his target (or the nearest foe after him); an alerted foe watches him.

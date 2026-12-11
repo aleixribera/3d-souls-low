@@ -237,8 +237,17 @@ export interface Progression {
 
 /** The fight and travel numbers (tuning.json). Loosely typed: each system reads its own block. */
 export interface Tuning {
-  player: { hp: number; run: number; walk: number; turn: number; radius: number; dodge: { time: number; speed: number; iframes: number; cooldown: number }; vault: { range: number; time: number; guardOff: number }; regen: { wait: number; rate: number }; hurtGrace: number };
-  strike: { range: number; reach: number; time: number; hitAt: number; damage: number; zipSpeed: number; comboWindow: number; angleWeight: number; finisherEvery: number; far: number };
+  player: { hp: number; run: number; walk: number; turn: number;
+    /** locomotion with weight (RDR2 / Arkham): m/s² to speed up and to slow down, the turn (rad/s) at a full run (it
+     *  eases from `turn` at a standstill), and past `pivot` rad off the way he runs he brakes and plants to turn */
+    accel: number; decel: number; turnRun: number; pivot: number;
+    radius: number; dodge: { time: number; speed: number; iframes: number; cooldown: number }; vault: { range: number; time: number; guardOff: number }; regen: { wait: number; rate: number }; hurtGrace: number };
+  strike: { range: number; reach: number; time: number; hitAt: number; damage: number; zipSpeed: number; comboWindow: number; angleWeight: number; finisherEvery: number; far: number;
+    /** freeflow's combo speed: each hit of the combo makes the next strike this share quicker, up to `rampMax` */
+    ramp: number; rampMax: number;
+    /** the hero's strike library (Arkham freeflow): picked by the distance to the target and the combo, each with its own
+     *  timing, its contact time, how far it may carry him to the target (warped so contact lands at reach) and its weight */
+    moves: { id: string; pose: number; min: number; max: number; time: number; hitAt: number; damage: number; finisher?: number }[] };
   counter: { hold: number; lead: number; grace: number; damage: number; time: number; window: number; stagger: number };
   stun: { time: number; brace: number; range: number; cooldown: number };
   might: { max: number; decayWait: number; decay: number; perHit: number; perCounter: number; perDodge: number; perTaken: number; comboBonusEvery: number };
@@ -420,7 +429,7 @@ export function validate(d: OwData, errs: string[]): void {
   const leaves = (v: unknown, at: string): void => {
     if (Array.isArray(v)) v.forEach((x, i) => leaves(x, `${at}[${i}]`));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) leaves(x, `${at}.${k}`);
-    else if (!num(v)) errs.push(`tuning ${at}: not a number`);
+    else if (!num(v) && !(at.endsWith(".id") && typeof v === "string")) errs.push(`tuning ${at}: not a number`);
   };
   for (const k of TUNING_BLOCKS) if (!d.tuning || !d.tuning[k]) errs.push(`tuning: no ${k} block`); else leaves(d.tuning[k], k);
   const bones = new Set<string>();

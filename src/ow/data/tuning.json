@@ -1,7 +1,15 @@
 {
   "note": "The open world's fight and travel tuning: the numbers the sim reads. All in metres and seconds.",
-  "player": { "hp": 150, "run": 7.0, "walk": 3.2, "turn": 14, "radius": 0.45, "dodge": { "time": 0.35, "speed": 11, "iframes": 0.28, "cooldown": 0.15 }, "vault": { "range": 2.6, "time": 0.45, "guardOff": 1.6 }, "regen": { "wait": 6, "rate": 6 }, "hurtGrace": 0.6 },
-  "strike": { "range": 9.5, "reach": 1.4, "time": 0.32, "hitAt": 0.14, "damage": 12, "zipSpeed": 22, "comboWindow": 1.6, "angleWeight": 3.0, "finisherEvery": 4, "far": 4.0 },
+  "player": { "hp": 150, "run": 7.0, "walk": 3.2, "turn": 16, "accel": 30, "decel": 38, "turnRun": 7.5, "pivot": 2.2, "radius": 0.45, "dodge": { "time": 0.35, "speed": 11, "iframes": 0.28, "cooldown": 0.15 }, "vault": { "range": 2.6, "time": 0.45, "guardOff": 1.6 }, "regen": { "wait": 6, "rate": 6 }, "hurtGrace": 0.6 },
+  "strike": { "range": 9.5, "reach": 1.4, "time": 0.32, "hitAt": 0.14, "damage": 12, "zipSpeed": 22, "comboWindow": 1.6, "angleWeight": 3.0, "finisherEvery": 4, "far": 4.0, "ramp": 0.022, "rampMax": 0.45,
+    "moves": [
+      { "id": "fore", "pose": 0, "min": 0, "max": 2.4, "time": 0.34, "hitAt": 0.14, "damage": 1.0 },
+      { "id": "back", "pose": 1, "min": 0, "max": 2.4, "time": 0.34, "hitAt": 0.14, "damage": 1.0 },
+      { "id": "thrust", "pose": 2, "min": 2.4, "max": 4.0, "time": 0.4, "hitAt": 0.19, "damage": 1.1 },
+      { "id": "leap", "pose": 3, "min": 4.0, "max": 99, "time": 0.52, "hitAt": 0.3, "damage": 1.2 },
+      { "id": "heavy", "pose": 4, "min": 0, "max": 4.0, "time": 0.5, "hitAt": 0.24, "damage": 1.7, "finisher": 1 },
+      { "id": "spin", "pose": 5, "min": 0, "max": 2.6, "time": 0.46, "hitAt": 0.22, "damage": 1.3, "finisher": 1 }
+    ] },
   "counter": { "hold": 0.18, "lead": 0.35, "grace": 0.12, "damage": 10, "time": 0.4, "window": 0.25, "stagger": 0.9 },
   "stun": { "time": 2.2, "brace": 2.5, "range": 3.0, "cooldown": 0.8 },
   "might": { "max": 100, "decayWait": 6, "decay": 6, "perHit": 3, "perCounter": 7, "perDodge": 5, "perTaken": 2, "comboBonusEvery": 10 },
