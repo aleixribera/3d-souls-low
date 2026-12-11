@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.349.0', title: 'Fights that land, camps that live', text: 'In a fight the camera rises to a three-quarter look down on the ring; blows throw grit, slash wider and hold longer; a captain\'s entrance cuts in and out cleanly. Tents are A-frames, the chest a sea chest, the ruin a fallen shrine; rocks and bushes are rounded, the ground runs in bands, and a raiders\' camp keeps crates, barrels, a weapon rack and fire logs.' },
   { version: 'v7.348.0', title: 'Behind the run, faces in the crowd', text: 'The camera follows a run instead of holding on the foes behind, and looks over a crowd closing in; the grass is ankle-high. Camps mix raiders, shielded soldiers and hulks, under bandanas, tricorns, straw hats and mohawks. Faces have brows and eyes; boulders and the wreck are sculpted.' },
   { version: 'v7.347.0', title: 'Cloth with ink, bodies that give', text: 'Capes and coats get the same ink outline as the rest of the body, raiders\' sash tails swing, and a blow squashes whoever it lands on before they spring back.' },
   { version: 'v7.346.0', title: 'Cloth that moves', text: 'Coats, capes and robes are real cloth now: they swing when you run, flare on a hard turn and settle in the sea breeze, and never pass through the body.' },
