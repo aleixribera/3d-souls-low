@@ -14,7 +14,9 @@
     { "id": "handR", "parent": "foreR", "at": [0, -0.27, 0] },
     { "id": "legL", "parent": "hips", "at": [0.11, -0.04, 0] },
     { "id": "shinL", "parent": "legL", "at": [0, -0.44, 0] },
+    { "id": "footL", "parent": "shinL", "at": [0, -0.38, 0] },
     { "id": "legR", "parent": "hips", "at": [-0.11, -0.04, 0] },
-    { "id": "shinR", "parent": "legR", "at": [0, -0.44, 0] }
+    { "id": "shinR", "parent": "legR", "at": [0, -0.44, 0] },
+    { "id": "footR", "parent": "shinR", "at": [0, -0.38, 0] }
   ]
 }

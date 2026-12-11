@@ -594,3 +594,11 @@ phase came from the caller, so its strip stands still; in the game it cycled wit
 - Frames: docs/open-world/frames/feel2/strikes.png. Bench: all checks ok; captain 19 s (was 32), boss 61.8 s (was 72.4).
 - Reactions read the blow's side: struck from the front a figure is thrown back, from behind it pitches forward.
 - Look-at: the hero's head and chest lead toward his target (or the nearest foe after him); an alerted foe watches him.
+
+## Feel foundation, step 3: feet on the ground (2026-12-11)
+
+- The skeleton has ankles (footL, footR): the baked shin is split at the ankle when the figures load, so every body
+  gets a foot on its own bone with no new art.
+- The planted foot (the lower ankle) stays flat on the ground whatever the leg and the body's pitch do; a lifted foot
+  points its toe as the leg swings through. Dodges, vaults and falls let the feet hang with the shin.
+- Frames: docs/open-world/frames/feel2/feet.png (run and set-off, the trailing foot's toe pointing).

@@ -229,6 +229,8 @@ export class Figures {
   private readonly recoilV: Float32Array;
   /** each figure's eased look-at angle */
   private readonly lookA: Float32Array;
+  /** each leg's thigh, shin and foot channels (x), the foot -1 when the skeleton has none */
+  private readonly legChain: [number, number, number][];
   private readonly kick: Float32Array;   // x, z, t: a short knock-back, view only
   /** The body's give: squashed by a blow, it springs back past its shape and settles (an elastic body, as the cloth
    *  video's soft bodies: the volume kept, so a squash bulges it out). */
@@ -266,6 +268,14 @@ export class Figures {
 
   constructor(scene: THREE.Scene, geoms: Map<string, THREE.BufferGeometry>, d: OwData, capacity = 400, cloth = true) {
     this.d = d;
+    // the baked shin carries its foot: split it at the ankle, so the foot hangs on its own bone and stays flat on the ground
+    const shin = geoms.get('body.shin');
+    if (shin && !geoms.has('body.foot')) {
+      geoms = new Map(geoms);
+      geoms.set('body.shin', cutBelow(shin, ANKLE + 0.02));
+      const foot = cutAbove(shin, ANKLE + 0.02); foot.translate(0, -ANKLE, 0); foot.computeBoundingSphere();
+      geoms.set('body.foot', foot);
+    }
     this.cap = capacity;
     // the parts whose cloth moves: their baked mesh loses what the cloth replaces
     const specs: ClothSpec[] = [], cutOf = new Map<string, number>();
@@ -358,6 +368,7 @@ export class Figures {
     B.forEach((b, i) => { this.boneParent[i] = b.parent ? this.boneIndex.get(b.parent)! : -1; this.boneAt.set(b.at, i * 3); });
     this.world = B.map(() => new THREE.Matrix4());
     this.ch = this.nb * 3 + ROOT;
+    this.legChain = (['L', 'R'] as const).map(k => [this.boneIndex.get('leg' + k)! * 3, this.boneIndex.get('shin' + k)! * 3, (this.boneIndex.get('foot' + k) ?? -1) * 3] as [number, number, number]).map(c => (c[2] < 0 ? [c[0], c[1], -1] : c) as [number, number, number]);
     this.out = new Float32Array(this.ch);
     const compile = (k: KeyPose) => {
       const a = new Float32Array(this.ch);
@@ -612,6 +623,20 @@ export class Figures {
       this.add(out, 'spine', rb * 0.6, rt * 0.6, 0); this.add(out, 'chest', rb * 0.4, rt * 0.3, 0); this.add(out, 'head', rb * 0.7, rt * 0.4, 0);
       this.add(out, 'armL', rb * 0.5, 0, 0); this.add(out, 'armR', rb * 0.5, 0, 0);
     }
+    // ---- the ankles: a planted foot stays flat on the ground whatever the leg does; airborne it hangs with the shin ----
+    {
+      const pk = act === ACT.DODGE || act === ACT.VAULT || act === ACT.DOWN || act === ACT.DEAD ? 0.3 : 1;
+      // the lower ankle is the planted one; a foot lifted off the ground points its toe as the leg swings
+      const C = this.legChain, rp = out[nb3 + 1];
+      const dL = 0.44 * Math.cos(rp + out[C[0][0]]) + 0.38 * Math.cos(rp + out[C[0][0]] + out[C[0][1]]);
+      const dR = 0.44 * Math.cos(rp + out[C[1][0]]) + 0.38 * Math.cos(rp + out[C[1][0]] + out[C[1][1]]), dm = Math.max(dL, dR);
+      for (let j = 0; j < 2; j++) {
+        const [lg, sh, ft] = C[j];
+        if (ft < 0) continue;
+        const tilt = rp + out[lg] + out[sh], lift = Math.min(1, (dm - (j ? dR : dL)) / 0.12), k = pk * (1 - 0.7 * lift);
+        out[ft] = Math.max(-0.9, Math.min(0.9, -tilt * k + 0.35 * lift * pk));
+      }
+    }
     // ---- look-at: the head leads toward what he watches, the chest follows a little (eased, so it never snaps) ----
     {
       const want = Number.isNaN(o.look) || act === ACT.DOWN || act === ACT.DEAD || act === ACT.DODGE || act === ACT.VAULT ? 0 : Math.max(-1.3, Math.min(1.3, o.look));
@@ -748,6 +773,18 @@ export class Figures {
 }
 
 /** A copy of a baked mesh without its triangles whose middle lies below `y` (the cloth that moves takes their place). */
+/** the ankle's height on the baked shin (the foot bone's offset from the knee) */
+const ANKLE = -0.38;
+/** The part of a mesh below `y`, its triangles whole. */
+function cutAbove(g: THREE.BufferGeometry, y: number): THREE.BufferGeometry {
+  const out = g.clone(), P = g.getAttribute('position'), I = g.getIndex()!, keep: number[] = [];
+  for (let t = 0; t < I.count; t += 3) {
+    const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2);
+    if ((P.getY(a) + P.getY(b) + P.getY(c)) / 3 < y) keep.push(a, b, c);
+  }
+  out.setIndex(keep);
+  return out;
+}
 function cutBelow(g: THREE.BufferGeometry, y: number): THREE.BufferGeometry {
   const out = g.clone(), P = g.getAttribute('position'), I = g.getIndex()!, keep: number[] = [];
   for (let t = 0; t < I.count; t += 3) {
