@@ -580,3 +580,15 @@ on the same system. Step 1:
 
 Strips (`tools/ow-motion`, a row per move, a column every few frames): `docs/open-world/frames/feel1/`. The old run's
 phase came from the caller, so its strip stands still; in the game it cycled with one fixed stride at every speed.
+
+## Feel foundation, step 2: the combat controller (2026-12-11)
+
+- The hero's strike is now drawn from a library (`tuning.strike.moves`): forehand and backhand alternate up close, a
+  thrust across a step, a leaping strike from afar, and every fourth hit a finisher (a heavy overhead, or a spin that
+  sweeps every foe in reach when he is ringed). Each has its own timing, contact time and weight.
+- Motion warping replaces most of the zip: the blow's wind-up carries him from where it began to reach of the target
+  (eased so contact lands as the swing does); the zip only runs when the gap is longer than the lunge can cover.
+- The combo quickens each blow (`ramp` 2.2% per hit, up to 45%), as freeflow does.
+- A finisher staggers any small foe it lands on.
+- The view plays each blow's own swing and timing (snapshot out[36] the pose, out[37] the contact time).
+- Frames: docs/open-world/frames/feel2/strikes.png. Bench: all checks ok; captain 19 s (was 32), boss 61.8 s (was 72.4).

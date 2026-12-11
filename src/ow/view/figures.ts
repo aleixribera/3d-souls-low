@@ -51,6 +51,8 @@ export interface DrawOpts {
   outline: boolean;
   /** the attack under way (its index in the figure's moveset), or -1 */
   atk: number;
+  /** the swing to play (SWING), overriding the moveset's (the hero's strike library), or -1 */
+  swing: number;
   /** Near enough the camera to simulate its cloth. */
   sim: boolean;
 }
@@ -252,7 +254,7 @@ export class Figures {
   private ghostNext = 0;
   /** where the hero stands now: a ghost still on top of him dims, so he never turns to glass (the seventh review) */
   private ghostAx = 0; private ghostAz = 0;
-  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, sim: true };
+  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, swing: -1, sim: true };
   /** The cloth that hangs from parts (a coat's skirt, a cape, a robe), or null when drawn as baked. */
   readonly cloth: Cloth | null;
   private readonly clothKind = new Map<string, number>();   // part id → kind
@@ -511,7 +513,7 @@ export class Figures {
     const o = this.o, out = this.out, nb3 = this.nb * 3, dt = this.dt, ch = this.ch;
     const guard = o.combat ? this.key('GUARD') : this.key('STAND');
     const alt = o.alt & 1;
-    const swing = o.atk >= 0 && o.atk < L.swings.length && L.swings[o.atk] >= 0 ? L.swings[o.atk] : L.swing;
+    const swing = o.swing >= 0 ? o.swing : o.atk >= 0 && o.atk < L.swings.length && L.swings[o.atk] >= 0 ? L.swings[o.atk] : L.swing;
     let blendIn = 0.14;
     // ---- the act's pose ----
     switch (act) {

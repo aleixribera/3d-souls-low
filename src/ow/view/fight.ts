@@ -8,7 +8,10 @@ import * as THREE from 'three';
 import type { OwData, Moveset } from '../sim/data.ts';
 import type { FoeBuild } from '../sim/foes.ts';
 import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, type WorldEvent } from '../sim/world.ts';
-import { Figures, ACT, TELL, type Look } from './figures.ts';
+import { Figures, ACT, TELL, SWING, type Look } from './figures.ts';
+
+/** the hero's strike library's poses (tuning strike.moves[].pose) as swings: forehand, backhand, thrust, leap, heavy, spin */
+const HERO_SWING = [SWING.SIDE, SWING.SIDE, SWING.THRUST, SWING.LEAP, SWING.OVER, SWING.SPIN];
 import { Sparks, FX } from './sparks.ts';
 import type { Sfx } from './sfx.ts';
 
@@ -97,7 +100,7 @@ export class FightView {
       case 'free': this.builds[e.slot] = null; this.looks[e.slot] = null; this.captainSlot[e.slot] = false; break;
       case 'hit': {
         const B = BLOW[e.kind] || BLOW.strike, s = e.slot, L = this.near(s);
-        const fin = e.kind === 'strike' && this.combo > 0 && this.combo % this.d.tuning.strike.finisherEvery === 0;
+        const fin = e.kind === 'strike' && this.strikePose >= 4;
         const x = this.slotX[s], y = this.slotY[s], z = this.slotZ[s];
         const dx = x - this.px, dz = z - this.pz, dl = Math.hypot(dx, dz) || 1;
         // the spot struck: the side of the body facing the player, chest high
@@ -239,15 +242,16 @@ export class FightView {
   }
 
   /** A hero's act from its state and time in it (the player's, and in co-op each friend's); its progress in actP. */
-  private heroAct(pst: number, pt: number): number {
+  private heroAct(pst: number, pt: number, dur = 0, hit = 0): number {
     let act: number = ACT.IDLE, p = 0;
-    const T = this.d.tuning;
+    const T = this.d.tuning, sTime = dur > 0 ? dur : T.strike.time, sHit = hit > 0 ? hit : T.strike.hitAt;
     switch (pst) {
       case PS.FREE: case PS.ZIP: act = ACT.RUN; break;
       case PS.STRIKE:
-        if (pt < T.strike.hitAt) { act = ACT.WINDUP; p = pt / T.strike.hitAt; }
-        else if (pt < T.strike.hitAt + 0.08) { act = ACT.STRIKE; p = (pt - T.strike.hitAt) / 0.08; }
-        else { act = ACT.FOLLOW; p = Math.min(1, (pt - T.strike.hitAt - 0.08) / Math.max(0.05, T.strike.time - T.strike.hitAt - 0.08)); }
+        // the strike's own timing (each blow of the library has its own, quickened by the combo)
+        if (pt < sHit) { act = ACT.WINDUP; p = pt / sHit; }
+        else if (pt < sHit + 0.07) { act = ACT.STRIKE; p = (pt - sHit) / 0.07; }
+        else { act = ACT.FOLLOW; p = Math.min(1, (pt - sHit - 0.07) / Math.max(0.05, sTime - sHit - 0.07)); }
         break;
       case PS.FLURRY:
         if (pt < T.flurry.hitAt) { act = ACT.WINDUP; p = pt / T.flurry.hitAt; } else { act = ACT.STRIKE; p = Math.min(1, (pt - T.flurry.hitAt) / 0.06); }
@@ -269,23 +273,30 @@ export class FightView {
   }
 
   private ghostT = 0;
+  /** the hero's strike under way (its pose in the library), for the finisher's weight */
+  private strikePose = 0;
 
   /** Draws the player (and co-op friends), aboard at the helm or ashore, and the blade's trail. */
   drawHeroes(S: Float32Array, dt: number, playerLook: Look, friendLooks: Look[], ship: { x: number; z: number; yaw: number; bob: number }): void {
     const F = this.figures, o = F.o, pst = S[5], pt = S[6], sailing = pst === PS.SAIL;
-    const act = this.heroAct(pst, pt), p = this.actP, pspeed = S[19];
+    const act = this.heroAct(pst, pt, S[25], S[37]), p = this.actP, pspeed = S[19];
+    this.strikePose = S[36];
     this.playerPhase.v += pspeed * dt * 1.6;
     // in a fight when a foe that is after the player is near
     let combat = false;
     for (let i = 0, n = S[26]; i < n && !combat; i++) { const k = HEAD + i * FOE_STRIDE; if (S[k + 5] !== FS.DEAD && S[k + 10] & 2 && Math.abs(S[k + 1] - S[1]) < 12 && Math.abs(S[k + 3] - S[3]) < 12) combat = true; }
     o.run = this.playerPhase.v; o.speed = pspeed; o.strafe = 0; o.alt = S[10]; o.flash = this.playerFlash * 0.6;
+    // the strike library's blow: its swing, and forehand or backhand
+    if (pst === PS.STRIKE) { const sp = S[36]; o.swing = HERO_SWING[sp] ?? SWING.SIDE; o.alt = sp === 1 ? 1 : 0; }
     o.tell = 0; o.tellKind = TELL.NONE; o.combat = combat; o.outline = true; o.sim = true;
     if (sailing) {
       const hx = ship.x - Math.sin(ship.yaw) * 4.2, hz = ship.z - Math.cos(ship.yaw) * 4.2;
       o.speed = 0; o.combat = false;
       F.draw(playerLook, this.hero, hx, 2.3 + ship.bob, hz, ship.yaw, act, p);
+      o.swing = -1;
     } else {
       F.draw(playerLook, this.hero, S[1], S[2], S[3], S[4], act, p);
+      o.swing = -1;
       F.ghostAnchor(S[1], S[3]);
       // afterimages on the moves that travel: a vault over a foe, an evade, a blow closing in, a counter, an Execution
       const travel = pst === PS.VAULT || pst === PS.DODGE || pst === PS.ZIP || ((pst === PS.STRIKE || pst === PS.FLURRY) && pspeed > 3) || pst === PS.COUNTER || pst === PS.EXECUTE;

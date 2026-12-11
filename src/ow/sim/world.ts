@@ -166,6 +166,8 @@ export class Hero {
     x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hp: 0, maxHp: 0, st: PS.FREE as number, t: 0, dur: 0,
     target: null as Foe | null, dirX: 0, dirZ: 1, combo: 0, sinceLanded: 99, landedThis: false, iframes: 0, sinceHurt: 99, stunCd: 0, dodgeCd: 0,
     queued: 0, queuedT: 0, comboSpent: 0, home: '' as string, island: null as Island | null, fromX: 0, fromZ: 0, toX: 0, toZ: 0,
+    /** the strike under way: its index in `strike.moves`, its length, contact time and damage share (combo-ramped) */
+    strike: 0, sTime: 0.32, sHit: 0.14, sDmg: 1,
   };
   constructor(i: number, save: Save) { this.i = i; this.save = save; this.might = new MightMeter(() => this.T.might); }
 }
@@ -175,7 +177,7 @@ export class Hero {
 export const OBJ = { NONE: 0, CAMP: 1, CAPTAIN: 2, CHEST: 3, SHIP: 4, SAIL: 5, BOSS: 6, HULL: 7, MARK: 8 } as const;
 /** s an overlord's entrance plays before his first blow (the page lets the player skip it) */
 export const ENTRANCE = 2.5;
-export const HEAD = 36, FOE_STRIDE = 14, PROJ_STRIDE = 4, MAX_PROJ = 32, MAX_HEROES = 4, HERO_STRIDE = 10;
+export const HEAD = 38, FOE_STRIDE = 14, PROJ_STRIDE = 4, MAX_PROJ = 32, MAX_HEROES = 4, HERO_STRIDE = 10;
 
 export interface WorldOptions { seed: number; save?: Save | null; /** where the player starts, by island id (default: the placeholder) */ start?: string }
 
@@ -556,9 +558,37 @@ export class World {
       if (t && t.st === FS.STUN && t.flurried < T.flurry.hits && Math.hypot(t.x - p.x, t.z - p.z) < T.strike.reach + t.radius + 1.2) {
         // a stunned foe: a flurry of quick blows that keeps him reeling, up to `hits`
         p.target = t; p.st = PS.FLURRY; p.t = 0; p.landedThis = false; p.yaw = Math.atan2(t.x - p.x, t.z - p.z);
-      } else if (t) { p.target = t; p.st = PS.ZIP; p.t = 0; p.landedThis = false; }
-      else { p.target = null; p.st = PS.STRIKE; p.t = T.strike.hitAt * 0.5; p.landedThis = true; }   // a swing at the air
+      } else if (t) { p.target = t; p.st = PS.ZIP; p.t = 0; p.landedThis = false; this.closeIn(t); }
+      else { p.target = null; this.pickStrike(0, false); p.st = PS.STRIKE; p.t = p.sHit * 0.5; p.dur = p.sTime; p.landedThis = true; }   // a swing at the air
     }
+  }
+
+  /** Arkham's freeflow picks the blow from the library by the gap to the target and the combo: a jab or backhand close,
+   *  a thrust across a step, a leaping strike from afar; every `finisherEvery`th hit a heavy blow, or a spin when he is
+   *  ringed. The combo quickens each blow (`ramp`). */
+  private pickStrike(gap: number, ringed: boolean): void {
+    const S = this.T.strike, p = this.p, M = S.moves;
+    const fin = p.combo > 0 && (p.combo + 1) % S.finisherEvery === 0;
+    const fits = (m: (typeof M)[number]): boolean => !!m.finisher === fin && gap >= m.min && gap < m.max
+      && (m.id !== 'spin' || ringed) && (m.id !== 'heavy' || !ringed || !M.some(o => o.id === 'spin' && gap < o.max))
+      && (m.id !== 'fore' || p.combo % 2 === 0) && (m.id !== 'back' || p.combo % 2 === 1);
+    let pick = M.findIndex(fits);
+    if (pick < 0) pick = M.findIndex(m => !m.finisher && gap >= m.min && gap < m.max);
+    if (pick < 0) pick = 0;
+    const m = M[pick], k = 1 / (1 + Math.min(S.rampMax, p.combo * S.ramp));
+    p.strike = pick; p.sTime = m.time * k; p.sHit = m.hitAt * k; p.sDmg = m.damage;
+  }
+
+  /** The zip ends once the strike's own lunge can carry the rest of the gap: the blow is warped so contact lands at reach. */
+  private closeIn(e: Foe): boolean {
+    const S = this.T.strike, p = this.p;
+    const d = Math.hypot(e.x - p.x, e.z - p.z), gap = Math.max(0, d - S.reach - e.radius);
+    let ringed = 0;
+    for (const f of this.active) if (f !== e && f.alive() && !f.ally && Math.hypot(f.x - p.x, f.z - p.z) < 2.6 + f.radius) ringed++;
+    this.pickStrike(gap, ringed >= 1);
+    if (gap > S.zipSpeed * p.sHit * 0.9 && p.t < 0.6) return false;
+    p.st = PS.STRIKE; p.t = 0; p.dur = p.sTime; p.fromX = p.x; p.fromZ = p.z; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
+    return true;
   }
 
   /** The move under way (zip, strike, counter, dodge, ...). */
@@ -569,17 +599,27 @@ export class World {
         if (!e || !e.alive()) { p.st = PS.FREE; break; }
         const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz), reach = T.strike.reach + e.radius;
         p.yaw = Math.atan2(dx, dz);
-        if (d <= reach || p.t > 0.6) { p.st = PS.STRIKE; p.t = 0; p.vx = p.vz = 0; break; }
+        if (this.closeIn(e)) break;
         const sp = Math.min(T.strike.zipSpeed, (d - reach) / DT);
         p.vx = dx / d * sp; p.vz = dz / d * sp;
         break;
       }
-      case PS.STRIKE:
+      case PS.STRIKE: {
         p.vx = p.vz = 0;
-        if (!p.landedThis && p.t >= T.strike.hitAt) { p.landedThis = true; if (e && e.alive()) this.strike(e); }
-        if (p.t >= T.strike.time) p.st = PS.FREE;
-        else if (p.t >= T.strike.hitAt && p.queued & BTN.attack) p.st = PS.FREE;   // freeflow: the next press chains now
+        if (!p.landedThis && e && e.alive()) {
+          // motion warping: the lunge eases from where the blow began to reach of the target, landing as contact does
+          const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz) || 1, stop = (T.strike.reach + e.radius) * 0.85;
+          const f = Math.min(1, (p.t + DT) / p.sHit), s = f * f * (3 - 2 * f);
+          const gx = e.x - dx / d * stop, gz = e.z - dz / d * stop;
+          const wx = p.fromX + (gx - p.fromX) * s, wz = p.fromZ + (gz - p.fromZ) * s;
+          if (d > stop) { p.vx = (wx - p.x) / DT; p.vz = (wz - p.z) / DT; }
+          const want = Math.atan2(dx, dz); p.yaw += angDiff(want, p.yaw) * Math.min(1, 18 * DT);
+        }
+        if (!p.landedThis && p.t >= p.sHit) { p.landedThis = true; if (e && e.alive()) this.strike(e); }
+        if (p.t >= p.sTime) p.st = PS.FREE;
+        else if (p.t >= p.sHit && p.queued & BTN.attack) p.st = PS.FREE;   // freeflow: the next press chains now
         break;
+      }
       case PS.FLURRY:
         p.vx = p.vz = 0;
         if (!p.landedThis && p.t >= T.flurry.hitAt) { p.landedThis = true; if (e && e.alive()) this.flurryHit(e); }
@@ -711,10 +751,16 @@ export class World {
       p.st = PS.GLANCE; p.t = 0; p.dur = 0.3; this.alertFoe(e);
       return;
     }
-    if (this.hurtFoe(e, T.strike.damage, 'strike')) { this.landed(); return; }
+    const m = T.strike.moves[p.strike];
+    if (m && m.id === 'spin') {
+      // the spin finisher sweeps every foe in arm's reach, the target last
+      for (const f of this.active) if (f !== e && f.alive() && !f.ally && Math.hypot(f.x - p.x, f.z - p.z) < 2.6 + f.radius && !this.guards(f))
+        if (!this.hurtFoe(f, T.strike.damage * p.sDmg * 0.7, 'strike') && !f.captain && f.b.hp < 80) { f.st = FS.STAGGER; f.t = 0; this.endAttack(f); }
+    }
+    if (this.hurtFoe(e, T.strike.damage * p.sDmg, 'strike')) { this.landed(); return; }
     this.landed();
-    // a blow knocks a foe out of its wind-up, unless it is big (poise) or a captain
-    if ((e.st === FS.WINDUP || e.st === FS.CIRCLE || e.st === FS.RECOVER) && !e.captain && e.b.hp < 80) { e.st = FS.STAGGER; e.t = 0; this.endAttack(e); }
+    // a blow knocks a foe out of its wind-up, unless it is big (poise) or a captain; a finisher staggers any small foe
+    if ((m?.finisher || e.st === FS.WINDUP || e.st === FS.CIRCLE || e.st === FS.RECOVER) && e.st !== FS.STUN && e.st !== FS.DOWN && !e.captain && e.b.hp < 80) { e.st = FS.STAGGER; e.t = 0; this.endAttack(e); }
   }
 
   /** A shielded foe facing the player, steady on its feet, turns a blow; a captain turns a run of plain strikes. */
@@ -1856,6 +1902,7 @@ export class World {
     out[28] = this.executeReady() ? 1 : 0;
     { const o = this.ringOpen(); out[29] = this.ringAt(Math.hypot(p.x, p.z)); out[30] = o.ring; out[31] = o.need === 'boss' ? 1 : o.need === 'hull' ? 2 : 0; }
     { const o = this.objective(); out[32] = o.kind; out[33] = o.x; out[34] = o.z; out[35] = o.at; }
+    out[36] = this.T.strike.moves[p.strike]?.pose ?? 0; out[37] = p.sHit;
     let k = HEAD, n = 0;
     const nA = this.active.length, nAll = Math.min(T.world.maxActive, nA + this.allies.length);
     for (let j = 0; j < nAll; j++) {

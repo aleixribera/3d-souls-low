@@ -26,13 +26,13 @@ const L = figures.look(build);
 const FR = 10, DT = 1 / 60;
 /** a row: its name, and per 60 Hz step what the figure does (act, phase, speed, combat) */
 type Step = { act: number; p: number; speed: number; combat: boolean; yawRate?: number };
-const swing = (alt: number): Step[] => {
+const swing = (alt: number, sw = -1): Step[] => {
   const out: Step[] = [];
   for (let i = 0; i < 18; i++) out.push({ act: ACT.WINDUP, p: i / 18, speed: 0, combat: true });
   for (let i = 0; i < 8; i++) out.push({ act: ACT.STRIKE, p: i / 8, speed: 0, combat: true });
   for (let i = 0; i < 8; i++) out.push({ act: ACT.FOLLOW, p: i / 8, speed: 0, combat: true });
   for (let i = 0; i < 14; i++) out.push({ act: ACT.RECOVER, p: i / 14, speed: 0, combat: true });
-  return out.map(s => ({ ...s, alt } as Step & { alt: number }));
+  return out.map(s => ({ ...s, alt, sw } as Step & { alt: number; sw: number }));
 };
 const runFor = (n: number, sp: (i: number) => number, combat = false): Step[] => Array.from({ length: n }, (_, i) => ({ act: ACT.RUN, p: 0, speed: sp(i), combat }));
 const rows: [string, Step[]][] = [
@@ -42,6 +42,10 @@ const rows: [string, Step[]][] = [
   ['stop', [...runFor(10, () => 7), ...runFor(30, i => Math.max(0, 7 - i * 0.65))]],
   ['forehand', swing(0)],
   ['backhand', swing(1)],
+  ['thrust', swing(0, 2)],
+  ['leap', swing(0, 5)],
+  ['heavy', swing(0, 1)],
+  ['spin', swing(0, 6)],
 ];
 const yaw = Number(q.get('yaw') ?? 1.2);
 const cw = innerWidth / FR, chh = innerHeight / rows.length;
@@ -53,9 +57,9 @@ rows.forEach(([name, steps], r) => {
   const every = Math.max(1, Math.floor(steps.length / FR));
   let shot = 0;
   for (let i = 0; i < steps.length && shot < FR; i++) {
-    const s = steps[i] as Step & { alt?: number };
+    const s = steps[i] as Step & { alt?: number; sw?: number };
     figures.begin(DT);
-    Object.assign(figures.o, { run: 0, speed: s.speed, strafe: 0, alt: s.alt ?? 0, flash: 0, tell: 0, tellKind: 0, combat: s.combat, outline: true, atk: -1, sim: false });
+    Object.assign(figures.o, { run: 0, speed: s.speed, strafe: 0, alt: s.alt ?? 0, flash: 0, tell: 0, tellKind: 0, combat: s.combat, outline: true, atk: -1, swing: s.sw ?? -1, sim: false });
     figures.draw(L, id, 0, 0, 0, yaw, s.act, s.p);
     figures.end();
     if (i % every !== every - 1) continue;
