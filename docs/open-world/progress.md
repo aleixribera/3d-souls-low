@@ -448,3 +448,10 @@ wings edged with teeth, a skull and crossed bones on top and a ragged flag. The 
 sharp bow to a broad transom, round below, a sheer that rises fore and aft, a tarred bottom, a painted band, a planked
 deck closing it, bulwarks with gilded caps and a figurehead (one closed solid; `Piece.quads` shares the points where
 faces meet). Frames: `docs/open-world/frames/pass24/`.
+
+## Pass 25 (2026-12-11): tents of canvas, not slabs (row 11)
+
+The eighth review: "the tents are slabs". Each tent's canvas now sags between the ridge and the eaves, most in the
+middle of its span (so the cel bands break across it), is drawn on both faces, has a darker hem along the ground, a
+closed back and the door's two flaps tied back to the sides (`Piece.quads(..., keep=True)` keeps hand-wound thin
+faces as given). Frames: `docs/open-world/frames/pass25/`.
