@@ -477,6 +477,9 @@ async function main(): Promise<void> {
         if (Math.sin(time * 7.3 + q.x * 3) > 0.3) sparks.burst(q.x, y + 0.7 * q.s, q.z, 0xffa040, 1, 1.1);
       }
     }
+    // standing on an island still building (a teleport; a slow machine that only gets a few 3 ms pieces a second): the
+    // player would fight on bare sea, so it builds in big pieces until it stands
+    islands.urgent = !sailing && !!isl && islands.streamer.state(isl.id) !== 'ready';
     grass.update(px, pz, !sailing && isl && islands.streamer.state(isl.id) === 'ready' ? islands.built.get(isl.id) ?? null : null, time);
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     // the songs: the ring's, or the boss's while he fights you; pause and death duck them

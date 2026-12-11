@@ -514,3 +514,7 @@ data and the parts pack 40 ms, the scene 250 ms, then about 2 s building the fir
 drawn between each. Under the loading screen nobody is sailing, so a build started there now works in 60 ms pieces:
 the first island builds in 45 ms and the open world is ready in 1.35 to 1.65 s (was 3.3 to 3.9 s on the same runs).
 Islands built once play starts still yield every 3 ms.
+
+Also: on a slow machine (software GL, 10 fps here) an island the player stood on took many seconds to build in 3 ms
+pieces, one a frame, and the fight frames showed the crew fighting on bare sea. While the player stands on an island
+not built yet, it now builds in the same big pieces; Palmrest stands within 3 s of landing in the frames.

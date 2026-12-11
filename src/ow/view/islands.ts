@@ -53,6 +53,8 @@ export class Islands {
   longestAt = '';
   /** set once the page is up: builds started before (the start island, under the loading screen) are not counted */
   counting = false;
+  /** set by the page while the player stands on an island not built yet (a teleport, a slow machine): build it in big pieces */
+  urgent = false;
   /** True while an island is being built. */
   building = false;
 
@@ -139,10 +141,9 @@ export class Islands {
     const note = (now: number) => { if (count && now - t > this.longestSlice) { this.longestSlice = now - t; this.longestAt = `${id} piece ${piece} at ${(t - t0).toFixed(0)} ms`; } };
     // under the loading screen nobody is sailing: bigger pieces, so the first island is not spread over dozens of frames
     // each drawn in between (row 15: the open world loaded in 3.1 s, 2 s of it the first island's build)
-    const slice = count ? SLICE_MS : LOAD_SLICE_MS;
     const step = async () => {
       const now = performance.now();
-      if (now - t < slice) return;
+      if (now - t < (count && !this.urgent ? SLICE_MS : LOAD_SLICE_MS)) return;
       note(now); piece++;
       await new Promise(r => setTimeout(r, 0));
       t = performance.now();
