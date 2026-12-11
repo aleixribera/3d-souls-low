@@ -386,7 +386,9 @@ export class World {
           const cid = this.capOf(r), cm = cid ? this.ws.captains[cid] : undefined;
           if (cm && (cm.dead || cm.last === 'recruited')) continue;   // dead for good, or in the crew
           // the dead come back once the player has been away a while (a camp refills; a beaten captain returns)
-          if (this.step - this.recDead[k] < 60 * 150 || near(r.x, r.z) < W.deactivateAt) continue;
+          // a patrol walks again sooner, from out of sight (Shadow of War's roaming bands: a beaten island still has
+          // something on its roads; the seventh review: "the chest stays 130 to 145 m away for a full minute")
+          if (this.step - this.recDead[k] < 60 * 150 || near(r.x, r.z) < (r.patrol !== undefined ? W.patrolBack : W.deactivateAt)) continue;
           this.recDead[k] = -1;
           if (cid) this.recBeaten[k] = 0;   // he cheated death (or turned on the player): he is the objective again
         }
