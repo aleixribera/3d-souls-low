@@ -506,3 +506,11 @@ The reviews: "fights are a knot". As in Shadow of War, a blow that staggers a fo
 opens out as the hero fights instead of closing into a knot. Captains stand their ground. ow-bench: every check ok;
 crowd 40.5 s, horde 94.7 s (the hero walks a step more between blows); new player crowd 5/6, captain 5/6.
 Frames: `docs/open-world/frames/pass32/after-knockback.jpg`.
+
+## Pass 33 (2026-12-11): the open world opens in under 1.5 s (row 15)
+
+The page run measured the open world's load at 3069 ms against a 3000 ms bound. Timed by stage (software GL, here):
+data and the parts pack 40 ms, the scene 250 ms, then about 2 s building the first island in 3 ms pieces with a frame
+drawn between each. Under the loading screen nobody is sailing, so a build started there now works in 60 ms pieces:
+the first island builds in 45 ms and the open world is ready in 1.35 to 1.65 s (was 3.3 to 3.9 s on the same runs).
+Islands built once play starts still yield every 3 ms.

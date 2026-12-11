@@ -25,6 +25,8 @@ const BLOOMS = [0xffe066, 0xff7aa8, 0xfff4e8, 0xff9a3c, 0xb79cff, 0xff5a5a];
 const CELL = 4;
 /** ms of island building before it yields to the next frame. */
 const SLICE_MS = 3;
+/** ms of building before a yield while the loading screen is up. */
+const LOAD_SLICE_MS = 60;
 
 export interface IslandScene { group: THREE.Group; island: Island }
 
@@ -135,9 +137,12 @@ export class Islands {
     const t0 = performance.now(), count = this.counting;
     let t = performance.now(), piece = 0;
     const note = (now: number) => { if (count && now - t > this.longestSlice) { this.longestSlice = now - t; this.longestAt = `${id} piece ${piece} at ${(t - t0).toFixed(0)} ms`; } };
+    // under the loading screen nobody is sailing: bigger pieces, so the first island is not spread over dozens of frames
+    // each drawn in between (row 15: the open world loaded in 3.1 s, 2 s of it the first island's build)
+    const slice = count ? SLICE_MS : LOAD_SLICE_MS;
     const step = async () => {
       const now = performance.now();
-      if (now - t < SLICE_MS) return;
+      if (now - t < slice) return;
       note(now); piece++;
       await new Promise(r => setTimeout(r, 0));
       t = performance.now();
