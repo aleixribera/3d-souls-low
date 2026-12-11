@@ -117,8 +117,12 @@ Piece('body.head').ball(0.15, (0, 0, 0.15), WHITE, (0.9, 0.98, 1.08), seg=12, ri
     .ball(0.155, (0, 0.03, 0.21), HAIR, (0.96, 0.98, 0.8), seg=12, rings=6).done()   # skull, jaw, brows, eyes (set flush, so the ink outline never rings them), their glints, nose, ears, hair
 Piece('body.arm').ball(0.1, (0, 0, -0.01), WHITE, (1.05, 1, 1), seg=12, rings=7).cyl(0.062, 0.082, 0.3, (0, 0, -0.3), WHITE, seg=12) \
     .ball(0.063, (0, 0, -0.3), WHITE, seg=12, rings=7).done()   # shoulder, upper arm, elbow
+# (the eighth review: "limbs read as tubes with ball wrists") a fist: a squared palm, a ridge of knuckles, a thumb
+# wrapped across, so the hand reads as a hand at the game's camera
 Piece('body.fore').cyl(0.05, 0.07, 0.25, (0, 0, -0.25), WHITE, seg=12) \
-    .ball(0.062, (0, -0.005, -0.29), SKIN_SHADE, (1.0, 1.15, 1.05), seg=12, rings=7) \
+    .box((0.1, 0.115, 0.1), (0, -0.005, -0.3), SKIN_SHADE, taper=(1.08, 1.05)) \
+    .cyl(0.028, 0.028, 0.11, (-0.055, -0.06, -0.33), SKIN_SHADE, rot=(0, math.pi / 2, 0), seg=8) \
+    .box((0.035, 0.05, 0.065), (0.055, -0.04, -0.29), SKIN_SHADE, rot=(0.3, 0, 0)) \
     .cyl(0.062, 0.075, 0.12, (0, 0, -0.24), LEATHER, seg=12).done()   # forearm, fist, bracer
 Piece('body.thigh').cyl(0.085, 0.115, 0.44, (0, 0, -0.44), TROUSERS, seg=12).ball(0.082, (0, 0, -0.44), TROUSERS, seg=12, rings=7).done()   # thigh, knee
 Piece('body.shin').cyl(0.066, 0.08, 0.3, (0, 0, -0.3), TROUSERS, seg=12).cyl(0.082, 0.09, 0.17, (0, 0, -0.45), BOOT, seg=12) \

@@ -461,3 +461,9 @@ faces as given). Frames: `docs/open-world/frames/pass25/`.
 The eighth review: "Firstlight's sky looks nearly the same" as Palmrest's golden afternoon. The hand-made start keeps
 the vision's Bright and Bold noon (its layout's look sets `sky: noon`, validated), so the first crossing goes from
 noon on Firstlight into Palmrest's late gold, and the mood darkens island by island from there.
+
+## Pass 27 (2026-12-11): hands, not balls (row 11)
+
+The eighth review: "limbs read as tubes with ball wrists". Every figure's hand is a fist: a squared palm, a ridge of
+knuckles and a thumb wrapped across, so it reads as a hand at the game's camera (the weapon still hangs from the same
+bone). Frames: `docs/open-world/frames/pass27/`.
