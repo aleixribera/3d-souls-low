@@ -222,6 +222,8 @@ export class Figures {
   private readonly ghostAge = new Float32Array(GHOSTS).fill(9);
   private readonly ghostCol: THREE.Color[] = Array.from({ length: GHOSTS }, () => new THREE.Color());
   private ghostNext = 0;
+  /** where the hero stands now: a ghost still on top of him dims, so he never turns to glass (the seventh review) */
+  private ghostAx = 0; private ghostAz = 0;
   readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, sim: true };
   /** The cloth that hangs from parts (a coat's skirt, a cape, a robe), or null when drawn as baked. */
   readonly cloth: Cloth | null;
@@ -602,13 +604,18 @@ export class Figures {
     this.ghostAge[i] = 0; this.ghostCol[i].setHex(color);
   }
 
+  /** The hero's place this frame (the afterimages dim where they still overlap him). */
+  ghostAnchor(x: number, z: number): void { this.ghostAx = x; this.ghostAz = z; }
+
   end(): void {
     this.cloth?.end();
     this.ghostCounts.fill(0);
     for (let i = 0; i < GHOSTS; i++) {
       const t = this.ghostAge[i] / GHOST_LIFE;
       if (t >= 1) continue;
-      const M = this.ghostM[i], P = this.ghostP[i], f = (1 - t) * (1 - t) * 0.55;
+      const M = this.ghostM[i], P = this.ghostP[i];
+      const d = Math.hypot(M[0].elements[12] - this.ghostAx, M[0].elements[14] - this.ghostAz);
+      const f = (1 - t) * (1 - t) * 0.6 * (0.12 + 0.88 * Math.min(1, Math.max(0, (d - 0.25) / 0.55)));
       this.c.copy(this.ghostCol[i]).multiplyScalar(f);
       for (let k = 0; k < P.length && P[k] >= 0; k++) {
         const gm = this.ghosts[P[k]], n = this.ghostCounts[P[k]]++;

@@ -107,6 +107,19 @@ export class FightView {
         // a landed blow throws dark grit with the sparks (the Story fights' debris: the hit reads as weight, not light)
         if (e.kind !== 'glance') this.sparks.burst(hx, hy - 0.2, hz, 0x2a1c14, Math.round(B.spark[1] * 0.5 * k), B.spark[2] * 0.6 * k);
         if (B.slash) this.sparks.flash(FX.SLASH, hx, hy, hz, e.kind === 'counter' ? 0xa8dcff : e.kind === 'execute' ? 0xff8060 : 0xfff0d0, B.slash * k, 0.26, (this.combo & 1 ? 0.5 : -0.5) + (e.kind === 'execute' || e.kind === 'ground' ? 1.2 : 0));
+        // (the seventh review: "A lands harder: an orange slash arc ... smoke") a wide crescent across the blow, and smoke
+        // kicked off the body and the ground
+        if (B.slash) {
+          const arcCol = e.kind === 'counter' ? 0x5fb4ff : e.kind === 'execute' || e.kind === 'ground' ? 0xff4a28 : e.kind === 'glance' ? 0xc8c8c8 : 0xff6a1c;
+          this.sparks.flash(FX.ARC, hx, hy, hz, arcCol, B.slash * 1.35 * k, e.kind === 'execute' ? 0.34 : 0.22, (this.combo & 1 ? 0.7 : -0.7) + (this.combo % 3 === 2 ? Math.PI : 0));
+        }
+        if (e.kind !== 'glance') {
+          const puffs = e.kind === 'flurry' || e.kind === 'ally' ? 1 : e.kind === 'strike' && !fin ? 2 : 4;
+          for (let q = 0; q < puffs; q++) {
+            const ox = (Math.sin(now * 0.013 + q * 2.1)) * 0.35, oz = Math.cos(now * 0.017 + q * 1.7) * 0.35;
+            this.sparks.flash(FX.SMOKE, hx + ox, q === 0 ? hy - 0.15 : y + 0.25, hz + oz, q === 0 ? 0x8a8278 : 0x9a8c74, (q === 0 ? 1.3 : 1.6) * k, 0.6 + q * 0.12, q * 1.7 + now * 0.001);
+          }
+        }
         if (B.ring) this.sparks.flash(FX.RING, x, y + 0.06, z, B.spark[0], B.ring, 0.35);
         if (fin) this.sparks.flash(FX.RING, x, y + 0.06, z, 0xffc070, 2.2, 0.28);
         this.flashOf[s] = e.kind === 'glance' ? 0.35 : 1;
@@ -120,6 +133,7 @@ export class FightView {
       case 'kill': {
         const s = e.slot;
         this.sfx.play('kill', this.near(s)); this.stopUntil = Math.max(this.stopUntil, now + 70);
+        for (let q = 0; q < 3; q++) this.sparks.flash(FX.SMOKE, this.slotX[s] + Math.sin(q * 2.1) * 0.5, this.slotY[s] + 0.2, this.slotZ[s] + Math.cos(q * 2.1) * 0.5, 0xa09078, 1.4, 0.8, q * 2.3);
         this.sparks.flash(FX.RING, this.slotX[s], this.slotY[s] + 0.06, this.slotZ[s], 0xfff0d0, 1.8, 0.3);
         break;
       }
@@ -200,7 +214,15 @@ export class FightView {
       let sx = x, sz = z;
       if (held && slot === this.shakeSlot) { const j = (this.frameNo & 1 ? 0.035 : -0.035); sx += fwdZ * j; sz -= fwdX * j; }
       F.draw(L, slot, sx, y, sz, yaw, act, p);
-      if (startGlint) { F.bonePoint('handR', 0, -0.45, 0, this.v3); this.sparks.flash(FX.GLINT, this.v3.x, this.v3.y, this.v3.z, sign === SIGN.RED ? 0xff6040 : 0x9ad8ff, 1.1, 0.3); }
+      if (startGlint) {
+        F.bonePoint('handR', 0, -0.45, 0, this.v3); this.sparks.flash(FX.GLINT, this.v3.x, this.v3.y, this.v3.z, sign === SIGN.RED ? 0xff6040 : 0x9ad8ff, 1.1, 0.3);
+      }
+      // (the seventh review: "A: a red glow on the wind-up") the body charges with light as the blow gathers, swelling to
+      // the swing (short glows laid down every third frame, so it follows the foe)
+      if (st === FS.WINDUP && sign !== SIGN.NONE && dCam < 30 && (this.frameNo + slot) % 3 === 0) {
+        const sc = this.builds[slot]?.scale ?? 1, g = 0.55 + 0.6 * Math.min(1, p);
+        this.sparks.flash(FX.GLOW, x, y + 1.05 * sc, z, sign === SIGN.RED ? 0xff2a10 : 0x3a8cff, (sign === SIGN.RED ? 2.3 : 1.6) * sc * g, 0.16);
+      }
       if (sign !== SIGN.NONE && nSign < this.signs.length) {
         F.boneWorld('head', this.v3);
         const s = this.signs[nSign++];
@@ -261,6 +283,7 @@ export class FightView {
       F.draw(playerLook, this.hero, hx, 2.3 + ship.bob, hz, ship.yaw, act, p);
     } else {
       F.draw(playerLook, this.hero, S[1], S[2], S[3], S[4], act, p);
+      F.ghostAnchor(S[1], S[3]);
       // afterimages on the moves that travel: a vault over a foe, an evade, a blow closing in, a counter, an Execution
       const travel = pst === PS.VAULT || pst === PS.DODGE || pst === PS.ZIP || ((pst === PS.STRIKE || pst === PS.FLURRY) && pspeed > 3) || pst === PS.COUNTER || pst === PS.EXECUTE;
       this.ghostT -= dt;
