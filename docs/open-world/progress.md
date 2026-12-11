@@ -476,3 +476,12 @@ so the crowd could stand shoulder to shoulder; now two foes waiting their turn e
 between them (tuning `crowd.space`), so each reads on its own. Palmrest's golden sun stands higher and less yellow, with
 a bluer sky light, so the shadows shorten and the grass keeps its green. Bench: all checks ok (crowd 36.2 s, horde
 91 s, crowdNovice 5/6); ow-ten row 1 met. Frames: `docs/open-world/frames/pass28/`.
+
+## Pass 29 (2026-12-11): round things shade round (rows 11, 21)
+
+The ninth review: "faceted skull and rocks", "a faceted hull", "faceted props". Every baked piece was exported with
+flat faces, so each ball and cylinder showed its facets under the cel ramp. Now a ball's faces and a cylinder's sides
+shade smooth (their caps and every box stay crisp), and so does the ship's lofted hull, its deck a flat surface of its
+own: skulls, stones, trunks, barrels, logs, limbs and heads read as rounded forms. The pack shrank from 559 KB to
+334 KB, smooth faces sharing their points. `tools/ow-props` draws pack meshes as shaded. Frames:
+`docs/open-world/frames/pass29/`.

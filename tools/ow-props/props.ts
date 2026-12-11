@@ -19,7 +19,7 @@ const w = innerWidth / names.length;
 names.forEach((n, i) => {
   const fn = (code as Record<string, unknown>)[n];
   const g = typeof fn === 'function' ? (fn as () => THREE.BufferGeometry)() : geoms.get(n)!; g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: typeof fn !== 'function' }));
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: false }));
   m.position.x = i * 100; scene.add(m);
   const r = g.boundingSphere!.radius, c = g.boundingSphere!.center;
   const cam = new THREE.PerspectiveCamera(35, w / innerHeight, 0.1, 500);
