@@ -405,3 +405,12 @@ golden afternoon (a lower, warmer sun and long shadows), their jungles at dusk, 
 storm-light, rock forts at dusk, scorched isles under ash, Blackspire by moonlight. The air eases to an island's sky as
 the hero lands and back to the ring's at sea, the sun's direction with it (the shadows and the sea's glint follow). Hit
 smoke is thinner, so the struck foe stays readable. Frames: `docs/open-world/frames/pass19/`.
+
+## Pass 20 (2026-12-11): the crowd spread round the hero (rows 3, 4)
+
+The seventh review: "foes pile into knots". The crowd (Shadow of War's: places all round the player, a couple of blows
+at a time) spread every alert foe evenly together, so the nearest six, who close in and who mostly come from one side,
+stood a couple of metres apart in a wedge. Now the engaged foes have their own ring, spread evenly all round, and the
+waiting ones theirs, between them. Fights against a crowd take longer (crowd 39.7 s, was 32.5; horde 85.7 s, was 69.9)
+and the novice bot now loses one crowd fight in six; the rest of the bench holds (sim300 0.56 ms). Frames:
+`docs/open-world/frames/pass20/`.

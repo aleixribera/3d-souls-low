@@ -1549,15 +1549,27 @@ export class World {
     idx.sort((a, b) => dist2(A[a], p) - dist2(A[b], p));
     let melee = 0;
     for (let k = 0; k < n; k++) { const e = A[idx[k]]; e.engaged = e.b.keepAway > 0 ? true : melee++ < C.engaged || !!e.captain; }
-    idx.sort((a, b) => bearing(A[a]) - bearing(A[b]));
+    // the engaged first, then the waiting: each set spread evenly all round on its own ring (the seventh review: "foes
+    // pile into knots": spread together, the nearest few, who arrive from one side, stood a couple of metres apart)
+    idx.sort((a, b) => (A[a].engaged === A[b].engaged ? 0 : A[a].engaged ? -1 : 1) || bearing(A[a]) - bearing(A[b]));
+    let ne = 0;
+    while (ne < n && A[idx[ne]].engaged) ne++;
+    this.spread(idx, 0, ne, 0);
+    this.spread(idx, ne, n, 1);
+  }
+
+  /** Places foes idx[from..to) (sorted by bearing) evenly round the player, turned to keep each nearest its bearing. */
+  private spread(idx: Uint16Array | Int32Array | Uint32Array, from: number, to: number, outer: number): void {
+    const n = to - from, C = this.T.crowd, A = this.active, p = this.p;
+    if (n <= 0) return;
     const step = Math.PI * 2 / n;
     let sx = 0, sz = 0;
-    for (let k = 0; k < n; k++) { const a = bearing(A[idx[k]]); sx += Math.sin(a - step * k); sz += Math.cos(a - step * k); }
+    for (let k = 0; k < n; k++) { const e = A[idx[from + k]], a = Math.atan2(e.x - p.x, e.z - p.z); sx += Math.sin(a - step * k); sz += Math.cos(a - step * k); }
     const base = Math.atan2(sx, sz);
     for (let k = 0; k < n; k++) {
-      const e = A[idx[k]];
-      e.ang = base + step * k;
-      e.ring = e.b.keepAway > 0 ? e.b.keepAway : e.engaged ? C.ringNear + e.radius : C.ringFar + (k % 3) * 1.2;
+      const e = A[idx[from + k]];
+      e.ang = base + step * k + (outer ? step * 0.5 : 0);
+      e.ring = e.b.keepAway > 0 ? e.b.keepAway : !outer ? C.ringNear + e.radius : C.ringFar + (k % 3) * 1.2;
     }
   }
 
