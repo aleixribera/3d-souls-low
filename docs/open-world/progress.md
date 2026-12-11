@@ -396,3 +396,21 @@ crescent across it (orange for a strike, blue for a counter, red for an Executio
 the ground (more for heavy blows, a cloud on a kill), drawn as soft billows blended over the scene, not added light. A
 foe winding up a signed blow charges with a glow that swells to the swing (red or blue) and follows him. Afterimages dim
 where they still overlap the hero. `tools/ow-fx` draws each effect alone. Frames: `docs/open-world/frames/pass18/`.
+
+## Pass 19 (2026-12-11): each island its own light (row 11)
+
+The seventh review: "every frame is noon on the same yellow-green field, with none of the vision's darker mood". An
+island's look now carries a `sky`, drawn from its recipe and biome like its colours: green isles stand in a late
+golden afternoon (a lower, warmer sun and long shadows), their jungles at dusk, their highlands and the storm isles in
+storm-light, rock forts at dusk, scorched isles under ash, Blackspire by moonlight. The air eases to an island's sky as
+the hero lands and back to the ring's at sea, the sun's direction with it (the shadows and the sea's glint follow). Hit
+smoke is thinner, so the struck foe stays readable. Frames: `docs/open-world/frames/pass19/`.
+
+## Pass 20 (2026-12-11): the crowd spread round the hero (rows 3, 4)
+
+The seventh review: "foes pile into knots". The crowd (Shadow of War's: places all round the player, a couple of blows
+at a time) spread every alert foe evenly together, so the nearest six, who close in and who mostly come from one side,
+stood a couple of metres apart in a wedge. Now the engaged foes have their own ring, spread evenly all round, and the
+waiting ones theirs, between them. Fights against a crowd take longer (crowd 39.7 s, was 32.5; horde 85.7 s, was 69.9)
+and the novice bot now loses one crowd fight in six; the rest of the bench holds (sim300 0.56 ms). Frames:
+`docs/open-world/frames/pass20/`.
