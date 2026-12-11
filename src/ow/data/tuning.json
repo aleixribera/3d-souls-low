@@ -14,7 +14,7 @@
   "captain": { "hp": 2.0, "blockAfter": 3, "blockWindow": 1.4, "riposte": 0.25 },
   "siege": { "ward": 0.2, "floor": 0.4, "guards": 2, "guardHp": 1.6 },
   "blast": { "range": 6.0, "knockdown": 2.0, "damage": 10 },
-  "crowd": { "attackers": 2, "gap": 0.35, "ringNear": 3.8, "ringFar": 7.5, "engaged": 4, "slotSpeed": 0.7 },
+  "crowd": { "attackers": 2, "gap": 0.35, "ringNear": 3.8, "ringFar": 7.5, "engaged": 4, "slotSpeed": 0.7, "space": 1.0 },
   "foe": { "sight": 24, "leash": 60, "turn": 8, "stagger": 0.5, "knockdown": 2.0, "cooldown": [0.8, 2.0], "projectileSpeed": 22 },
   "alarm": { "after": 7, "radius": 170 },
   "world": { "activateAt": 220, "deactivateAt": 290, "maxActive": 384, "cell": 32, "ambushAfter": 30, "patrolBack": 90, "ambushDist": 38,

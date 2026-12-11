@@ -34,10 +34,16 @@ class Piece:
         for f in faces:
             for l in f.loops: l[self.col] = (c[0], c[1], c[2], 1.0)
 
-    def _add(self, geom_fn, mat, c):
+    def _add(self, geom_fn, mat, c, smooth=None):
         before = set(self.bm.faces)
         geom_fn(self.bm)
         new = [f for f in self.bm.faces if f not in before]
+        # (the ninth review: "faceted skull and rocks, a faceted hull") round surfaces shade smooth, so the cel bands
+        # roll across them; flat faces (boxes, caps) stay crisp
+        if smooth:
+            for f in new:
+                f.normal_update()
+                f.smooth = smooth(f)
         verts = {v for f in new for v in f.verts}
         bmesh.ops.transform(self.bm, matrix=mat, verts=list(verts))
         self._paint(new, c)
@@ -54,13 +60,13 @@ class Piece:
     def cyl(self, r1, r2, h, at=(0, 0, 0), c=WHITE, rot=(0, 0, 0), seg=8, scale=(1, 1)):
         # a frustum standing on its base at `at`, h tall along +Z
         def g(bm): bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r1, radius2=r2, depth=h)
-        return self._add(g, M(at, rot, (scale[0], scale[1], 1)) @ Matrix.Translation((0, 0, h / 2)), c)
+        return self._add(g, M(at, rot, (scale[0], scale[1], 1)) @ Matrix.Translation((0, 0, h / 2)), c, smooth=lambda f: abs(f.normal.z) < 0.7)
 
     def ball(self, r, at=(0, 0, 0), c=WHITE, scale=(1, 1, 1), seg=8, rings=6, rot=(0, 0, 0)):
         def g(bm): bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rings, radius=r)
-        return self._add(g, M(at, rot, scale), c)
+        return self._add(g, M(at, rot, scale), c, smooth=lambda f: True)
 
-    def quads(self, quads, keep=False):
+    def quads(self, quads, keep=False, smooth=False):
         """Raw faces: a list of (corner points, colour), each face 3 or 4 points; points that meet are shared, so a
         lofted shape is one closed solid whose normals turn out together."""
         seen = {}
@@ -74,6 +80,7 @@ class Piece:
             try: f = self.bm.faces.new(list(dict.fromkeys(vs)))
             except ValueError: continue
             self._paint([f], c)
+            f.smooth = smooth
             if keep: self.keep.add(f)
         return self
 
@@ -81,7 +88,7 @@ class Piece:
         me = bpy.data.meshes.new(self.name)
         bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f not in self.keep])
         self.bm.to_mesh(me); self.bm.free()
-        for p in me.polygons: p.use_smooth = False
+        # smooth where a primitive asked for it (bm face flags carry over); everything else flat
         if me.color_attributes:
             me.color_attributes.active_color = me.color_attributes[0]
             me.color_attributes.render_color_index = 0
@@ -459,19 +466,19 @@ def ring(u):
     return [(-w * math.cos(k / NK * math.pi), y, top - (top - bot) * math.sin(k / NK * math.pi) ** 0.55) for k in range(NK + 1)]
 def tone(z):
     return DARK_WOOD if z < 0.32 else PAINT if z < 0.72 else WOOD
-faces = []
+faces, deck = [], []
 R = [ring(i / NS) for i in range(NS + 1)]
 for i in range(NS):
     a, b = R[i], R[i + 1]
     for k in range(NK):
         q = [a[k], a[k + 1], b[k + 1], b[k]]
         faces.append((q, tone(sum(v[2] for v in q) / 4)))
-    # the deck closes the hull along its sheer (planks in two tones)
-    faces.append(([a[NK], a[0], b[0], b[NK]], (0.55, 0.4, 0.24) if i % 2 else (0.5, 0.36, 0.21)))
+    # the deck closes the hull along its sheer (planks in two tones), flat, its own surface
+    deck.append(([b[NK], b[0], a[0], a[NK]], (0.55, 0.4, 0.24) if i % 2 else (0.5, 0.36, 0.21)))   # wound to face up
 # the transom: the hull's last ring closed flat
 last = R[-1]
-for k in range(1, NK - 1): faces.append(([last[0], last[k], last[k + 1]], DARK_WOOD))
-ship.quads(faces)
+for k in range(1, NK - 1): deck.append(([last[k + 1], last[k], last[0]], DARK_WOOD))   # wound to face aft
+ship.quads(faces, smooth=True).quads(deck, keep=True)
 # bulwarks: a planked wall with a thickness up from the sheer on each side, a gilded cap every few stations
 bw = []
 for i in range(NS):
