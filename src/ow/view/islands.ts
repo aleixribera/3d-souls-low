@@ -27,6 +27,8 @@ const CELL = 4;
 const SLICE_MS = 3;
 /** ms of building before a yield while the loading screen is up. */
 const LOAD_SLICE_MS = 60;
+/** ms of building before a yield while the player stands on the island still building: a dropped frame at most. */
+const URGENT_SLICE_MS = 20;
 
 export interface IslandScene { group: THREE.Group; island: Island }
 
@@ -143,7 +145,7 @@ export class Islands {
     // each drawn in between (row 15: the open world loaded in 3.1 s, 2 s of it the first island's build)
     const step = async () => {
       const now = performance.now();
-      if (now - t < (count && !this.urgent ? SLICE_MS : LOAD_SLICE_MS)) return;
+      if (now - t < (!count ? LOAD_SLICE_MS : this.urgent ? URGENT_SLICE_MS : SLICE_MS)) return;
       note(now); piece++;
       await new Promise(r => setTimeout(r, 0));
       t = performance.now();

@@ -517,4 +517,4 @@ Islands built once play starts still yield every 3 ms.
 
 Also: on a slow machine (software GL, 10 fps here) an island the player stood on took many seconds to build in 3 ms
 pieces, one a frame, and the fight frames showed the crew fighting on bare sea. While the player stands on an island
-not built yet, it now builds in the same big pieces; Palmrest stands within 3 s of landing in the frames.
+not built yet, it now builds in 20 ms pieces (a dropped frame at most, inside the 50 ms bound of built-browser); Palmrest stands within 3 s of landing in the frames, Thornkey and Grimhold build in about 1 s.
