@@ -53,6 +53,8 @@ export interface DrawOpts {
   atk: number;
   /** the swing to play (SWING), overriding the moveset's (the hero's strike library), or -1 */
   swing: number;
+  /** where the head looks, as an angle from the body's facing (rad), or NaN for straight ahead */
+  look: number;
   /** Near enough the camera to simulate its cloth. */
   sim: boolean;
 }
@@ -225,6 +227,8 @@ export class Figures {
   private readonly seen: Uint8Array;
   private readonly recoil: Float32Array;
   private readonly recoilV: Float32Array;
+  /** each figure's eased look-at angle */
+  private readonly lookA: Float32Array;
   private readonly kick: Float32Array;   // x, z, t: a short knock-back, view only
   /** The body's give: squashed by a blow, it springs back past its shape and settles (an elastic body, as the cloth
    *  video's soft bodies: the volume kept, so a squash bulges it out). */
@@ -254,7 +258,7 @@ export class Figures {
   private ghostNext = 0;
   /** where the hero stands now: a ghost still on top of him dims, so he never turns to glass (the seventh review) */
   private ghostAx = 0; private ghostAz = 0;
-  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, swing: -1, sim: true };
+  readonly o: DrawOpts = { run: 0, speed: 0, strafe: 0, alt: 0, flash: 0, tell: 0, tellKind: 0, combat: false, outline: true, atk: -1, swing: -1, look: NaN, sim: true };
   /** The cloth that hangs from parts (a coat's skirt, a cape, a robe), or null when drawn as baked. */
   readonly cloth: Cloth | null;
   private readonly clothKind = new Map<string, number>();   // part id → kind
@@ -397,7 +401,7 @@ export class Figures {
     this.seen = new Uint8Array(n);
     this.gait = new Float32Array(n); this.spd = new Float32Array(n); this.acc = new Float32Array(n);
     this.yawWas = new Float32Array(n); this.yawRate = new Float32Array(n);
-    this.recoil = new Float32Array(n * 2); this.recoilV = new Float32Array(n * 2); this.kick = new Float32Array(n * 3);
+    this.recoil = new Float32Array(n * 2); this.recoilV = new Float32Array(n * 2); this.lookA = new Float32Array(n); this.kick = new Float32Array(n * 3);
     this.squash = new Float32Array(n); this.squashV = new Float32Array(n);
     const bi = (b: string) => this.boneIndex.get(b)!;
     this.clothBones = { legL: bi('legL'), shinL: bi('shinL'), legR: bi('legR'), shinR: bi('shinR'), hips: bi('hips'), chest: bi('chest') };
@@ -441,7 +445,8 @@ export class Figures {
     const l = Math.hypot(dx, dz) || 1, fx = Math.sin(yaw), fz = Math.cos(yaw);
     // into the figure's frame: how much the blow pushes it back, and how much it turns it
     const back = -(dx * fx + dz * fz) / l, side = (dx * fz - dz * fx) / l;
-    this.recoilV[id * 2] -= (0.6 + 0.4 * Math.abs(back)) * 9 * power;
+    // from the front he is thrown back; struck from behind he pitches forward
+    this.recoilV[id * 2] -= (0.2 + 0.8 * back) * 9 * power;
     this.recoilV[id * 2 + 1] += side * 7 * power;
     const k = id * 3; this.kick[k] = dx / l * 0.22 * power; this.kick[k + 1] = dz / l * 0.22 * power; this.kick[k + 2] = 1;
     this.squashV[id] -= 1.8 * power;
@@ -606,6 +611,12 @@ export class Figures {
     if (rb !== 0 || rt !== 0) {
       this.add(out, 'spine', rb * 0.6, rt * 0.6, 0); this.add(out, 'chest', rb * 0.4, rt * 0.3, 0); this.add(out, 'head', rb * 0.7, rt * 0.4, 0);
       this.add(out, 'armL', rb * 0.5, 0, 0); this.add(out, 'armR', rb * 0.5, 0, 0);
+    }
+    // ---- look-at: the head leads toward what he watches, the chest follows a little (eased, so it never snaps) ----
+    {
+      const want = Number.isNaN(o.look) || act === ACT.DOWN || act === ACT.DEAD || act === ACT.DODGE || act === ACT.VAULT ? 0 : Math.max(-1.3, Math.min(1.3, o.look));
+      const lk = this.lookA[id] += (want - this.lookA[id]) * Math.min(1, dt * 8);
+      if (lk !== 0) { this.add(out, 'head', 0, lk * 0.55, 0); this.add(out, 'chest', 0, lk * 0.25, 0); this.add(out, 'spine', 0, lk * 0.1, 0); }
     }
     const kk = id * 3;
     let kx = 0, kz = 0;

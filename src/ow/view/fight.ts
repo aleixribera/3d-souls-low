@@ -11,6 +11,8 @@ import { FS, PS, SIGN, HEAD, FOE_STRIDE, PROJ_STRIDE, MAX_PROJ, HERO_STRIDE, typ
 import { Figures, ACT, TELL, SWING, type Look } from './figures.ts';
 
 /** the hero's strike library's poses (tuning strike.moves[].pose) as swings: forehand, backhand, thrust, leap, heavy, spin */
+/** an angle into -π..π */
+const wrapA = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const HERO_SWING = [SWING.SIDE, SWING.SIDE, SWING.THRUST, SWING.LEAP, SWING.OVER, SWING.SPIN];
 import { Sparks, FX } from './sparks.ts';
 import type { Sfx } from './sfx.ts';
@@ -213,6 +215,8 @@ export class FightView {
       const fwdX = Math.sin(yaw), fwdZ = Math.cos(yaw), spd = Math.hypot(vx, vz);
       o.run = this.phase[slot]; o.speed = Math.min(sp, spd + 0.5); o.strafe = spd > 0.3 ? (vx * fwdZ - vz * fwdX) / spd : 0;
       o.alt = slot; o.flash = this.flashOf[slot]; o.atk = ai;
+      // an alerted foe keeps its eyes on the hero
+      o.look = flags & 3 && dHero < 14 ? wrapA(Math.atan2(px - x, pz - z) - yaw) : NaN;
       o.sim = dCam < 30;
       o.combat = (flags & 3) !== 0; o.outline = dCam < 24 && st !== FS.DEAD && (o.combat || sign !== SIGN.NONE || this.captainSlot[slot]);
       o.tell = sign !== SIGN.NONE ? (st === FS.WINDUP ? 0.35 + 0.65 * Math.min(1, p) : 1) : 0;
@@ -286,6 +290,17 @@ export class FightView {
     let combat = false;
     for (let i = 0, n = S[26]; i < n && !combat; i++) { const k = HEAD + i * FOE_STRIDE; if (S[k + 5] !== FS.DEAD && S[k + 10] & 2 && Math.abs(S[k + 1] - S[1]) < 12 && Math.abs(S[k + 3] - S[3]) < 12) combat = true; }
     o.run = this.playerPhase.v; o.speed = pspeed; o.strafe = 0; o.alt = S[10]; o.flash = this.playerFlash * 0.6;
+    // the head finds his target, or the nearest foe after him
+    {
+      let tx = NaN, tz = NaN, best = 64;
+      const ts = S[18];
+      if (ts >= 0 && this.looks[ts]) { tx = this.slotX[ts]; tz = this.slotZ[ts]; }
+      else if (combat) for (let i = 0, n = S[26]; i < n; i++) {
+        const k = HEAD + i * FOE_STRIDE; if (S[k + 5] === FS.DEAD || !(S[k + 10] & 2)) continue;
+        const d2 = (S[k + 1] - S[1]) ** 2 + (S[k + 3] - S[3]) ** 2; if (d2 < best) { best = d2; tx = S[k + 1]; tz = S[k + 3]; }
+      }
+      o.look = sailing || Number.isNaN(tx) ? NaN : wrapA(Math.atan2(tx - S[1], tz - S[3]) - S[4]);
+    }
     // the strike library's blow: its swing, and forehand or backhand
     if (pst === PS.STRIKE) { const sp = S[36]; o.swing = HERO_SWING[sp] ?? SWING.SIDE; o.alt = sp === 1 ? 1 : 0; }
     o.tell = 0; o.tellKind = TELL.NONE; o.combat = combat; o.outline = true; o.sim = true;
@@ -293,10 +308,10 @@ export class FightView {
       const hx = ship.x - Math.sin(ship.yaw) * 4.2, hz = ship.z - Math.cos(ship.yaw) * 4.2;
       o.speed = 0; o.combat = false;
       F.draw(playerLook, this.hero, hx, 2.3 + ship.bob, hz, ship.yaw, act, p);
-      o.swing = -1;
+      o.swing = -1; o.look = NaN;
     } else {
       F.draw(playerLook, this.hero, S[1], S[2], S[3], S[4], act, p);
-      o.swing = -1;
+      o.swing = -1; o.look = NaN;
       F.ghostAnchor(S[1], S[3]);
       // afterimages on the moves that travel: a vault over a foe, an evade, a blow closing in, a counter, an Execution
       const travel = pst === PS.VAULT || pst === PS.DODGE || pst === PS.ZIP || ((pst === PS.STRIKE || pst === PS.FLURRY) && pspeed > 3) || pst === PS.COUNTER || pst === PS.EXECUTE;

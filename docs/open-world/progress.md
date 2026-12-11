@@ -592,3 +592,5 @@ phase came from the caller, so its strip stands still; in the game it cycled wit
 - A finisher staggers any small foe it lands on.
 - The view plays each blow's own swing and timing (snapshot out[36] the pose, out[37] the contact time).
 - Frames: docs/open-world/frames/feel2/strikes.png. Bench: all checks ok; captain 19 s (was 32), boss 61.8 s (was 72.4).
+- Reactions read the blow's side: struck from the front a figure is thrown back, from behind it pitches forward.
+- Look-at: the hero's head and chest lead toward his target (or the nearest foe after him); an alerted foe watches him.
