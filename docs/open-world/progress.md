@@ -524,3 +524,20 @@ not built yet, it now builds in 20 ms pieces (a dropped frame at most, inside th
 The ninth review: "golden light washes it out". Half of every meadow was lerped 60% toward straw, which under the
 golden sky read as olive. The straw patches are now a tint (36% toward a greener straw) and the lush patches a little
 deeper, so Palmrest reads green under the warm sun. Frames: `docs/open-world/frames/pass34/` (before, after).
+
+## Pass 35 (2026-12-11): softer shadows, a higher sun, words that leave on time (rows 11, 17)
+
+The tenth review (`reviews/2026-12-11-v7.356.0.md`): "black shadows bigger than the fighters", "olive ground", and "the
+captain card covers the left third of the screen for the whole fight". The golden sun stands higher (its shadows about
+as long as the fighters are tall) and shadows are a shade of the ground (`shadow.intensity` 0.7), not black. The HUD's
+timers (captain card, banner, toasts) ran on the game's step, capped at 0.1 s a frame, so at 10 fps a 4 s card stayed
+up for most of a fight; they run on the wall clock now. Frames: `docs/open-world/frames/pass35/` (before, after).
+
+## Pass 36 (2026-12-11): the camp wears the fighters' ink (row 11, row 21)
+
+The tenth review: "the props have no outlines" beside the inked fighters. The islands' made things and stones (tents,
+barrels, crates, fires, logs, stone clusters, rocks, the places) now wear the same inverted-hull ink as the figures,
+drawn on each prop's own instance matrices, thinning with distance and gone past about 90 m. Trees, grass, bushes and
+flowers stay soft. A probe of the camp fight's spacing (foes' distance to the hero against their ring, every 2 s) found
+the waiting foes holding their places; the knot in the frames is the hero chasing into them, so that is left for a
+camera pass. Frames: `docs/open-world/frames/pass36/` (before, after).

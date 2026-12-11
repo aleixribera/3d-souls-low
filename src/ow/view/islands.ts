@@ -8,6 +8,7 @@
 // View code: reads the generated island, never the sim's state.
 import { Solids } from './solids.ts';
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { IslandStreamer, type IslandEntry } from '../../world/streaming.ts';
 import { generateIsland, heightAt, coastAt, type Island } from '../sim/island.ts';
 import { reachOf, type OwData, type IslandDef } from '../sim/data.ts';
@@ -40,6 +41,45 @@ export class Islands {
   private readonly d: OwData;
   private readonly land: THREE.MeshToonMaterial;
   private readonly props = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() });
+  /**
+   * (the tenth review: "the props have no outlines" next to the inked fighters) the islands' made things and stones wear
+   * the same ink as the figures: an inverted hull, the prop's own mesh welded and pushed out along its normals, drawn on
+   * the prop's own instance matrices; it thins out with distance and is gone past about 90 m. Trees, grass, bushes and
+   * flowers stay soft (they are many, and leaves are not inked in the Story's look either).
+   */
+  private readonly ink = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: `void main() {
+        mat4 m = modelMatrix * instanceMatrix;
+        vec4 wp = m * vec4(position, 1.0);
+        vec3 n = normalize((m * vec4(normal, 0.0)).xyz);
+        float d = distance(cameraPosition, wp.xyz);
+        wp.xyz += n * clamp(d * 0.0055, 0.025, 0.08) * (1.0 - smoothstep(60.0, 90.0, d));
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: 'void main() { gl_FragColor = vec4(0.07, 0.05, 0.04, 1.0); }',
+  });
+  private readonly hulls = new Map<string, THREE.BufferGeometry | null>();
+  private hull(kind: string): THREE.BufferGeometry | null {
+    if (this.hulls.has(kind)) return this.hulls.get(kind)!;
+    let h: THREE.BufferGeometry | null = null;
+    const g = this.geoms.get(kind);
+    if (g && !/^prop-(palm|pine|broadleaf)$|^deco-(bush|flowers|grass)$/.test(kind)) {
+      const b = new THREE.BufferGeometry(); b.setAttribute('position', g.getAttribute('position').clone()); if (g.index) b.setIndex(g.index.clone());
+      h = mergeVertices(b, 1e-3); h.computeVertexNormals(); h.computeBoundingSphere();
+    }
+    this.hulls.set(kind, h);
+    return h;
+  }
+  /** The ink round an instanced prop, sharing its matrices. */
+  private inked(kind: string, im: THREE.InstancedMesh): THREE.InstancedMesh | null {
+    const h = this.hull(kind);
+    if (!h) return null;
+    const om = new THREE.InstancedMesh(h, this.ink, im.count);
+    om.instanceMatrix = im.instanceMatrix; om.boundingSphere = im.boundingSphere;
+    om.castShadow = om.receiveShadow = false;
+    return om;
+  }
   private readonly time = { value: 0 };
   readonly built = new Map<string, Island>();
   /** what the camera may not pass through on each built island (solids.ts) */
@@ -176,6 +216,7 @@ export class Islands {
         im.computeBoundingSphere();
         im.castShadow = true; im.receiveShadow = true;
         group.add(im);
+        const om = this.inked(kind, im); if (om) group.add(om);
         await step();
       }
       if (I.blocks.length) {
@@ -289,14 +330,14 @@ export class Islands {
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3));
     const land = new THREE.Mesh(g, this.land), im = new THREE.InstancedMesh(g, this.props, 1);
-    const pier = new THREE.Mesh(g, this.props), deco = new THREE.InstancedMesh(g, this.props, 1);
+    const pier = new THREE.Mesh(g, this.props), deco = new THREE.InstancedMesh(g, this.props, 1), ink = new THREE.InstancedMesh(g, this.ink, 1);
     deco.setColorAt(0, new THREE.Color(1, 1, 1));
     land.receiveShadow = im.receiveShadow = im.castShadow = pier.receiveShadow = pier.castShadow = deco.receiveShadow = deco.castShadow = true;
-    const tmp = new THREE.Scene(); tmp.add(land, im, pier, deco);
+    const tmp = new THREE.Scene(); tmp.add(land, im, pier, deco, ink);
     for (const l of this.scene.children) if (l instanceof THREE.Light) tmp.add(l.clone());
     tmp.fog = this.scene.fog;
     renderer.compile(tmp, camera);
-    g.dispose(); im.dispose(); deco.dispose();
+    g.dispose(); im.dispose(); deco.dispose(); ink.dispose();
   }
 
   /** A plank pier on posts from the shore out to where the ship moors (props.ts). */
@@ -383,6 +424,7 @@ export class Islands {
       im.computeBoundingSphere();
       im.castShadow = shadow; im.receiveShadow = true;
       out.push(im);
+      const om = this.inked(kind, im); if (om) out.push(om);
       await step();
     }
     return out;
