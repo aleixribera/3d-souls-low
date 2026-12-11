@@ -387,3 +387,12 @@ flame (was a cone on a disc). Crates are planked with corner posts and a lid bat
 pale bark and cut ends. Every body and outfit piece is 12-sided with more rings (was 8 to 10), so limbs read round
 under the toon ramp. Bushes shade from a dark, cool heart at the foot to sunlit tops. `tools/ow-props` now also draws
 the code props (bush, rock, palm). Frames: `docs/open-world/frames/pass17/`.
+
+## Pass 18 (2026-12-11): fights that land, take two (rows 4, 21)
+
+The seventh review (`reviews/2026-12-11-v7.350.0.md`): the Story fight still wins on "a red glow on the wind-up, an
+orange slash arc, a fire trail, smoke", and the afterimage turned the hero to glass. Every landed blow now throws a wide
+crescent across it (orange for a strike, blue for a counter, red for an Execution) and kicks up smoke off the body and
+the ground (more for heavy blows, a cloud on a kill), drawn as soft billows blended over the scene, not added light. A
+foe winding up a signed blow charges with a glow that swells to the swing (red or blue) and follows him. Afterimages dim
+where they still overlap the hero. `tools/ow-fx` draws each effect alone. Frames: `docs/open-world/frames/pass18/`.

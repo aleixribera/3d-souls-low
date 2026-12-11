@@ -9,9 +9,10 @@
 import * as THREE from 'three';
 
 const MAX = 320;
-const FMAX = 48;
+const FMAX = 96;
 /** A flash's shape. */
-export const FX = { SLASH: 0, RING: 1, GLINT: 2 } as const;
+export const FX = { SLASH: 0, RING: 1, GLINT: 2, ARC: 3, GLOW: 4, SMOKE: 5 } as const;
+const KINDS = 6;
 
 function shapeTex(kind: number): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -24,6 +25,21 @@ function shapeTex(kind: number): THREE.CanvasTexture {
   } else if (kind === FX.RING) {
     g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 27, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 21, 0, Math.PI * 2); g.stroke();
+  } else if (kind === FX.ARC) {
+    // (the seventh review: "Story's orange slash arc") a wide crescent: thick and white-hot at its middle, thinning to
+    // both tips, the outer edge hard and the inner soft
+    for (let i = 0; i < 40; i++) {
+      const t = i / 39, a0 = Math.PI * (1.05 + 0.9 * t), w = Math.sin(t * Math.PI);
+      g.strokeStyle = `rgba(255,255,255,${(0.25 + 0.75 * w).toFixed(3)})`; g.lineWidth = 1 + 6 * w; g.lineCap = 'round';
+      g.beginPath(); g.arc(32, 44, 27 - 3 * w, a0, a0 + Math.PI * 0.9 / 39 + 0.02); g.stroke();
+    }
+    const soft = g.createRadialGradient(32, 44, 10, 32, 44, 28);
+    soft.addColorStop(0, 'rgba(255,255,255,0)'); soft.addColorStop(0.8, 'rgba(255,255,255,0.1)'); soft.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = soft; g.beginPath(); g.arc(32, 44, 28, Math.PI, Math.PI * 2); g.fill();
+  } else if (kind === FX.GLOW) {
+    const glow = g.createRadialGradient(32, 32, 0, 32, 32, 31);
+    glow.addColorStop(0, 'rgba(255,255,255,1)'); glow.addColorStop(0.5, 'rgba(255,255,255,0.55)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
   } else {
     const glow = g.createRadialGradient(32, 32, 0, 32, 32, 30);
     glow.addColorStop(0, 'rgba(255,255,255,1)'); glow.addColorStop(0.25, 'rgba(255,255,255,0.45)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
@@ -32,6 +48,29 @@ function shapeTex(kind: number): THREE.CanvasTexture {
     g.beginPath(); g.moveTo(32, 0); g.lineTo(35, 29); g.lineTo(64, 32); g.lineTo(35, 35); g.lineTo(32, 64); g.lineTo(29, 35); g.lineTo(0, 32); g.lineTo(29, 29); g.closePath(); g.fill();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/** Smoke: soft grey puffs blended over the scene (not added, so they darken); per instance colour = (alpha, grey, seed). */
+function smokeMat(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vUv; varying vec3 vC;
+      void main() { vUv = uv; vC = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vUv; varying vec3 vC;
+      void main() {
+        // three soft blobs placed by the seed: a billow, not a disc or a star
+        vec2 p = (vUv - 0.5) * 2.0; float s = vC.z * 6.2831;
+        float d = 0.0;
+        for (int i = 0; i < 3; i++) {
+          float a = s + float(i) * 2.094; vec2 c = vec2(cos(a), sin(a)) * 0.3;
+          d = max(d, 1.0 - length(p - c) / (0.62 - 0.08 * float(i)));
+        }
+        float a = smoothstep(0.0, 0.55, d) * vC.x;
+        if (a < 0.01) discard;
+        float g = sqrt(vC.y) * (0.9 + 0.25 * (vUv.y - 0.3));
+        gl_FragColor = vec4(vec3(g, g * 0.97, g * 0.92), a);
+      }`,
+  });
 }
 
 export class Sparks {
@@ -68,8 +107,8 @@ export class Sparks {
     this.mesh.count = 0;
     this.mesh.setColorAt(0, new THREE.Color());
     const plane = new THREE.PlaneGeometry(1, 1);
-    for (const kind of [FX.SLASH, FX.RING, FX.GLINT]) {
-      const mat = new THREE.MeshBasicMaterial({ map: shapeTex(kind), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false, side: THREE.DoubleSide });
+    for (let kind = 0; kind < KINDS; kind++) {
+      const mat: THREE.Material = kind === FX.SMOKE ? smokeMat() : new THREE.MeshBasicMaterial({ map: shapeTex(kind), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false, side: THREE.DoubleSide });
       const im = new THREE.InstancedMesh(plane, mat, FMAX);
       im.frustumCulled = false; im.count = 0; im.renderOrder = 5; im.setColorAt(0, new THREE.Color());
       this.fx.push(im); this.group.add(im);
@@ -140,22 +179,32 @@ export class Sparks {
     this.mesh.instanceMatrix.needsUpdate = true;
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
     // the flashes
-    const cnt = [0, 0, 0];
+    const cnt = [0, 0, 0, 0, 0, 0];
     for (let i = 0; i < FMAX; i++) {
       if (this.fAge[i] >= this.fLife[i]) continue;
       this.fAge[i] += dt;
       const t = Math.min(1, this.fAge[i] / this.fLife[i]), k = this.fKind[i], im = this.fx[k];
       let sx: number, sy: number, a: number;
-      if (k === FX.SLASH) { sx = this.fSize[i] * (0.6 + 0.6 * Math.min(1, t * 4)); sy = this.fSize[i] * 0.16 * (1 - t); a = 1 - t * t; }
+      if (k === FX.SMOKE) {
+        // a puff: swells, drifts up, thins; its colour slot carries (alpha, grey, 0) for the smoke shader
+        this.fy0[i] += dt * 0.9; sx = sy = this.fSize[i] * (0.6 + 1.0 * (1 - (1 - t) * (1 - t) * (1 - t)));
+        this.q.copy(camera.quaternion); this.q2.setFromAxisAngle(this.z, this.fAng[i] + t * 0.6); this.q.multiply(this.q2);
+        this.m.compose(this.v.set(this.fx0[i], this.fy0[i], this.fz0[i]), this.q, this.s.set(sx, sy, 1));
+        const j = cnt[k]++; im.setMatrixAt(j, this.m); this.c.setRGB((1 - t) * (t < 0.12 ? t / 0.12 : 1) * 0.75, this.fCol[i].r, this.fAng[i]); im.setColorAt(j, this.c);
+        continue;
+      }
+      if (k === FX.ARC) { const e = 1 - (1 - t) * (1 - t) * (1 - t); sx = sy = this.fSize[i] * (0.7 + 0.45 * e); a = t < 0.15 ? 1 : 1 - (t - 0.15) / 0.85; }
+      else if (k === FX.GLOW) { const up = t < 0.75 ? t / 0.75 : 1 - (t - 0.75) / 0.25; sx = sy = this.fSize[i] * (0.5 + 0.6 * up); a = up * (0.8 + 0.2 * Math.sin(this.fAge[i] * 40)); }
+      else if (k === FX.SLASH) { sx = this.fSize[i] * (0.6 + 0.6 * Math.min(1, t * 4)); sy = this.fSize[i] * 0.16 * (1 - t); a = 1 - t * t; }
       else if (k === FX.RING) { sx = sy = this.fSize[i] * (0.3 + 1.2 * (1 - (1 - t) * (1 - t))); a = 1 - t; }
       else { const up = t < 0.3 ? t / 0.3 : 1 - (t - 0.3) / 0.7; sx = sy = this.fSize[i] * (0.4 + 0.8 * up); a = up; }
       if (k === FX.RING) this.q.copy(this.flat);
       else { this.q.copy(camera.quaternion); this.q2.setFromAxisAngle(this.z, this.fAng[i] + (k === FX.GLINT ? t * 1.5 : 0)); this.q.multiply(this.q2); }
       this.m.compose(this.v.set(this.fx0[i], this.fy0[i], this.fz0[i]), this.q, this.s.set(sx, sy, 1));
       const j = cnt[k]++;
-      im.setMatrixAt(j, this.m); this.c.copy(this.fCol[i]).multiplyScalar(a * 1.4); im.setColorAt(j, this.c);
+      im.setMatrixAt(j, this.m); this.c.copy(this.fCol[i]).multiplyScalar(a * (k === FX.ARC ? 0.95 : k === FX.GLOW ? 2.2 : 1.4)); im.setColorAt(j, this.c);
     }
-    for (let k = 0; k < 3; k++) { const im = this.fx[k]; im.count = cnt[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+    for (let k = 0; k < KINDS; k++) { const im = this.fx[k]; im.count = cnt[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
     // the trail: from the newest sample (bright) to the oldest (gone)
     const tn = this.tCount;
     this.trail.visible = tn > 1;
