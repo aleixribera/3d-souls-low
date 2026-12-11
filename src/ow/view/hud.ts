@@ -41,7 +41,13 @@ export class Hud {
   /** The captain's fight is over (recruited, killed, fled): his hostile card goes. */
   captainGone(): void { this.captainT = 0; this.show('ow-captain', false); }
 
-  tick(dt: number): void {
+  private lastTick = 0;
+  /** Once a frame. The words' timers run on the wall clock, not the game's capped step: on a slow machine (10 fps, the
+   * step capped at 0.1 s) a 4 s card stayed up for most of the fight (the tenth review: "the card covers a third of the
+   * screen for the whole fight"). */
+  tick(_dt: number): void {
+    const now = performance.now(), dt = this.lastTick ? Math.min(0.5, (now - this.lastTick) / 1000) : 0;
+    this.lastTick = now;
     if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) this.show('ow-banner', false);
     if (this.captainT > 0 && (this.captainT -= dt) <= 0) this.show('ow-captain', false);
     if (this.entranceT > 0 && (this.entranceT -= dt) <= 0) this.entranceDone();
