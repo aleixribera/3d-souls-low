@@ -237,7 +237,11 @@ export interface Progression {
 
 /** The fight and travel numbers (tuning.json). Loosely typed: each system reads its own block. */
 export interface Tuning {
-  player: { hp: number; run: number; walk: number; turn: number; radius: number; dodge: { time: number; speed: number; iframes: number; cooldown: number }; vault: { range: number; time: number; guardOff: number }; regen: { wait: number; rate: number }; hurtGrace: number };
+  player: { hp: number; run: number; walk: number; turn: number;
+    /** locomotion with weight (RDR2 / Arkham): m/s² to speed up and to slow down, the turn (rad/s) at a full run (it
+     *  eases from `turn` at a standstill), and past `pivot` rad off the way he runs he brakes and plants to turn */
+    accel: number; decel: number; turnRun: number; pivot: number;
+    radius: number; dodge: { time: number; speed: number; iframes: number; cooldown: number }; vault: { range: number; time: number; guardOff: number }; regen: { wait: number; rate: number }; hurtGrace: number };
   strike: { range: number; reach: number; time: number; hitAt: number; damage: number; zipSpeed: number; comboWindow: number; angleWeight: number; finisherEvery: number; far: number };
   counter: { hold: number; lead: number; grace: number; damage: number; time: number; window: number; stagger: number };
   stun: { time: number; brace: number; range: number; cooldown: number };

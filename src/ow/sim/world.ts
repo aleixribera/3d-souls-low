@@ -508,9 +508,17 @@ export class World {
     if (busy) this.playerMove(input);
     if (p.st === PS.FREE && p.queued) { const b = p.queued; p.queued = 0; p.queuedT = 0; this.act(b, has); }
     if (p.st === PS.FREE) {
-      const sp = T.player.run * mlen;
-      p.vx = dx * sp * (has ? 1 : 0); p.vz = dz * sp * (has ? 1 : 0);
-      if (has) p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), T.player.turn * DT);
+      // Locomotion with weight (the Arkham / Red Dead way): the body turns toward the stick at a rate that falls as
+      // speed rises, moves the way it faces, speeds up and slows down over a few frames instead of snapping, and on a
+      // hard reversal at speed brakes and plants before it goes the other way (a pivot), so a run has momentum
+      const P = T.player, s0 = Math.hypot(p.vx, p.vz), want = has ? P.run * mlen : 0;
+      const k = Math.min(1, s0 / P.run), err = has ? Math.abs(angDiff(Math.atan2(dx, dz), p.yaw)) : 0;
+      const pivoting = has && err > P.pivot && s0 > P.walk;
+      if (has) p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), (pivoting ? P.turn * 1.4 : P.turn + (P.turnRun - P.turn) * k) * DT);
+      // off its heading the run gives way (a wide turn slows a little, a reversal brakes to a plant)
+      const target = pivoting ? 0 : want * (0.55 + 0.45 * Math.max(0, Math.cos(Math.min(err, Math.PI / 2))));
+      const s = target > s0 ? Math.min(target, s0 + P.accel * DT) : Math.max(target, s0 - P.decel * (pivoting ? 1.3 : 1) * DT);
+      p.vx = Math.sin(p.yaw) * s; p.vz = Math.cos(p.yaw) * s;
     }
     this.walk(p.vx * DT, p.vz * DT);
   }

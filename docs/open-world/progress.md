@@ -557,3 +557,26 @@ fight is followed, not framed) only looked at the crowd, so with the crowd empty
 camera on him and the player ran at the lens. A lone focus now counts as the crowd for the break-away. The banner moved
 from 18% to 25% of the screen's height, below the captain's health bar (the tenth review: "drawn over the captain's
 health bar"). camera-rig and camera-motion pass.
+
+## Feel foundation, step 1 (2026-12-11): an animation core and a run with weight
+
+Aleix, 2026-12-11: "a fixed walk animation, a fixed swing ... no weight, no responsiveness ... just a fictional arm
+that moves"; the game needs deep core systems, AAA, built the way Arkham, Shadow of War and Red Dead build theirs. The
+foundation plan (posted in the thread): an animation core, locomotion with weight, a combat controller, then the foes
+on the same system. Step 1:
+
+- **Animation core** (`src/ow/view/anim.ts`): a clip is many key poses on their own times, sampled along a
+  Catmull-Rom curve (a move flows through its keys instead of stopping at each), with overlapping action: the chest,
+  head, arms, forearms and hands sample a little behind the hips, so a swing whips out from the body to the blade.
+  Every swing is now one clip of eight keys: guard, an anticipation (the weight sinks and the body turns away), the
+  coil, the blow in a snap, carried on past the target, the follow-through, a settle, the guard.
+- **Locomotion** (`Figures.locomotion`): walk and run cycles built from a contact and a passing key, mirrored for the
+  other foot, blended by speed; the gait's phase moves with the ground covered (about 1.5 m a cycle at a walk, 2.8 m at
+  a run) so the feet do not skate; the body leans into its acceleration and banks into turns; a hard stop sinks into
+  the knees; standing, the weight drifts from foot to foot. In a fight the arms keep the guard over the gait.
+- **Momentum** (sim, `tuning.player`): the run speeds up at 30 m/s² and brakes at 38 (0 to a full run in about 0.25 s),
+  the body turns at 16 rad/s standing and 7.5 at a full run and moves the way it faces, a wide turn gives up a little
+  speed, and a reversal at speed brakes to a plant and turns (a pivot). Every ow-bench check stays ok.
+
+Strips (`tools/ow-motion`, a row per move, a column every few frames): `docs/open-world/frames/feel1/`. The old run's
+phase came from the caller, so its strip stands still; in the game it cycled with one fixed stride at every speed.
