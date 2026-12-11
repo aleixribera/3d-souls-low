@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.355.0', title: 'Room in the crowd, round shapes, a kinder sun', text: 'Foes waiting their turn now keep some room between them, so a crowd reads as separate fighters. Round things like heads, limbs, stones, logs and the ship\'s hull now shade smoothly instead of showing facets. Palmrest\'s afternoon sun stands higher, so shadows are shorter and the grass stays green.' },
   { version: 'v7.354.0', title: 'Canvas tents, a bright first island, real fists', text: 'Raider tents are sagging canvas with a closed back and tied-open flaps. Firstlight keeps its bright noon light, so sailing to Palmrest\'s golden afternoon feels like a change. Every figure\'s hands are now fists instead of balls.' },
   { version: 'v7.353.0', title: 'Fights you can read, a ship with a hull', text: 'Figures have heavier ink, fewer foes close in at once and they stand further out, so you can see your hero in a crowd. Hit smoke is thrown clear of the fight, and the captain\'s card now slides in at the screen\'s edge. Green isles have a carved warning-post landmark, and your ship has a real curved hull.' },
   { version: 'v7.352.0', title: 'Burning camp fires, roads that stay busy', text: 'Camp fires now glow, flicker and throw embers, so a camp reads from afar and lights up at dusk. Beaten patrols walk an island\'s roads again once you\'re out of sight, so a late island still has fights to find.' },
