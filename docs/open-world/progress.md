@@ -548,3 +548,12 @@ The tenth review: "foes line up into the hero". From a boom about 24 degrees abo
 coming from the camp stacked into one column behind the foe struck. The crowd now raises the look about 33 degrees
 (`crowdRaise` 0.2 to 0.36, near the Story fights' 35), with a little more room (`crowdWide` 0.9, `maxPull` 2.4),
 so the ring reads as a ring. Frames: `docs/open-world/frames/pass37/` (before, after).
+
+## Pass 38 (2026-12-11): no running at the lens; banners under the captain's bar (rows 12, 17)
+
+The v7.358.0 page run held the view on the player's face for 22.1 s of running (27% of all running; v7.356.0: 1.1 s,
+3.5%). The rig frames a captain in focus even with no crowd round the player, and its break-away (a run away from the
+fight is followed, not framed) only looked at the crowd, so with the crowd empty a run away from a far captain kept the
+camera on him and the player ran at the lens. A lone focus now counts as the crowd for the break-away. The banner moved
+from 18% to 25% of the screen's height, below the captain's health bar (the tenth review: "drawn over the captain's
+health bar"). camera-rig and camera-motion pass.

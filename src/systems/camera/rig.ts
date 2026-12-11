@@ -204,8 +204,12 @@ export class CameraRig {
       // a break-away: a sustained run heading away from the foes' middle is followed, not framed (Shadow of War never
       // holds the view on a chase behind him, which would have him running at the lens with the way ahead off screen)
       let away = false;
-      if (n && speed > T.breakSpeed && this.runT > T.breakAfter) {
-        const toCrowd = Math.atan2(mx / n - p.x, mz / n - p.z), run = Math.atan2(p.vx, p.vz);
+      // a far focus with no crowd round him (a captain who has noticed him from across the field) counts as the crowd:
+      // running away from him is a break-away too (the open world, 2026-12-11: 22 s of running at the lens, the view
+      // held on a captain behind)
+      const cn = n || (extra ? 1 : 0), cx = n ? mx / n : extra ? extra.x : 0, cz = n ? mz / n : extra ? extra.z : 0;
+      if (cn && speed > T.breakSpeed && this.runT > T.breakAfter) {
+        const toCrowd = Math.atan2(cx - p.x, cz - p.z), run = Math.atan2(p.vx, p.vz);
         away = Math.abs(angDiff(run, toCrowd)) > Math.PI * 0.55;
       }
       if ((f.fighting.length || extra) && p.alive && !away) {
