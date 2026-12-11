@@ -485,3 +485,9 @@ shade smooth (their caps and every box stay crisp), and so does the ship's lofte
 own: skulls, stones, trunks, barrels, logs, limbs and heads read as rounded forms. The pack shrank from 559 KB to
 334 KB, smooth faces sharing their points. `tools/ow-props` draws pack meshes as shaded. Frames:
 `docs/open-world/frames/pass29/`.
+
+## Pass 30 (2026-12-11): a stern cabin, not a box (row 11)
+
+The ninth review: "the box-cabin ship". The stern cabin has planked walls narrowing aft, a door forward under a gilt
+lintel, gilt-framed stern windows lit warm from within, a gilt-trimmed roof railed as a quarterdeck, and a lantern at
+each aft corner. Frame: `docs/open-world/frames/pass29/after-ship-cabin.png`.
