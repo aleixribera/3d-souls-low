@@ -20,7 +20,7 @@ import { Islands } from './view/islands.ts';
 import { makeSea, makeStorm } from './view/sea.ts';
 import { Atmosphere } from './view/atmosphere.ts';
 import { Grass } from './view/grass.ts';
-import { Sparks } from './view/sparks.ts';
+import { Sparks, FX } from './view/sparks.ts';
 import { Sfx } from './view/sfx.ts';
 import { Controls } from './view/input.ts';
 import { installOffer } from './view/app.ts';
@@ -67,6 +67,7 @@ async function main(): Promise<void> {
   const storm = makeStorm(); scene.add(storm.mesh);
   const grass = new Grass(); scene.add(grass.mesh);
   const sparks = new Sparks(); scene.add(sparks.mesh, sparks.group);
+  let fireT = 0;
   const sfx = new Sfx();
   // each ring's song and each ring boss's, crossed by the shared music director (view/music.ts)
   const music = new RingMusic(d, () => sfx.bus());
@@ -464,6 +465,18 @@ async function main(): Promise<void> {
     const isLook = isl && !sailing ? islands.built.get(isl.id)?.look : undefined;
     air.update(ringNow, sailing ? S[11] : px, sailing ? S[12] : pz, dt, time, isLook?.fog ?? 0, isLook?.sky);
     islands.tick(time);
+    // (the seventh review: "the fire still reads as a cone on a grey disc") a camp's fire glows and flickers, and throws
+    // embers up, so it reads as fire at play distance
+    fireT -= dt;
+    if (fireT <= 0 && isl && !sailing) {
+      fireT = 0.1;
+      const I = islands.built.get(isl.id);
+      if (I) for (const q of I.props) if (q.kind === 'poi-camp' && Math.abs(q.x - px) < 70 && Math.abs(q.z - pz) < 70) {
+        const y = heightAt(I, q.x, q.z), f = 0.8 + 0.22 * Math.sin(time * 13 + q.x) + 0.12 * Math.sin(time * 29 + q.z);
+        sparks.flash(FX.GLOW, q.x, y + 0.55 * q.s, q.z, 0xff7a22, 2.4 * f * q.s, 0.18);
+        if (Math.sin(time * 7.3 + q.x * 3) > 0.3) sparks.burst(q.x, y + 0.7 * q.s, q.z, 0xffa040, 1, 1.1);
+      }
+    }
     grass.update(px, pz, !sailing && isl && islands.streamer.state(isl.id) === 'ready' ? islands.built.get(isl.id) ?? null : null, time);
     if (frames.length % 30 === 0) sfx.seaLevel(sailing ? 1 : 0.35);
     // the songs: the ring's, or the boss's while he fights you; pause and death duck them

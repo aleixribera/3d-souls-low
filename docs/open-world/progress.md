@@ -414,3 +414,9 @@ stood a couple of metres apart in a wedge. Now the engaged foes have their own r
 waiting ones theirs, between them. Fights against a crowd take longer (crowd 39.7 s, was 32.5; horde 85.7 s, was 69.9)
 and the novice bot now loses one crowd fight in six; the rest of the bench holds (sim300 0.56 ms). Frames:
 `docs/open-world/frames/pass20/`.
+
+## Pass 21 (2026-12-11): the camp fire burns (row 11)
+
+The seventh review: "the fire still reads as a cone on a grey disc during play". Each camp's fire near the hero now
+glows and flickers (a warm light laid over it ten times a second) and throws embers up, so it reads as fire from the
+game's camera, and lights the camp at dusk and by moonlight. Frames: `docs/open-world/frames/pass21/`.
