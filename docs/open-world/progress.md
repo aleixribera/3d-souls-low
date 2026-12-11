@@ -439,3 +439,12 @@ ring 3.8 m out (was 3.2) and the waiting ones 7.5 m out (was 6.5), so the hero s
 thrown out past the foe, away from the hero, smaller and shorter-lived. The captain's card stands at the screen's left
 edge, Shadow of War's way, sliding in, never over the middle. Bench: all checks ok, crowd 39.7 s, horde 93.4 s; ow-ten
 row 1 met. Frames: `docs/open-world/frames/pass23/`.
+
+## Pass 24 (2026-12-11): a landmark worth the walk, a ship with a hull (row 11)
+
+The eighth review: "a landmark is a pole, the ship is a box". The green isles' landmark is a raiders' warning post: a
+cairn of stones, three carved faces stacked up a rounded trunk (painted brows, glaring eyes, a beak, teeth), carved
+wings edged with teeth, a skull and crossed bones on top and a ragged flag. The ship's hull is lofted: sections from a
+sharp bow to a broad transom, round below, a sheer that rises fore and aft, a tarred bottom, a painted band, a planked
+deck closing it, bulwarks with gilded caps and a figurehead (one closed solid; `Piece.quads` shares the points where
+faces meet). Frames: `docs/open-world/frames/pass24/`.

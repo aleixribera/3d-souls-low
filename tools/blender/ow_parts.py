@@ -59,6 +59,22 @@ class Piece:
         def g(bm): bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rings, radius=r)
         return self._add(g, M(at, rot, scale), c)
 
+    def quads(self, quads):
+        """Raw faces: a list of (corner points, colour), each face 3 or 4 points; points that meet are shared, so a
+        lofted shape is one closed solid whose normals turn out together."""
+        seen = {}
+        def V(v):
+            key = (round(v[0], 4), round(v[1], 4), round(v[2], 4))
+            if key not in seen: seen[key] = self.bm.verts.new(v)
+            return seen[key]
+        for pts, c in quads:
+            vs = [V(v) for v in pts]
+            if len(set(vs)) < 3: continue
+            try: f = self.bm.faces.new(list(dict.fromkeys(vs)))
+            except ValueError: continue
+            self._paint([f], c)
+        return self
+
     def done(self):
         me = bpy.data.meshes.new(self.name)
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
@@ -244,10 +260,45 @@ for x in (-1, 1):
     chest.cyl(0.06, 0.06, 0.03, (x * 0.46, 0, 0.32), ROPE, rot=(0, math.pi / 2, 0), seg=8)
 chest.box((0.1, 0.05, 0.16), (0, -0.32, 0.47), BRASS).box((0.12, 0.06, 0.1), (0, -0.33, 0.37), IRON)
 chest.done()
+# (the eighth review: "a landmark is a pole") a raiders' warning post: a cairn of stones, three carved faces stacked up a
+# rounded trunk (painted brows, glaring eyes, a beak or a snarl), carved wings with teeth, a skull with crossed bones on
+# top and a tattered flag, ropes of beads
+BONE = (0.9, 0.86, 0.74); RED_PAINT = (0.62, 0.16, 0.12); BLUE_PAINT = (0.16, 0.32, 0.52); RAG = (0.16, 0.13, 0.12)
 totem = Piece('poi-totem')
-for i, c in enumerate([WOOD, (0.55, 0.2, 0.15), WOOD, (0.2, 0.35, 0.5)]):
-    totem.box((0.7, 0.7, 1.0), (0, 0, 0.5 + i * 1.0), c, taper=(0.85, 0.85))
-totem.box((2.0, 0.3, 0.25), (0, 0, 3.6), DARK_WOOD).done()
+for k in range(7):   # the cairn
+    a = k / 7 * math.tau
+    totem.ball(0.26 + 0.05 * (k % 3), (math.cos(a) * 0.62, math.sin(a) * 0.62, 0.12), STONE if k % 2 else DARK_STONE, (1.2, 1.0, 0.75), seg=8, rings=5, rot=(0, 0, a))
+totem.ball(0.3, (0.1, -0.2, 0.42), STONE, (1.1, 1.0, 0.7), seg=8, rings=5)
+for i, (paint, h) in enumerate([(RED_PAINT, 1.0), (BLUE_PAINT, 0.95), (RED_PAINT, 0.9)]):
+    z0 = 0.2 + i * 1.0
+    totem.cyl(0.36 - i * 0.03, 0.33 - i * 0.03, h, (0, 0, z0), WOOD, seg=12)
+    totem.cyl(0.38 - i * 0.03, 0.38 - i * 0.03, 0.07, (0, 0, z0 + h - 0.08), DARK_WOOD, seg=12)   # the carved rim between faces
+    r = 0.34 - i * 0.03
+    for x in (-1, 1):
+        totem.box((0.16, 0.05, 0.05), (x * 0.13, -r - 0.01, z0 + h * 0.68), paint, rot=(0, x * -0.3, 0))   # brows
+        totem.ball(0.065, (x * 0.12, -r + 0.01, z0 + h * 0.55), BONE, (1.2, 0.6, 0.9), seg=8, rings=5)   # eyes
+        totem.box((0.04, 0.03, 0.05), (x * 0.12, -r - 0.035, z0 + h * 0.55), RAG)
+    if i == 1: totem.cyl(0.07, 0.0, 0.32, (0, -r, z0 + h * 0.42), DARK_WOOD, rot=(math.pi / 2, 0, 0), seg=6)   # a beak
+    else: totem.box((0.08, 0.1, 0.14), (0, -r - 0.04, z0 + h * 0.42), WOOD, taper=(0.5, 0.6))   # a nose
+    totem.box((0.34, 0.06, 0.1), (0, -r - 0.01, z0 + h * 0.24), RAG)   # the mouth
+    for t in (-0.12, -0.04, 0.04, 0.12): totem.box((0.035, 0.07, 0.05), (t, -r - 0.03, z0 + h * 0.27), BONE, taper=(0.3, 1))   # teeth
+for x in (-1, 1):   # carved wings with teeth along their edge
+    totem.box((1.1, 0.12, 0.42), (x * 0.82, 0, 2.55), DARK_WOOD).box((1.0, 0.13, 0.08), (x * 0.85, 0, 2.72), RED_PAINT)
+    for t in range(4): totem.box((0.07, 0.07, 0.17), (x * (0.5 + t * 0.22), -0.0, 2.27), BONE, rot=(math.pi, 0, 0), taper=(0.15, 0.15))
+    totem.box((0.16, 0.15, 0.5), (x * 1.38, 0, 2.55), RED_PAINT)
+totem.ball(0.3, (0, 0, 3.45), BONE, (1.0, 1.0, 1.05), seg=12, rings=8)   # the skull
+totem.box((0.26, 0.2, 0.14), (0, -0.07, 3.22), BONE)
+for x in (-1, 1): totem.ball(0.08, (x * 0.11, -0.24, 3.48), RAG, (1, 0.6, 1.1), seg=8, rings=5)
+totem.box((0.06, 0.04, 0.08), (0, -0.29, 3.37), RAG, taper=(0.3, 1))
+for x in (-1, 1):   # crossed bones behind it
+    totem.cyl(0.045, 0.045, 1.2, (x * -0.42, 0.12, 2.98), BONE, rot=(0, x * 0.75, 0), seg=8)
+    for e in (0, 1): totem.ball(0.08, (x * (-0.42 + e * 0.84), 0.12, 2.98 + e * 0.84), BONE, seg=8, rings=5)
+totem.cyl(0.035, 0.035, 1.4, (0.18, 0.15, 3.5), DARK_WOOD, seg=6)   # the flag's pole and a ragged flag
+totem.box((0.75, 0.03, 0.45), (0.58, 0.15, 4.6), RAG, taper=(0.6, 1)).box((0.2, 0.035, 0.14), (0.5, 0.14, 4.62), BONE)
+for k in range(9):   # beads on a rope round the top face
+    a = k / 9 * math.tau
+    totem.ball(0.045, (math.cos(a) * 0.33, math.sin(a) * 0.33, 2.3 - 0.06 * math.sin(a * 2)), RED_PAINT if k % 2 else BONE, seg=6, rings=4)
+totem.done()
 tower = Piece('poi-tower')
 for x in (-1, 1):
     for y in (-1, 1):
@@ -367,16 +418,47 @@ Piece('head-scarf').ball(0.158, (0, 0.012, 0.185), WHITE, (0.97, 1.04, 0.8), seg
 # ---- the sea: the ship, the raft ----------------------------------------------------------------------------------------
 ship = Piece('ship-hull')
 PAINT = (0.42, 0.14, 0.1); GOLD = (0.78, 0.62, 0.3)
-ship.box((2.0, 9.6, 0.9), (0, 0.2, -0.15), DARK_WOOD, taper=(1.6, 1.04))   # the keel side: narrow below, flaring up
-ship.box((3.3, 10.0, 0.75), (0, 0.2, 0.62), PAINT, taper=(1.04, 1))       # a painted band at the waterline
-ship.box((3.4, 10.0, 0.45), (0, 0.2, 1.05), WOOD)                           # the upper strakes
-ship.box((3.4, 3.4, 2.0), (0, -6.3, 0.55), DARK_WOOD, rot=(math.pi / 2, 0, 0), taper=(0.06, 0.55))   # the bow, to a point
-ship.box((3.0, 10.0, 0.1), (0, 0.2, 1.25), (0.55, 0.4, 0.24))               # the deck
+# (the eighth review: "the ship is a box") a lofted hull: sections from a sharp bow to a broad transom, full and round
+# below, a sheer that rises fore and aft, bulwarks round the deck, a tarred bottom, a painted band, a figurehead
+Y0, Y1, NS, NK = -6.6, 5.9, 22, 12
+def hull_at(u):
+    w = 1.72 * (math.sin(min(1.0, u / 0.42) * math.pi / 2) ** 0.75) * (1 - 0.18 * max(0.0, (u - 0.6) / 0.4) ** 2)
+    top = 1.22 + 0.75 * max(0.0, 1 - u / 0.28) ** 2 + 0.45 * max(0.0, (u - 0.72) / 0.28) ** 2
+    bot = -0.62 + 1.0 * max(0.0, 1 - u / 0.22) ** 2 + 0.25 * max(0.0, (u - 0.85) / 0.15) ** 2
+    return w, top, bot
+def ring(u):
+    w, top, bot = hull_at(u); y = Y0 + (Y1 - Y0) * u
+    return [(-w * math.cos(k / NK * math.pi), y, top - (top - bot) * math.sin(k / NK * math.pi) ** 0.55) for k in range(NK + 1)]
+def tone(z):
+    return DARK_WOOD if z < 0.32 else PAINT if z < 0.72 else WOOD
+faces = []
+R = [ring(i / NS) for i in range(NS + 1)]
+for i in range(NS):
+    a, b = R[i], R[i + 1]
+    for k in range(NK):
+        q = [a[k], a[k + 1], b[k + 1], b[k]]
+        faces.append((q, tone(sum(v[2] for v in q) / 4)))
+    # the deck closes the hull along its sheer (planks in two tones)
+    faces.append(([a[NK], a[0], b[0], b[NK]], (0.55, 0.4, 0.24) if i % 2 else (0.5, 0.36, 0.21)))
+# the transom: the hull's last ring closed flat
+last = R[-1]
+for k in range(1, NK - 1): faces.append(([last[0], last[k], last[k + 1]], DARK_WOOD))
+ship.quads(faces)
+# bulwarks: a planked wall with a thickness up from the sheer on each side, a gilded cap every few stations
+bw = []
+for i in range(NS):
+    a, b = R[i], R[i + 1]
+    for k in (0, NK):
+        o0, o1 = a[k], b[k]
+        i0, i1 = (o0[0] * 0.93, o0[1], o0[2]), (o1[0] * 0.93, o1[1], o1[2])
+        up = 0.42
+        U = lambda v: (v[0], v[1], v[2] + up)
+        bw += [([o0, o1, U(o1), U(o0)], WOOD), ([i1, i0, U(i0), U(i1)], DARK_WOOD), ([U(o0), U(o1), U(i1), U(i0)], GOLD if i % 5 == 0 else DARK_WOOD)]
+ship.quads(bw)
+w0, t0, _ = hull_at(0.0)
+ship.ball(0.32, (0, Y0 - 0.15, t0 - 0.25), GOLD, (0.9, 1.2, 0.9), seg=10, rings=7).ball(0.12, (0, Y0 - 0.5, t0 - 0.12), GOLD, seg=8, rings=5)   # the figurehead
 ship.box((3.3, 2.6, 1.3), (0, 4.6, 1.9), DARK_WOOD).box((3.5, 2.8, 0.12), (0, 4.6, 2.6), WOOD)   # the stern castle and its roof
 for x in (-0.9, 0.0, 0.9): ship.box((0.4, 0.04, 0.35), (x, 5.92, 1.95), GOLD)                    # its windows
-for side in (-1, 1):
-    ship.box((0.08, 9.2, 0.08), (side * 1.62, -0.2, 1.75), WOOD)              # the rail
-    for k in range(8): ship.box((0.07, 0.07, 0.5), (side * 1.62, -4.3 + k * 1.2, 1.5), DARK_WOOD)   # its posts
 ship.cyl(0.15, 0.11, 9.5, (0, -0.8, 1.1), WOOD).box((4.8, 0.16, 0.16), (0, -0.8, 7.4), WOOD).box((0.12, 4.4, 0.12), (0, -6.6, 1.7), WOOD, rot=(0.35, 0, 0))
 ship.box((0.5, 0.5, 0.25), (0, -0.8, 9.0), DARK_WOOD)                       # the crow's nest
 ship.done()
