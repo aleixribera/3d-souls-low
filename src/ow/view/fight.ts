@@ -13,6 +13,8 @@ import { Figures, ACT, TELL, SWING, type Look } from './figures.ts';
 /** the hero's strike library's poses (tuning strike.moves[].pose) as swings: forehand, backhand, thrust, leap, heavy, spin */
 /** an angle into -π..π */
 const wrapA = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+/** the strike library's blows' weight on the page (forehand, backhand, thrust, leap, heavy, spin) */
+const STRIKE_WEIGHT = [1, 1, 1.1, 1.3, 1.7, 1.4];
 const HERO_SWING = [SWING.SIDE, SWING.SIDE, SWING.THRUST, SWING.LEAP, SWING.OVER, SWING.SPIN];
 import { Sparks, FX } from './sparks.ts';
 import type { Sfx } from './sfx.ts';
@@ -107,7 +109,8 @@ export class FightView {
         const dx = x - this.px, dz = z - this.pz, dl = Math.hypot(dx, dz) || 1;
         // the spot struck: the side of the body facing the player, chest high
         const hx = x - dx / dl * 0.3, hy = y + 1.15 * (this.builds[s]?.scale ?? 1), hz = z - dz / dl * 0.3;
-        const k = fin ? 1.5 : 1;
+        // each blow of the library lands with its own weight: sparks, recoil and the hitstop grow with it
+        const w = e.kind === 'strike' ? STRIKE_WEIGHT[this.strikePose] ?? 1 : 1, k = fin ? 1.5 : w;
         this.sparks.burst(hx, hy, hz, B.spark[0], Math.round(B.spark[1] * k), B.spark[2] * k);
         // a landed blow throws dark grit with the sparks (the Story fights' debris: the hit reads as weight, not light)
         if (e.kind !== 'glance') this.sparks.burst(hx, hy - 0.2, hz, 0x2a1c14, Math.round(B.spark[1] * 0.5 * k), B.spark[2] * 0.6 * k);
@@ -132,7 +135,7 @@ export class FightView {
         if (fin) this.sparks.flash(FX.RING, x, y + 0.06, z, 0xffc070, 2.2, 0.28);
         this.flashOf[s] = e.kind === 'glance' ? 0.35 : 1;
         if (this.builds[s]) this.figures.hit(s, dx, dz, this.figYaw(s), B.power * k);
-        this.stopUntil = Math.max(this.stopUntil, now + B.stop * (fin ? 1.7 : 1) * 1000);
+        this.stopUntil = Math.max(this.stopUntil, now + B.stop * (fin ? 1.7 : w) * 1000);
         this.shakeSlot = s;
         if (e.kind === 'execute') this.slowUntil = now + (B.stop * 1000) + 380;
         this.sfx.play(fin ? 'finisher' : e.kind === 'strike' && (this.builds[s]?.parts.armour ?? 'armour-none') !== 'armour-none' ? 'heavy' : B.sound, L);

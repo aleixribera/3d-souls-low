@@ -602,3 +602,12 @@ phase came from the caller, so its strip stands still; in the game it cycled wit
 - The planted foot (the lower ankle) stays flat on the ground whatever the leg and the body's pitch do; a lifted foot
   points its toe as the leg swings through. Dodges, vaults and falls let the feet hang with the shin.
 - Frames: docs/open-world/frames/feel2/feet.png (run and set-off, the trailing foot's toe pointing).
+
+## Feel foundation, step 4: foes on the same footing (2026-12-11)
+
+- Foes carry momentum on their feet (`foe.accel` 16/s): they ease into a run and out of it instead of snapping to speed;
+  blows, lunges and knock-backs still move them at once.
+- The heavy finisher floors a small foe for `foe.floored` 1.1 s (open to a ground blow); the other finishers stagger.
+- Each blow of the library lands with its own weight on the page: sparks, recoil and hitstop scale from the forehand
+  (1) through the thrust (1.1), leap (1.3) and spin (1.4) to the heavy (1.7).
+- Bench: all checks ok; crowd 37.4 s, horde 94.6 s, captain 19.3 s.
