@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.362.0', title: 'Reactions that read the blow', text: 'Staggers and falls follow the side and weight of the hit: thrown back from the front, pitched forward from behind, spun by a side blow.' },
   { version: 'v7.361.0', title: 'Foes on the same footing', text: 'Foes carry momentum on their feet, the heavy finisher floors a small foe, and every blow lands with its own weight.' },
   { version: 'v7.360.0', title: 'Feet that plant', text: 'Ankles on every figure: the planted foot stays flat on the ground, a lifted foot points its toe through the stride.' },
   { version: 'v7.359.0', title: 'Combat that hits with weight', text: 'Movement and combat rebuilt on a new animation core: momentum, pivots and leans in the run; a strike library (forehand, backhand, thrust, leap, heavy, spin) picked by distance and combo, lunges warped into the target, freeflow speeding up with the combo, finishers, directional recoil and look-at.' },
