@@ -498,3 +498,11 @@ The ninth review: "long empty runs over bare grass". The open ground now carries
 bent blades per tuft, a few hundred drifts an island, tinted by the island's grass), clusters of half-buried mossy
 stones, and now and then a fallen log beside its stump. All are seeded per island like the thickets and kept off
 paths, camps, towns, beaches and steep ground. Frames: `docs/open-world/frames/pass31/` (before, after, the props).
+
+## Pass 32 (2026-12-11): blows throw foes back (row 4, row 21)
+
+The reviews: "fights are a knot". As in Shadow of War, a blow that staggers a foe now throws it back about 0.7 m
+(`tuning.foe.knockback`, 2.8 m/s easing out over the stagger), and a knockdown throws it a little further, so the ring
+opens out as the hero fights instead of closing into a knot. Captains stand their ground. ow-bench: every check ok;
+crowd 40.5 s, horde 94.7 s (the hero walks a step more between blows); new player crowd 5/6, captain 5/6.
+Frames: `docs/open-world/frames/pass32/after-knockback.jpg`.

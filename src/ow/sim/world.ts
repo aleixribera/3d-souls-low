@@ -1694,10 +1694,13 @@ export class World {
         if (e.t >= (e.atk?.recovery ?? 0.4)) { this.endAttack(e); e.st = FS.CIRCLE; e.t = 0; e.cd = this.rng.range(F.cooldown[0], F.cooldown[1]); }
         break;
       case FS.STAGGER:
-        if (e.t >= F.stagger) { e.st = FS.CIRCLE; e.t = 0; e.cd = Math.max(e.cd, 0.3); }
+        if (e.t >= F.stagger) { e.st = FS.CIRCLE; e.t = 0; e.cd = Math.max(e.cd, 0.3); break; }
+        // (the reviews: "fights are a knot") Shadow of War's blows throw a foe back a step, so the fight opens out
+        if (!e.captain && d > 0.01) { mvx = -dx / d; mvz = -dz / d; sp = F.knockback * (1 - e.t / F.stagger); }
         break;
       case FS.STUN: case FS.DOWN:
-        if (e.t >= e.stunFor) { e.st = FS.CIRCLE; e.t = 0; e.cd = Math.max(e.cd, 0.4); }
+        if (e.t >= e.stunFor) { e.st = FS.CIRCLE; e.t = 0; e.cd = Math.max(e.cd, 0.4); break; }
+        if (e.st === FS.DOWN && !e.captain && e.t < 0.5 && d > 0.01) { mvx = -dx / d; mvz = -dz / d; sp = F.knockback * 1.2 * (1 - e.t / 0.5); }
         break;
     }
     if (e.st === FS.CIRCLE || e.st === FS.FLEE || e.st === FS.HOME || (e.st === FS.IDLE && sp > 0)) {
