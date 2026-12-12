@@ -1,4 +1,4 @@
-// Refresh tests/shard-weights.json from finished CI runs, so the four in-page shards split the suite by time, not by
+// Refresh tests/shard-weights.json from finished CI runs, so the in-page shards split the suite by time, not by
 // count (one shard with the two slowest tests used to take twice as long as another).
 //   node tools/shard-weights.cjs [runId...]   (default: the newest 5 successful CI runs on main; needs `gh`)
 // Each test's weight is its median time over those runs: the slow ones swing a lot between runs (the walking regression
@@ -8,15 +8,19 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs'), path = require('node:path');
 const gh = args => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
-const runs = process.argv.length > 2 ? process.argv.slice(2) : gh(['run', 'list', '--workflow', 'CI', '--branch', 'main',
-  '--status', 'success', '--limit', '5', '--json', 'databaseId', '-q', '.[].databaseId']).trim().split(/\s+/);
+// REST only (`gh api`): the porcelain (`gh run list`, `gh run view`) needs GraphQL, which agents' tokens may not have.
+const runs = process.argv.length > 2 ? process.argv.slice(2) : gh(['api', 'repos/{owner}/{repo}/actions/workflows/ci.yaml/runs?branch=main&status=success&per_page=5',
+  '-q', '.workflow_runs[].id']).trim().split(/\s+/);
 const times = {};   // name -> one time per run
 for (const runId of runs) {
-  const jobs = JSON.parse(gh(['run', 'view', runId, '--json', 'jobs'])).jobs.filter(j => /In-page browser suite/.test(j.name));
+  const jobs = JSON.parse(gh(['api', `repos/{owner}/{repo}/actions/runs/${runId}/jobs?per_page=100`])).jobs
+    .filter(j => /In-page browser suite/.test(j.name)).map(j => ({ ...j, databaseId: j.id }));
   if (!jobs.length) throw new Error(`run ${runId} has no in-page shards`);
   let found = 0;
   for (const job of jobs) {
-    const log = gh(['api', '--allow-escape-sequences', `repos/{owner}/{repo}/actions/jobs/${job.databaseId}/logs`]);
+    const url = `repos/{owner}/{repo}/actions/jobs/${job.databaseId}/logs`;
+    let log;   // older gh has no --allow-escape-sequences
+    try { log = gh(['api', '--allow-escape-sequences', url]); } catch { log = gh(['api', url]); }
     for (const line of log.split('\n')) {
       const m = /^\S+Z +\d+ (?:ok  |FAIL) +([\d.]+) s {2}(.+?)\r?$/.exec(line);
       if (m) { (times[m[2]] ??= []).push(+m[1]); found++; }
