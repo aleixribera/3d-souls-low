@@ -7,6 +7,7 @@ import { late } from '../late.js';
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.363.0', title: 'Back to Story and Boss Rush', text: 'Practice is back on the title, beside Boss Rush and Story.' },
   { version: 'v7.345.0', title: 'The story, dark and obscure', text: 'Story mode darkened: the star spends the holder, the foes\' shouts cold, the islands at dusk, storm, moon and ash. Story runs retire once with the new tone (save 5).' },
   { version: 'v7.332.0', title: 'The rebuild', text: 'The game now runs on a new engine core: faster loading, a steadier camera, and foes and combat rebuilt underneath. Everything should play as before; tell us if anything feels off.' },
   { version: 'v7.331.0', title: 'Camera slider, Hook Rock storm & combo polish', text: 'Camera motion is now a 0-100% slider in Options; Hook Rock now has storm rain, lightning, and clean stair edges; combo hits scale stronger with your streak, the kick lands higher, finisher 4 has a distinct overhead double-spin, and the phone Takedown label is easier to read.' },
