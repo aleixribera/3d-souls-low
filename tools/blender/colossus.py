@@ -10,7 +10,7 @@
 #   colossus:sword__fire, colossus:sword__core  the fire sword in the same arms frame: hilt in the hands, a 16 m blade
 #                                               forward along +z; `core` its white-hot middle.
 # Slots: `plate` ash-black plates, `seam` the molten seams (white-hot lines along the plates' joints, the eye slits),
-# drawn by the game in its cel shader inside a black ink rim. Budget: under 3,000 triangles for all six.
+# drawn by the game in its banded shader inside a black ink rim. Budget: under 3,000 triangles for all six.
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib, snow_lib; importlib.reload(snow_lib)

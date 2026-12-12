@@ -1,7 +1,7 @@
-// Mode 3, the Open World (scaffold): one continuous sea with islands streamed in and out as the ship sails, no loading
-// screens. These are its engine parts; the mode itself (the sea scene, the ship, the living world) builds on them.
+// Engine parts for bigger worlds: places streamed in and out as the player moves, no loading screens, nothing drawn far
+// from the scene's origin. Pure and tested headless (tests/world-engine.cjs).
 //   origin.ts      floating origin: far from (0, 0) the scene is drawn relative to the player, so nothing jitters
-//   streaming.ts   which islands to load, keep and drop, ahead of the ship's course, with hysteresis
+//   streaming.ts   which islands to load, keep and drop, ahead of the player's course, with hysteresis
 //   grid.ts        a spatial hash for culling and neighbour queries
 //   instancing.ts  one draw call for many copies of a model, culled as a batch
 export { FloatingOrigin, type Vec2 } from './origin.ts';

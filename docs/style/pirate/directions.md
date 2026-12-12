@@ -5,7 +5,7 @@ The boards (`docs/style/board-*.jpg`, `docs/style/compare.jpg`) are drawn by the
 `node tools/browser-lock.cjs run style-boards -- node tools/style-boards.cjs all`. Each direction's settings are data in
 `tools/style-boards/directions.cjs`; its screens are `tools/style-boards/ui.cjs`. Nothing here ships to players.
 
-Every direction keeps the rules in VISION.md: cel-shaded, baked light, simple shapes, 60 fps on Normal on integrated
+Every direction keeps the rules in VISION.md: baked light, simple shapes, 60 fps on Normal on integrated
 graphics. References are for patterns only: no names, characters, symbols or looks are copied. Nothing is drawn from
 One Piece (no wanted posters, no skull flags, no lettered sounds of its own).
 
@@ -20,8 +20,8 @@ One Piece (no wanted posters, no skull flags, no lettered sounds of its own).
 | Pop Print | Jet Set Radio: fat outlines, flat loud colour. Hi-Fi Rush: comic lettering in 3D. Into the Spider-Verse: halftone, offset-print shift | Kept |
 | Clear Line | Ligne claire comics and Sable: flat colour, no shading, an even line | Dropped: too close to Trade Wind at a glance, and with no shading the wind-ups lose their form |
 | Golden Hour | Late-afternoon warm light, long shadows | Dropped: Aleix passed on look B (golden hour) on 2026-11-20 |
-| Painted Storybook | Painterly fills, brush texture | Dropped: Aleix chose cel over paint on 2026-11-20, and the brush filter costs too much on Normal |
-| Toy Diorama | Tilt-shift, plastic toys | Dropped: not cel, and tilt-shift blur is a costly pass |
+| Painted Storybook | Painterly fills, brush texture | Dropped: the brush filter costs too much on Normal |
+| Toy Diorama | Tilt-shift, plastic toys | Dropped: tilt-shift blur is a costly pass |
 
 ## What each board's engine changes are
 

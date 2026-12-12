@@ -4,7 +4,7 @@
 # at its own pivot for the game to turn like a bone (js/legend-fx-4.js): the body at its middle (beak toward +z), each
 # wing at its shoulder (the right along +x, the left along -x), the tail at its root (streaming toward -z).
 # Each piece in two slots: `ember` the outer faces, `core` the white-hot inner faces (a thinner hull inside the body, the
-# inner vane of each feather); the game draws them in the effect's cel shader inside a black ink rim.
+# inner vane of each feather); the game draws them in the effect's banded shader inside a black ink rim.
 #   phoenix:body__ember, phoenix:body__core, phoenix:wingR__ember, phoenix:wingR__core, phoenix:wingL__ember,
 #   phoenix:wingL__core, phoenix:tail__ember, phoenix:tail__core
 # Budget: under 1,500 triangles for all eight.

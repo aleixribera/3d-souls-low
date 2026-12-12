@@ -105,8 +105,8 @@ const assert = require('node:assert/strict');
   }
 
   // A break-away (Shadow of War: the camera follows the run, it never holds on the foes behind): he runs from two foes
-  // chasing 8 m behind, starting with the camera facing him; within 2.5 s the camera is round behind the run (the open
-  // world's tuning, src/ow/main.ts).
+  // chasing 8 m behind, starting with the camera facing him; within 2.5 s the camera is round behind the run (a quick
+  // follow tuning).
   {
     const rig = new CameraRig({ followAfter: 0.8, followRate: 1.8, followMax: 2.6 }); let yaw = Math.PI, s = rig.update(frame({ snap: true, yaw }));
     let off = Math.PI;

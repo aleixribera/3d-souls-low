@@ -7,7 +7,7 @@
 // the judges compare form, not colour or render style. Writes <stem>-blind.jpg next to the figure and the key
 // (which side is which) to <stem>-blind.key.txt; prints the sheet, the key file and the judges' question.
 // Usage: node tools/figure-sheet.cjs <figure.png> <reference.png> [--colour]
-// The reference: a finished figure from a shipped game in the plan's style (bright cel-shaded action games, never
+// The reference: a finished figure from a shipped game in the plan's style (bright stylised action games, never
 // One Piece's own), framed like the figure (full body, front three-quarter), one figure per image.
 const fs = require('node:fs');
 const path = require('node:path');

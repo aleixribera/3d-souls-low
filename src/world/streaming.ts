@@ -1,6 +1,6 @@
-// Islands streamed in and out as the ship sails, with no loading screen: an island starts loading while it is still
-// far off (sooner the faster the ship closes on it), is kept while near, and is let go only well past where it was
-// loaded (hysteresis), so sailing along an edge never loads and drops the same island over and over.
+// Islands streamed in and out as the player travels, with no loading screen: an island starts loading while it is still
+// far off (sooner the faster the player closes on it), is kept while near, and is let go only well past where it was
+// loaded (hysteresis), so travelling along an edge never loads and drops the same island over and over.
 //
 // Pure scheduling: the loading itself is the caller's (`load` returns a promise of whatever the island's scene is;
 // `unload` disposes it). A few loads at a time at most, nearest arrival first.
@@ -9,9 +9,9 @@ export interface IslandEntry { id: string; x: number; z: number; /** m, the isla
 export type IslandState = 'far' | 'loading' | 'ready' | 'failed';
 
 export interface StreamTuning {
-  /** m past an island's edge where it starts loading, sailing slowly. */
+  /** m past an island's edge where it starts loading, moving slowly. */
   loadAt: number;
-  /** s of sailing ahead an island is wanted: at speed, islands on the course load that much earlier. */
+  /** s of travel ahead an island is wanted: at speed, islands on the course load that much earlier. */
   lookAhead: number;
   /** m past an island's edge beyond which it is unloaded; larger than loadAt. */
   dropAt: number;
@@ -44,13 +44,13 @@ export class IslandStreamer<T> {
     }
   }
 
-  /** An island the sea grew after the start (the long tail). */
+  /** An island added after the start. */
   add(island: IslandEntry): void { if (!this.slots.has(island.id)) this.slots.set(island.id, { island, state: 'far', scene: null, gen: 0 }); }
 
   state(id: string): IslandState | undefined { return this.slots.get(id)?.state; }
   scene(id: string): T | null { return this.slots.get(id)?.scene ?? null; }
 
-  /** Once a frame (or less often) with the ship's world position and velocity (m/s). */
+  /** Once a frame (or less often) with the player's world position and velocity (m/s). */
   update(x: number, z: number, vx = 0, vz = 0): void {
     const T = this.tune, want: Array<{ slot: Slot<T>; eta: number }> = [];
     for (const slot of this.slots.values()) {

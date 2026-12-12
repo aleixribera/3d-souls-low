@@ -69,7 +69,7 @@ The card on the pick screen: the rarity colour on its edge and icon, the 48×48 
 
 Every image is made from one preamble plus the subject. The preamble:
 
-> Concept art keyframe for an original dark fantasy action game, 16:9 landscape, anime action style: hard-edged cel-shaded effect shapes with dark ink outlines, ink-brush smears, speed lines, a held dramatic pose, low cinematic camera. A dark ash-grey and blue-black stone arena under falling ash, lit mostly by the technique itself, which is the most saturated thing in the frame. The hero is a lone swordsman in a dark hooded coat with a long red scarf and a round shield, face hidden in shadow. Original designs only: no existing characters, logos, symbols, text, letters or watermarks.
+> Concept art keyframe for an original dark fantasy action game, 16:9 landscape, anime action style: hard-edged effect shapes with dark ink outlines, ink-brush smears, speed lines, a held dramatic pose, low cinematic camera. A dark ash-grey and blue-black stone arena under falling ash, lit mostly by the technique itself, which is the most saturated thing in the frame. The hero is a lone swordsman in a dark hooded coat with a long red scarf and a round shield, face hidden in shadow. Original designs only: no existing characters, logos, symbols, text, letters or watermarks.
 
 Then: `Technique colour: <rarity line>. Scene: <img subject>. Boss: <boss>.` Bosses rotate through the game's own: a huge antlered beast of hunger, a chained jailer giant, a bell-ringing warden in robes, a knight of ash, a many-armed witch, a stone colossus. Commons may drop the boss for a close-up of the hero.
 

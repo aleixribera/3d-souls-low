@@ -1,6 +1,6 @@
-// Floating origin for the open sea: positions far from (0, 0) lose float32 precision on the GPU (jittering hulls,
+// Floating origin for big worlds: positions far from (0, 0) lose float32 precision on the GPU (jittering hulls,
 // swimming shadows). The world keeps true positions in doubles (JS numbers); the scene is drawn relative to an origin
-// that jumps to the player whenever they sail far enough from it. Every scene object is shifted by the same amount in
+// that jumps to the player whenever they move far enough from it. Every scene object is shifted by the same amount in
 // the same frame, so nothing on screen moves.
 //
 // Pure: it says when and by how much; the caller moves its scene (FloatingOrigin.rebase's listener).

@@ -24,7 +24,7 @@ import { late } from './late.js';
 // ============================================================================
 // Each is its own Blender model (tools/blender/thunder_hawk.py, js/baked/thunder-hawk.js; tools/blender/night_owl.py,
 // js/baked/night-owl.js): one rigid piece per joint, hung here on pivots (BIRD_JOINTS, each script's JOINT) and moved by
-// hand, drawn in the beasts' cel shader (js/summon-beasts.js `cel`): ink bands under a hard blue rim, an ink outline.
+// hand, drawn in the beasts' banded shader (js/summon-beasts.js `cel`): ink bands under a hard blue rim, an ink outline.
 // Both circle `alt` m over the place the engine keeps them at (summonStep: its `orbit` turns it round the boss). The hawk
 // glides with its lightning wings spread; at each strike's `flight` word it folds them and stoops on the boss, the
 // thunderclap landing with the engine's `land` word (a star of light, a scorch ring), and climbs back. The owl beats its
