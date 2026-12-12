@@ -16,7 +16,7 @@
 #                             (+0.42, 2.02, 0.02) and armR at (-0.42, 2.02, 0.02) and turns them about x. +x is the
 #                             figure's left; the thumb is on the outer side (palms forward).
 # Slots: `gold` the emissive oath-gold robe, `ink` its fold lines, `crimson` the lining, `wood` the unlit face panel,
-# `paint` the black folk paint, `cheek` the red; the game draws them in its cel shader inside a black ink rim.
+# `paint` the black folk paint, `cheek` the red; the game draws them in its banded shader inside a black ink rim.
 # Budget: at most 1,600 triangles for all pieces together.
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

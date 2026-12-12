@@ -4,8 +4,7 @@ A Souls-like in the browser that Aleix plays with his friends, in a pirate world
 `VISION.md` (Aleix's words; it wins over this file). What comes next: `PLAN.md`. The story: `STORY.md`. This file is
 the engineering guide, written by agents: change it whenever the code changes.
 
-Three modes: **Story** (the 15 islands, linear), **Boss Rush / Practice** (solo and online), **Open World** (one
-streamed sea, procedural islands, built from scratch: `docs/open-world/PLAN.md`; the priority).
+Two modes: **Story** (the 15 islands, linear) and **Boss Rush / Practice** (solo and online).
 
 ## Architecture
 
@@ -30,26 +29,8 @@ are rebuilt into the core.
     boss bar, crane over walls and never inside one, follow, settle and way-on turns. Pure, tested headless.
   - `src/systems/music/`: the music state machine (`director.ts`: one song per level, a miniboss lifts it, the boss
     song only for the active boss fight) and its Web Audio player (`player.ts`: crossfades, the lift's drums).
-  - `src/world/`: Open World parts: floating origin, island streaming with hysteresis, spatial grid, instancing.
-  - `src/ow/`: the Open World mode's typed core. `sim/` is its Worker sim (fixed 1/60 s step, seeded, no DOM or
-    Three; `world.ts` the core, `island.ts` the generator, `foes.ts` archetype → region → seed, `captain.ts` the
-    captain's memory, `boss.ts` a boss drawn from the library (`data/bosses.json`: recipes and the shared attack library), `nemesis.ts` the nemesis rules (risen captains, the bounty's hunters and rival crews, held islands; numbers in `data/nemesis.json`), `bot.ts` the test bot, `worker.ts` the Worker host). `data/` holds every piece of content as
-    JSON, checked by the validator in `sim/data.ts` at load: a new island is a new file. Nothing from `src/game/` is
-    imported. `view/` only reads the snapshot; the page is `open-world.html`, reached from the title (Practice now
-    sits under More). Parts: `tools/blender/ow_parts.py`, baked by `tools/ow-pack.cjs` to `assets/ow/`. Islands build
-    in 3 ms pieces between frames. The look is cel-shaded on one ramp (`view/atmosphere.ts`: sky with toon clouds, fog,
-    sun and sky light, a mood per ring eased as the ship crosses); `view/sea.ts` (the sea: swell calmed round the
-    nearest island, foam, glint, see-through over the shallows, a seabed; the ring storm); `view/islands.ts` (land, its
-    shader's shore foam, tide, lagoon tint and caustics, the view-only bushes and flowers); `view/props.ts` (palms,
-    pines, rocks, bushes, flowers and the pier, built in code). `view/grass.ts` (grass round the player),
-    `view/figures.ts` (every humanoid: toon shading, ink outlines that burn blue or red on a foe winding up, keyed poses
-    blended per figure, recoil), `view/cloth.ts` (a part's `cloth`: coats, capes and robes simulated on the figures near
-    the camera, each step followed by a safety pass out of the body's capsules; frames: `node tools/ow-cloth-sheet.cjs`,
-    `--query nocloth` for the baked look), `view/fight.ts` (poses from the snapshot, signs, hitstop, slashes, the blade's trail;
-    poses: `node tools/ow-pose-sheet.cjs`, fight frames: `node tools/ow-fight-shots.cjs`), `view/sparks.ts`, `view/sfx.ts` (Web Audio, no files). Co-op (`?coop` hosts, `?join=CODE` joins): `server/ow-worlds.mjs` runs shared worlds with the same
-    `world.ts` (Node strips the types; the Dockerfile copies `src/ow/sim`, `src/ow/data`, `src/sim/combat`), and
-    `src/ow/net.ts` stands in for the Worker on the page. Hero 0's save is the world's; each friend keeps their own
-    progression. Progress: `docs/open-world/progress.md`.
+  - `src/world/`: engine parts for bigger worlds: floating origin, streaming with hysteresis, spatial grid,
+    instancing (`tests/world-engine.cjs`). Nothing uses them yet.
   - `src/legacy/`: the bridges between the old game's `Game` and the new systems.
 - **`src/game/`, the old game as modules** (plain JS, moved from `js/` by `tools/migrate/to-modules.mjs`):
   - each file imports what it uses from the files before it. A name used before its file loads (a cycle), or written
@@ -102,16 +83,8 @@ are rebuilt into the core.
   `npm run typecheck`. Production: `node server/index.mjs` (serves `dist/`), or the Docker image.
 - `#dev` in the URL adds the dev tools and the in-page test suites.
 - Tests (run only what covers your change; CI runs everything on every push to main):
-  - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `sim-enemy`, `input-binds`, `open-world`,
+  - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `sim-enemy`, `input-binds`, `world-engine`,
     `music-one-song`.
-  - Open World: `ow-data` (validator, a change reaching every user), `ow-sim` (determinism, sailing, captain memory).
-    First ten minutes: `node tools/bench/ow-ten.cjs` (the new-player bot, headless, seconds) and
-    `node tools/bench/ow-ten-page.cjs [--phone]` (the built page, a contact sheet, console, camera numbers). The finish
-    line: `node tools/finish-line.cjs [--fast]` prints `docs/open-world/finish-line.md`'s table from the checks.
-    Headless bench: `node tools/bench/ow-bench.cjs` (generation, density, bot fights, sim ms with 300 foes; under a
-    minute), against `docs/open-world/ow-baseline.json`; `--save` writes it. Page numbers on the laptop:
-    `tools/perf-headed.sh --only ow` (the blank WebGL page's 1% low in the same run is the floor). Island frames:
-    `node tools/ow-frames.cjs`.
   - `node tests/run-all.cjs <names...>`: several at once; `--group node` for the Node group.
   - `node tests/solo-browser.cjs "<filter>"`: in-page tests by name (`a|b` for either), headless Edge.
   - Engine names in a Node test: `require('../server/headless.cjs').shared()` (or `engineContext()` for a fresh one)
@@ -130,12 +103,11 @@ Aleix, 2026-12-08: "the benchmarks and all are taking too many PC resources, red
 cheaper and faster to run, and maybe run far less of them". So:
 - **Where:** benches and test runs happen in the cloud container or CI only, never on Aleix's computers (no Remote
   Control session or device shell to run a bench, a test suite or a build). The laptop perf run (row 15) is the one
-  exception, and only when its row is what the pass is about.
+  exception, and only when it is what the pass is about.
 - **While working:** run only the tests the change touches (`node tests/<name>.cjs`); CI runs the rest on the PR. The
-  headless benches (`ow-ten.cjs`, `ow-bench.cjs --quick`) take seconds: once when a change could move them, not per edit.
-- **Once per merge:** `node tools/finish-line.cjs` (cheap by default: no browser).
-- **Once per release at most:** the page run (`ow-ten-page.cjs`, 3 minutes by default) or `finish-line.cjs --page`,
-  for the fresh review. Never two browser runs at once, never a 10-minute run unless a row needs it.
+  headless bench (`tools/bench/sim-bench.cjs`) takes about a minute: once when a change could move it, not per edit.
+- **Once per release at most:** a browser run for the fresh review. Never two browser runs at once, never a 10-minute
+  run unless the pass needs it.
 
 ## Release
 

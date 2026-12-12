@@ -36,7 +36,7 @@ Check: the page exists and every attack in the data file is on it (`node tests/b
 
 ## 2. The model, in the chosen style
 
-The style is cel-shaded anime (Aleix, 2026-11-20; `?style=cel`, `js/data/styles.js`). A real Blender model on the
+The game's render style is `js/data/styles.js`. A real Blender model on the
 shared skeleton (`tools/blender/<name>.py` from the closest finished figure, `js/bodykit.js` boneSpec): `.claude/iterate.md`
 "Build". Check: Model Lab front, back, side and silhouette (`MODELLAB.open('<id>')`), and a frame in a fight.
 - **The figure** (pass 442): a humanoid body is built with the figure kit, not plain masses: `docs/bosses/figure-method.md`
@@ -111,13 +111,13 @@ stopped telling us anything. A flat judge is replaced, not fixed against again: 
 
 - **Judge `sekiro-1`** (rounds 0-5, passes 111-118) went flat: caught 9/10 every round while motion crept 3 to 5, and
   its last giveaways were about rendering (a flat white blade beside lit steel), because the references are realistic
-  and we are now cel-shaded. "Which is ours" against another render style can't move.
+  and our render style differs. "Which is ours" against another render style can't move.
 - **Judge `edges-1`**, the fresh one: every strip, ours and the references alike, goes through the same ffmpeg filter
   (`format=gray,edgedetect=low=0.08:high=0.2,negate`; lower both until the dark Sekiro figures read, the same values
   for every strip; `node tools/edge-strip.cjs <clip> <start> <span> <out>` cuts one at 0.05/0.12), so the judge compares line drawings of the motion and the
   render style is out of the comparison. Use at least three references (`.scratch/ref-clips`: both Sekiro clips and
   `stellar-dodge.mp4`) and two of our attacks, so one guess is not the whole verdict. Its question is motion and
-  readability; spectacle and the look wait for a judge against cel-shaded references (clips not yet in `ref-clips`).
+  readability; spectacle and the look wait for a judge against references in our own style (clips not yet in `ref-clips`).
 - **Judge `bars-1`** (from pass 128) replaces the per-boss `edges-1` round, which repeated the same gaps for every boss
   (caught 9/10 in each of rounds 1-9) and never saw that Aldric's sweep was the Giant's. It scores against the system's
   bars, not "which is real": a blind subagent gets cel strips (`tools/anim-strip.cjs`) of two or three of the new boss's

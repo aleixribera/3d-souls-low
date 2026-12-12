@@ -23,7 +23,7 @@ import { late } from './late.js';
 // ============================================================================
 // Its model is its own Blender model (tools/blender/lantern_spirit.py, js/baked/lantern-spirit.js): rigid pieces hung on
 // pivots here (LANTERN_JOINTS, the script's JOINT): the lantern, the almond flame inside it that turns to watch the boss,
-// and three paper streamers that sway. Cel-shaded: ink ribs, cap and base under an ink outline, the paper lit from inside
+// and three paper streamers that sway. Banded: ink ribs, cap and base under an ink outline, the paper lit from inside
 // (a deep blue across its face, a hard bright band at its silhouette), the flame white. It floats at its holder's
 // shoulder by the engine's rule (summonStep: a `perch` kind), `lift` m up, bobbing. It unfolds like a fan, the flame
 // lighting last; each shot it puffs out and spits a hard little fireball that flies its `flight` s and bursts on the boss;

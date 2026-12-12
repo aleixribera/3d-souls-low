@@ -6,7 +6,7 @@ const path = require('path');
 const { POOL } = require('./pool.cjs');
 
 const PER = 5, CHAT = 3;
-const PREAMBLE = 'Concept art keyframes for an original dark fantasy action game, each a 16:9 landscape frame in an anime action style: hard-edged cel-shaded effect shapes in 2-3 flat tones with dark ink outlines and white-hot cores, ink-brush smears, speed lines, a held dramatic pose, low cinematic camera. A dark ash-grey and blue-black ruined stone arena under falling ash, lit mostly by the technique, which is the brightest, most saturated thing in the frame; few big sharp particles, never soft fog as the main shape. The hero is a lone swordsman in a dark hooded coat with a long red scarf and a round shield, face hidden in shadow. Original designs only: no existing characters, logos, symbols, text, letters or watermarks.';
+const PREAMBLE = 'Concept art keyframes for an original dark fantasy action game, each a 16:9 landscape frame in an anime action style: hard-edged effect shapes in 2-3 flat tones with dark ink outlines and white-hot cores, ink-brush smears, speed lines, a held dramatic pose, low cinematic camera. A dark ash-grey and blue-black ruined stone arena under falling ash, lit mostly by the technique, which is the brightest, most saturated thing in the frame; few big sharp particles, never soft fog as the main shape. The hero is a lone swordsman in a dark hooded coat with a long red scarf and a round shield, face hidden in shadow. Original designs only: no existing characters, logos, symbols, text, letters or watermarks.';
 const COLOUR = {
   common: 'Colour: bone-white and grey ink only, small and quick (a single brush stroke or a few sharp sparks).',
   rare: 'Colour: cool pale-blue edges, white core, black ink lines.',

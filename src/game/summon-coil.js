@@ -22,7 +22,7 @@ import { late } from './late.js';
 // Its Blender model (tools/blender/mire_serpent.py, js/baked/mire-serpent.js) is a body segment, a head and a jaw. Here
 // `segs` copies of the segment lie along a helix round the enemy's body (`turns` turns from its feet up to `climb` of its
 // height, `gap` m off its side), each turned along the helix and stretched to its length, narrowing toward the tail (at
-// the bottom); the head rides the top end, its jaw hinged under it. Cel-shaded like the hound (summonBeasts.cel): black
+// the bottom); the head rides the top end, its jaw hinged under it. Banded like the hound (summonBeasts.cel): black
 // water in two bands under a hard blue rim, its spines and teeth light. It rises out of a pool of black water under the
 // boss from the tail up, tightens (`squeeze`) and glows on each blow, rears its head back and opens its jaws to hiss when
 // it draws the boss, and sinks from the head down. Four in the pool; nothing allocated per frame. Tuning:
