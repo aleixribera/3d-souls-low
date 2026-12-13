@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, PS, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, PS, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal, resolveCombat, hitPause, localPause } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -342,5 +342,80 @@ const assert = require('node:assert/strict');
     const I = { heal: 100, healStart: 0.5, healDuration: 1 };
     assert.equal(drinkHeal(0.4, 0.1, 1, I), 0); assert.ok(Math.abs(drinkHeal(1, 0.5, 1, I) - 50) < 1e-9); assert.equal(drinkHeal(1, 0.5, 1, { healStart: 0, healDuration: 1 }), 0);
   }
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the parry query, the counter key\u0027s pick, the deflect\u0027s availability, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence, the run and pivot, the actions in time passed.');
+  // --- The resolve order (src/sim/combat/resolve.ts): deflect before any damage, player hits, then the enemies'
+  // captured blows; a landed counter cancels the struck foe's own captured blow in the same step, an ordinary swing
+  // trades; the clang comes after every body it met. Read from the order the old resolveCombat ran.
+  {
+    const cast = (opts = {}) => {
+      const log = [];
+      const body = (tag) => {
+        const b = { tag, x: 0, y: 0, z: 0, height: 2, radius: 0.5, frozen: 0, invulnerable: () => false, alive: () => true, hitbox: null, localHit: 0 };
+        b.hitbox = { owner: b, overlaps: () => true, markHit() {} };
+        return b;
+      };
+      const p = body('p'), a = body('a'), c = body('c');
+      const order = {
+        deflectTarget: () => opts.turn === false ? null : a,
+        deflect: t => log.push('deflect ' + t.tag),
+        playerHit: e => { log.push('hit ' + e.tag); return opts.onHit ? opts.onHit(e, p, log) : { cancels: null, bounces: false }; },
+        rebound: e => log.push('rebound ' + e.tag),
+        enemyHit: hb => log.push('enemy ' + hb.owner.tag),
+      };
+      const run = () => resolveCombat(p, [a, c], order, () => false);
+      return { p, a, c, log, run };
+    };
+    // A simultaneous deflect and counter on one foe, a plain trade with another: the turn comes first, the counter
+    // cancels the struck foe's own captured blow, the other foe's blow still lands.
+    let s = cast({ onHit: (e, p) => ({ cancels: e.tag === 'a' ? e : null, bounces: false }) });
+    s.run();
+    assert.deepEqual(s.log, ['deflect a', 'hit a', 'hit c', 'enemy c'], 'deflect, then the hits in order, the cancelled blow gone, the trade intact');
+    // The turn is only of what can be deflected now: with none armed, no deflect runs.
+    s = cast({ turn: false });
+    s.run();
+    assert.deepEqual(s.log, ['hit a', 'hit c', 'enemy a', 'enemy c'], 'no deflect: both blows still trade');
+    // A blocked hit bounces off its guard, once every body it met this step has been struck; a plain one does not.
+    s = cast({ onHit: e => ({ cancels: null, bounces: e.tag === 'a' }) });
+    s.run();
+    assert.deepEqual(s.log, ['deflect a', 'hit a', 'hit c', 'rebound a', 'enemy a', 'enemy c'], 'the clang comes after every body, not inside the loop');
+    // Pass 168: the blow ended on an earlier foe — the rest of the player's hits do not run, and neither does the clang.
+    s = cast({ onHit: (e, p) => { p.hitbox = null; return { cancels: null, bounces: false }; } });
+    s.run();
+    assert.deepEqual(s.log, ['deflect a', 'hit a', 'enemy a', 'enemy c'], 'the blow ended on the first foe');
+    // A dead player is not met: their captured blow never lands (their own hits still run).
+    s = cast(); s.p.alive = () => false;
+    s.run();
+    assert.deepEqual(s.log, ['deflect a', 'hit a', 'hit c'], 'stopped in time: harmless');
+    // A body in its own hit-pause takes no part in the step: its blows land on nobody and none land on it.
+    s = cast(); s.p.localHit = 0.1;
+    s.run();
+    assert.deepEqual(s.log, ['deflect a', 'enemy a', 'enemy c'], 'the struck body is held still: its blow does not land');
+    s = cast(); s.c.localHit = 0.1;
+    s.run();
+    assert.deepEqual(s.log, ['deflect a', 'hit a', 'hit c', 'enemy a'], 'the pausing foe\u0027s blow is stopped in time');
+    // A gate between bodies stops the hit through it, on both sides.
+    s = cast();
+    resolveCombat(s.p, [s.a, s.c], { deflectTarget: () => null, deflect() {}, playerHit: e => { s.log.push('hit ' + e.tag); return { cancels: null, bounces: false }; }, rebound() {}, enemyHit: hb => s.log.push('enemy ' + hb.owner.tag) }, (x, y) => (x === s.p && y === s.a) || (x === s.a && y === s.p));
+    assert.deepEqual(s.log, ['hit c', 'enemy c'], 'a blow does not reach through a closed gate');
+  }
+  // --- The hit-pause (pass 523): a light blow in solo play pauses only the two bodies, capped; everything else,
+  // and any online world, holds the whole world. The local pause then runs down, holding the body still.
+  {
+    const game = { hitstop: 0 }, att = {}, tgt = {};
+    hitPause(game, 0.4, true, true, 0.2, att, tgt);
+    assert.deepEqual([att.localHit, tgt.localHit, game.hitstop], [0.2, 0.2, 0], 'a light blow: the pair, capped, the world kept');
+    hitPause(game, 0.4, true, false, 0.2, att, tgt);
+    assert.equal(game.hitstop, 0.4, 'not solo (a bot\u0027s world, online): the whole world');
+    hitPause(game, 0.1, false, true, 0.2, att, tgt);
+    assert.equal(game.hitstop, 0.4, 'a heavy holds the world; a longer pause wins');
+    hitPause(game, 0.9, false, true, 0.2, att, tgt);
+    assert.equal(game.hitstop, 0.9, 'and the longest stands');
+    const pa = { localHit: 0.15 }, pb = {};
+    hitPause(game, 0.05, true, true, 0.2, pa, pb);
+    assert.ok(pa.localHit === 0.15 && pb.localHit === 0.05, 'a longer pause stands, the shorter one joins');
+    const held = { localHit: 0.2 };
+    assert.ok(localPause(held, 1 / 60) && Math.abs(held.localHit - (0.2 - 1 / 60)) < 1e-12, 'held: it runs down');
+    held.localHit = 0;
+    assert.ok(!localPause(held, 1 / 60), 'free: it holds nothing');
+  }
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the parry query, the counter key\u0027s pick, the deflect\u0027s availability, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence, the run and pivot, the actions in time, the resolve order and the hit-pauses passed.');
 })().catch(e => { console.error(e); process.exit(1); });

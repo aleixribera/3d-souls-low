@@ -85,6 +85,6 @@ const was = L.time; L.present({ time: was + 3 }); assert.ok(Math.abs(L.time - wa
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'game', f), 'utf8');
 assert.ok(/lampLight\.update\(this, dt\)/.test(src('game.js')) && /lampLight\.update\(Game, CONFIG\.step, true\)/.test(src('lobby-sim.js'))
   && /lampLight\.present\(d\)/.test(src('multiplayer.js')), 'the lamps turn alone, on the server, and each browser takes its clock');
-assert.ok(/res\.blocked && !res\.opened && !res\.glance\) bounced/.test(src('combat.js')), 'a glance does not bounce the blade back');
+assert.ok(/bounces: res\.blocked && !res\.opened && !res\.glance \}/.test(src('combat.js')) && /if \(res\.bounces\) bounced = e/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'sim', 'combat', 'resolve.ts'), 'utf8')), 'a glance does not bounce the blade back');
 assert.ok(/const dark = e\.def\.glass && typeof lampLight/.test(src('multiplayer.js')) && /'glassGlance' && Game\.kind/.test(src('lobby-sim.js')), 'a browser predicts the ring off the glass; the server sends it');
 console.log(`starspire-light: lit ${(lit / seen.length * 100).toFixed(0)}% of a turn, a glance in the dark, a landed blow in the light, the Lamplighter real only before him: ok`);

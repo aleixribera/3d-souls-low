@@ -2,6 +2,7 @@
 require('./low-priority.cjs');
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
+const { resolveCombat: simResolveCombat, hitPause: simHitPause, canDeflect: simCanDeflect } = require('../src/sim/index.ts');   // combat.js's moved rules live in src/sim; the VM below hands them in
 const sim = createSimulation();
 const dt = 1 / 60;
 function setup() {
@@ -76,7 +77,7 @@ for (const kind of ['parry', 'dodged']) {
     const game = { player: p, enemies: [e], hitstop: 0 };
     const context = { CONFIG, NO_KIT: kit, game, gateBetween: () => false, abilityStrike: (k, perk, foe, s) => s, abilityOwlStrike: (foe, s) => s, abilityOwlLanded() {}, abilityBlocked() {},
       events: { emit() {} }, abilityReport() {}, clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
-      finisher: { start() {} }, PS: { ROLL: 'roll' }, ES: { STAGGER: 'stagger', EXECUTED: 'executed' } };
+      finisher: { start() {} }, PS: { ROLL: 'roll' }, ES: { STAGGER: 'stagger', EXECUTED: 'executed' }, simResolveCombat, simHitPause, simCanDeflect };
     vm.runInNewContext(require('./classic.cjs').classic(path.join(__dirname, '../src/game/combat.js')) + '\nresolveCombat(game);', context);
     assert.equal(p.hp, riposte ? 120 : 110, riposte ? 'counter cancels same-step enemy damage' : 'ordinary simultaneous hits still trade');
   }
