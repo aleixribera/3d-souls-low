@@ -174,4 +174,46 @@ function swing(p, action, mv = null) {
   assert.equal(p.state, PS.ATTACK, `E with nothing to take down swings the stun (${p.state})`); assert.equal(p.attack.id, 'stun');
   assert.equal(p.takedownReady(), true, 'and the count is kept for the next foe');
 }
+// 7. The input buffer (src/sim/player/buffer.ts, CONFIG.player.bufferWindow / bufferGrace): while busy, a roll or
+// attack press is remembered only within bufferWindow s of the moment it is allowed, for wait + bufferGrace s; one
+// slot, the latest press replaces the one before. A queued dash is dropped, not chained, when the body has no charge.
+{
+  const C = CONFIG.player;
+  const fresh = () => { pressed.clear(); const p = new Player(PLAYER_DEF, 0, 0, 0); p.ctl = { consume: a => pressed.delete(a), isHeld: () => false, peek: a => pressed.has(a) }; return p; };
+  // The counter's reach (the old game's COUNTER_FROM, now COUNTER_FROM_STATES in the sim): free, mid-blow, mid-dash,
+  // landing, a bot's guard — and nothing else.
+  assert.deepEqual([...g('COUNTER_FROM_STATES')], [PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK], 'the counter cuts short exactly those states');
+  // A roll pressed mid-dash is remembered and comes out at the dash's end.
+  const p = fresh();
+  p.perk.hunt = 1;   // Last Breath's free dash: the queued roll costs no charge when it comes out
+  p.startRoll({ x: 0, z: 1, has: true });
+  pressed.add('roll'); p.update(dt, { x: 0, z: 1, has: true }, [], null);
+  assert.ok(p.buffer && p.buffer.action === 'roll', `mid-dash, the roll press is kept (${JSON.stringify(p.buffer)})`);
+  const kept = p.buffer.time; p.update(dt, { x: 0, z: 1, has: true }, [], null);
+  assert.ok(kept - p.buffer.time > 0 && Math.abs(kept - p.buffer.time - dt) < 1e-9, `the remembered press ages a step each step (${kept} -> ${p.buffer.time})`);
+  p.dashes = 1;
+  for (let i = 0; i < 6 && p.state === PS.ROLL; i++) { p.vx = p.vz = 0; p.update(dt, { x: 0, z: 0, has: false }, [], null); }
+  assert.equal(p.state, PS.ROLL, `the queued dash comes out of the one before (one slot, one dash; t=${p.stateTime})`);
+  // A fresh dash mid-dash on a spent body: the charge is not back by the dash's end, so wantsRoll drops the remembered
+  // press — one slot, and the queued one never comes out.
+  const q = fresh(); q.dashes = 1; q.startRoll({ x: 0, z: 1, has: true });   // one dash spent, none left
+  pressed.add('roll'); q.update(dt, { x: 0, z: 0, has: false }, [], null);
+  assert.ok(q.buffer && q.buffer.action === 'roll', `mid-dash the press is kept (t=${q.stateTime})`);
+  let spent = 0;
+  for (let i = 0; i < 60; i++) { q.vx = q.vz = 0; q.update(dt, { x: 0, z: 0, has: false }, [], null); if (!q.buffer) { spent = q.stateTime; break; } }
+  assert.ok(q.buffer === null && spent > C.rollTime - C.bufferWindow, `the kept press is dropped, not queued into a second dash (t=${spent})`);
+  // The grace: a remembered press lives wait + bufferGrace s. In a dash it comes out at the end (wantsRoll); a press
+  // kept with no action due out ages away and is dropped once its time is spent.
+  const r = fresh(); r.startRoll({ x: 0, z: 1, has: true });
+  r.perk.hunt = 1;
+  pressed.add('roll'); r.update(dt, { x: 0, z: 1, has: true }, [], null);
+  const held = r.buffer.time;
+  assert.ok(Math.abs(held - (C.rollTime - r.stateTime + C.bufferGrace)) < 1e-9, `kept for the wait plus the grace (${held})`);
+  assert.equal(r.wantsRoll(), true, 'the queued dash is wanted the moment the body is free');
+  assert.ok(r.buffer && r.buffer.action === 'roll', 'wantsRoll keeps the press: it is the dash coming out');
+  // A busy state outside the group never buffers: a press in the air is the air's business.
+  const s = fresh(); s.setState(PS.FALL);
+  pressed.add('roll'); s.update(dt, { x: 0, z: 0, has: false }, [], null);
+  assert.equal(s.buffer, null, 'a fall buffers nothing');
+}
 console.log('combo: ok');
