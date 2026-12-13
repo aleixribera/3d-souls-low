@@ -3,6 +3,9 @@
 // Types only: nothing here runs.
 import type { ComboMove, Draught, Push, Takeable, TimedAttack } from '../sim/index.ts';
 
+// A player state's name and a state group's name: the typed table in the sim core (src/sim/player/states.ts).
+export type { PlayerGroup, PlayerState } from '../sim/player/states.ts';
+
 /** A body a blow is measured against: x, z and a radius. */
 export interface Spot { x: number; y?: number; z: number }
 

@@ -14,13 +14,8 @@ import { late } from './late.js';
 import type { Rig } from './rig.js';
 import type {
   Blink, Buffered, Climb, ClimbSpot, Controls, Dive, Held, Hooked, Incoming, Inventory, Item, Kit, Move, PerkState, PlayerAttack,
-  PlayerDef, PlayerFoe, PressSlot, Rewind, Seize, Spot, StoryAbility, StruckBy, Trail, TrailPlace, Zip,
+  PlayerDef, PlayerFoe, PlayerGroup, PlayerState, PressSlot, Rewind, Seize, Spot, StoryAbility, StruckBy, Trail, TrailPlace, Zip,
 } from './player-types.ts';
-
-/** A player state's name (PS). */
-type PlayerState = typeof PS[keyof typeof PS];
-/** A state group's name (PLAYER_GROUPS). */
-type PlayerGroup = keyof typeof PLAYER_GROUPS;
 // ============================================================================
 // 5. Player
 // ============================================================================
