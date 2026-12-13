@@ -5,6 +5,8 @@ import type { ComboMove, Draught, Push, Takeable, TimedAttack } from '../sim/ind
 
 // A player state's name and a state group's name: the typed table in the sim core (src/sim/player/states.ts).
 export type { PlayerGroup, PlayerState } from '../sim/player/states.ts';
+// The one remembered press: the typed shape of the input buffer in the sim core (src/sim/player/buffer.ts).
+export type { BufferedPress } from '../sim/player/buffer.ts';
 
 /** A body a blow is measured against: x, z and a radius. */
 export interface Spot { x: number; y?: number; z: number }
@@ -136,9 +138,6 @@ export interface PerkState {
 }
 
 // ---- Moves under way --------------------------------------------------------------------------------------------------
-
-/** The one remembered press (Player.bufferInputs) and its s left. */
-export interface Buffered { action: string; time: number }
 
 /** Hourglass's ring of places. */
 export interface TrailPlace { x: number; y: number; z: number; yaw: number; hp: number; safe: boolean }
