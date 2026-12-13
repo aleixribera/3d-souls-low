@@ -17,57 +17,57 @@ export interface BufferTuning {
   bufferGrace: number;
 }
 
-/** The one remembered press: its action and the s left of it (the owner holds it; `BufferOwner.buffer`). */
+/** What one step of the buffer is called with (the old game's Player reads CONFIG through it). */
+export interface BufferContext {
+  /** The whole config: the sim step (CONFIG.step) and the player's buffer tuning are read from it. */
+  player: { step: number } & { player: BufferTuning };
+  /** The moveset whose ground attacks' keys go through the buffer. */
+  moveset: { ground: Record<string, string> };
+}
+
+/** The one remembered press: its action and the s left of it (the body holds it; `buffer`). */
 export interface BufferedPress { action: string; time: number }
 
+/** A body the buffer steps: the old game's Player (src/game/player.ts) already is one. */
 export interface BufferOwner {
   /** The one remembered press, or null. */
   buffer: BufferedPress | null;
   /** The body's state (a PS name). */
   state: string;
-  /** The sim step (s), which ages the remembered press. */
-  step: number;
-  /** Whether the state is in `group` (the owner's PLAYER_GROUPS). */
+  /** Whether the state is in `group` (the body's PLAYER_GROUPS). */
   in(group: string): boolean;
-  /** Where the presses come from (the owner's Controls). */
-  ctl: BufferControls;
+  /** Where the presses come from (the body's Controls). */
+  ctl: { consume(action: string): boolean };
   /** s until `action` could come out of the current state; Infinity if it cannot. */
   untilAllowed(action: string): number;
-  /** A mid-blow body that a dash or a deflect can cut short (the owner's cancellable). */
+  /** A mid-blow body that a dash or a deflect can cut short (the body's cancellable). */
   cancellable(): boolean;
 }
 
-/** Where presses come from, as the buffer reads them (the owner's Controls). */
-export interface BufferControls {
-  /** Takes a press if one is live (within the press buffer), else false. */
-  consume(action: string): boolean;
-}
-
 /** The states the counter key cuts short at once (the old game's COUNTER_FROM): free, mid-blow, mid-dash, landing, a
- *  bot's guard. The owner reads it as a Set (src/game/states.js wraps the members). */
+ *  bot's guard. The owner reads it through Array.includes (src/game/player.ts counterPress). */
 export const COUNTER_FROM_STATES = [PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK] as const;
 
-/** The remembered press one step older; null once its time is spent. */
-export function bufferAge(b: BufferedPress, step: number): BufferedPress | null {
-  return (b.time -= step) > 0 ? b : null;
-}
+// The tuning, taken from CONFIG once (it never changes): bufferStep allocates nothing per step.
+let tuning: { T: BufferTuning, groundActions: readonly string[], deflectActions: readonly string[] } | null = null;
 
-/** One step of the buffer: ages the remembered press and takes the presses of a busy body's busy states. `groundActions`
- *  is the moveset's ground attacks in order (its keys), `deflectActions` the two keys that arm a deflect. Returns the
+/** One step of the buffer on `owner` (its moveset's ground attacks and the two keys that arm a deflect are the old
+ *  game's Player's own): ages the remembered press and takes the presses of a busy body's busy states. Returns the
  *  press kept, or null: a roll or a ground attack pressed within bufferWindow s of the moment it is allowed, or a
  *  deflect pressed in a blow that cannot be cancelled (kept for the cancel point, as a dash is). */
-export function bufferStep(owner: BufferOwner, T: BufferTuning, groundActions: readonly string[], deflectActions: readonly [string, string]): BufferedPress | null {
-  if (owner.buffer) owner.buffer = bufferAge(owner.buffer, owner.step);
+export function bufferStep(owner: BufferOwner, C: BufferContext): BufferedPress | null {
+  const t = (tuning ??= { T: { bufferWindow: C.player.player.bufferWindow, bufferGrace: C.player.player.bufferGrace }, groundActions: Object.keys(C.moveset.ground), deflectActions: ['block', 'parry'] });
+  if (owner.buffer && (owner.buffer.time -= C.player.step) <= 0) owner.buffer = null;
   if (!owner.in('buffers')) return owner.buffer;
-  for (const action of ['roll', ...groundActions]) {
+  for (const action of ['roll', ...t.groundActions]) {
     if (!owner.ctl.consume(action)) continue;
     const wait = owner.untilAllowed(action);
-    if (wait <= T.bufferWindow) owner.buffer = { action, time: wait + T.bufferGrace };
+    if (wait <= t.T.bufferWindow) owner.buffer = { action, time: wait + t.T.bufferGrace };
   }
   // A deflect pressed in a blow too (pass 308): kept for the cancel point, as a dash is.
-  if (owner.state === PS.ATTACK && !owner.cancellable() && (owner.ctl.consume(deflectActions[0]) as unknown as number) | (owner.ctl.consume(deflectActions[1]) as unknown as number)) {
+  if (owner.state === PS.ATTACK && !owner.cancellable() && (owner.ctl.consume(t.deflectActions[0]) as unknown as number) | (owner.ctl.consume(t.deflectActions[1]) as unknown as number)) {
     const wait = owner.untilAllowed('roll');
-    if (wait <= T.bufferWindow) owner.buffer = { action: 'block', time: wait + T.bufferGrace };
+    if (wait <= t.T.bufferWindow) owner.buffer = { action: 'block', time: wait + t.T.bufferGrace };
   }
   return owner.buffer;
 }
