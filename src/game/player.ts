@@ -5,6 +5,7 @@ import { CONFIG } from './config.js';
 import { ITEMS } from './data/player.js';
 import { STORY_ABILITY_BY_ID } from './data/abilities.js';
 import { PROP_KINDS } from './data/props.js';
+import { bufferStep, COUNTER_FROM_STATES, type BufferedPress } from '../sim/player/buffer.ts';
 import { ES, PHASE, PLAYER_GROUPS, PS } from './states.js';
 import { events } from './events.js';
 import { world } from './world.js';
@@ -13,7 +14,7 @@ import { approachVel, attackTimeline, clampToWorld, closedGateBetween, fallDamag
 import { late } from './late.js';
 import type { Rig } from './rig.js';
 import type {
-  Blink, Buffered, Climb, ClimbSpot, Controls, Dive, Held, Hooked, Incoming, Inventory, Item, Kit, Move, PerkState, PlayerAttack,
+  Blink, Climb, ClimbSpot, Controls, Dive, Held, Hooked, Incoming, Inventory, Item, Kit, Move, PerkState, PlayerAttack,
   PlayerDef, PlayerFoe, PlayerGroup, PlayerState, PressSlot, Rewind, Seize, Spot, StoryAbility, StruckBy, Trail, TrailPlace, Zip,
 } from './player-types.ts';
 // ============================================================================
@@ -33,8 +34,6 @@ const RUN_KEEPS: ReadonlySet<string> = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JU
 // couple of takedowns' worth of blows. Drawing reads it; the fight never does.
 function comboFlow(p: { combo?: number } | null | undefined) { return Math.min(1, ((p && p.combo) || 0) / (2.5 * CONFIG.combo.takedown)); }
 
-// The states the counter key cuts short at once (Player.counterPress): free, mid-blow, mid-dash, landing, a bot's guard.
-const COUNTER_FROM: ReadonlySet<string> = new Set([PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK]);
 // Story's permanent abilities held by these ids (pass 513): the STORY_ABILITIES entries, in the order given, each once.
 // Unknown or repeated ids are dropped. Pure: the save's list and the game's both read through it.
 function storyAbilitiesOf(ids: unknown): StoryAbility[] {
@@ -86,7 +85,7 @@ class Player {
   /** The run's speed carried into a blow (beginAttack). */
   declare carry?: number;
   declare lungeTuning?: ArenaSim.LungeTuning;
-  declare buffer: Buffered | null;
+  declare buffer: BufferedPress | null;
   declare comboFrom: PlayerAttack | null; declare comboTimer: number;
   /** The key pose a chained blow starts from (drawing). */
   declare chainPose?: ReturnType<typeof attackEndPose>;
@@ -163,7 +162,7 @@ class Player {
     this.activeAt = Infinity; this.landTime = 0; this.landHit = false;
     // Ground attacks run on their own clock (attackT), which stops while a heavy is held to charge (chargeT s so far).
     this.attackT = 0; this.chargeT = 0; this.charge = 0;   // charge: 0 not yet, 1 holding, 2 released (or none)
-    this.buffer = null;   // { action, time }: the one remembered press (Souls-style; see bufferInputs)
+    this.buffer = null;   // { action, time }: the one remembered press (Souls-style; src/sim/player/buffer.ts)
     this.comboFrom = null; this.comboTimer = 0;   // the attack just finished, whose `next` a quick press still follows
     this.exec = null; this.execGrace = 0;   // a running Finishing Blow (js/finisher.js), and the untouchable time after one
     this.doomTime = 0; this.doomDrain = 0;   // Destined Death (v5.8): s left of the health cut, and HP still to drain
@@ -509,7 +508,7 @@ class Player {
   // A person's press with no sign showing does nothing (the sign is the whole window); a bot's hands still arm a
   // deflect (pressDeflect). True when the counter took this step.
   counterPress(mv: Move, enemies: readonly PlayerFoe[]) {
-    if (!this.ctl || !this.ctl.peek || !(this.ctl.peek('block') || this.ctl.peek('parry')) || !this.alive() || !COUNTER_FROM.has(this.state) || this.blink || this.rewind || this.dive) return false;
+    if (!this.ctl || !this.ctl.peek || !(this.ctl.peek('block') || this.ctl.peek('parry')) || !this.alive() || !(COUNTER_FROM_STATES as readonly string[]).includes(this.state) || this.blink || this.rewind || this.dive) return false;
     const person = typeof late.input !== 'undefined' && this.ctl === late.input;
     if (!person && !this.isFree() && this.state !== PS.BLOCK) return false;   // a bot's hands keep their old reach (the balance tools' players)
     const target = typeof late.Game !== 'undefined' && enemies ? late.counterTarget(this, enemies) : null;
@@ -575,19 +574,7 @@ class Player {
   // of the moment that action becomes possible (earlier presses, mashing, are dropped). One slot: the latest press
   // replaces the one before. It comes out at the first frame the action is allowed.
   bufferInputs() {
-    const C = CONFIG.player;
-    if (this.buffer && (this.buffer.time -= CONFIG.step) <= 0) this.buffer = null;
-    if (!this.in('buffers')) return;
-    for (const action of ['roll', ...Object.keys(this.def.moveset.ground)]) {
-      if (!this.ctl.consume(action)) continue;
-      const wait = this.untilAllowed(action);
-      if (wait <= C.bufferWindow) this.buffer = { action, time: wait + C.bufferGrace };
-    }
-    // A deflect pressed in a blow too (pass 308): kept for the cancel point, as a dash is.
-    if (this.state === PS.ATTACK && !this.cancellable() && ((this.ctl.consume('block') as unknown as number) | (this.ctl.consume('parry') as unknown as number))) {
-      const wait = this.untilAllowed('roll');
-      if (wait <= C.bufferWindow) this.buffer = { action: 'block', time: wait + C.bufferGrace };
-    }
+    this.buffer = bufferStep(this, { step: CONFIG.step, player: CONFIG.player, moveset: this.def.moveset });
   }
   startRoll(mv: Move) {
     this.buffer = null;
@@ -1501,5 +1488,5 @@ class Player {
 }
 
 // @ts-expect-error TS2630: the register's setters write the module's own function names (src/game/late.js), as every moved file's do
-late.register({ get FLASH_PROBE() { return FLASH_PROBE; }, get DIVE_AT() { return DIVE_AT; }, get DIVE_FROM() { return DIVE_FROM; }, get diveEase() { return diveEase; }, get makeInventory() { return makeInventory; }, get VANISH_ENDS() { return VANISH_ENDS; }, get RUN_KEEPS() { return RUN_KEEPS; }, get comboFlow() { return comboFlow; }, set comboFlow(v) { comboFlow = v; }, get COUNTER_FROM() { return COUNTER_FROM; }, get storyAbilitiesOf() { return storyAbilitiesOf; }, set storyAbilitiesOf(v) { storyAbilitiesOf = v; }, get Player() { return Player; } });
-export { FLASH_PROBE, DIVE_AT, DIVE_FROM, diveEase, makeInventory, VANISH_ENDS, RUN_KEEPS, comboFlow, COUNTER_FROM, storyAbilitiesOf, Player };
+late.register({ get FLASH_PROBE() { return FLASH_PROBE; }, get DIVE_AT() { return DIVE_AT; }, get DIVE_FROM() { return DIVE_FROM; }, get diveEase() { return diveEase; }, get makeInventory() { return makeInventory; }, get VANISH_ENDS() { return VANISH_ENDS; }, get RUN_KEEPS() { return RUN_KEEPS; }, get comboFlow() { return comboFlow; }, set comboFlow(v) { comboFlow = v; }, get COUNTER_FROM_STATES() { return COUNTER_FROM_STATES; }, get storyAbilitiesOf() { return storyAbilitiesOf; }, set storyAbilitiesOf(v) { storyAbilitiesOf = v; }, get Player() { return Player; } });
+export { FLASH_PROBE, DIVE_AT, DIVE_FROM, diveEase, makeInventory, VANISH_ENDS, RUN_KEEPS, comboFlow, COUNTER_FROM_STATES, storyAbilitiesOf, Player };

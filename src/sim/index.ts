@@ -19,6 +19,7 @@ export { braceStep, stunBraced, stunOnlyChecks, stunLanded, stunReel, burstCatch
 export { guardCut, floorBlow, type GuardTuning, type WornPerks, type PerkCuts, type Taken, type LastChanceTuning, type Floored } from './combat/defence.ts';
 export { runSpeed, runStep, pivotStep, stepOffPush, type RunTuning, type PivotTuning, type Runner } from './player/move.ts';
 export { PS, PLAYER_GROUP_MEMBERS, type PlayerState, type PlayerGroup } from './player/states.ts';
+export { COUNTER_FROM_STATES, bufferStep, type BufferTuning, type BufferContext, type BufferOwner, type BufferedPress } from './player/buffer.ts';
 export { dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal, type LungeTuning, type Draught } from './player/actions.ts';
 export { crackable, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, type FinisherTuning, type Guarded } from './combat/finisher.ts';
 export { canParryAttack, canParryHit, signOf, type SignAttack, type Signer } from './combat/signs.ts';
