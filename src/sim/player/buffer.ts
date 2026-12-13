@@ -61,10 +61,14 @@ export function bufferStep(owner: BufferOwner, C: BufferContext): BufferedPress 
     const wait = owner.untilAllowed(action);
     if (wait <= T.bufferWindow) owner.buffer = { action, time: wait + T.bufferGrace };
   }
-  // A deflect pressed in a blow too (pass 308): kept for the cancel point, as a dash is.
-  if (owner.state === PS.ATTACK && !owner.cancellable() && (owner.ctl.consume('block') || owner.ctl.consume('parry'))) {
-    const wait = owner.untilAllowed('roll');
-    if (wait <= T.bufferWindow) owner.buffer = { action: 'block', time: wait + T.bufferGrace };
+  // A deflect pressed in a blow too (pass 308): kept for the cancel point, as a dash is. Both keys are consumed
+  // every step (the old game's `|`): a short-circuit would leave the other press alive for a later step.
+  if (owner.state === PS.ATTACK && !owner.cancellable()) {
+    const blocked = owner.ctl.consume('block'), parried = owner.ctl.consume('parry');
+    if (blocked || parried) {
+      const wait = owner.untilAllowed('roll');
+      if (wait <= T.bufferWindow) owner.buffer = { action: 'block', time: wait + T.bufferGrace };
+    }
   }
   return owner.buffer;
 }

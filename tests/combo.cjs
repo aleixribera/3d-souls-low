@@ -215,5 +215,28 @@ function swing(p, action, mv = null) {
   const s = fresh(); s.setState(PS.FALL);
   pressed.add('roll'); s.update(dt, { x: 0, z: 0, has: false }, [], null);
   assert.equal(s.buffer, null, 'a fall buffers nothing');
+  // Both keys in one frame: in a blow that cannot be cancelled — a heavy held at its charge point — block and parry
+  // are consumed together in that step (the old game's `|`). A short-circuit would leave the second press alive for
+  // a later step; a bot's counterPress returns before consuming, so the press would linger past the frame.
+  const holding = new Set();
+  const heavy = () => {   // wind a heavy up until it is held at its charge point
+    pressed.clear(); holding.add('heavy');
+    const p = new Player(PLAYER_DEF, 0, 0, 0);
+    p.ctl = { consume: a => pressed.delete(a), isHeld: a => holding.has(a), peek: a => pressed.has(a) };
+    pressed.add('heavy'); p.update(dt, { x: 0, z: 1, has: true }, [], null);
+    for (let i = 0; i < 60 && p.charge !== 1; i++) p.update(dt, { x: 0, z: 1, has: true }, [], null);
+    return p;
+  };
+  const both = heavy();
+  assert.equal(both.charge, 1, 'the heavy is held at its charge point');
+  assert.equal(both.cancellable(), false, 'and the held blow cannot be cancelled');
+  pressed.add('block'); pressed.add('parry'); both.update(dt, { x: 0, z: 1, has: true }, [], null);
+  assert.equal(pressed.size, 0, `block and parry pressed in one frame are both consumed in that step (left: ${[...pressed]})`);
+  assert.equal(both.buffer, null, 'no press is kept: a held heavy allows no dash');
+  for (const only of ['block', 'parry']) {   // and each key alone is consumed the same way
+    const p = heavy();
+    pressed.add(only); p.update(dt, { x: 0, z: 1, has: true }, [], null);
+    assert.equal(pressed.size, 0, `the ${only} press alone is consumed`);
+  }
 }
 console.log('combo: ok');
