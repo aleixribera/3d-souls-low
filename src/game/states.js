@@ -1,18 +1,12 @@
 // Moved from js/states.js by tools/migrate/to-modules.mjs.
 import { late } from './late.js';
 import { PHASE, POISE } from '../sim/index.ts';
+import { PLAYER_GROUP_MEMBERS, PS } from '../sim/player/states.ts';
 // ============================================================================
 // 2b. State names
 // ============================================================================
-// Every state name is defined once here, with the groups the game asks about ("which states allow X").
-const PS = Object.freeze({   // player
-  IDLE: 'idle', WALK: 'walk', JUMP: 'jump', FALL: 'fall', ROLL: 'roll', ATTACK: 'attack',
-  JUMP_ATTACK: 'jumpAttack', LAND: 'land', BLOCK: 'block', PARRY: 'parry', USE_ITEM: 'useItem',
-  REST: 'rest', HURT: 'hurt', STAGGER: 'stagger', DEAD: 'dead',
-  EXECUTE: 'execute',   // pass 100: running the Finishing Blow (js/finisher.js; the old executions' name); untouchable throughout
-  HELD: 'held',         // pass 72: in a boss's grip (a hit's `seize`, Player.seize): carried, burned, struggling to break free
-  CLIMB: 'climb',       // pass 454: a context move run into (Player.climbStart): a vault over low cover, a climb up a ledge
-});
+// The player's own names and groups live in the typed sim (src/sim/player/states.ts); the game asks about them in
+// Sets, which it builds here.
 const ES = Object.freeze({   // enemy
   IDLE: 'idle', PATROL: 'patrol', LURK: 'lurk', DORMANT: 'dormant', RISE: 'rise', LEAP: 'leap',
   RETURN: 'return', SEARCH: 'search', CHASE: 'chase', WINDUP: 'windup', ACTIVE: 'active', RECOVER: 'recover',
@@ -23,16 +17,7 @@ const ES = Object.freeze({   // enemy
   EXECUTED: 'executed',   // pass 100: held in stopped time through a Finishing Blow (js/finisher.js): harmless and untouchable until it ends
 });
 // The four phases of every attack and the poise results: src/sim/combat/timeline.ts.
-const PLAYER_GROUPS = {
-  free: new Set([PS.IDLE, PS.WALK]),                                     // may start any action
-  airborne: new Set([PS.JUMP, PS.FALL]),
-  falls: new Set([PS.IDLE, PS.WALK, PS.BLOCK, PS.USE_ITEM, PS.REST, PS.HURT, PS.STAGGER]),   // no floor below: start falling
-  attacking: new Set([PS.ATTACK, PS.JUMP_ATTACK]),
-  noLockFacing: new Set([PS.EXECUTE, PS.ROLL, PS.DEAD, PS.STAGGER, PS.REST, PS.LAND, PS.HELD, PS.CLIMB]),
-  stunned: new Set([PS.HURT, PS.STAGGER]),
-  // Busy states whose roll and attack presses go through the Souls-style input buffer (Player.bufferInputs).
-  buffers: new Set([PS.ATTACK, PS.ROLL, PS.LAND, PS.HURT, PS.STAGGER, PS.USE_ITEM]),
-};
+const PLAYER_GROUPS = Object.fromEntries(Object.entries(PLAYER_GROUP_MEMBERS).map(([g, members]) => [g, new Set(members)]));
 const ENEMY_GROUPS = {
   unaware: new Set([ES.IDLE, ES.PATROL, ES.LURK, ES.RETURN]),           // has not noticed the player
   hidden: new Set([ES.LURK, ES.DORMANT, ES.RETREAT, ES.GONE]),          // not a target (yet, or any more)

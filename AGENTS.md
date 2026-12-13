@@ -19,7 +19,9 @@ are rebuilt into the core.
   - `src/sim/`: simulation rules shared by every host: pure, no DOM, no Three, no module-level state (so one copy serves
     any number of simulations, and the sim can move into a Worker). Today, in `src/sim/combat/`:
     the Might meter, a blow's reach (`hitbox.ts`), what it carries (`strike.ts`), the counter window and the perfect
-    dodge (`counter.ts`), the blue and red signs (`signs.ts`), the stun (`stun.ts`), the Finishing Blow's cracks, damage and steps (`finisher.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`). A foe's rules (`src/sim/enemy/`: its attacks and their choice, where it stands and moves while holding, its guard,
+    dodge (`counter.ts`), the blue and red signs (`signs.ts`), the stun (`stun.ts`), the Finishing Blow's cracks, damage and steps (`finisher.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`). The player's state names and groups
+(the transition-safe data, `src/sim/player/states.ts`: which states exist and their group; the old game's
+`states.js` re-exports it and builds the Sets). A foe's rules (`src/sim/enemy/`: its attacks and their choice, where it stands and moves while holding, its guard,
     bars, clocks, stepping in, sight, what a landed blow does, state timers and wind-up moves, searching and walking home,
     punishing and breaking off) and Boss Rush's climb (`src/sim/rush.ts`); each slice keeps
     `node tools/sim-replay-hash.cjs` (seeded fights, hashed) the same as the commit before. And the crowd
