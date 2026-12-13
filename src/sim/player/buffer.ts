@@ -5,7 +5,7 @@
 // (a step decays it) until it comes out at the first frame the action is allowed. A body mid-blow that cannot be
 // cancelled also keeps a deflect press, to come out at the cancel point.
 //
-// Simulation code: no DOM, no Three, nothing allocated per frame.
+// Simulation code: no DOM, no Three, no module-level state (one copy serves any number of simulations).
 
 import { PS } from './states.ts';
 
@@ -48,26 +48,23 @@ export interface BufferOwner {
  *  bot's guard. The owner reads it through Array.includes (src/game/player.ts counterPress). */
 export const COUNTER_FROM_STATES = [PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK] as const;
 
-// The tuning, taken from CONFIG once (it never changes): bufferStep allocates nothing per step.
-let tuning: { T: BufferTuning, groundActions: readonly string[], deflectActions: readonly string[] } | null = null;
-
 /** One step of the buffer on `owner` (its moveset's ground attacks and the two keys that arm a deflect are the old
  *  game's Player's own): ages the remembered press and takes the presses of a busy body's busy states. Returns the
  *  press kept, or null: a roll or a ground attack pressed within bufferWindow s of the moment it is allowed, or a
  *  deflect pressed in a blow that cannot be cancelled (kept for the cancel point, as a dash is). */
 export function bufferStep(owner: BufferOwner, C: BufferContext): BufferedPress | null {
-  const t = (tuning ??= { T: { bufferWindow: C.player.player.bufferWindow, bufferGrace: C.player.player.bufferGrace }, groundActions: Object.keys(C.moveset.ground), deflectActions: ['block', 'parry'] });
+  const T = C.player.player;
   if (owner.buffer && (owner.buffer.time -= C.player.step) <= 0) owner.buffer = null;
   if (!owner.in('buffers')) return owner.buffer;
-  for (const action of ['roll', ...t.groundActions]) {
+  for (const action of ['roll', ...Object.keys(C.moveset.ground)]) {
     if (!owner.ctl.consume(action)) continue;
     const wait = owner.untilAllowed(action);
-    if (wait <= t.T.bufferWindow) owner.buffer = { action, time: wait + t.T.bufferGrace };
+    if (wait <= T.bufferWindow) owner.buffer = { action, time: wait + T.bufferGrace };
   }
   // A deflect pressed in a blow too (pass 308): kept for the cancel point, as a dash is.
-  if (owner.state === PS.ATTACK && !owner.cancellable() && (owner.ctl.consume(t.deflectActions[0]) as unknown as number) | (owner.ctl.consume(t.deflectActions[1]) as unknown as number)) {
+  if (owner.state === PS.ATTACK && !owner.cancellable() && (owner.ctl.consume('block') || owner.ctl.consume('parry'))) {
     const wait = owner.untilAllowed('roll');
-    if (wait <= t.T.bufferWindow) owner.buffer = { action: 'block', time: wait + t.T.bufferGrace };
+    if (wait <= T.bufferWindow) owner.buffer = { action: 'block', time: wait + T.bufferGrace };
   }
   return owner.buffer;
 }
