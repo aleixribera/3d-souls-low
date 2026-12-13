@@ -6,7 +6,7 @@ import { ES, PS } from './states.js';
 import { events } from './events.js';
 import { clampToWorld, gateBetween } from './character.js';
 import { late } from './late.js';
-import { Hitbox as SimHitbox, makeStrike as simStrike, counterOpen as simCounterOpen, counterIn as simCounterIn, earliest as simEarliest, canDeflect as simCanDeflect, dashOutlasts as simDashOutlasts, aheadInto as simAheadInto, blowLean, separatePair as simSeparatePair, separateBodies as simSeparateBodies } from '../sim/index.ts';
+import { Hitbox as SimHitbox, makeStrike as simStrike, counterOpen as simCounterOpen, counterIn as simCounterIn, earliest as simEarliest, canDeflect as simCanDeflect, dashOutlasts as simDashOutlasts, aheadInto as simAheadInto, blowLean, separatePair as simSeparatePair, separateBodies as simSeparateBodies, resolveCombat as simResolveCombat, hitPause as simHitPause, localPause as simLocalPause } from '../sim/index.ts';
 // ============================================================================
 // 7. Hitbox helper
 // ============================================================================
@@ -18,23 +18,15 @@ import { Hitbox as SimHitbox, makeStrike as simStrike, counterOpen as simCounter
 function makeStrike(attack, riposte = false, charge = 0) {   // src/sim/combat/strike.ts
   return simStrike(attack, CONFIG.enemy, CONFIG.parry.riposteHitstop, riposte, charge);
 }
-// (pass 523) A hit-pause. A light blow that lands in solo play pauses only its attacker and the body it struck, for at most
-// CONFIG.enemy.lightHitstop s; everything else (a heavy, a parry, a counter, a finisher, a blocked blow, a boss's team, online)
-// holds the whole world for `time` s, as before. A bot's own world passes no `localHits`, so it keeps the world pause too.
+// (pass 523) A hit-pause and a local hit-pause: the rules are src/sim/combat/resolve.ts; this reads the world (is
+// the lobby online?) and supplies the tuning.
 function hitPause(game, time, light, attacker, target) {
   const net = typeof late.multiplayer !== 'undefined' && late.multiplayer.active();
-  if (light && game.localHits && !net) {
-    const t = Math.min(time, CONFIG.enemy.lightHitstop);
-    attacker.localHit = Math.max(attacker.localHit || 0, t); target.localHit = Math.max(target.localHit || 0, t);
-    return;
-  }
-  game.hitstop = Math.max(game.hitstop, time);
+  simHitPause(game, time, light, !!game.localHits && !net, CONFIG.enemy.lightHitstop, attacker, target);
 }
 // A body in its own local hit-pause this step: it holds still (its update is skipped) and the pause runs down. True if held.
 function localPause(b, dt) {
-  if (!(b.localHit > 0)) return false;
-  b.localHit = Math.max(0, b.localHit - dt);
-  return true;
+  return simLocalPause(b, dt);
 }
 // The Hitbox is src/sim/combat/hitbox.ts (SimHitbox): an oriented box, a ring, a burst, or walls of fire along seams.
 
@@ -147,95 +139,91 @@ function deflectBlow(game, p, target, tapped = false) {
 }
 
 // Order each step: deflect, then player hitboxes against enemies, then enemy hitboxes against the player.
-// Damage itself lives in Player.takeHit / Enemy.takeHit; effects listen to the events.
+// The order itself is src/sim/combat/resolve.ts; the actors — the strikes, the events, the abilities — are supplied
+// through it. Damage itself lives in Player.takeHit / Enemy.takeHit; effects listen to the events.
 function resolveCombat(game) {
-  const p = game.player, P = CONFIG.parry;
+  const p = game.player;
   const live = game.enemies.filter(e => e.alive());
   const contact = (hb, target) => {
     const c = hb.center();
     return { x: (c.x + target.x) / 2, y: clamp(c.y, target.y + 0.3, target.y + target.height - 0.2), z: (c.z + target.z) / 2 };
   };
-  // 0. Deflect (the `parry` event and claim keep the old name), before any damage: only the blow that lands first.
-  // A deflected blow never lands, and every deflect opens a counter (the last blow of a string also leaves the foe open).
-  if (canDeflectNow(p)) { const target = counterTarget(p, live); if (target) deflectBlow(game, p, target); }
-  // 1. Player hitboxes against enemy bodies.
-  const playerHits = p.hitbox && !(p.localHit > 0) ? live.filter(e => !e.invulnerable() && p.hitbox.overlaps(e) && !gateBetween(p, e)) : [];   // a boss between phases: blows pass through
-  // 2. Enemy hitboxes against the player's body.
-  const enemyHits = p.alive() ? live.filter(e => e.hitbox && !(e.frozen > 0) && !(e.localHit > 0) &&e.hitbox.overlaps(p) && !gateBetween(e, p)).map(e => e.hitbox) : [];   // stopped in time: harmless
-  // 3. Apply damage, knockback and stagger (an enemy's poise; the player's flinch or a heavy's stagger).
-  let bounced = null;
-  for (const e of playerHits) {
-    if (!p.hitbox) break;   // the blow ended on an earlier foe (a Finishing Blow began on one of a pair, pass 168)
-    const net = typeof late.multiplayer !== 'undefined' && late.multiplayer.active(), base = p.hitbox.payload;
-    const strike = late.abilityStrike(p.kit, p.perk, e, net ? base : late.abilityOwlStrike(e, base));   // the kit's bonus and an owl's mark (online: the server's own)
-    p.hitbox.markHit(e);
-    const cracks = e.cracks, stunned = e.isBoss() && e.state === ES.STAGGER;   // a boss reeling from a stun: the opening heals (pass 409)
-    const res = net ? late.multiplayer.hit(e, base) : e.takeHit(strike, p);
-    // rally: landing blows wins back lost health (CONFIG.rally); (pass 420) the combo climbs. (pass 458) The stun only keeps
-    // the combo going: it wins no health back and counts nothing toward the takedown, so it opens a fight and never carries it.
-    if (!res.blocked && strike.stun) p.comboIdle = 0;
-    else if (!res.blocked) { p.rallyLanded(strike, e, stunned); p.comboLanded(e); }
-    if (!net) late.abilityOwlLanded(e, strike, res);
-    // Enemy contacts were captured before this hit. A landed counter cancels that blow even in this same step;
-    // ordinary simultaneous swings still trade. The server also cancels the string for every teammate.
-    if (strike.riposte && !strike.power && !res.blocked)
-      for (let i = enemyHits.length - 1; i >= 0; i--) if (enemyHits[i].owner === e) enemyHits.splice(i, 1);
-    hitPause(game, res.blocked ? CONFIG.player.rebound.hitstop : strike.hitstop, !res.blocked && strike.light, p, e);
-    if (res.blocked) late.abilityBlocked(p.perk, e, strike);
-    events.emit('strike', { strike, attacker: p, target: e, at: contact(p.hitbox, e), blocked: !!res.blocked });
-    if (strike.venge) events.emit('abilityPerk', { body: p, perk: 'empower', target: e });   // Vengeance
-    if (strike.calm) events.emit('abilityPerk', { body: p, perk: 'unhurt/empower', target: e });   // Patience
-    if (strike.cracked && !res.blocked) events.emit('abilityPerk', { body: p, perk: 'cracked/damage', target: e });   // Opportunist
-    if (strike.glint) events.emit('abilityPerk', { body: p, perk: 'glint/spent', target: e });   // Glint (a common's: no camera kick)
-    if (!res.blocked && !strike.stun && p.kit !== late.NO_KIT) {   // (pass 458) the stun feeds no kit: no charge, no perk's heal
-      p.gainCharge(late.pressGain(strike));
-      late.abilityLanded(p, strike);
-      if (strike.charge >= 1 && !strike.air) late.abilityReport(p, 'fullHeavy', { enemy: e });   // Storm King
-      late.abilityReport(p, 'hits', { enemy: e, strike });   // Static Edge, Gale Crescent, an Ember Twin's echo
-      const a = PLAYER_DEF.moveset.attacks[strike.attackId];
-      if (a && a.stringEnd) late.abilityReport(p, 'stringEnd', { enemy: e, strike });   // Ember Lick
-      if (a && (a.id === PLAYER_DEF.moveset.dash.light || a.id === PLAYER_DEF.moveset.dash.heavy)) late.abilityReport(p, 'dashStrike', { enemy: e, strike });   // Petal Cut
-    }
-    if (strike.riposte && !res.blocked) { late.abilityReport(p, 'counter', { enemy: e }); if (p.gainMight) p.gainMight(CONFIG.might.counter); }   // a counter landed (Pyre, Breaker's mark); (pass 531) and fills Might
-    if (!net && e.cracks > cracks) late.abilityReport(p, 'crack', { enemy: e });   // Shatter Guard (online: the server sees the crack)
-    if (res.opened) p.openCounter(CONFIG.parry.riposteTime, 'break', e);   // a stance broken, a wind-up faltered: open
-    if (res.finisher) late.finisher.start(p, e);   // the counter on a guard cracked to the last (online: the server grants it)
-    if (res.blocked && !res.opened && !res.glance) bounced = e;   // (pass 447) through glass in the dark: no bounce
+  simResolveCombat(p, live, {
+    // 0. Deflect (the `parry` event and claim keep the old name), before any damage: only the blow that lands first.
+    // A deflected blow never lands, and every deflect opens a counter (the last blow of a string also leaves the foe open).
+    deflectTarget: () => canDeflectNow(p) ? counterTarget(p, live) : null,
+    deflect: target => deflectBlow(game, p, target),
+    // 3. Apply damage, knockback and stagger (an enemy's poise; the player's flinch or a heavy's stagger).
+    playerHit: e => playerBlow(game, p, e, contact),
+    rebound: e => p.rebound(e),
+    enemyHit: hb => enemyBlow(game, p, hb, contact),
+  }, gateBetween);
+}
+// One player hitbox against one enemy body (the order's step 3, against its step 1's captured foes).
+function playerBlow(game, p, e, contact) {
+  const net = typeof late.multiplayer !== 'undefined' && late.multiplayer.active(), base = p.hitbox.payload;
+  const strike = late.abilityStrike(p.kit, p.perk, e, net ? base : late.abilityOwlStrike(e, base));   // the kit's bonus and an owl's mark (online: the server's own)
+  p.hitbox.markHit(e);
+  const cracks = e.cracks, stunned = e.isBoss() && e.state === ES.STAGGER;   // a boss reeling from a stun: the opening heals (pass 409)
+  const res = net ? late.multiplayer.hit(e, base) : e.takeHit(strike, p);
+  // rally: landing blows wins back lost health (CONFIG.rally); (pass 420) the combo climbs. (pass 458) The stun only keeps
+  // the combo going: it wins no health back and counts nothing toward the takedown, so it opens a fight and never carries it.
+  if (!res.blocked && strike.stun) p.comboIdle = 0;
+  else if (!res.blocked) { p.rallyLanded(strike, e, stunned); p.comboLanded(e); }
+  if (!net) late.abilityOwlLanded(e, strike, res);
+  hitPause(game, res.blocked ? CONFIG.player.rebound.hitstop : strike.hitstop, !res.blocked && strike.light, p, e);
+  if (res.blocked) late.abilityBlocked(p.perk, e, strike);
+  events.emit('strike', { strike, attacker: p, target: e, at: contact(p.hitbox, e), blocked: !!res.blocked });
+  if (strike.venge) events.emit('abilityPerk', { body: p, perk: 'empower', target: e });   // Vengeance
+  if (strike.calm) events.emit('abilityPerk', { body: p, perk: 'unhurt/empower', target: e });   // Patience
+  if (strike.cracked && !res.blocked) events.emit('abilityPerk', { body: p, perk: 'cracked/damage', target: e });   // Opportunist
+  if (strike.glint) events.emit('abilityPerk', { body: p, perk: 'glint/spent', target: e });   // Glint (a common's: no camera kick)
+  if (!res.blocked && !strike.stun && p.kit !== late.NO_KIT) {   // (pass 458) the stun feeds no kit: no charge, no perk's heal
+    p.gainCharge(late.pressGain(strike));
+    late.abilityLanded(p, strike);
+    if (strike.charge >= 1 && !strike.air) late.abilityReport(p, 'fullHeavy', { enemy: e });   // Storm King
+    late.abilityReport(p, 'hits', { enemy: e, strike });   // Static Edge, Gale Crescent, an Ember Twin's echo
+    const a = PLAYER_DEF.moveset.attacks[strike.attackId];
+    if (a && a.stringEnd) late.abilityReport(p, 'stringEnd', { enemy: e, strike });   // Ember Lick
+    if (a && (a.id === PLAYER_DEF.moveset.dash.light || a.id === PLAYER_DEF.moveset.dash.heavy)) late.abilityReport(p, 'dashStrike', { enemy: e, strike });   // Petal Cut
   }
-  // The clang (pass 316): a blow a guard turned bounces off it, once every body it met this step has been struck.
-  if (bounced && p.hitbox) p.rebound(bounced);
-  for (const hb of enemyHits) {
-    if (!p.alive()) continue;
-    const db = p.deflectedBlow;
-    if (db && db.enemy === hb.owner && db.key === blowKey(hb.owner)) { hb.markHit(p); continue; }   // turned aside by a deflect
-    if (p.invulnerable()) {   // dashed through: the hitbox stays live (it can catch the end of the dash)
-      // Weighed once, on the first frame they meet. A Finishing Blow's untouchable time, or Counterstep's step, is no dodge.
-      if (p.state === PS.ROLL && !p.blink && !p.vanished() && hb.weighed !== p.dashNo) { hb.weighed = p.dashNo; if (dashOutlasts(p, hb)) perfectDodge(p, hb); }
-      continue;
-    }
-    // Moon Dome: a blast whose origin is outside a dome breaks on its skin before it reaches a body inside (a blow struck
-    // from inside lands). Its origin: where a wall of fire came nearest, where a storm's bolt fell, else the striker.
-    const area = isAreaHitbox(hb);
-    if (area && late.abilityDomes.list.length) {
-      const o = hb.lines ? hb.near : hb.anchor && hb.anchor.bolt ? hb.anchor.cut : hb.owner, dome = late.abilityDomes.shelter(p, o.x, o.y ?? p.y, o.z);
-      if (dome) { hb.markHit(p); blowLanded(hb); events.emit('abilityPerk', { body: p, perk: 'dome/stop', dome, at: { x: o.x, y: p.y + 1, z: o.z } }); continue; }   // (met, as a guard: nothing escaped to learn from)
-    }
-    hb.markHit(p);   // (a blow dodged is marked too, so the counter out of it is never caught by it: perfectDodge)
-    blowLanded(hb);
-    // A wall of fire pushes away from its seam, a bolt from where it fell, not from him.
-    const res = p.takeHit(hb.payload, hb.lines ? hb.near : hb.anchor && hb.anchor.bolt ? hb.anchor.cut : hb.owner, { enemy: hb.owner, shot: false, area });
-    if (res.warded || res.answered) continue;   // Mirror Ward, Waiting Blade: nothing reached the body (no blood, lifesteal or hurt; their own cues)
-    // Thorn Guard: a blow on the raised guard from an enemy close enough to be pricked (not a bolt or a wall of fire).
-    if (res.blocked && !hb.lines && !(hb.anchor && hb.anchor.bolt) && hb.owner.alive && hb.owner.alive()
-      && Math.hypot(hb.owner.x - p.x, hb.owner.z - p.z) - (hb.owner.radius || 0) <= CONFIG.abilities.commons.thornReach)
-      late.abilityReport(p, 'block', { enemy: hb.owner });
-    if (hb.owner.def && hb.owner.def.lifesteal) {
-      if (typeof late.multiplayer !== 'undefined' && late.multiplayer.active()) late.multiplayer.lifesteal(hb.owner);
-      else hb.owner.lifesteal();
-    }
-    hitPause(game, res.blocked ? CONFIG.block.hitstop : hb.payload.hitstop, !area && !res.blocked && hb.payload.light, hb.owner, p);
-    events.emit('strike', { strike: hb.payload, attacker: hb.owner, target: p, at: contact(hb, p), blocked: res.blocked, plated: res.plated, rooted: res.rooted });
+  if (strike.riposte && !res.blocked) { late.abilityReport(p, 'counter', { enemy: e }); if (p.gainMight) p.gainMight(CONFIG.might.counter); }   // a counter landed (Pyre, Breaker's mark); (pass 531) and fills Might
+  if (!net && e.cracks > cracks) late.abilityReport(p, 'crack', { enemy: e });   // Shatter Guard (online: the server sees the crack)
+  if (res.opened) p.openCounter(CONFIG.parry.riposteTime, 'break', e);   // a stance broken, a wind-up faltered: open
+  if (res.finisher) late.finisher.start(p, e);   // the counter on a guard cracked to the last (online: the server grants it)
+  return { cancels: strike.riposte && !strike.power && !res.blocked ? e : null, bounces: res.blocked && !res.opened && !res.glance };   // (pass 447) through glass in the dark: no bounce
+}
+// One enemy hitbox against the player's body (the order's step 2, run after every player blow).
+function enemyBlow(game, p, hb, contact) {
+  const db = p.deflectedBlow;
+  if (db && db.enemy === hb.owner && db.key === blowKey(hb.owner)) { hb.markHit(p); return; }   // turned aside by a deflect
+  if (p.invulnerable()) {   // dashed through: the hitbox stays live (it can catch the end of the dash)
+    // Weighed once, on the first frame they meet. A Finishing Blow's untouchable time, or Counterstep's step, is no dodge.
+    if (p.state === PS.ROLL && !p.blink && !p.vanished() && hb.weighed !== p.dashNo) { hb.weighed = p.dashNo; if (dashOutlasts(p, hb)) perfectDodge(p, hb); }
+    return;
   }
+  // Moon Dome: a blast whose origin is outside a dome breaks on its skin before it reaches a body inside (a blow struck
+  // from inside lands). Its origin: where a wall of fire came nearest, where a storm's bolt fell, else the striker.
+  const area = isAreaHitbox(hb);
+  if (area && late.abilityDomes.list.length) {
+    const o = hb.lines ? hb.near : hb.anchor && hb.anchor.bolt ? hb.anchor.cut : hb.owner, dome = late.abilityDomes.shelter(p, o.x, o.y ?? p.y, o.z);
+    if (dome) { hb.markHit(p); blowLanded(hb); events.emit('abilityPerk', { body: p, perk: 'dome/stop', dome, at: { x: o.x, y: p.y + 1, z: o.z } }); return; }   // (met, as a guard: nothing escaped to learn from)
+  }
+  hb.markHit(p);   // (a blow dodged is marked too, so the counter out of it is never caught by it: perfectDodge)
+  blowLanded(hb);
+  // A wall of fire pushes away from its seam, a bolt from where it fell, not from him.
+  const res = p.takeHit(hb.payload, hb.lines ? hb.near : hb.anchor && hb.anchor.bolt ? hb.anchor.cut : hb.owner, { enemy: hb.owner, shot: false, area });
+  if (res.warded || res.answered) return;   // Mirror Ward, Waiting Blade: nothing reached the body (no blood, lifesteal or hurt; their own cues)
+  // Thorn Guard: a blow on the raised guard from an enemy close enough to be pricked (not a bolt or a wall of fire).
+  if (res.blocked && !hb.lines && !(hb.anchor && hb.anchor.bolt) && hb.owner.alive && hb.owner.alive()
+    && Math.hypot(hb.owner.x - p.x, hb.owner.z - p.z) - (hb.owner.radius || 0) <= CONFIG.abilities.commons.thornReach)
+    late.abilityReport(p, 'block', { enemy: hb.owner });
+  if (hb.owner.def && hb.owner.def.lifesteal) {
+    if (typeof late.multiplayer !== 'undefined' && late.multiplayer.active()) late.multiplayer.lifesteal(hb.owner);
+    else hb.owner.lifesteal();
+  }
+  hitPause(game, res.blocked ? CONFIG.block.hitstop : hb.payload.hitstop, !area && !res.blocked && hb.payload.light, hb.owner, p);
+  events.emit('strike', { strike: hb.payload, attacker: hb.owner, target: p, at: contact(hb, p), blocked: res.blocked, plated: res.plated, rooted: res.rooted });
 }
 
 // A blast rather than a blow (Moon Dome stops it from outside; Waiting Blade never answers it): a wall of fire, a storm's
