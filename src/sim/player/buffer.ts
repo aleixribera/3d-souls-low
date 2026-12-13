@@ -17,10 +17,12 @@ export interface BufferTuning {
   bufferGrace: number;
 }
 
-/** What one step of the buffer is called with (the old game's Player reads CONFIG through it). */
+/** What one step of the buffer is called with (the old game's Player assembles it from CONFIG at its call site). */
 export interface BufferContext {
-  /** The whole config: the sim step (CONFIG.step) and the player's buffer tuning are read from it. */
-  player: { step: number } & { player: BufferTuning };
+  /** The sim step (CONFIG.step). */
+  step: number;
+  /** The player's buffer tuning (CONFIG.player). */
+  player: BufferTuning;
   /** The moveset whose ground attacks' keys go through the buffer. */
   moveset: { ground: Record<string, string> };
 }
@@ -53,8 +55,8 @@ export const COUNTER_FROM_STATES = [PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAN
  *  press kept, or null: a roll or a ground attack pressed within bufferWindow s of the moment it is allowed, or a
  *  deflect pressed in a blow that cannot be cancelled (kept for the cancel point, as a dash is). */
 export function bufferStep(owner: BufferOwner, C: BufferContext): BufferedPress | null {
-  const T = C.player.player;
-  if (owner.buffer && (owner.buffer.time -= C.player.step) <= 0) owner.buffer = null;
+  const T = C.player;
+  if (owner.buffer && (owner.buffer.time -= C.step) <= 0) owner.buffer = null;
   if (!owner.in('buffers')) return owner.buffer;
   for (const action of ['roll', ...Object.keys(C.moveset.ground)]) {
     if (!owner.ctl.consume(action)) continue;

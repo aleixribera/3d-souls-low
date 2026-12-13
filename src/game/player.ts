@@ -574,7 +574,7 @@ class Player {
   // of the moment that action becomes possible (earlier presses, mashing, are dropped). One slot: the latest press
   // replaces the one before. It comes out at the first frame the action is allowed.
   bufferInputs() {
-    this.buffer = bufferStep(this, { player: CONFIG, moveset: this.def.moveset });
+    this.buffer = bufferStep(this, { step: CONFIG.step, player: CONFIG.player, moveset: this.def.moveset });
   }
   startRoll(mv: Move) {
     this.buffer = null;
