@@ -8,7 +8,7 @@
 export { MightMeter, type MightTuning, type MightGain } from './combat/might.ts';
 export { Hitbox, type Frame, type HitOwner, type HitBody, type BlowBox, type Anchor, type Seam, type SeamSpec } from './combat/hitbox.ts';
 export { makeStrike, type Strike, type StrikeAttack, type StrikeTuning } from './combat/strike.ts';
-export { counterOpen, bossCounterIn, strikeIn, dashOutlasts, type Blow, type CounterTuning } from './combat/counter.ts';
+export { counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, dashOutlasts, type Blow, type CounterTuning, type Deflecting } from './combat/counter.ts';
 export { flowPick, flowStarted, type ComboMove, type FlowState, type FlowTuning } from './combat/freeflow.ts';
 export { findFoes, zipTarget, autoAim, angDiff, takeable, withinReach, type Takeable, type Foe, type Seeker, type Candidate, type Reach, type Push, type ZipTuning, type AimTuning } from './combat/targets.ts';
 export { rallyStep, rallyLanded, regenStep, type Healthy, type Rallying, type RallyTuning, type Landed, type Regenerating, type RegenTuning } from './combat/health.ts';

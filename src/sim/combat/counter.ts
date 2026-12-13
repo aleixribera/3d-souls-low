@@ -9,6 +9,8 @@
 //
 // Simulation code: no DOM, no Three, nothing allocated (it runs for every foe every step).
 
+import { PS } from '../player/states.ts';
+
 export const WINDUP = 'windup';
 export const ACTIVE = 'active';
 
@@ -57,6 +59,44 @@ export function bossCounterIn(e: Blow, T: CounterTuning, wide = 1, extra = 0): n
   const rem = strikeIn(e);
   if (rem === null || rem > T.lead * wide + extra || rem < -T.grace * wide) return null;
   return rem;
+}
+
+/** Real seconds until the blow lands if the counter key turns it now, decided by the blow's clock alone (the parry's
+ *  own query): a foe that is no boss any time its sign shows; a boss only inside its lead, looking `extra` s further
+ *  ahead (an untimed deflect, Keen Eye's ring), else null. The caller has checked the blow is one a counter can turn
+ *  at all, and whether the counterer can reach it (front, range). */
+export function counterIn(e: Blow, T: CounterTuning, wide = 1, extra = 0): number | null {
+  if (!e.attack) return null;
+  if (!e.isBoss()) return counterOpen(e, T, wide) ? strikeIn(e) : null;
+  return bossCounterIn(e, T, wide, extra);
+}
+
+/** Of every entry in `list`, the one whose `timeOf` (seconds from now, null when not this moment's) is the soonest:
+ *  the blow that lands first, the one the counter key turns. First wins ties. */
+export function earliest<T>(list: readonly T[], timeOf: (e: T) => number | null): T | null {
+  let target: T | null = null, best = Infinity;
+  for (const e of list) { const t = timeOf(e); if (t !== null && t < best) { best = t; target = e; } }
+  return target;
+}
+
+/** A player body the deflect rules read. */
+export interface Deflecting {
+  alive(): boolean;
+  /** The armed tap's seconds left (pass 85: the deflect replaced the parry, keeps its name). */
+  deflect: number;
+  state: string;
+  isFree(): boolean;
+  perk?: { stance?: number; oath?: number } | null;
+}
+
+// Which states Iron Stance deflects from while its Guard is pressed (mid-swing or drinking too).
+const STANCE_STATES = new Set<string>([PS.BLOCK, PS.ATTACK, PS.USE_ITEM]);
+
+/** Whether a blow met now can be deflected: from the guard or from standing free (a tap already released), or untimed
+ *  by Iron Stance (a pressed Guard, `perk.stance` s left) or Oath Guard (`perk.oath` s, the same from any side). */
+export function canDeflect(p: Deflecting): boolean {
+  return p.alive() && (p.deflect > 0 && (p.state === PS.BLOCK || p.isFree()) ||
+    !!p.perk && ((p.perk.stance || 0) > 0 || (p.perk.oath || 0) > 0) && (p.isFree() || STANCE_STATES.has(p.state)));
 }
 
 /** A perfect dodge: decided on the first frame the dash's i-frames meet a blow, and only if the blow is over no later

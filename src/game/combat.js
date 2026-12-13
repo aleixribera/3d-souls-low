@@ -6,7 +6,7 @@ import { ES, PS } from './states.js';
 import { events } from './events.js';
 import { clampToWorld, gateBetween } from './character.js';
 import { late } from './late.js';
-import { Hitbox as SimHitbox, makeStrike as simStrike, counterOpen as simCounterOpen, bossCounterIn, strikeIn, dashOutlasts as simDashOutlasts, aheadInto as simAheadInto, blowLean, separatePair as simSeparatePair, separateBodies as simSeparateBodies } from '../sim/index.ts';
+import { Hitbox as SimHitbox, makeStrike as simStrike, counterOpen as simCounterOpen, counterIn as simCounterIn, earliest as simEarliest, canDeflect as simCanDeflect, dashOutlasts as simDashOutlasts, aheadInto as simAheadInto, blowLean, separatePair as simSeparatePair, separateBodies as simSeparateBodies } from '../sim/index.ts';
 // ============================================================================
 // 7. Hitbox helper
 // ============================================================================
@@ -61,12 +61,9 @@ function parryTiming(p, e, extra) {
   // Oath Guard's untimed deflects, and Keen Eye's ring, look ahead by `extra` on a boss too.
   if (!e.isBoss()) {
     if (gateBetween(p, e) || Math.hypot(e.x - p.x, e.z - p.z) - e.radius > P.counterRange) return null;
-    if (!counterOpen(e, wide)) return null;
-    return strikeIn(e);
+    return simCounterIn(e, P, wide);   // src/sim/combat/counter.ts
   }
-  // In real seconds: a fast boss's wind-up clock runs quicker (Enemy.windupRate), and the lead must not shrink with it
-  // (pass 203, PLAN R2: it fell to 0.078 s at fight 40).
-  const rem = bossCounterIn(e, P, wide, extra);
+  const rem = simCounterIn(e, P, wide, extra);   // in real seconds: a fast boss's wind-up clock runs quicker (Enemy.windupRate), and the lead must not shrink with it (pass 203, PLAN R2: it fell to 0.078 s at fight 40)
   if (rem === null) return null;
   if (!(p.perk && p.perk.oath > 0) && !isInFront(p, e.x, e.z) || gateBetween(p, e)) return null;   // same front rule as blocking (Oath Guard turns blows from any side)
   // Its reach either way (pass 133: a kick behind, `fwd` below 0, is parried from behind).
@@ -77,18 +74,16 @@ function parryTiming(p, e, extra) {
 // The blow the counter key turns now, or null: of every blow p could counter at this moment (parryTiming), the one
 // that lands first.
 function counterTarget(p, enemies) {
-  let target = null, soonest = Infinity;
-  for (const e of enemies) { if (!e.alive()) continue; const t = parryTiming(p, e, 0); if (t !== null && t < soonest) { soonest = t; target = e; } }
-  return target;
+  return simEarliest(enemies, e => (e.alive() ? parryTiming(p, e, 0) : null));   // src/sim/combat/counter.ts
 }
+
+// A deflect can come from the guard or from standing free (a tap already released). Iron Stance (a pressed Guard,
+// `perk.stance` s left) deflects every blow a guard could, untimed, mid-swing or drinking too. Oath Guard: the same,
+// from any side.
+const canDeflectNow = simCanDeflect;   // src/sim/combat/counter.ts
 
 // Which blow of an enemy's is under way: its attack's number (online, the server's serial) and the hit within it.
 const blowKey = e => (e.attackNo || 0) * 64 + (e.hitIndex || 0);
-// A deflect can come from the guard or from standing free (a tap already released). Iron Stance (a pressed Guard,
-// `perk.stance` s left) deflects every blow a guard could, untimed, mid-swing or drinking too.
-const STANCE_STATES = new Set([PS.BLOCK, PS.ATTACK, PS.USE_ITEM]);
-const canDeflectNow = p => p.alive() && (p.deflect > 0 && (p.state === PS.BLOCK || p.isFree()) ||
-  p.perk && (p.perk.stance > 0 || p.perk.oath > 0) && (p.isFree() || STANCE_STATES.has(p.state)));   // Oath Guard: the same, from any side
 
 // A perfect dodge (pass 85; pass 98, Aleix's bug: the cue fired, then the blow it announced landed). Decided on the
 // first frame the dash's i-frames meet a blow, so the cue is instant: a dodge only if the blow ends no later than the
@@ -292,5 +287,5 @@ function aheadInto(body, tx, tz, d) { return simAheadInto(body, bodyTuning(), tx
 function separatePair(a, b, shareA) { simSeparatePair(a, b, shareA, bodyTuning(), clampToWorld); }
 function separateBodies(p, enemies) { simSeparateBodies(p, enemies, bodyTuning(), clampToWorld, 0.85, ES.EXECUTED); }   // held through a Finishing Blow: the striker steps through it
 
-late.register({ get makeStrike() { return makeStrike; }, set makeStrike(v) { makeStrike = v; }, get hitPause() { return hitPause; }, set hitPause(v) { hitPause = v; }, get localPause() { return localPause; }, set localPause(v) { localPause = v; }, get Hitbox() { return SimHitbox; }, get counterOpen() { return counterOpen; }, set counterOpen(v) { counterOpen = v; }, get counterWide() { return counterWide; }, get parryTiming() { return parryTiming; }, set parryTiming(v) { parryTiming = v; }, get counterTarget() { return counterTarget; }, set counterTarget(v) { counterTarget = v; }, get blowKey() { return blowKey; }, get STANCE_STATES() { return STANCE_STATES; }, get canDeflectNow() { return canDeflectNow; }, get dashOutlasts() { return dashOutlasts; }, set dashOutlasts(v) { dashOutlasts = v; }, get perfectDodge() { return perfectDodge; }, set perfectDodge(v) { perfectDodge = v; }, get blowLanded() { return blowLanded; }, set blowLanded(v) { blowLanded = v; }, get deflectBlow() { return deflectBlow; }, set deflectBlow(v) { deflectBlow = v; }, get resolveCombat() { return resolveCombat; }, set resolveCombat(v) { resolveCombat = v; }, get isAreaHitbox() { return isAreaHitbox; }, set isAreaHitbox(v) { isAreaHitbox = v; }, get applyEnemyStrike() { return applyEnemyStrike; }, set applyEnemyStrike(v) { applyEnemyStrike = v; }, get resolveTeamCombat() { return resolveTeamCombat; }, set resolveTeamCombat(v) { resolveTeamCombat = v; }, get OFF_BALANCE() { return OFF_BALANCE; }, get aheadInto() { return aheadInto; }, set aheadInto(v) { aheadInto = v; }, get blowLean() { return blowLean; }, get separatePair() { return separatePair; }, set separatePair(v) { separatePair = v; }, get separateBodies() { return separateBodies; }, set separateBodies(v) { separateBodies = v; } });
-export { makeStrike, hitPause, localPause, SimHitbox as Hitbox, counterOpen, counterWide, parryTiming, counterTarget, blowKey, STANCE_STATES, canDeflectNow, dashOutlasts, perfectDodge, blowLanded, deflectBlow, resolveCombat, isAreaHitbox, applyEnemyStrike, resolveTeamCombat, OFF_BALANCE, aheadInto, blowLean, separatePair, separateBodies };
+late.register({ get makeStrike() { return makeStrike; }, set makeStrike(v) { makeStrike = v; }, get hitPause() { return hitPause; }, set hitPause(v) { hitPause = v; }, get localPause() { return localPause; }, set localPause(v) { localPause = v; }, get Hitbox() { return SimHitbox; }, get counterOpen() { return counterOpen; }, set counterOpen(v) { counterOpen = v; }, get counterWide() { return counterWide; }, get parryTiming() { return parryTiming; }, set parryTiming(v) { parryTiming = v; }, get counterTarget() { return counterTarget; }, set counterTarget(v) { counterTarget = v; }, get blowKey() { return blowKey; }, get canDeflectNow() { return canDeflectNow; }, get dashOutlasts() { return dashOutlasts; }, set dashOutlasts(v) { dashOutlasts = v; }, get perfectDodge() { return perfectDodge; }, set perfectDodge(v) { perfectDodge = v; }, get blowLanded() { return blowLanded; }, set blowLanded(v) { blowLanded = v; }, get deflectBlow() { return deflectBlow; }, set deflectBlow(v) { deflectBlow = v; }, get resolveCombat() { return resolveCombat; }, set resolveCombat(v) { resolveCombat = v; }, get isAreaHitbox() { return isAreaHitbox; }, set isAreaHitbox(v) { isAreaHitbox = v; }, get applyEnemyStrike() { return applyEnemyStrike; }, set applyEnemyStrike(v) { applyEnemyStrike = v; }, get resolveTeamCombat() { return resolveTeamCombat; }, set resolveTeamCombat(v) { resolveTeamCombat = v; }, get OFF_BALANCE() { return OFF_BALANCE; }, get aheadInto() { return aheadInto; }, set aheadInto(v) { aheadInto = v; }, get blowLean() { return blowLean; }, get separatePair() { return separatePair; }, set separatePair(v) { separatePair = v; }, get separateBodies() { return separateBodies; }, set separateBodies(v) { separateBodies = v; } });
+export { makeStrike, hitPause, localPause, SimHitbox as Hitbox, counterOpen, counterWide, parryTiming, counterTarget, blowKey, canDeflectNow, dashOutlasts, perfectDodge, blowLanded, deflectBlow, resolveCombat, isAreaHitbox, applyEnemyStrike, resolveTeamCombat, OFF_BALANCE, aheadInto, blowLean, separatePair, separateBodies };
