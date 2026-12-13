@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, PS, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -73,6 +73,52 @@ const assert = require('node:assert/strict');
   assert.equal(bossCounterIn(foe('windup', 0.5, true), P), null, 'a boss too early');
   assert.ok(Math.abs(bossCounterIn(foe('windup', 0.5, true), P, 1, 0.2) - 0.5) < 1e-9, 'unless looking ahead');
   assert.equal(bossCounterIn(foe('active', 0.1, true), P), null, 'and too late');
+
+  // --- The parry's own query: the tap turns the sign any time it shows, the boss only inside its lead, looking ahead by `extra`.
+  assert.equal(counterIn(foe('windup', 0.25), P), 0.75, 'a foe: seconds to the strike any time the sign shows');
+  assert.equal(counterIn(foe('active', 0.1), P), -0.1, 'and once it is landing');
+  assert.equal(counterIn(foe('active', 0.13), P), null, 'past the hold, no counter');
+  assert.ok(Math.abs(counterIn(foe('active', 0.13), P, 1.2) + 0.13) < 1e-9, 'Keen Eye stretches the window');
+  assert.equal(counterIn(foe('chase', 0), P), null, 'between blows, none');
+  assert.equal(counterIn({ ...foe('windup', 0), attack: null }, P), null, 'nor with no attack');
+  assert.equal(counterIn(foe('windup', 0.25), P, 1, 0.2), 0.75, 'the look-ahead is a boss\u0027s: extra ignored on a foe');
+  assert.ok(Math.abs(counterIn(foe('active', 0.14), P, 1.2, 0.2) + 0.14) < 1e-9, 'Keen Eye still stretches it beside the look-ahead');
+  assert.equal(counterIn(foe('windup', 0.5, true), P), null, 'a boss: only inside its lead');
+  assert.ok(Math.abs(counterIn(foe('windup', 0.7, true), P) - 0.3) < 1e-9, 'inside: seconds until it lands');
+  assert.equal(counterIn(foe('windup', 0.5, true, 2), P), 0.25, 'in real seconds: a fast wind-up');
+  assert.ok(Math.abs(counterIn(foe('windup', 0.5, true), P, 1, 0.2) - 0.5) < 1e-9, 'unless looking ahead');
+  assert.equal(counterIn(foe('active', 0.05, true), P), -0.05, 'a boss inside its grace');
+  assert.equal(counterIn(foe('active', 0.06, true), P), null, 'past it');
+
+  // --- The counter key turns the blow that lands first, and only of those it could turn.
+  {
+    const a = { id: 'a' }, b = { id: 'b' }, c = { id: 'c' }, d = { id: 'd' };
+    const at = { a: 0.3, b: 0.1, c: 0.2, d: null };
+    assert.equal(earliest([a, b, c, d], e => at[e.id]), b, 'the soonest of the counterable');
+    assert.equal(earliest([c, d], e => at[e.id]), c, 'a blow nothing turns is passed over');
+    assert.equal(earliest([d], e => at[e.id]), null, 'nothing to turn, none');
+    assert.equal(earliest([], e => 0.1), null, 'no blow at all');
+    const x = { id: 'x' }, y = { id: 'y' };
+    assert.equal(earliest([x, y], () => 0.1), x, 'a tie goes to the first');
+    const n = { id: 'n' }, w = { id: 'w' };
+    assert.equal(earliest([w, n], e => (e.id === 'n' ? -0.1 : 0.3)), n, 'a blow already landing beats one yet to come');
+  }
+
+  // --- Whether a blow met now can be deflected: an armed tap from the guard or standing free; Iron Stance and Oath
+  // Guard's perks, untimed, from any free state or the guard's own.
+  {
+    const p = (o = {}) => ({ alive: () => true, deflect: 0, state: PS.IDLE, isFree: () => true, ...o });
+    assert.equal(canDeflect(p()), false, 'free and nothing armed');
+    assert.equal(canDeflect(p({ deflect: 0.2 })), true, 'a tap armed, from standing free');
+    assert.equal(canDeflect(p({ deflect: 0.2, state: PS.BLOCK, isFree: () => false })), true, 'from the guard');
+    assert.equal(canDeflect(p({ deflect: 0.2, state: PS.ATTACK, isFree: () => false })), false, 'not mid-swing without a press');
+    assert.equal(canDeflect(p({ perk: { stance: 0.5 }, state: PS.ATTACK, isFree: () => false })), true, 'Iron Stance deflects mid-swing, untimed');
+    assert.equal(canDeflect(p({ perk: { stance: 0.5 }, state: PS.USE_ITEM, isFree: () => false })), true, 'and drinking too');
+    assert.equal(canDeflect(p({ perk: { stance: 0.5 }, state: PS.ROLL, isFree: () => false })), false, 'but not from a roll');
+    assert.equal(canDeflect(p({ perk: { stance: 0 }, state: PS.ATTACK, isFree: () => false })), false, 'and not once it ended');
+    assert.equal(canDeflect(p({ perk: { oath: 1 } })), true, 'Oath Guard: the same');
+    assert.equal(canDeflect(p({ alive: () => false, deflect: 0.5 })), false, 'not once down');
+  }
 
   // --- A perfect dodge: the blow must be over within the i-frames, in whole steps.
   const S = 1 / 60, striking = foe('active', 0);
@@ -296,5 +342,5 @@ const assert = require('node:assert/strict');
     const I = { heal: 100, healStart: 0.5, healDuration: 1 };
     assert.equal(drinkHeal(0.4, 0.1, 1, I), 0); assert.ok(Math.abs(drinkHeal(1, 0.5, 1, I) - 50) < 1e-9); assert.equal(drinkHeal(1, 0.5, 1, { healStart: 0, healDuration: 1 }), 0);
   }
-  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence, the run and pivot, the actions in time passed.');
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the parry query, the counter key\u0027s pick, the deflect\u0027s availability, the freeflow picker, target picks, healing, body separation, phases and poise, the stun, the Finishing Blow, the signs, defence, the run and pivot, the actions in time passed.');
 })().catch(e => { console.error(e); process.exit(1); });
