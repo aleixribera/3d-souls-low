@@ -3,12 +3,12 @@ import { clamp, ease, lerp } from './helpers.js';
 import { CONFIG } from './config.js';
 import { PLAYER_DEF } from './data/player.js';
 import { DEV } from './data/levels.js';
-import { ES, PHASE, PS } from './states.js';
+import { ES, PS } from './states.js';
 import { events } from './events.js';
-import { EASE, applyKeyPose, emitAttackEvents, phaseSpan, poseAttackKeys } from './attack-anim.js';
+import { applyKeyPose, emitAttackEvents, phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { attackTimeline } from './character.js';
 import { late } from './late.js';
-import { blowDuration, counterCrack, deflectShare, finisherCut, finisherDamage, stepPoints as stepRing } from '../sim/index.ts';
+import { blowDuration, counterCrack, cutsOpen, deflectShare, finisherCut, finisherDamage, flashStepAt, flashStepEase, sequenceTiming, stepPoints as stepRing } from '../sim/index.ts';
 // ============================================================================
 // The Finishing Blow (pass 100): the reward for countering, in place of the posture bar and executions
 // ============================================================================
@@ -51,6 +51,7 @@ const finisher = (() => {
     p.attack = p.def.moveset.attacks.finisher; p.attackT = 0; p.charge = 2; p.closeCounter();
     p.vx = p.vz = p.kx = p.kz = 0;
     p.exec = { enemy: e, impact: false, lethal: false, resolved: false, step: -1, duration: duration(p.attack),
+               timing: sequenceTiming(p.attack, CONFIG.finisher),
                from: { x: p.x, z: p.z }, steps: stepPoints(p, e), takedown };
     e.hitbox = null; e.vx = e.vz = e.kx = e.kz = 0; e.exec = p.exec;
     e.setState(ES.EXECUTED);
@@ -103,9 +104,9 @@ const finisher = (() => {
     const t0 = p.attackT;
     p.attackT += dt;
     emitAttackEvents(p, a, t0, p.attackT);
-    const held = e.state === ES.EXECUTED, wind = a.hits[0].startup;
+    const held = e.state === ES.EXECUTED, wind = X.timing.impact;
     if (t0 < wind && held) {   // the flash steps: a velocity, so the body physics keeps it out of walls and off edges
-      const span = wind / C.steps, i = Math.min(C.steps - 1, Math.floor(t0 / span));
+      const span = X.timing.span, i = flashStepAt(t0, span, C.steps);
       if (i !== X.step) {
         X.step = i;
         const from = i ? X.steps[i - 1] : X.from, to = X.steps[i];
@@ -113,16 +114,16 @@ const finisher = (() => {
         p.yaw = Math.atan2(to.x - from.x, to.z - from.z);
         events.emit('finisherStep', { player: p, enemy: e, i, from: X.leg.from, to });
       }
-      const w = EASE.outCubic(Math.min(1, (p.attackT - i * span) / (span * 0.45)));
+      const w = flashStepEase(p.attackT, i, span);
       p.vx = (lerp(X.leg.from.x, X.leg.to.x, w) - p.x) / dt; p.vz = (lerp(X.leg.from.z, X.leg.to.z, w) - p.z) / dt;
       p.phasing = true;   // through the held body and anyone else's (separatePair)
     } else p.vx = p.vz = 0;
     if (!held && !X.resolved) {   // it died or left from something else: straight to the end of the stance
       X.resolved = true; e.exec = null;
-      p.attackT = Math.max(p.attackT, phaseSpan(a, 'recovery')[0]);
+      p.attackT = Math.max(p.attackT, X.timing.recovery);
     }
     const tl = attackTimeline(a, p.attackT);
-    if (!X.impact && held && tl.phase !== PHASE.STARTUP) impact(p, X);
+    if (!X.impact && held && cutsOpen(tl)) impact(p, X);
     if (tl.done) finish(p);
   }
   function finish(p) {

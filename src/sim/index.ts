@@ -22,6 +22,6 @@ export { approachVel, clampToWorld, edgeStop, collideSolids, pushOutOfBox, integ
 export { PS, PLAYER_GROUP_MEMBERS, type PlayerState, type PlayerGroup } from './player/states.ts';
 export { COUNTER_FROM_STATES, bufferStep, type BufferTuning, type BufferContext, type BufferOwner, type BufferedPress } from './player/buffer.ts';
 export { dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal, type LungeTuning, type Draught } from './player/actions.ts';
-export { crackable, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, type FinisherTuning, type Guarded } from './combat/finisher.ts';
+export { crackable, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, sequenceTiming, flashStepAt, flashStepEase, cutsOpen, type FinisherTuning, type FinisherTiming, type Guarded } from './combat/finisher.ts';
 export { canParryAttack, canParryHit, signOf, type SignAttack, type Signer } from './combat/signs.ts';
 export { Crowd, type CrowdFoe, type CrowdHost, type CrowdTuning, type TurnRules, type Facing } from './crowd.ts';
