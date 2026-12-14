@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, PS, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal, resolveCombat, hitPause, localPause } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, PS, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, flinchSize, blowLook, knockBlow, staggerBlow, reelCut, isDown, blowDown, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal, resolveCombat, hitPause, localPause } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -309,6 +309,36 @@ const assert = require('node:assert/strict');
     floorBlow(120, false, 50, 100, 0, true, { left: 0.1 }, f); assert.deepEqual([f.last, f.damage, f.hp], [true, 40, 10], 'a boss leaves a sliver');
     floorBlow(120, false, 50, 100, 0, false, { left: 0.1 }, f); assert.deepEqual([f.last, f.hp], [false, 0], 'once a boss');
     floorBlow(120, true, 50, 100, 0, true, { left: 0.1 }, f); assert.equal(f.last, false, 'never through a guard');
+  }
+  // --- Taking a hit: the flinch's size, the look of a blow, the knock's vector, the stagger's cut, the reel and the death.
+  {
+    assert.equal(flinchSize(30, 30), 1, 'a full blow flinches full');
+    assert.equal(flinchSize(9, 30), 0.5, 'a small one at half, no less');
+    assert.equal(flinchSize(90, 30), 1.6, 'a big one never past 1.6');
+    const LOOK = { counter: 2.2, flow: 0.4, clang: 0.45 }, l = {};
+    assert.deepEqual({ ...blowLook(false, false, false, LOOK, l) }, { k: 1, tint: 1 });
+    assert.deepEqual({ ...blowLook(false, true, false, LOOK, l) }, { k: 2.2, tint: 1 }, 'a counter rocks it harder');
+    assert.deepEqual({ ...blowLook(false, false, true, LOOK, l) }, { k: 1, tint: 0.4 }, "a combo's flow blow flashes less");
+    assert.deepEqual({ ...blowLook(true, true, true, LOOK, l) }, { k: 0.45, tint: 0 }, 'the clang rings off steel');
+    const k = {};
+    knockBlow(3, 4, 6, 0, 7, k); assert.ok(Math.abs(k.x - 3.6) < 1e-9 && Math.abs(k.z - 4.8) < 1e-9 && !k.pulled, 'away from the strike');
+    knockBlow(-3, 0, 6, 1, 7, k); assert.ok(k.x === 14 && Object.is(k.z, -0) && k.pulled, 'a pull drags in to its metres');
+    knockBlow(0.5, 0, 6, 1, 7, k); assert.ok(k.x === 0 && k.z === 0, 'already inside the pull');
+    const T = { staggerTime: 0.9, hurtTime: 0.34 }, S = {};
+    staggerBlow(true, true, false, T, S); assert.deepEqual({ ...S }, { clear: true, stop: true, stagger: true, time: 0.9 }, 'a heavy blows through any swing');
+    staggerBlow(false, false, false, T, S); assert.deepEqual({ ...S }, { clear: true, stop: true, stagger: false, time: 0.34 }, 'a light one takes an uncommitted body');
+    staggerBlow(false, true, true, T, S); assert.deepEqual({ ...S }, { clear: false, stop: true, stagger: false, time: 0.34 }, 'a blow cuts a drink short');
+    staggerBlow(true, false, true, T, S); assert.deepEqual({ ...S }, { clear: true, stop: true, stagger: true, time: 0.9 }, 'a heavy one staggers even a drinking body');
+    staggerBlow(false, true, false, T, S); assert.deepEqual({ ...S }, { clear: false, stop: false, stagger: false, time: 0 }, 'a committed swing goes on');
+    const R = { heavyFlinch: 1.8, heavyPush: 0.6 }, F = {};
+    reelCut(true, 0.5, R, F); assert.deepEqual([F.time, F.push], [0.9, 0.6], 'a heavy reels longer and further');
+    reelCut(false, 0.5, R, F); assert.deepEqual([F.time, F.push], [0.5, 0], 'a light one only flinches');
+    const D = {};
+    assert.deepEqual({ ...blowDown(30, 30, 0, D) }, { hp: 0, dead: true }, 'a fatal blow');
+    assert.deepEqual({ ...blowDown(30, 12, 0, D) }, { hp: 18, dead: false });
+    assert.deepEqual({ ...blowDown(30, 99, 1, D) }, { hp: 1, dead: false }, 'only the Finishing Blow ends a sparring bar');
+    assert.deepEqual({ ...blowDown(0.5, 10, 1, D) }, { hp: 0.5, dead: false }, 'a held bar holds where it is');
+    assert.equal(isDown(0), true); assert.equal(isDown(0.5), false);
   }
   // --- On foot: the run, the pivot, the step off.
   {

@@ -7,7 +7,7 @@ import { RUSH } from './data/rush.js';
 import { BEHAVIORS, ENEMY_GROUPS, ES, PHASE, POISE, PS } from './states.js';
 import { lookup } from './registries.js';
 import { events } from './events.js';
-import { braceStep, burstCatches, stunBraced, stunLanded, stunReel } from '../sim/index.ts';
+import { blowDown, blowLook, braceStep, burstCatches, flinchSize, isDown, knockBlow, reelCut, stunBraced, stunLanded, stunReel, type Downed, type Knock, type Look, type Reel } from '../sim/index.ts';
 import * as FoeAttacks from '../sim/enemy/attacks.ts';
 import * as Rush from '../sim/rush.ts';
 import * as Spacing from '../sim/enemy/spacing.ts';
@@ -143,6 +143,9 @@ function heavyBlow(strike: Incoming): boolean {
 // Its clocks' tuning, read live from CONFIG (src/sim/enemy/clocks.ts).
 const CLOCK_TUNING = { get ramp() { return CONFIG.player.ahead.ramp; }, get stillPace() { return CONFIG.ai.reactions.stillPace; } };
 
+// How a blow looks on a body, read live from CONFIG (src/sim/combat/defence.ts blowLook).
+const LOOK = { get counter() { return CONFIG.fx.counterRecoil; }, get flow() { return CONFIG.fx.flowTint; }, get clang() { return CONFIG.fx.clangRecoil; } };
+
 // opts: x, y (the floor it stands on, default 0), z, yaw, behavior (a key of BEHAVIORS), notice, leash, homeLeash, path,
 // zone (the gated zone it belongs to: an alert wakes the whole zone), key (its placement, for bonfire checkpoints)
 class Enemy {
@@ -173,6 +176,7 @@ class Enemy {
   declare unreachable: number; declare reachable: boolean;
   declare ranged: boolean;
   declare hp: number; declare poise: number; declare poiseTimer: number; declare tint: number; declare walkPhase: number;
+  declare knockOut?: Knock; declare lookOut?: Look; declare downOut?: Downed; declare flinchOut?: Reel;   // the outcomes a blow's take (src/sim/combat/)
   declare chainTime: number;
   declare cracks: number; declare crackTime: number; declare posture: number;
   declare frozen: number;
@@ -1605,15 +1609,17 @@ class Enemy {
   // blow was a counter on a guard already cracked CONFIG.finisher.cracks times: the Finishing Blow is due, js/finisher.js) }.
   takeHit(strike: Incoming, from: Striker): HitResult {
     if (this.hiding) FoeMoves.reveal(this);   // (pass 374) struck where it hid: out it comes
-    this.hitK = clamp(strike.damage / CONFIG.fx.flinchRef, 0.5, 1.6);   // how big the flinch looks
+    this.hitK = flinchSize(strike.damage, CONFIG.fx.flinchRef);   // how big the flinch looks (src/sim/combat/defence.ts)
     const dx = this.x - from.x, dz = this.z - from.z, d = Math.hypot(dx, dz) || 1;
-    const kx = dx / d * strike.knock, kz = dz / d * strike.knock;
+    const K = knockBlow(dx, dz, strike.knock, 0, 0, this.knockOut || (this.knockOut = {} as Knock));
+    const kx = K.x, kz = K.z;
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     this.recoil = 1; this.recoilF = (dx * s + dz * c) / d; this.recoilS = (dz * s - dx * c) / d;
-    this.recoilK = strike.riposte && !strike.power ? CONFIG.fx.counterRecoil : 1;   // a counter rocks it harder (pass 312b)
-    // (pass 425, the combo's judges: "the target's white hit-flash covers the fight") a combo's plain blow flashes it less
+    // A counter rocks it harder (pass 312b); (pass 425, the combo's judges: "the target's white hit-flash covers the
+    // fight") a combo's plain blow flashes it less (src/sim/combat/defence.ts blowLook)
     const fa = strike.attackId && !strike.riposte ? (PLAYER_DEF.moveset.attacks as Record<string, PlayerAttack | undefined>)[strike.attackId] : null;
-    this.tint = fa && fa.flow ? CONFIG.fx.flowTint : 1;
+    const L = blowLook(false, !!strike.riposte && !strike.power, !!(fa && fa.flow), LOOK, this.lookOut || (this.lookOut = {} as Look));
+    this.recoilK = L.k; this.tint = L.tint;
     if (this.training) {   // flash and recoil only
       // A dummy with a `refill` runs down to empty and takes nothing more until it is full again (updateTraining).
       if (!this.emptyTime) this.hp = Math.max(this.def.refill ? 0 : 1, this.hp - strike.damage);
@@ -1650,9 +1656,10 @@ class Enemy {
     // (the guard's breakers) breaks the stance: the blow lands and it reels open (openNow). Behind its arc, blows land.
     const W = this.state === ES.WINDUP ? this.attack!.hits[this.hitIndex] : null, C = this.counterAgainst(from, strike.attackId);
     if (C === 'break') {
-      this.loseHp(strike.damage); this.struckTime = 0;
-      if (this.hp <= 0 && this.outlast()) return { died: false };
-      if (this.hp <= 0) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
+      const D = blowDown(this.hp, strike.damage, this.def.onlyFinisher ? 1 : 0, this.downOut || (this.downOut = {} as Downed));
+      this.hp = D.hp; this.struckTime = 0;
+      if (D.dead && this.outlast()) return { died: false };
+      if (D.dead) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
       return { died: false, opened: this.openNow() };
     }
     if (C === 'turn') {
@@ -1681,7 +1688,8 @@ class Enemy {
         return { died: false, blocked: true };
       }
     }
-    this.loseHp(strike.damage);
+    const D = blowDown(this.hp, strike.damage, def.onlyFinisher ? 1 : 0, this.downOut || (this.downOut = {} as Downed));
+    this.hp = D.hp;
     if (def.mimic) this.feed(strike);   // pass 402 (before struckTime restarts: it measures the pause before this blow)
     this.struckTime = 0;   // the `struck` reaction (v5.9)
     if (def.backBells) this.cutBell(strike, from);   // pass 402
@@ -1698,8 +1706,8 @@ class Enemy {
     if (Mn && this.state !== ES.PARRIED && this.hp > 0) this.mendPool = Hit.openWound(this.wounds, who, strike.damage, this.mendPool, this.hp, def.hp, Mn);
     else if (Mn) Hit.keepWound(this.wounds, who);   // a riposte opens none but keeps the striker's own wound open
     if (!this.def.rooted) { this.kx += kx; this.kz += kz; }   // a rooted phase (pass 50) is not knocked back either
-    if (this.hp <= 0 && this.outlast()) return { died: false };   // a boss with another bar, or retreating
-    if (this.hp <= 0) { this.hitbox = null; this.prisms.length = 0; this.prismBeams = null; this.setState(ES.DEAD); return { died: true }; }
+    if (D.dead && this.outlast()) return { died: false };   // a boss with another bar, or retreating
+    if (D.dead) { this.hitbox = null; this.prisms.length = 0; this.prismBeams = null; this.setState(ES.DEAD); return { died: true }; }
     // A counter (a riposte's blow; a power's blow never) cracks the guard; one on a guard cracked CONFIG.finisher.cracks
     // times is the Finishing Blow (js/finisher.js: the striker runs it).
     const counter = !!strike.riposte && !strike.power;
@@ -1741,10 +1749,10 @@ class Enemy {
     else if (reaction === 'hurt') {
       // Hit reactions by the blow's weight (pass 312b, CONFIG.enemy.react): a heavy one (a heavy, a finisher, a charged or
       // a jump heavy) reels it longer and drives it back out of reach, a light one only flinches it where it stands.
-      const R = CONFIG.enemy.react;
+      const F = reelCut(big, def.flinchTime, CONFIG.enemy.react, this.flinchOut || (this.flinchOut = {} as Reel));   // (pass 312b) a heavy one reels it longer and drives it back further (src/sim/combat/defence.ts)
       this.hitbox = null;
-      this.flinchFor = def.flinchTime * (big ? R.heavyFlinch : 1);
-      if (big && !this.def.rooted) { this.kx += kx * R.heavyPush; this.kz += kz * R.heavyPush; }
+      this.flinchFor = F.time;
+      if (F.push > 0 && !this.def.rooted) { this.kx += kx * F.push; this.kz += kz * F.push; }
       this.setState(ES.HURT);
     }
     else if (reaction === 'chase') this.setState(ES.CHASE);
@@ -1753,7 +1761,7 @@ class Enemy {
 
   // A blow turned (pass 316): the clang's look on the foe's side. Steel took it, not flesh: no warm flash on the body, and
   // it only rocks a little behind its guard (the striker's blade bounces: Player.rebound; the spark and ring: 'block').
-  clang() { this.tint = 0; this.recoilK = CONFIG.fx.clangRecoil; }
+  clang() { const L = blowLook(true, false, false, LOOK, this.lookOut || (this.lookOut = {} as Look)); this.recoilK = L.k; this.tint = L.tint; }
   // A strike taken on the shield: reduced damage, little push. One of the guard's `breakers` knocks a soldier's shield
   // aside: it reels (staggerTime), open (pass 100: no guard meter). A boss's shield holds (its counter stance breaks).
   // A def's `rally` (pass 327, First Mate Odo; docs/level1-rebuild.md: foes do more than hit): the shout's strike rallies each
@@ -1777,10 +1785,11 @@ class Enemy {
       if (this.guardHits >= G.bash.after) this.bashDue = true;
       else { this.stepIn = false; this.cooldown = Math.max(this.cooldown, G.bash.hold); }   // it holds behind the door through the string
     }
-    this.loseHp(strike.damage * G.damageMul);
+    const D = blowDown(this.hp, strike.damage * G.damageMul, this.def.onlyFinisher ? 1 : 0, this.downOut || (this.downOut = {} as Downed));
+    this.hp = D.hp;
     this.kx += kx * G.knockMul; this.kz += kz * G.knockMul;
     this.clang(); this.blockTime = 0;
-    if (this.hp <= 0) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
+    if (isDown(this.hp)) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
     if (G.breakers.includes(strike.attackId!) && !this.isBoss()) { this.hitbox = null; this.crack = 1; this.setState(ES.STAGGER); return { died: false }; }
     if (this.in('unaware')) this.setState(ES.CHASE);
     if (this.bashDue) {   // the bash answers at once when the crowd allows (else `braced` picks it as the turn comes)

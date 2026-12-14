@@ -12,11 +12,11 @@ export { counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, 
 export { resolveCombat, hitPause, localPause, type ResolveStanding, type ResolveHitbox, type ResolvePlayer, type ResolveFoe, type ResolveStrike, type ResolveOrder } from './combat/resolve.ts';
 export { flowPick, flowStarted, type ComboMove, type FlowState, type FlowTuning } from './combat/freeflow.ts';
 export { findFoes, zipTarget, autoAim, angDiff, takeable, withinReach, type Takeable, type Foe, type Seeker, type Candidate, type Reach, type Push, type ZipTuning, type AimTuning } from './combat/targets.ts';
-export { rallyStep, rallyLanded, regenStep, type Healthy, type Rallying, type RallyTuning, type Landed, type Regenerating, type RegenTuning } from './combat/health.ts';
+export { rallyStep, rallyLanded, regenStep, isDown, blowDown, type Healthy, type Rallying, type RallyTuning, type Landed, type Regenerating, type RegenTuning, type Downed } from './combat/health.ts';
 export { aheadInto, blowLean, separatePair, separateBodies, type Body, type BodyTuning } from './combat/bodies.ts';
 export { PHASE, POISE, attackTimeline, tickPoise, applyPoise, type Phase, type PoiseResult, type TimedAttack, type TimedHit, type Moment, type Poised } from './combat/timeline.ts';
 export { braceStep, stunBraced, stunOnlyChecks, stunLanded, stunReel, burstCatches, type StunTuning, type StunDef, type Stunnable, type StunOutcome, type BurstFoe } from './combat/stun.ts';
-export { guardCut, floorBlow, type GuardTuning, type WornPerks, type PerkCuts, type Taken, type LastChanceTuning, type Floored } from './combat/defence.ts';
+export { guardCut, floorBlow, flinchSize, blowLook, knockBlow, staggerBlow, reelCut, type GuardTuning, type WornPerks, type PerkCuts, type Taken, type LastChanceTuning, type Floored, type LookTuning, type Look, type Knock, type StaggerTuning, type StaggerCut, type Reel } from './combat/defence.ts';
 export { runSpeed, runStep, pivotStep, stepOffPush, type RunTuning, type PivotTuning, type Runner } from './player/move.ts';
 export { approachVel, clampToWorld, edgeStop, collideSolids, pushOutOfBox, integrateBody, type PhysBody, type PhysTuning, type PhysWorld, type PhysOb, type PhysSolid, type PhysGate, type PhysAlcove, type PhysScratch } from './player/physics.ts';
 export { PS, PLAYER_GROUP_MEMBERS, type PlayerState, type PlayerGroup } from './player/states.ts';

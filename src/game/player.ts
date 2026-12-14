@@ -128,6 +128,7 @@ class Player {
   declare hitK?: number;
   /** Reused outs of the defence's rules (src/sim/combat/defence.ts). */
   declare takenOut?: ArenaSim.Taken; declare flooredOut?: ArenaSim.Floored;
+  declare knockOut?: ArenaSim.Knock; declare staggerOut?: ArenaSim.StaggerCut;
   /** A lobby's id for a body that is someone's (unset: this browser's own player). */
   declare id?: string;
   /** Vanishing Step's time left on a teammate's body (src/game/net-view.js). */
@@ -1367,8 +1368,8 @@ class Player {
   // storm's bolt) }, for the Guards that answer the one who struck: Mirror Ward and Waiting Blade.
   takeHit(strike: Incoming, from: Spot, by: StruckBy | null = null) {
     const B = CONFIG.block, C = CONFIG.player;
-    this.hitK = clamp(strike.damage / CONFIG.fx.flinchRef, 0.5, 1.6);   // how big the flinch looks
-    const dx = this.x - from.x, dz = this.z - from.z, d = Math.hypot(dx, dz) || 1;
+    this.hitK = ArenaSim.flinchSize(strike.damage, CONFIG.fx.flinchRef);   // how big the flinch looks (src/sim/combat/defence.ts)
+    const dx = this.x - from.x, dz = this.z - from.z;
     let damage = strike.damage, knock = strike.shove ? strike.knock : Math.min(strike.knock, C.knockCap);
     const st = this.perk, P = this.kit.perks;
     const drinking = this.state === PS.USE_ITEM;
@@ -1416,13 +1417,13 @@ class Player {
     if (damage > 0) this.root = 0;   // a blow taken ends a held strike (js/abilities.js ends its thrusts too)
     if (this.state === PS.HELD) {   // already in a grip: the blow hurts, but nothing throws you out of it
       this.tint = 1;
-      if (this.hp <= 0) { this.die(); return { blocked: false, died: true }; }
+      if (ArenaSim.isDown(this.hp)) { this.die(); return { blocked: false, died: true }; }
       return { blocked: false };
     }
     if (strike.seize && !blocked && strike.seizeBy && this.hp > 0) { this.tint = 1; this.seize(strike.seizeBy, strike.seize, strike.seizeAttack); return { blocked: false }; }
     if (rooted && !blocked && !saved) {   // planted: the blow bites, the body keeps doing what it did (a drink too)
       this.tint = 1;
-      if (this.hp <= 0) { this.die(); return { blocked: false, died: true }; }
+      if (ArenaSim.isDown(this.hp)) { this.die(); return { blocked: false, died: true }; }
       events.emit('abilityPerk', { body: this, perk: 'root/bite', at: { x: from.x, y: from.y, z: from.z } });
       if (strike.destined) {
         const D = CONFIG.bossPowers.destined;
@@ -1434,7 +1435,7 @@ class Player {
     if (!blocked && st.unshaken > 0 && P['finisher/unshaken']) {   // Ironclad: the blow glances off, its damage taken; no knock, no flinch
       this.tint = 1;
       events.emit('abilityPerk', { body: this, perk: 'unshaken/glance', at: { x: from.x, y: from.y, z: from.z } });
-      if (this.hp <= 0) { this.die(); return { blocked: false, died: true }; }
+      if (ArenaSim.isDown(this.hp)) { this.die(); return { blocked: false, died: true }; }
       if (strike.destined) {
         const D = CONFIG.bossPowers.destined;
         this.doomTime = D.time; this.doomDrain = this.maxHp * D.drain; this.hp = Math.min(this.hp, this.hpCap());
@@ -1446,12 +1447,11 @@ class Player {
       knock = 0; this.hooked = { by: strike.hookBy, left: strike.hook.time, speed: strike.hook.speed, stop: strike.hook.stop };
       events.emit('hooked', { body: this, enemy: strike.hookBy });
     }
-    if (strike.pull && !blocked) {   // pass 63, a hook: dragged in to `pull` m from him instead of thrown back (the knock glides knock / friction m)
-      const k = Math.max(0, d - strike.pull) * C.knockFriction;
-      this.kx = -dx / d * k; this.kz = -dz / d * k;
-    } else { this.kx += dx / d * knock; this.kz += dz / d * knock; }
+    // pass 63, a hook: dragged in to `pull` m from him instead of thrown back (the knock glides knock / friction m; src/sim/combat/defence.ts)
+    const K = ArenaSim.knockBlow(dx, dz, knock, strike.pull && !blocked ? strike.pull : 0, C.knockFriction, this.knockOut || (this.knockOut = {} as ArenaSim.Knock));
+    if (K.pulled) { this.kx = K.x; this.kz = K.z; } else { this.kx += K.x; this.kz += K.z; }
     if (blocked) this.brace = 1; else this.tint = 1;
-    if (this.hp <= 0) { this.die(); return { blocked, died: true }; }
+    if (ArenaSim.isDown(this.hp)) { this.die(); return { blocked, died: true }; }
     if (strike.destined && !blocked) {   // a new hit restarts the cut (it never stacks) and the drain
       const D = CONFIG.bossPowers.destined;
       this.doomTime = D.time; this.doomDrain = this.maxHp * D.drain; this.hp = Math.min(this.hp, this.hpCap());
@@ -1463,11 +1463,9 @@ class Player {
       return { blocked: true };
     }
     if (saved) { this.hitbox = null; this.stunTime = C.staggerTime; this.setState(PS.STAGGER); return { blocked: false, saved: true }; }   // Unbroken's kneel
-    if (strike.heavy || !this.isCommitted()) {   // a jump attack still in its air wind-up is cancelled too
-      this.hitbox = null;
-      this.stunTime = strike.heavy ? C.staggerTime : C.hurtTime;
-      this.setState(strike.heavy ? PS.STAGGER : PS.HURT);
-    } else if (drinking) { this.stunTime = C.hurtTime; this.setState(PS.HURT); }   // a blow cuts a drink short
+    const S = ArenaSim.staggerBlow(!!strike.heavy, this.isCommitted(), drinking, C, this.staggerOut || (this.staggerOut = {} as ArenaSim.StaggerCut));
+    if (S.clear) this.hitbox = null;   // a jump attack still in its air wind-up is cancelled too
+    if (S.stop) { this.stunTime = S.time; this.setState(S.stagger ? PS.STAGGER : PS.HURT); }   // a blow cuts a drink short
     return { blocked: false };
   }
 
