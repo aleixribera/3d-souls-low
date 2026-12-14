@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, PS, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, canParryAttack, canParryHit, signOf, guardCut, floorBlow, flinchSize, blowLook, knockBlow, staggerBlow, reelCut, isDown, blowDown, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal, resolveCombat, hitPause, localPause } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, counterIn, earliest, canDeflect, PS, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim, takeable, withinReach, rallyStep, rallyLanded, regenStep, separatePair, separateBodies, attackTimeline, applyPoise, tickPoise, braceStep, stunBraced, stunLanded, stunReel, burstCatches, counterCrack, deflectShare, finisherDamage, blowDuration, stepPoints, finisherCut, sequenceTiming, flashStepAt, flashStepEase, cutsOpen, canParryAttack, canParryHit, signOf, guardCut, floorBlow, flinchSize, blowLook, knockBlow, staggerBlow, reelCut, isDown, blowDown, runSpeed, runStep, pivotStep, stepOffPush, dashSpeed, blowClock, whiffs, strikeOpens, blowSpeed, drinkHeal, resolveCombat, hitPause, localPause } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -270,6 +270,37 @@ const assert = require('node:assert/strict');
     assert.equal(finisherCut(v, 80, true), true, 'lethal'); assert.equal(v.hp, 1, 'the bar holds at one until the blow ends');
     assert.equal(finisherCut({ hp: 50, training: true }, 80, true), false, 'a dummy never falls');
     const o = { hp: 50 }; finisherCut(o, 10, false); assert.equal(o.hp, 50, 'online the server owns the bar');
+  }
+  {
+    // --- The Finishing Blow's sequence timing (src/sim/combat/finisher.ts), pinned to the numbers the old game
+    // ran on: the `finisher` attack's clock (js/data/player.js) and the formulas the update read before the move.
+    const FC = { cracks: 3, deflect: 0.5, steps: 3, past: 1, damage: { base: 100, mul: 1, bossMul: 0.5, bossCap: 0.25 } };
+    const FA = { hits: [{ startup: 0.5, active: 0.08, follow: 0.2 }], recovery: 0.28 };
+    const T = sequenceTiming(FA, FC), wind = FA.hits[0].startup;
+    assert.equal(T.impact, wind, 'the cuts open where the first hit\u2019s wind-up ends');
+    assert.equal(T.span, wind / FC.steps, 'each flash step a share of the wind-up');
+    assert.equal(T.recovery, 0.5 + 0.08 + 0.2, 'the recovery starts after every phase of every hit');
+    assert.equal(T.recovery, blowDuration(FA) - FA.recovery, 'and the blow ends one recovery past it');
+    // The step index: the old game's min(steps - 1, floor(t0 / span)) over the whole wind-up, every step.
+    for (let t0 = 0; t0 <= wind; t0 += 1 / 240)
+      assert.equal(flashStepAt(t0, T.span, FC.steps), Math.min(FC.steps - 1, Math.floor(t0 / T.span)), `the step at ${t0.toFixed(4)} s`);
+    assert.equal(flashStepAt(wind * 2, T.span, FC.steps), 2, 'the last step caps');
+    // The eased travel: outCubic across each step's first 45% of its span, held after — the old inline formula.
+    const ease = p => 1 - Math.pow(1 - p, 3);
+    const w = at => { const i = Math.min(FC.steps - 1, Math.floor(at / T.span)); return ease(Math.min(1, (at - i * T.span) / (T.span * 0.45))); };
+    for (let at = 0; at <= 1.06; at += 1 / 240)
+      assert.equal(flashStepEase(at, Math.min(FC.steps - 1, Math.floor(at / T.span)), T.span), w(at), `the travel at ${at.toFixed(4)} s`);
+    assert.equal(flashStepEase(0, 0, T.span), 0, 'a step starts where the striker stood');
+    assert.ok(Math.abs(flashStepEase(T.span * 0.225, 0, T.span) - ease(0.5)) < 1e-12, 'half through the run is outCubic(0.5)');
+    // The impact moment is the timeline leaving the first hit's wind-up, every step of a real run.
+    for (let t = 0; t <= 1.06; t += 1 / 240)
+      assert.equal(cutsOpen(attackTimeline(FA, t)), t >= T.impact, `the moment at ${t.toFixed(4)} s`);
+    assert.equal(cutsOpen({ phase: 'startup' }), false, 'still winding up');
+    assert.equal(cutsOpen({ phase: 'active' }), true, 'the strike is out');
+    // A string of hits: every hit counts toward the recovery start; the first hit's wind-up opens the blow.
+    const two = { hits: [{ startup: 0.3, active: 0.1, follow: 0.2 }, { startup: 0.4, active: 0.2 }], recovery: 0.5 };
+    assert.equal(sequenceTiming(two, FC).recovery, 0.3 + 0.1 + 0.2 + 0.4 + 0.2, 'every hit counts');
+    assert.equal(sequenceTiming(two, FC).impact, 0.3, 'the first hit opens it');
   }
   {
     // --- Signs: blue exactly while a counter turns the blow, red while nothing does.
