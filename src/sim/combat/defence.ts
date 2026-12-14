@@ -42,6 +42,65 @@ export function guardCut(damage: number, knock: number, blocked: boolean, grab: 
   return out;
 }
 
+/** How big a flinch looks for a blow of `damage` (`ref`: the damage that fills it, CONFIG.fx.flinchRef): half size at
+ *  nothing, never past 1.6. */
+export function flinchSize(damage: number, ref: number): number {
+  return Math.max(0.5, Math.min(1.6, damage / ref));
+}
+
+export interface LookTuning { counter: number; flow: number; clang: number }
+
+/** How a blow lands on the eye: the body's rock (`k`) and flash (`tint`). A blow that rings off steel (`ring`: the
+ *  turn of a counter, a guard's clang) leaves no warm flash and rocks little; a counter rocks a shown body harder; a
+ *  combo's plain blow through a flow attack flashes less. */
+export interface Look { k: number; tint: number }
+
+export function blowLook(ring: boolean, counter: boolean, flow: boolean, F: LookTuning, out: Look): Look {
+  out.k = ring ? F.clang : counter ? F.counter : 1;
+  out.tint = ring ? 0 : flow ? F.flow : 1;
+  return out;
+}
+
+export interface Knock { x: number; z: number; pulled: boolean }
+
+/** The vector a blow of `knock` moves a body `dx, dz` from its attacker: away from the strike, unless `pull` drags it
+ *  in to that many metres from him (`pulled`: the body is set to it, the knock gliding `knock / friction` m). */
+export function knockBlow(dx: number, dz: number, knock: number, pull: number, friction: number, out: Knock): Knock {
+  const d = Math.hypot(dx, dz) || 1;
+  if (pull > 0) { const k = Math.max(0, d - pull) * friction; out.x = -dx / d * k; out.z = -dz / d * k; out.pulled = true; }
+  else { out.x = dx / d * knock; out.z = dz / d * knock; out.pulled = false; }
+  return out;
+}
+
+export interface StaggerTuning { staggerTime: number; hurtTime: number }
+
+/** What a blow leaves of the body it lands on: `clear` the action it broke (its hitbox goes), `stop` the action ends
+ *  at all (a HURT or STAGGER follows, for `time`), `stagger` a heavy one's (a HURT only flinches where it stands). A
+ *  heavy blow stops any body; a light one only an uncommitted body, or one mid-drink. */
+export interface StaggerCut {
+  clear: boolean;
+  stop: boolean;
+  stagger: boolean;
+  time: number;
+}
+
+export function staggerBlow(heavy: boolean, committed: boolean, drinking: boolean, T: StaggerTuning, out: StaggerCut): StaggerCut {
+  out.clear = out.stop = out.stagger = false; out.time = 0;
+  if (heavy || !committed) { out.clear = true; out.stop = true; out.stagger = heavy; out.time = heavy ? T.staggerTime : T.hurtTime; }
+  else if (drinking) { out.stop = true; out.time = T.hurtTime; }
+  return out;
+}
+
+/** How long a body reels from a blow that flinches it (`time`: its own flinch time) and how far it is driven back
+ *  out of reach (`push`: a heavy-tier blow only, a rooted body never). */
+export interface Reel { time: number; push: number }
+
+export function reelCut(big: boolean, time: number, R: { heavyFlinch: number; heavyPush: number }, out: Reel): Reel {
+  out.time = time * (big ? R.heavyFlinch : 1);
+  out.push = big ? R.heavyPush : 0;
+  return out;
+}
+
 export interface LastChanceTuning { left: number }
 
 export interface Floored {

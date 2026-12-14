@@ -64,6 +64,23 @@ export function rallyLanded(b: Rallying, R: RallyTuning, blow: Landed, bonus = 0
   return b.hp - was;
 }
 
+/** Whether a body at `hp` is down: the last blow (or any loss) that brought it to 0 or below. */
+export const isDown = (hp: number): boolean => hp <= 0;
+
+export interface Downed {
+  /** The health after the blow. */
+  hp: number;
+  dead: boolean;
+}
+
+/** A blow of `damage` on a body at `hp`: the health after it and whether the blow was the last one. `floor`: the most
+ *  the bar holds when empty (1 for a body the Finishing Blow alone may end, else 0) — a held bar never drops below it. */
+export function blowDown(hp: number, damage: number, floor: number, out: Downed): Downed {
+  out.hp = Math.max(floor > 0 ? Math.min(hp, floor) : 0, hp - damage);
+  out.dead = out.hp <= 0;
+  return out;
+}
+
 /** Regeneration's clock, as the old game's Player keeps it. */
 export interface Regenerating extends Healthy {
   /** Health as last seen, so any loss resets the calm. */
