@@ -7,7 +7,7 @@ import { ANIMS, lookup } from './registries.js';
 import { STEER_PROPS, world } from './world.js';
 import { applyKeyPose } from './attack-anim.js';
 import { late } from './late.js';
-import { findFoes, attackTimeline, tickPoise, applyPoise } from '../sim/index.ts';
+import { findFoes, attackTimeline, tickPoise, applyPoise, approachVel as approachVelBody, clampToWorld as clampBodyToWorld, collideSolids as collideBodySolids, edgeStop as edgeStopStep, integrateBody as integrateBodyStep, pushOutOfBox as pushBoxOutOfBody } from '../sim/index.ts';
 // ---- shared character helpers (player and enemies) -----------------------------------------------
 // Where an attack is at time t, and poise: src/sim/combat/timeline.ts (attackTimeline, tickPoise, applyPoise).
 // Attack pose for either side; alternate strikes of a combo mirror.
@@ -67,42 +67,13 @@ function lineBlocked(a, b, what) {
   return !!world && world.gates.some(g => !g.open && (a.x - g.x) * (b.x - g.x) < 0);
 }
 // Room-style levels: push a body's circle out of every wall, pillar and closed gate its height span meets.
-// On the ground, anything lower than stepUp above the feet is stepped onto rather than walked into.
-function collideSolids(b) {
-  const r = b.solidRadius ?? b.radius, lo = b.y + (b.grounded ? CONFIG.height.stepUp : 0.05), hi = b.y + b.height;
-  for (let pass = 0; pass < 2; pass++) {
-    for (const s of world.solids) if (!(s.lets && b.overKerb) && (s.bodyTop ?? s.y1) > lo && s.y0 < hi) pushOutOfBox(b, s, r);   // (pass 386) a guarded rail: its bodyTop; (pass 432) one that `lets` foes over holds only the player
-    for (const g of world.gates) if (!g.open && g.box.y1 > lo && g.box.y0 < hi) pushOutOfBox(b, g.box, r);
-  }
-}
-// A turned box (`ob`, js/helpers.js): the same push in its own frame, on a stand-in body.
-const OB_BODY = { x: 0, z: 0, px: 0, pz: 0 }, OB_BOX = { x0: 0, x1: 0, z0: 0, z1: 0 };
-function pushOutOfBox(b, s, r) {
-  if (s.ob) {
-    const o = s.ob;
-    if (b.x < s.x0 - r || b.x > s.x1 + r || b.z < s.z0 - r || b.z > s.z1 + r) return;
-    const ex = b.x - o.cx, ez = b.z - o.cz, lx = ex * o.c + ez * o.s, lz = -ex * o.s + ez * o.c;   // its own frame, no allocation
-    if (Math.abs(lx) >= o.hx + r || Math.abs(lz) >= o.hz + r) return;
-    const qx = (b.px ?? b.x) - o.cx, qz = (b.pz ?? b.z) - o.cz;
-    OB_BODY.x = lx; OB_BODY.z = lz; OB_BODY.px = qx * o.c + qz * o.s; OB_BODY.pz = -qx * o.s + qz * o.c;
-    OB_BOX.x0 = -o.hx; OB_BOX.x1 = o.hx; OB_BOX.z0 = -o.hz; OB_BOX.z1 = o.hz;
-    pushOutOfBox(OB_BODY, OB_BOX, r);
-    b.x = o.cx + OB_BODY.x * o.c - OB_BODY.z * o.s; b.z = o.cz + OB_BODY.x * o.s + OB_BODY.z * o.c;
-    return;
-  }
-  const cx = clamp(b.x, s.x0, s.x1), cz = clamp(b.z, s.z0, s.z1), dx = b.x - cx, dz = b.z - cz, d2 = dx * dx + dz * dz;
-  if (d2 >= r * r) return;
-  if (d2 > 1e-10) { const d = Math.sqrt(d2); b.x = cx + dx / d * r; b.z = cz + dz / d * r; return; }
-  // Centre inside the box: leave by the side it came from (start-of-step position), else the nearest side.
-  const px = b.px ?? b.x, pz = b.pz ?? b.z;
-  if (px < s.x0) b.x = s.x0 - r; else if (px > s.x1) b.x = s.x1 + r;
-  else if (pz < s.z0) b.z = s.z0 - r; else if (pz > s.z1) b.z = s.z1 + r;
-  else {
-    const pen = [[b.x - s.x0, 'x', s.x0 - r], [s.x1 - b.x, 'x', s.x1 + r], [b.z - s.z0, 'z', s.z0 - r], [s.z1 - b.z, 'z', s.z1 + r]];
-    const [, axis, v] = pen.reduce((m, p) => p[0] < m[0] ? p : m);
-    b[axis] = v;
-  }
-}
+// The push itself: src/sim/player/physics.ts (collideSolids, pushOutOfBox), on this game's world, tuning and stand-in.
+const PHYS = { stepUp: CONFIG.height.stepUp, stepDown: CONFIG.height.stepDown, edgeProbe: CONFIG.height.edgeProbe, gravity: CONFIG.gravity };
+// The stand-in a turned box's push recurses on (the old game's OB_BODY and OB_BOX merged): one scratch, written
+// before it is read, so a step allocates nothing.
+const OB_SCRATCH = { x: 0, z: 0, px: 0, pz: 0, x0: 0, x1: 0, z0: 0, z1: 0 };
+function collideSolids(b) { collideBodySolids(b, world, PHYS, OB_SCRATCH); }
+function pushOutOfBox(b, s, r) { pushBoxOutOfBody(b, s, r, OB_SCRATCH); }
 // Arena awareness spans the whole bounded fight, including custom room arenas and spectator matches.
 // Apply only to tracking: melee hitboxes, executions and attack selection keep their own physical ranges.
 // A zero range remains an explicit opt-out (training and deliberately quiet actors).
@@ -114,72 +85,16 @@ function findEnemies(from, enemies, reach) { return findFoes(from, enemies, reac
 
 // Keep a body inside the current world: walls, closed gates and side alcoves.
 // Uses the body's position from the start of the step (px, pz) to know which side it came from.
-function clampToWorld(b) {
-  if (world.solids) { collideSolids(b); return; }
-  const W = world, r = b.solidRadius ?? b.radius, oldX = b.px, oldZ = b.pz;
-  let lo = W.minX + r, hi = W.maxX - r;
-  for (const g of W.gates) {
-    if (g.open) continue;
-    const h = W.gateThickness / 2 + r;
-    if (oldX <= g.x) hi = Math.min(hi, g.x - h); else lo = Math.max(lo, g.x + h);
-  }
-  b.x = clamp(b.x, lo, hi);
-  const zIn = W.halfZ - r;
-  if (Math.abs(b.z) > zIn) {
-    const side = Math.sign(b.z), inside = Math.abs(oldZ) > zIn + 1e-6, ref = inside ? oldX : b.x;
-    const a = W.alcoves.find(a => a.side === side && ref >= a.x0 + r - 1e-6 && ref <= a.x1 - r + 1e-6);
-    if (a) {
-      if (inside) b.x = clamp(b.x, a.x0 + r, a.x1 - r);
-      b.z = side * Math.min(Math.abs(b.z), W.halfZ + a.depth - r);
-    } else b.z = side * zIn;
-  }
-}
+// The clamp itself: src/sim/player/physics.ts (clampToWorld), on this game's world and tuning.
+function clampToWorld(b) { clampBodyToWorld(b, world, PHYS, OB_SCRATCH); }
 // Shared body physics: voluntary movement (vx, vz), knockback, gravity, floors at heights, world bounds.
 // edgeSense (enemies): voluntary movement stops at the brink of an open edge or a drop deeper than stepDown;
 // knockback can still push the body over. Keeps b.grounded, and sets b.fallHeight (from the highest point of
 // the fall) on the step the body lands, and b.inPit once it falls below the level's kill depth.
-function integrateBody(b, dt, knockFriction, edgeSense = false) {
-  const H = CONFIG.height;
-  let mx = b.vx * dt, mz = b.vz * dt;
-  if (edgeSense && b.grounded && (mx || mz)) [mx, mz] = edgeStop(b, mx, mz);
-  // (pass 432) a level's wind (js/wind.js): pushes as a walk does, stopped at the brink, never over an edge
-  // (checked from where his own step ends, so the two together never cross the brink either)
-  if (b.wx || b.wz) {
-    let wx = b.wx * dt, wz = b.wz * dt;
-    if (b.grounded) { b.x += mx; b.z += mz; [wx, wz] = edgeStop(b, wx, wz); b.x -= mx; b.z -= mz; }
-    mx += wx; mz += wz;
-  }
-  b.x += mx + b.kx * dt; b.z += mz + b.kz * dt;
-  const f = Math.exp(-knockFriction * dt); b.kx *= f; b.kz *= f;
-  clampToWorld(b);
-  b.fallHeight = 0;
-  const ground = world.groundAt(b.x, b.z, b.y);
-  if (b.grounded && b.vy <= 0 && ground >= b.y - H.stepDown) { b.y = ground; b.vy = 0; return; }   // follows stairs and ramps
-  if (b.grounded) { b.grounded = false; b.peak = b.y; }   // jumped, or walked off an edge
-  b.vy -= CONFIG.gravity * dt; b.y += b.vy * dt;
-  b.peak = Math.max(b.peak, b.y);
-  if (b.y <= ground) {
-    if (b.vy <= 0) { b.fallHeight = b.peak - ground; b.y = ground; b.vy = 0; b.grounded = true; }
-    else b.y = ground;   // rising past a step within reach: lifted onto it
-  }
-  if (b.y < world.killY) { b.y = world.killY; b.vy = 0; b.inPit = true; }
-}
-// Voluntary movement (mx, mz) cut so the body never steps over a drop: slides along the brink if it can.
-// A move is safe when there is floor both where the body ends up and a probe ahead of it (at an inside corner the
-// probe alone can land on the far side while the body itself steps over the drop).
-function edgeStop(b, mx, mz) {
-  const H = CONFIG.height, probe = b.radius * H.edgeProbe;
-  const safe = (x, z) => world.groundAt(x, z, b.y) >= b.y - H.stepDown;
-  const ok = (dx, dz) => {
-    const l = Math.hypot(dx, dz);
-    return safe(b.x + dx, b.z + dz) && safe(b.x + dx + dx / l * probe, b.z + dz + dz / l * probe);
-  };
-  if (ok(mx, mz)) return [mx, mz];
-  const okX = mx !== 0 && ok(mx, 0);
-  const okZ = mz !== 0 && ok(0, mz);
-  if (okX && okZ) return Math.abs(mx) >= Math.abs(mz) ? [mx, 0] : [0, mz];
-  return [okX ? mx : 0, okZ ? mz : 0];
-}
+// The integration itself: src/sim/player/physics.ts (integrateBody, edgeStop, approachVel), the same for the
+// player's step and a foe's.
+function integrateBody(b, dt, knockFriction, edgeSense = false) { integrateBodyStep(b, dt, knockFriction, edgeSense, world, PHYS, OB_SCRATCH); }
+function edgeStop(b, mx, mz) { return edgeStopStep(b, mx, mz, world, PHYS); }
 // Walking round props (a level's `props`): when one stands across the way ahead (within `CONFIG.props.lookahead` m,
 // or `goal` m if that is nearer), head for the corner of it, grown by the body's radius and `clearance`, that turns
 // the course least of its two outermost as seen from the body, so the body walks round it rather than pressing into
@@ -213,10 +128,8 @@ function fallDamage(h) {
   if (h >= F.lethal) return Infinity;
   return h > F.safe ? (h - F.safe) * F.perMetre : 0;
 }
-function approachVel(b, tx, tz, maxDelta) {
-  const dx = tx - b.vx, dz = tz - b.vz, d = Math.hypot(dx, dz);
-  if (d <= maxDelta || d === 0) { b.vx = tx; b.vz = tz; } else { b.vx += dx / d * maxDelta; b.vz += dz / d * maxDelta; }
-}
 
-late.register({ get attackTimeline() { return attackTimeline; }, get poseAttack() { return poseAttack; }, set poseAttack(v) { poseAttack = v; }, get flinchPose() { return flinchPose; }, set flinchPose(v) { flinchPose = v; }, get stunReelPose() { return stunReelPose; }, set stunReelPose(v) { stunReelPose = v; }, get downPose() { return downPose; }, set downPose(v) { downPose = v; }, get deathPose() { return deathPose; }, set deathPose(v) { deathPose = v; }, get tickPoise() { return tickPoise; }, get applyPoise() { return applyPoise; }, get EYE() { return EYE; }, get gateBetween() { return gateBetween; }, set gateBetween(v) { gateBetween = v; }, get closedGateBetween() { return closedGateBetween; }, set closedGateBetween(v) { closedGateBetween = v; }, get sightLost() { return sightLost; }, set sightLost(v) { sightLost = v; }, get lineBlocked() { return lineBlocked; }, set lineBlocked(v) { lineBlocked = v; }, get collideSolids() { return collideSolids; }, set collideSolids(v) { collideSolids = v; }, get OB_BODY() { return OB_BODY; }, get OB_BOX() { return OB_BOX; }, get pushOutOfBox() { return pushOutOfBox; }, set pushOutOfBox(v) { pushOutOfBox = v; }, get trackingRange() { return trackingRange; }, set trackingRange(v) { trackingRange = v; }, get findEnemies() { return findEnemies; }, set findEnemies(v) { findEnemies = v; }, get clampToWorld() { return clampToWorld; }, set clampToWorld(v) { clampToWorld = v; }, get integrateBody() { return integrateBody; }, set integrateBody(v) { integrateBody = v; }, get edgeStop() { return edgeStop; }, set edgeStop(v) { edgeStop = v; }, get steerAroundProps() { return steerAroundProps; }, set steerAroundProps(v) { steerAroundProps = v; }, get fallDamage() { return fallDamage; }, set fallDamage(v) { fallDamage = v; }, get approachVel() { return approachVel; }, set approachVel(v) { approachVel = v; } });
-export { attackTimeline, poseAttack, flinchPose, stunReelPose, downPose, deathPose, tickPoise, applyPoise, EYE, gateBetween, closedGateBetween, sightLost, lineBlocked, collideSolids, OB_BODY, OB_BOX, pushOutOfBox, trackingRange, findEnemies, clampToWorld, integrateBody, edgeStop, steerAroundProps, fallDamage, approachVel };
+// Voluntary movement (vx, vz) closed on a target speed: src/sim/player/physics.ts (approachVel).
+function approachVel(b, tx, tz, maxDelta) { approachVelBody(b, tx, tz, maxDelta); }
+late.register({ get attackTimeline() { return attackTimeline; }, get poseAttack() { return poseAttack; }, set poseAttack(v) { poseAttack = v; }, get flinchPose() { return flinchPose; }, set flinchPose(v) { flinchPose = v; }, get stunReelPose() { return stunReelPose; }, set stunReelPose(v) { stunReelPose = v; }, get downPose() { return downPose; }, set downPose(v) { downPose = v; }, get deathPose() { return deathPose; }, set deathPose(v) { deathPose = v; }, get tickPoise() { return tickPoise; }, get applyPoise() { return applyPoise; }, get EYE() { return EYE; }, get gateBetween() { return gateBetween; }, set gateBetween(v) { gateBetween = v; }, get closedGateBetween() { return closedGateBetween; }, set closedGateBetween(v) { closedGateBetween = v; }, get sightLost() { return sightLost; }, set sightLost(v) { sightLost = v; }, get lineBlocked() { return lineBlocked; }, set lineBlocked(v) { lineBlocked = v; }, get collideSolids() { return collideSolids; }, set collideSolids(v) { collideSolids = v; }, get pushOutOfBox() { return pushOutOfBox; }, set pushOutOfBox(v) { pushOutOfBox = v; }, get trackingRange() { return trackingRange; }, set trackingRange(v) { trackingRange = v; }, get findEnemies() { return findEnemies; }, set findEnemies(v) { findEnemies = v; }, get clampToWorld() { return clampToWorld; }, set clampToWorld(v) { clampToWorld = v; }, get integrateBody() { return integrateBody; }, set integrateBody(v) { integrateBody = v; }, get edgeStop() { return edgeStop; }, set edgeStop(v) { edgeStop = v; }, get steerAroundProps() { return steerAroundProps; }, set steerAroundProps(v) { steerAroundProps = v; }, get fallDamage() { return fallDamage; }, set fallDamage(v) { fallDamage = v; }, get approachVel() { return approachVel; }, set approachVel(v) { approachVel = v; } });
+export { attackTimeline, poseAttack, flinchPose, stunReelPose, downPose, deathPose, tickPoise, applyPoise, EYE, gateBetween, closedGateBetween, sightLost, lineBlocked, collideSolids, pushOutOfBox, trackingRange, findEnemies, clampToWorld, integrateBody, edgeStop, steerAroundProps, fallDamage, approachVel };

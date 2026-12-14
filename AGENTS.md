@@ -20,7 +20,8 @@ are rebuilt into the core.
     the Might meter, a blow's reach (`hitbox.ts`), what it carries (`strike.ts`), the counter window and the perfect
     dodge (`counter.ts`), the blue and red signs (`signs.ts`), the stun (`stun.ts`), the Finishing Blow's cracks, damage and steps (`finisher.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`), the resolve order of a step's blows and the hit-pauses (`resolve.ts`). The player's state names and groups
 (the transition-safe data, `src/sim/player/states.ts`: which states exist and their group; the old game's
-`states.js` re-exports it and builds the Sets). A foe's rules (`src/sim/enemy/`: its attacks and their choice, where it stands and moves while holding, its guard,
+`states.js` re-exports it and builds the Sets) and the shared body physics (`src/sim/player/physics.ts`: the one integrator, walls and the brink,
+under a player's step and a foe's alike). A foe's rules (`src/sim/enemy/`: its attacks and their choice, where it stands and moves while holding, its guard,
     bars, clocks, stepping in, sight, what a landed blow does, state timers and wind-up moves, searching and walking home,
     punishing and breaking off) and Boss Rush's climb (`src/sim/rush.ts`); each slice keeps
     `node tools/sim-replay-hash.cjs` (seeded fights, hashed) the same as the commit before. And the crowd
@@ -85,7 +86,7 @@ are rebuilt into the core.
   `npm run typecheck`. Production: `node server/index.mjs` (serves `dist/`), or the Docker image.
 - `#dev` in the URL adds the dev tools and the in-page test suites.
 - Tests (run only what covers your change; CI runs everything on every push to main):
-  - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `sim-enemy`, `input-binds`, `world-engine`,
+  - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `sim-enemy`, `sim-physics`, `input-binds`, `world-engine`,
     `music-one-song`.
   - `node tests/run-all.cjs <names...>`: several at once; `--group node` for the Node group.
   - `node tests/solo-browser.cjs "<filter>"`: in-page tests by name (`a|b` for either), headless Edge.
