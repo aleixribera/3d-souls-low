@@ -30,7 +30,7 @@ The four words that steer every decision:
   it is *burning in his bill* and the town's bell tower is dark because of it. Every villain is a person who wanted
   something and **paid with something human** — the star doesn't crown them, it spends them. This is the coherence
   the brief demands: one rule ("the star takes the holder") makes all fourteen villains coherent and darker at once.
-- **Weight over brightness (presentation only).** The look stays cel-shaded and readable; what changes is the mood
+- **Weight over brightness (presentation only).** The look stays readable; what changes is the mood
   per island: dusk, storm-light, moonlight, ash-light. Bright-and-Bold's "bold colour, never blown-out" survives;
   its "not everything dark and moody" line is retired by this brief (see §7 for the VISION edits).
 
@@ -209,8 +209,6 @@ Combat *rules* do not change. What changes is how fights read.
   - Blue/red signs unchanged in colour — they are the fairness language.
   - No island becomes unreadable dark: the bar is "played at 40% brightness on a laptop screen and every sign, the
     player and the goal still read". `tools/camera-walk.cjs` and the existing frame checks judge this; keep them.
-- The Open World is out of scope by default (its moods are a separate plan, `docs/open-world/PLAN.md`); a note in
-  the commit says the darkening may inform its ring moods later.
 
 ---
 
@@ -232,7 +230,7 @@ Combat *rules* do not change. What changes is how fights read.
 these edits in the same commit as Phase 1, each with the quote dated 2026-12-09:
 
 1. VISION "One art style" bullet: retire "not everything dark and moody, without going too far" → the look stays
-   cel-shaded and readable, but each island's mood is darkened per Aleix 2026-12-09 ("far more dark and obscure,
+   readable, but each island's mood is darkened per Aleix 2026-12-09 ("far more dark and obscure,
    not that family-friendy").
 2. VISION foes bullet: "many absurd and comic to break the seriousness" → foes have big personalities, few are comic;
    the tone is dark (same quote).
@@ -265,7 +263,6 @@ Run only what each phase touches (`AGENTS.md` bench budget); CI runs the rest.
 - `npm run typecheck`.
 - `node tests/run-all.cjs --group node` once (the text pass touched shared data validators:
   `src/game/validate.js` caps card text — any renamed string must still fit its caps).
-- `node tools/finish-line.cjs --fast` once.
 - One played pass of level 0 + Corvel on keyboard alone, judged on: does it still feel made for children anywhere?
   Fix what reads chipper before calling the pass done.
 
@@ -281,5 +278,5 @@ Run only what each phase touches (`AGENTS.md` bench budget); CI runs the rest.
 6. Final: the checks in §8, then Aleix plays.
 
 What a fresh session must NOT do: change ids; change fight numbers; add cutscenes beyond the allowed slots;
-re-make music; touch the Open World's mood system; "improve" fairness rules while darkening; restore any comic line
+re-make music; "improve" fairness rules while darkening; restore any comic line
 that was removed ("clean everything that can influence" applies to tone too — a removed silly line stays removed).

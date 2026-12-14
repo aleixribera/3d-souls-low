@@ -1,8 +1,8 @@
 'use strict';
-// The Open World scaffold (src/world): the floating origin rebases far out and keeps world positions exact; islands
-// load ahead of the ship's course and drop only well past (no load-drop flicker along an edge), a few at a time; a
-// load the ship sails away from is let go when it lands; the grid finds near items; an instance batch adds, moves,
-// removes (swap) and shifts with the origin. node tests/open-world.cjs
+// The world engine parts (src/world): the floating origin rebases far out and keeps world positions exact; islands
+// load ahead of the player's course and drop only well past (no load-drop flicker along an edge), a few at a time; a
+// load the player moves away from is let go when it lands; the grid finds near items; an instance batch adds, moves,
+// removes (swap) and shifts with the origin. node tests/world-engine.cjs
 const assert = require('node:assert/strict');
 
 (async () => {
@@ -35,20 +35,20 @@ const assert = require('node:assert/strict');
     assert.deepEqual(loads, ['near'], 'standing: only the island within reach loads, one at a time');
     await flush('near');
     assert.equal(s.state('near'), 'ready', 'it lands');
-    // sailing fast toward `ahead`: it loads early (speed x lookAhead), `behind` does not
+    // moving fast toward `ahead`: it loads early (speed x lookAhead), `behind` does not
     s.update(0, 0, 60, 0);
     assert.deepEqual(loads, ['near', 'ahead'], `at speed, the island on the course loads early (${loads})`);
     // turned away before it landed, far from it: dropped; the load that lands later is let go at once
     s.update(-2000, 0, -60, 0);
     await flush('ahead');
-    assert.equal(s.state('ahead'), 'far', 'sailed away while it loaded: not kept');
+    assert.equal(s.state('ahead'), 'far', 'moved away while it loaded: not kept');
     assert.ok(drops.includes('ahead'), 'and its late scene is unloaded');
     // hysteresis: past loadAt but inside dropAt, a ready island stays
     const t = new W.IslandStreamer([{ id: 'edge', x: 0, z: 0, radius: 100 }], { load: async () => 1, unload: () => drops.push('edge') }, { loadAt: 500, lookAhead: 0, dropAt: 900, parallel: 2 });
     t.update(550, 0); await new Promise(r => setImmediate(r));
     assert.equal(t.state('edge'), 'ready', 'loaded inside loadAt');
     for (const x of [650, 700, 650, 900, 700]) t.update(x, 0);
-    assert.equal(t.state('edge'), 'ready', 'sailing along the edge between loadAt and dropAt keeps it');
+    assert.equal(t.state('edge'), 'ready', 'moving along the edge between loadAt and dropAt keeps it');
     t.update(1100, 0);
     assert.equal(t.state('edge'), 'far', 'past dropAt it goes');
     assert.throws(() => new W.IslandStreamer([], host, { loadAt: 10, lookAhead: 0, dropAt: 5, parallel: 1 }), /hysteresis/, 'dropAt must exceed loadAt');
@@ -83,5 +83,5 @@ const assert = require('node:assert/strict');
     assert.deepEqual(xs.sort((a, c) => a - c), [5, 94], 'an origin shift moves every copy');
     assert.ok(b.mesh.boundingSphere && b.mesh.boundingSphere.radius > 40, 'the culling sphere covers the batch');
   }
-  console.log('Open World scaffold: floating origin, streaming ahead with hysteresis, grid, instancing passed.');
+  console.log('World engine: floating origin, streaming ahead with hysteresis, grid, instancing passed.');
 })().catch(e => { console.error(e); process.exit(1); });

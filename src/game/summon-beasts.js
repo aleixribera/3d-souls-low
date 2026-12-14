@@ -25,7 +25,7 @@ import { late } from './late.js';
 // js/baked/cinder-fox.js): one rigid piece per joint, hung here on pivots (BEAST_JOINTS, each script's JOINT) and moved
 // by hand: a gallop while it runs, a prowl while it waits, a lunge with its jaws snapping on each bite (the fox's a passing
 // slash), its head thrown back in a howl (the fox's a yip) when it draws the boss's eye.
-// Cel-shaded (pass 141, design/abilities/STYLE.md): black ink in two flat bands under a hard blue rim, its bright slot
+// Banded (pass 141, design/abilities/STYLE.md): black ink in two flat bands under a hard blue rim, its bright slot
 // (the hound's bone, the fox's flame) blue at its edges and white-hot inside, an ink outline round every piece. It climbs
 // out of a pool of ink at its holder's feet and burns away from the head down. The hound's bites stamp a crescent of
 // tooth marks; the fox lays a ring of flame tongues on the floor as it laps the boss and its slashes leave three claw

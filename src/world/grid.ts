@@ -1,5 +1,5 @@
 // A uniform spatial hash on the ground plane: what is near a point, and which cells a view can see, without walking
-// every object. Used for culling the open sea's props and for AI neighbour queries (in the page, and later in a
+// every object. Used for culling a big world's props and for AI neighbour queries (in the page, and later in a
 // Worker). Items are numbers (an index into the caller's own arrays), so nothing is allocated per query.
 
 export class SpatialGrid {

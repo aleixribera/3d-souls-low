@@ -31,7 +31,7 @@ const server = http.createServer((req, res) => {
     await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => !!document.fullscreenElement), false, 'the first click never enters fullscreen');
-    assert.equal(await page.evaluate(() => Game.screen), 'more', 'one click opens More (Practice leads it)');
+    assert.equal(await page.evaluate(() => Game.screen), 'more', 'one click opens More');
     await page.evaluate(() => Game.showMenu('main'));
         await page.getByRole('button', { name: 'More', exact: true }).click();   // Options lives under the title's More (PLAN S2b)
         await page.getByRole('button', { name: 'Options', exact: true }).click();

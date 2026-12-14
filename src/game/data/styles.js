@@ -34,7 +34,7 @@ import { late } from '../late.js';
 //     struck boss went flat white in every frame of his abilities (Aleix, pass 114).
 const STYLE_DEFS = [
   { id: 'classic', name: 'Classic', shade: null, post: null },
-  { id: 'cel', name: 'Cel-shaded anime', default: true, shade: 'bands', hitFlash: 0.6, tintFromSkin: true,
+  { id: 'cel', name: 'Banded anime', default: true, shade: 'bands', hitFlash: 0.6, tintFromSkin: true,
     bands: { at: [0, 0.1, 0.38], level: [0.4, 0.8, 1.25], keep: 1.6, soft: 0.03 }, body: { at: [0, 0.5, 1.4, 3.2], level: [0.5, 1.1, 1.9, 3.0], soft: 0.06 },
     steel: { at: [0, 0.45, 1.3], level: [0.22, 0.45, 0.75], soft: 0.03, glint: 0.15, glintLevel: 1.2 },
     flat: { bias: 6, keep: 0.15 },

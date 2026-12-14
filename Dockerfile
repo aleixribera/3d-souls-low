@@ -7,7 +7,7 @@ WORKDIR /src
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
-COPY combat-arena-3d.html alone.html open-world.html index.html vite.config.mts tsconfig.json ./
+COPY combat-arena-3d.html alone.html index.html vite.config.mts tsconfig.json ./
 COPY src ./src
 COPY tools/vite ./tools/vite
 COPY server/engine-bundle.mjs ./server/
@@ -26,10 +26,6 @@ RUN cd server && npm ci --omit=dev && npm cache clean --force
 COPY --from=build /src/dist ./dist
 COPY src/package.json ./src/
 COPY src/game/late.js src/game/net-protocol.js src/game/lobby-host.js src/game/ui-theme.js ./src/game/
-# the Open World's co-op worlds run its simulation on the server (server/ow-worlds.mjs imports the TypeScript as is)
-COPY src/ow/sim ./src/ow/sim
-COPY src/ow/data ./src/ow/data
-COPY src/sim/combat ./src/sim/combat
 COPY replays ./replays
 COPY server ./server
 COPY --from=build /src/engine/engine.mjs ./server/engine.built.mjs

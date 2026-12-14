@@ -1,23 +1,22 @@
 # Plan
 
-The order of work under `VISION.md`. **Open World was deleted by Aleix on 2026-12-12** (its own plan and the paused
-backlog below are a record; nothing may reintroduce it or use its systems as a reference).
+The order of work under `VISION.md`. **Open World was deleted by Aleix on 2026-12-12** (gone since v7.363.0, its own
+plan too; nothing may reintroduce it or use its systems as a reference).
 
 ## Now — the engine migration (Aleix, 2026-12-12)
 
 Move the game from the legacy one-file JavaScript setup to the Vite + TypeScript core, in playable steps.
 
 - **Baseline first (non-negotiable):** Story's current combat and movement is the baseline — same timings, feel,
-  behaviour. Record it before changing anything, and check the port against the record. Gap found by scout
-  2026-12-09: `tools/sim-replay-hash.cjs` never records the player. Filling that: `tools/player-baseline.cjs` +
-  `docs/migration/player-baseline.json` (queued job 1).
+  behaviour. It is recorded in `docs/migration/player-baseline.json` (`tools/sim-replay-hash.cjs` never records the
+  player); check the port against it with `node tools/player-baseline.cjs --verify`.
 - **Step 1 — the rest of the player state machine and combat into `src/sim`** (old code keeps input and rendering
   glue; Story, Boss Rush and Practice all keep working). Every slice must leave `node tools/sim-replay-hash.cjs`
-  unchanged; last migrated slice: a6711976. Scout-ranked slices (2026-12-09):
-  1. state names/groups → `src/sim/player/states.ts` — **queued**
-  2. parry/counter timing → `src/sim/combat/counter.ts` — **queued**
-  3. input buffer rules → `src/sim/player/buffer.ts` — **queued**
-  4. resolve order → `src/sim/combat/resolve.ts` — **queued**
+  unchanged; last migrated slice: 152e870c. Scout-ranked slices (2026-12-09):
+  1. state names/groups → `src/sim/player/states.ts` — **done**
+  2. parry/counter timing → `src/sim/combat/counter.ts` — **done**
+  3. input buffer rules → `src/sim/player/buffer.ts` — **done**
+  4. resolve order → `src/sim/combat/resolve.ts` — **done**
   5. finisher sequence timing → `src/sim/combat/finisher.ts`
   6. player physics → `src/sim/player/physics.ts`
   7. `takeHit` damage/knockback sequence → sim
@@ -38,7 +37,8 @@ Status notes after each step go to `docs/migration/`.
 Done: P, P1, S1-S3, S4a, S4c, S7, R1-R5, S6 (v7.328), Auto-lanterns, Music 1/level+boss + crossfades (v7.321),
 Linear Story + no scorecard (v7.321), Enemy draw 200 m + Miniboss bar + Slow-drip regen + Boss blue/red signs +
 Lantern kneel (v7.320), Corvel CLEAR + SoW HUD (v7.323), Windup/squash/hitstop/slowmo audio + Camera slider
-(v7.330-331). Kept as a record only; worked on if a test bed breaks.
+(v7.330-331). Kept as a record only; worked on if a mode breaks. The full backlog and the standing goals of
+2026-12-03: `git show 67db3f9d:PLAN.md`.
 
 ### Balance targets (Aleix, 2026-11-21)
 

@@ -2,7 +2,7 @@
 import { late } from './late.js';
 // =====================================================================// 1. CONFIG
 // =====================================================================// Shared tuning. Per-character data (player, enemies, items) and level layouts live in section 2.
-const VERSION = 'v7.345.0';   // shown in the footer of the title and the pause menu; each release is tagged with the same name
+const VERSION = 'v7.363.0';   // shown in the footer of the title and the pause menu; each release is tagged with the same name
 const CONFIG = {
   step: 1 / 60,          // fixed simulation timestep (s)
   maxSteps: 5,           // max simulation steps per rendered frame
@@ -1486,7 +1486,7 @@ const CONFIG = {
       // the floor at range (`floor`) and looses (`shoots`: its blow is an arrow, js/summon-figures.js `arrows`), each arrow
       // `arrow` m long with a trail of motes every `trail` s, a star `star` m on the boss where it lands.
       seeWidth: 1.3,   // m: a large summon (its `see`) this near the line from the camera to its boss thins (summonBeasts.see)
-      // Summons III (pass 147), the large beasts (js/summon-brutes.js), cel-shaded like the hound: `lights` its slots of
+      // Summons III (pass 147), the large beasts (js/summon-brutes.js), banded like the hound: `lights` its slots of
       // light, `tones` [ink, lit] for another slot's two bands, `see` how much shows between the camera and its boss.
       // (The bear's embers are a blue tone, not light: lit white they read as a cracked marble statue.)
       // The Ash Bear: rears through its swipe's wind-up (the engine's `dive`), slams down in `swipeTime` s (`impact` before

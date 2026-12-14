@@ -23,12 +23,50 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # A merged PR's commit on main was already tested: when its tree is the PR head's tree and that head's PR run passed,
+  # main's run skips the suites and passes at once, so the container publishes ~10 minutes sooner instead of testing
+  # the same code twice (Aleix, 2026-12-12: "Why so slow, this definitely needs to be fixed"). A direct push to main,
+  # or a PR merged behind main (its tree differs), still runs everything.
+  proven:
+    name: Already tested in its PR
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      proven: ${{ steps.check.outputs.proven }}
+    steps:
+      - name: Same tree as a merged PR head with a green PR run?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          no() { echo "Not proven: $1. Running the full suite."; echo "proven=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          head="$(gh api "repos/$REPO/commits/$SHA/pulls" -q '[.[] | select(.merged_at != null and .base.ref == "main")][0].head.sha // empty')" || no "no PR lookup"
+          [[ -n "$head" ]] || no "no merged PR holds $SHA"
+          tree="$(gh api "repos/$REPO/commits/$SHA" -q .commit.tree.sha)" || no "no tree for $SHA"
+          ptree="$(gh api "repos/$REPO/commits/$head" -q .commit.tree.sha)" || no "no tree for the PR head $head"
+          [[ "$tree" == "$ptree" ]] || no "$SHA's tree differs from the PR head $head's (merged behind main)"
+          run="$(gh api "repos/$REPO/actions/workflows/ci.yaml/runs?head_sha=$head&event=pull_request&per_page=1" -q '.workflow_runs[0] | "\(.conclusion) \(.html_url)"')" || no "no PR run lookup"
+          [[ "$run" == success\ * ]] || no "the PR head's run is not green ($run)"
+          echo "Proven: $SHA has the tree its PR head $head passed with: ${run#success }"
+          echo "proven=true" >> "$GITHUB_OUTPUT"
+
   browser-smoke:
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}
     uses: ./.github/workflows/browser-smoke.yaml
 
   node:
     # Two halves on two runners: one 4-core runner took 1m31s for the group, over its 60 s budget (pass 368).
     name: Node tests ${{ matrix.slice }}/2
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 6   # under 1 min of tests, files run in parallel (tests/run-all.cjs); AGENTS.md, Test time budget
     strategy:
@@ -83,15 +121,18 @@ jobs:
   browser:
     # The in-page suite takes about an hour of runner time under software WebGL, so it runs as parallel shards of
     # consecutive tests, equal in time (ARENA_SHARD, tests/shard-weights.json, tests/solo-browser.cjs). Each test's line
-    # streams to the log as it ends. The shards start beside the Node job, not after it. Ten shards: about 5-7 minutes
-    # each (four took 10-22 minutes, the long pole one job holding all 44 duels). AGENTS.md, Test time budget.
-    name: In-page browser suite ${{ matrix.shard }}/10 (Edge, SwiftShader)
+    # streams to the log as it ends. The shards start beside the Node job, not after it. Twelve shards on refreshed
+    # weights: about 4-5 minutes each (ten on stale weights ranged 3 to 9 minutes, 2026-12-12; refresh them with
+    # `node tools/shard-weights.cjs` when one shard runs long). AGENTS.md, Test time budget.
+    name: In-page browser suite ${{ matrix.shard }}/12 (Edge, SwiftShader)
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 16
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - name: Check out
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -132,7 +173,7 @@ jobs:
         env:
           ARENA_SOFTWARE_GL: '1'
           ARENA_TEST_PROGRESS: '1'
-          ARENA_SHARD: ${{ matrix.shard }}/10
+          ARENA_SHARD: ${{ matrix.shard }}/12
         run: node tests/solo-browser.cjs
       - name: Upload suite results
         if: failure()

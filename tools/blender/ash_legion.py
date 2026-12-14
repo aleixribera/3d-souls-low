@@ -4,7 +4,7 @@
 #   legion:rider__ash, legion:rider__ember     a hooded rider on a lean horse at the gallop (legs mid-stride), its lance
 #                                              couched forward; about 3 m tall at the hood, the lance 4 m.
 #   legion:spear__ash, legion:spear__ember     a hooded spearman mid-stride, a long spear levelled forward; 2 m tall.
-# `ash` the grey bodies, `ember` their eyes and spear points; the game draws them in its cel shader inside a black ink
+# `ash` the grey bodies, `ember` their eyes and spear points; the game draws them in its banded shader inside a black ink
 # rim and bobs each figure on its own phase (the packed format holds still meshes: the spec's two-frame stride is the
 # game's bob and lean). Budget: under 1,200 triangles for all four.
 import sys, os, math

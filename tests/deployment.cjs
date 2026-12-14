@@ -13,7 +13,7 @@ if (tracked) for (const [, sources] of fs.readFileSync('Dockerfile', 'utf8').mat
     assert.ok(tracked.some(t => from.includes('*') ? t.startsWith(from.slice(0, from.indexOf('*'))) : t === from || t.startsWith(from + '/')), `Dockerfile copies ${from}, which git does not track`);
 if (tracked) console.log('Deployment: every image source is tracked.');
 // Every page Vite builds (vite.config.mts's rolldown inputs) is copied into the image's build stage: CI builds from the
-// whole checkout and passed, while the image build failed on a page it never copied (open-world.html, v7.333.0).
+// whole checkout and passed, while the image build failed on a page it never copied (v7.333.0).
 const dockerfile = fs.readFileSync('Dockerfile', 'utf8');
 const copied = [...dockerfile.matchAll(/^COPY\s+(?!--from=)(.+)\s+\S+\s*$/gm)].flatMap(m => m[1].split(/\s+/));
 const inputs = fs.readFileSync('vite.config.mts', 'utf8').match(/input:\s*\{([^}]*)\}/);
