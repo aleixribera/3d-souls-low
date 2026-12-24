@@ -79,6 +79,7 @@ async function start(): Promise<void> {
   }
   game.onOver = (depth) => {
     mode = 'over'
+    hud.show(false)
     const best = Math.max(depth + 1, Number(store.get('best') ?? 0))
     store.set('best', String(best))
     document.exitPointerLock?.()

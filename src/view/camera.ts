@@ -1,8 +1,8 @@
 import { Vector3, type PerspectiveCamera } from 'three'
 import { clamp, lerp, turn } from '../sim/math.ts'
 
-export interface Subject { x: number; y: number; z: number; yaw: number; moving: boolean }
-export interface Rival { x: number; y: number; z: number; height: number }
+interface Subject { x: number; y: number; z: number; yaw: number; moving: boolean }
+interface Rival { x: number; y: number; z: number; height: number }
 
 const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt)
 

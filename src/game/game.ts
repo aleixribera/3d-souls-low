@@ -25,7 +25,7 @@ const EMBER = new Color(1.0, 0.36, 0.08), WAVE = new Color(1.0, 0.16, 0.04), PAL
 
 const ahead = new Vector3()
 
-export interface Parts { stage: Stage; assets: Assets; controls: Controls; hud: Hud; menu: Menu; sound: Sound }
+interface Parts { stage: Stage; assets: Assets; controls: Controls; hud: Hud; menu: Menu; sound: Sound }
 
 /** One run, from the first step to the third toll: moves the session on and shows it. */
 export class Game {

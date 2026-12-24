@@ -212,10 +212,10 @@ def sword(m):
     length = 1.08
     rows = []
     for k in (0, 0.03, 0.5, 0.86, 0.95, 1):
-        w = {0: 0.024, 0.03: 0.031, 0.5: 0.028, 0.86: 0.026, 0.95: 0.017, 1: 0.001}[k]
+        w = {0: 0.028, 0.03: 0.038, 0.5: 0.034, 0.86: 0.031, 0.95: 0.02, 1: 0.001}[k]
         y = grip.y - 0.14 - length * k
         rows.append([m.vert((grip.x + dx * w, y, grip.z + dz), paint, W) for dx, dz, paint in (
-            (1, 0, STEEL), (0.45, 0.0085 * (1 - k * 0.6), BRONZE), (-0.45, 0.0085 * (1 - k * 0.6), BRONZE), (-1, 0, STEEL), (-0.45, -0.0085 * (1 - k * 0.6), BRONZE), (0.45, -0.0085 * (1 - k * 0.6), BRONZE))])
+            (1, 0, STEEL), (0.45, 0.0085 * (1 - k * 0.6), mix(STEEL, BRONZE, 0.4)), (-0.45, 0.0085 * (1 - k * 0.6), mix(STEEL, BRONZE, 0.4)), (-1, 0, STEEL), (-0.45, -0.0085 * (1 - k * 0.6), mix(STEEL, BRONZE, 0.4)), (0.45, -0.0085 * (1 - k * 0.6), mix(STEEL, BRONZE, 0.4)))])
     for a, b in zip(rows, rows[1:]):
         for i in range(6):
             j = (i + 1) % 6

@@ -5,7 +5,7 @@ import { random } from '../sim/math.ts'
 import { idle } from '../sim/world.ts'
 import type { Blow, Input, World } from '../sim/types.ts'
 
-export interface Style {
+interface Style {
   /** Attacks whether or not the foe is open. */
   mash?: boolean
   /** Defends against blows. Timing misses by up to `error` seconds either way; `nerve` is the chance it reacts at all. */

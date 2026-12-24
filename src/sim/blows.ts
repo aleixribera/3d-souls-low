@@ -6,7 +6,7 @@ import { maxStamina, spend } from './player.ts'
 import { DT, type Attack, type Blow, type Foe, type Player, type Shape, type World } from './types.ts'
 
 /** Does a blow of this shape, `age` seconds after it landed, touch a body? */
-export function touches(shape: Shape, from: { x: number; z: number; yaw: number }, age: number, x: number, z: number, radius: number): boolean {
+function touches(shape: Shape, from: { x: number; z: number; yaw: number }, age: number, x: number, z: number, radius: number): boolean {
   const dx = x - from.x, dz = z - from.z
   const sin = Math.sin(from.yaw), cos = Math.cos(from.yaw)
   const ahead = dx * sin + dz * cos, side = dx * cos - dz * sin
@@ -43,7 +43,7 @@ export function isOpen(foe: Foe): boolean {
   return attack !== undefined && foe.t > spentAt(attack)
 }
 
-export function strainFoe(world: World, foe: Foe, amount: number): void {
+function strainFoe(world: World, foe: Foe, amount: number): void {
   if (foe.state === 'broken' || foe.state === 'dead') return
   foe.posture += amount
   foe.sinceHit = 0

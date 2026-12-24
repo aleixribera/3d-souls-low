@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    name: Types, rules, duel and page
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: npm run build
+      - run: npm test
+      - run: npm run bot
+
+  image:
+    name: Container, live once everything passes
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/aleixribera/3d-souls-low
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: docker build -t "$IMAGE:latest" .
+      - name: The container answers as it will run at home
+        run: |
+          docker run -d --name game --read-only --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:3080:3000 "$IMAGE:latest"
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3080/healthz
+          curl -fsS http://127.0.0.1:3080/ | grep -q 'Three Tolls'
+          curl -fsS -o /dev/null http://127.0.0.1:3080/models/belfry.glb
+      - name: Publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          version="v$(node -p "require('./package.json').version")"
+          docker tag "$IMAGE:latest" "$IMAGE:$version"
+          docker push "$IMAGE:$version"
+          docker push "$IMAGE:latest"

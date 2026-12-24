@@ -39,8 +39,8 @@ kbd { text-shadow: none; font: 600 .86em/1 Grenze, serif; padding: .14em .5em .2
 
 #menu > * { pointer-events: auto; }
 .title, .sheet { position: absolute; left: clamp(28px, 7vw, 120px); bottom: clamp(36px, 9vh, 100px); }
-h1 { font: 700 clamp(84px, 14.5vw, 220px)/.78 "Grenze Gotisch Variable", serif; letter-spacing: -.015em; margin-bottom: 38px; text-shadow: 0 5px 0 var(--ink); }
-h2 { font: 650 clamp(44px, 6vw, 84px)/.9 "Grenze Gotisch Variable", serif; margin-bottom: 26px; text-shadow: 0 4px 0 var(--ink); }
+h1 { font: 700 clamp(64px, min(14.5vw, 27vh), 220px)/.78 "Grenze Gotisch Variable", serif; letter-spacing: -.015em; margin-bottom: 38px; text-shadow: 0 5px 0 var(--ink); }
+h2 { font: 650 clamp(38px, min(6vw, 13vh), 84px)/.9 "Grenze Gotisch Variable", serif; margin-bottom: 26px; text-shadow: 0 4px 0 var(--ink); }
 .choices { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 button { all: unset; box-sizing: border-box; cursor: pointer; color: var(--dim); font: 500 31px/1.2 Grenze, serif; padding: 4px 18px 6px 0; text-shadow: 0 2px 0 var(--ink), 0 0 10px var(--ink); }
 button.at { color: var(--bone); background: linear-gradient(var(--ember), var(--ember)) 0 50% / 5px 62% no-repeat; padding-left: 18px; }
@@ -49,7 +49,7 @@ button:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
 table { border-collapse: collapse; font-size: 22px; margin-bottom: 24px; }
 td { padding: 6px 30px 6px 0; vertical-align: baseline; }
 td:first-child { color: var(--dim); }
-.sheet p { max-width: 34em; margin-bottom: 24px; }
+.sheet p { max-width: 34em; margin-bottom: 24px; font-size: 25px; }
 
 .powers { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: rgb(7 9 14 / .72); }
 .powers button { min-height: 34vh; padding: 34px clamp(20px, 3.4vw, 60px); color: var(--dim); font-size: 23px; border-top: 5px solid transparent; }
@@ -67,5 +67,12 @@ td:first-child { color: var(--dim); }
   #vitals { left: 18px; top: 18px; } #health { width: 52vw; } #stamina { width: 42vw; } #tolls { left: 17px; top: 58px; }
   .powers { grid-template-columns: 1fr; } .powers button { min-height: 0; padding-block: 18px; } .powers button + button { border-left: 0; }
   h1 { margin-bottom: 26px; } button { font-size: 27px; } #foe { bottom: 24px; width: 88vw; }
+}
+@media (max-height: 520px) {
+  #vitals { left: 20px; top: 16px; } #health { width: 220px; height: 12px; } #stamina { width: 176px; height: 7px; margin-top: 5px; } #tolls { left: 19px; top: 46px; } #tolls svg { width: 20px; height: 23px; }
+  #foe { bottom: 20px; width: 56vw; } #foe-name { font-size: 20px; margin-bottom: 6px; } #foe-health { height: 9px; } #foe-posture { height: 5px; margin-top: 5px; }
+  #line { bottom: 102px; font-size: 22px; } #hint { bottom: 74px; font-size: 18px; }
+  h1 { margin-bottom: 18px; } button { font-size: 23px; padding-block: 2px 3px; } table, .sheet p { font-size: 17px; margin-bottom: 12px; } td { padding-block: 2px; }
+  .powers button { padding-block: 16px; min-height: 36vh; font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }

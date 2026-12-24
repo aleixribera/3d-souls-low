@@ -3,15 +3,22 @@
   "version": "8.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "typecheck": "tsc",
     "test": "node --test tests/*.test.ts",
-    "bot": "node tests/bot-report.ts"
+    "bot": "node tests/bot-report.ts",
+    "start": "node server/main.ts"
   },
-  "dependencies": { "@fontsource-variable/grenze-gotisch": "^5.3.1", "@fontsource/grenze": "^5.3.1", "three": "^0.187.0", "ws": "8.22.0" },
+  "dependencies": {
+    "@fontsource-variable/grenze-gotisch": "^5.3.1",
+    "@fontsource/grenze": "^5.3.1",
+    "three": "^0.187.0"
+  },
   "devDependencies": {
     "@types/node": "^24.19.4",
     "@types/three": "^0.187.0",
