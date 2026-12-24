@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A souls duel down a tower that goes into the earth. Three lives, and a bell that counts them.">
+  <title>Three Tolls</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2431e' d='M16 2c1.500 0 2.500 1 2.500 2.500 4.500 1.200 6 5 6.500 10 .4 4.500 1.500 6.500 4 9.500H3c2.500-3 3.600-5 4-9.500.5-5 2-8.800 6.500-10C13.500 3 14.500 2 16 2zm-4 24h8a4 4 0 0 1-8 0z'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="view" aria-label="The game"></canvas>
+  <div id="hud" hidden>
+    <div id="vitals"><div class="bar" id="health"><i></i><b></b></div><div class="bar" id="stamina"><b></b></div></div>
+    <div id="tolls" role="img"></div>
+    <div id="foe" hidden><div id="foe-name"></div><div class="bar" id="foe-health"><i></i><b></b></div><div class="bar" id="foe-posture"><b></b></div></div>
+    <p id="line" aria-live="polite"></p>
+    <p id="hint" aria-live="polite"></p>
+  </div>
+  <div id="place" aria-live="polite"></div>
+  <main id="menu"></main>
+  <div id="veil"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

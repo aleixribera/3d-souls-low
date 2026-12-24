@@ -142,9 +142,9 @@ class Model:
             self.extra[f'cloth_{name}_{i}'] = (parent if i == 0 else f'cloth_{name}_{i - 1}', Vector(a), Vector(b))
 
     # --- finishing
-    def shade(self, rays=40, reach=0.5, floor=False):
+    def shade(self, rays=40, reach=0.5, tree=None):
         """Bakes how closed-in each point is into the colour: black gathers where shapes meet."""
-        tree = BVHTree.FromPolygons(self.v, self.f)
+        tree = tree or BVHTree.FromPolygons(self.v, self.f)
         normals = [Vector() for _ in self.v]
         for f in self.f:
             p = [self.v[i] for i in f]
@@ -171,16 +171,14 @@ class Model:
                 total += k
                 hit = tree.ray_cast(p + n * 0.012 * max(1, reach), d, reach)
                 seen += k if hit[0] is None else k * min(1.0, hit[3] / reach) * 0.6
-                if floor and p.z + d.z * reach < 0 and hit[0] is None:
-                    seen -= k * 0.5
             out.append(max(0.0, seen / total))
         return out
 
-    def objects(self, reach):
+    def objects(self, reach, tree=None):
         """The Blender mesh and armature. Vertex colour: rgb is paint, alpha is openness (0 closed in, 1 open)."""
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(self.v, [], self.f)
-        ao = self.shade(reach=reach)
+        ao = self.shade(reach=reach, tree=tree)
         colors = mesh.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
         for i, c in enumerate(self.c):
             # Glowing paint is told apart by an alpha above 1 once doubled: see ink.ts.
@@ -215,6 +213,25 @@ class Model:
         print(f'{self.name}: {len(self.v)} points, {len(self.f)} faces, {len(self.extra)} loose bones')
         if look:
             turnaround(self.name, obj, view)
+
+
+def save_scene(name, models, marks, reach=1.6):
+    """Several still meshes in one file, shaded against each other. `marks`: name -> place, exported as empty nodes."""
+    rig.reset()
+    points, faces = [], []
+    for m in models:
+        faces += [tuple(i + len(points) for i in f) for f in m.f]
+        points += m.v
+    tree = BVHTree.FromPolygons(points, faces)
+    for m in models:
+        m.objects(reach, tree)
+    for mark, at in marks.items():
+        o = bpy.data.objects.new(mark, None)
+        o.location = at
+        bpy.context.collection.objects.link(o)
+    bpy.ops.export_scene.gltf(filepath=f'public/models/{name}.glb', export_animations=False, export_materials='NONE',
+                              export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_normals=True)
+    print(f'{name}: {len(points)} points, {len(faces)} faces in {len(models)} meshes, {len(marks)} marks')
 
 
 def turnaround(name, obj, view=None):

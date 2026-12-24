@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node", "vite/client"],
     "strict": true, "noEmit": true, "noUnusedLocals": true, "noImplicitOverride": true,
     "erasableSyntaxOnly": true, "allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "skipLibCheck": true
   },

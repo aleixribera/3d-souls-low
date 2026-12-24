@@ -1,0 +1,54 @@
+// A bot plays the built game in real time, from the title to the choice of a power (or the third toll):
+// tools/browser/run.sh [style] [seed]. Pictures every few seconds go to out/run.
+import { mkdirSync } from 'node:fs'
+import { openGame } from './page.ts'
+
+const [style = 'skilled', seed = '3'] = process.argv.slice(2), out = 'out/run'
+mkdirSync(out, { recursive: true })
+const { page, errors, close } = await openGame()
+await page.keyboard.press('Enter')
+await page.evaluate(([name, n]) => {
+  const w = window as any, t = w.tolls
+  t.game.restart(Number(n))
+  t.game.pilot = t.createBot(name, Number(n))
+  w.log = []
+  w.frames = []
+  let last = performance.now(), key = ''
+  const tick = (now: number): void => {
+    w.frames.push(now - last)
+    last = now
+    const world = t.game.world, boss = world.foes.at(-1), next = `${world.stage} floor ${world.depth + 1} encounter ${world.encounter} tolls ${world.tolls} phase ${world.phase} ${world.awake ? 'awake' : ''}`
+    if (next !== key) { key = next; w.log.push(`${(world.tick / 60).toFixed(1)} s  ${next}  hp ${Math.round(world.players[0].hp)}  sexton ${Math.round(boss?.hp ?? 0)}`) }
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}, [style, seed] as const)
+const state = (): Promise<{ stage: string; menu: boolean; depth: number; mode: string }> => page.evaluate(() => { const t = (window as any).tolls; return { stage: t.game.world.stage, menu: t.menu.open, depth: t.game.world.depth, mode: t.mode() } })
+let shot = 0
+const snap = (name = ''): Promise<unknown> => page.screenshot({ path: `${out}/${String(shot++).padStart(3, '0')}${name}.jpg`, type: 'jpeg', quality: 80 })
+for (let i = 0; i < 150; i++) {
+  await page.waitForTimeout(1900)
+  const s = await state()
+  if (s.stage === 'fallen' || s.stage === 'falling' || s.stage === 'over') {
+    for (let j = 0; j < 9; j++) { await snap(`-${(await state()).stage}`); await page.waitForTimeout(700) }
+    break
+  }
+  if (i % 2 === 0) await snap()
+}
+const end = await state()
+if (end.stage === 'falling' && end.menu) {
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(200)
+  await snap('-chosen')
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(2600)
+  await snap('-landed')
+}
+const { log, frames, last } = await page.evaluate(() => { const w = window as any, p = w.tolls.game.world.players[0]; return { log: w.log as string[], frames: w.frames as number[], last: `floor ${w.tolls.game.world.depth + 1}, powers ${JSON.stringify(p.powers)}, stage ${w.tolls.game.world.stage}` } })
+frames.sort((a, b) => b - a)
+const worst = frames.slice(0, Math.max(1, Math.floor(frames.length / 100)))
+console.log(log.join('\n'))
+console.log(`ended on: ${last}`)
+console.log(`${frames.length} frames, average ${(1000 * frames.length / frames.reduce((a, b) => a + b, 0)).toFixed(1)} fps, 1% low ${(1000 * worst.length / worst.reduce((a, b) => a + b, 0)).toFixed(1)}`)
+console.log(errors.length ? `PAGE ERRORS\n${[...new Set(errors)].slice(0, 12).join('\n---\n')}` : 'no page errors')
+await close()

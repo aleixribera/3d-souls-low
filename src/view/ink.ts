@@ -52,6 +52,7 @@ precision highp float;
 #include <packing>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
+layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 gInfo;
 uniform vec3 uMoonDir, uMoon, uShade, uFog, uPit;
 uniform vec4 uFogRange;
@@ -97,7 +98,7 @@ void main() {
   c = mix(c, uPit * (0.25 + deep), deep * 0.85);
   c = mix(c, uFog, smoothstep(uFogRange.x, uFogRange.y, far));
   // Square root: the dark end keeps its steps in 8 bits. The final pass squares it again.
-  gl_FragColor = vec4(sqrt(max(c, 0.0)), 1.0);
+  outColor = vec4(sqrt(max(c, 0.0)), 1.0);
   gInfo = vec4(nv * 0.5 + 0.5, uId);
 }`
 
