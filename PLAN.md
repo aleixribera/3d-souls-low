@@ -7,8 +7,9 @@ Order of work under `VISION.md`. An item is done when its check has been watched
    `tools/browser/run.sh "'only attacks'" 5` hears the third toll.
 3. **Its art.** Done. `tools/browser/look.sh` photographs every moment, foe and boss attack.
 4. **Its speed.** Done. `tools/browser/measure.sh` in the laptop's Firefox at 1080p: 60 fps, 1% lows above 50.
-5. **The code.** In review.
-6. **Live** at `/souls`: merge to main, CI publishes the container, the home server takes it, play the public link.
+5. **The code.** Done. Reviewed, and what the review found is fixed; `tools/browser/keys.sh` presses real keys.
+6. **Live** at `/souls`. Done, v8.0.0. Merge to main, CI publishes the container, then on the server, from any folder:
+   `/opt/homelab/bin/hl update combat-arena`. `GAME=https://aleix.tailfef0f7.ts.net/souls/ tools/browser/run.sh` plays it.
 7. **Co-op for up to four.** The rules run apart from the screen, so the server runs the same code; each player's own
    machine judges that player's deflects, so lag never eats one. Check: several browsers finish a level with 100 ms of
    lag, and one drops out and comes back.
