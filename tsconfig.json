@@ -1,21 +1,9 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["vite/client", "node"],
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
-    "allowJs": true
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node", "vite/client"],
+    "strict": true, "noEmit": true, "noUnusedLocals": true, "noImplicitOverride": true,
+    "erasableSyntaxOnly": true, "allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "skipLibCheck": true
   },
-  "include": ["src", "tools/vite", "vite.config.mts", "server/**/*.ts"]
+  "include": ["src", "tests", "tools/**/*.ts", "server"]
 }

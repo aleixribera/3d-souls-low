@@ -1,0 +1,159 @@
+import {
+  BufferAttribute, BufferGeometry, Color, GLSL3, Mesh, Points, ShaderMaterial, SphereGeometry, BackSide, Vector3, type Group, type Object3D, type Scene,
+} from 'three'
+import type { Level } from '../sim/types.ts'
+import { inkMaterial, inkUniforms, LAMPS } from './ink.ts'
+
+interface Piece { mesh: Object3D; delay: number; spin: Vector3; home: Vector3; phase: number; fell: number }
+
+/** One floor of the tower on screen: its stone, its lamps, its sky, and how it comes apart. */
+export class Place {
+  private readonly root: Group
+  private readonly pieces: Piece[] = []
+  private readonly lamps: Vector3[] = []
+  private readonly material = inkMaterial({ doubleSided: true })
+  /** The lights a boss carries: his weapon and his heart. A `reach` of 0 is out. */
+  readonly carried = [0, 1].map(() => ({ at: new Vector3(), color: new Color(), reach: 0 }))
+  private readonly near: { at: Vector3; d: number }[] = []
+  readonly lampColor = new Color(1.0, 0.42, 0.12)
+
+  constructor(scene: Scene, model: Group, level: Level) {
+    this.root = model
+    const last = level.encounters[level.encounters.length - 1]!
+    model.traverse((o) => {
+      if (o.name.startsWith('lamp_')) this.lamps.push(o.getWorldPosition(new Vector3()))
+      const mesh = o as Mesh
+      if (!mesh.isMesh) return
+      mesh.material = this.material
+      mesh.receiveShadow = true
+      mesh.castShadow = o.name === 'still'
+      if (o.name === 'still') return
+      mesh.geometry.computeBoundingSphere()
+      const c = mesh.geometry.boundingSphere!.center.clone()
+      // Turn about its own middle, not the world's.
+      mesh.geometry.translate(-c.x, -c.y, -c.z)
+      mesh.position.copy(c)
+      const phase = o.name.startsWith('break_') ? Number(o.name.split('_')[1]) : 0
+      const d = Math.hypot(c.x - last.x, c.z - last.z)
+      this.pieces.push({ mesh, delay: phase ? 0 : 0.5 + d * 0.11 + Math.random() * 0.25, spin: new Vector3(Math.random() - 0.5, (Math.random() - 0.5) * 0.4, Math.random() - 0.5), home: c, phase, fell: -1 })
+    })
+    this.near = this.lamps.map((at) => ({ at, d: 0 }))
+    scene.add(model, sky(), ash())
+  }
+
+  /** `phase` is how far the boss has broken the floor; `gone` the seconds since he died, or -1. */
+  update(dt: number, x: number, z: number, phase: number, gone: number): void {
+    for (const p of this.pieces) {
+      const falls = p.phase ? phase >= p.phase : gone > p.delay
+      if (!falls) {
+        if (p.fell >= 0) { p.fell = -1; p.mesh.position.copy(p.home); p.mesh.rotation.set(0, 0, 0); p.mesh.visible = true }
+        // The floor shivers before it goes.
+        if (!p.phase && gone >= 0) p.mesh.position.y = p.home.y - 0.05 * Math.max(0, 1 - (p.delay - gone))
+        continue
+      }
+      p.fell = Math.max(0, p.fell) + dt
+      const t = p.fell
+      p.mesh.visible = t < 5
+      p.mesh.position.y = p.home.y - 6.5 * t * t
+      p.mesh.rotation.set(p.spin.x * t, p.spin.y * t, p.spin.z * t)
+    }
+    this.light(x, z)
+  }
+
+  /** Gives the picture its lamps: the carried ones first, then the nearest. */
+  private light(x: number, z: number): void {
+    const at = inkUniforms.uLampAt.value, colors = inkUniforms.uLampColor.value, t = inkUniforms.uTime.value
+    let slot = 0
+    for (const c of this.carried) {
+      if (c.reach <= 0) continue
+      at[slot]!.set(c.at.x, c.at.y, c.at.z, c.reach)
+      colors[slot++]!.copy(c.color)
+    }
+    for (const l of this.near) l.d = (l.at.x - x) ** 2 + (l.at.z - z) ** 2
+    this.near.sort((a, b) => a.d - b.d)
+    for (let i = 0; slot < LAMPS; slot++, i++) {
+      const l = this.near[i]
+      if (!l) { at[slot]!.set(0, -999, 0, 1); continue }
+      // Fades in with distance, so a lamp taking another's place is never seen to switch.
+      const k = Math.max(0, Math.min(1, (30 - Math.sqrt(l.d)) / 8)), flicker = 1 + 0.06 * Math.sin(t * 9 + l.at.x) + 0.05 * Math.sin(t * 15.7 + l.at.z)
+      at[slot]!.set(l.at.x, l.at.y, l.at.z, 5.6 * flicker)
+      colors[slot]!.copy(this.lampColor).multiplyScalar(k)
+    }
+  }
+
+  get stone(): Group { return this.root }
+}
+
+/** Night cloud, a moon like a hole in it, and the red breath of the shaft below. */
+function sky(): Mesh {
+  const m = new Mesh(new SphereGeometry(150, 32, 24), new ShaderMaterial({
+    side: BackSide, depthWrite: false, glslVersion: GLSL3, uniforms: { uFog: inkUniforms.uFog, uPit: inkUniforms.uPit, uMoonDir: inkUniforms.uMoonDir, uMoon: inkUniforms.uMoon, uTime: inkUniforms.uTime },
+    vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }',
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      layout(location = 0) out vec4 outColor;
+      layout(location = 1) out vec4 gInfo;
+      uniform vec3 uFog, uPit, uMoonDir, uMoon;
+      uniform float uTime;
+      varying vec3 vDir;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      void main() {
+        vec3 d = normalize(vDir);
+        vec2 p = d.xz / (0.35 + abs(d.y)) * 2.2 + vec2(uTime * 0.015, 0.0);
+        float cloud = noise(p) * 0.55 + noise(p * 2.3 + 7.0) * 0.3 + noise(p * 5.1) * 0.15;
+        // Cut into three flat tones, like paper.
+        float tone = step(0.44, cloud) * 0.5 + step(0.6, cloud) * 0.5;
+        vec3 c = mix(uFog * 1.05, uFog * 2.1 + uMoon * 0.022, tone);
+        // The moon stands low where the arches can hold it; the light itself falls from higher up.
+        vec3 m = normalize(vec3(uMoonDir.x, 0.34, uMoonDir.z));
+        float a = dot(d, m);
+        c = mix(c, uMoon * 0.16, step(0.972, a) * (0.4 + 0.6 * tone));
+        c = mix(c, uMoon * 0.95, step(0.9905, a) * (1.0 - tone * 0.8));
+        c = mix(c, uPit, smoothstep(0.02, -0.65, d.y) * 0.9);
+        outColor = vec4(sqrt(c), 1.0);
+        gInfo = vec4(0.5, 0.5, 0.5, 0.0);
+      }`,
+  }))
+  m.frustumCulled = false
+  m.renderOrder = 1
+  return m
+}
+
+/** Snow above, sparks rising from the shaft: one cloud of points that follows the camera. */
+function ash(): Points {
+  const count = 700, g = new BufferGeometry(), at = new Float32Array(count * 3)
+  for (let i = 0; i < at.length; i++) at[i] = Math.random()
+  g.setAttribute('position', new BufferAttribute(at, 3))
+  const m = new Points(g, new ShaderMaterial({
+    transparent: true, depthWrite: false, glslVersion: GLSL3, uniforms: { uTime: inkUniforms.uTime, uMoon: inkUniforms.uMoon },
+    vertexShader: /* glsl */ `
+      uniform float uTime;
+      varying float vHot;
+      void main() {
+        vHot = step(0.86, fract(position.x * 57.0));
+        vec3 size = vec3(34.0, 20.0, 34.0);
+        vec3 drift = mix(vec3(2.6, -2.4, 1.1), vec3(0.8, 1.6, 0.3), vHot) * uTime;
+        drift.x += sin(uTime * 0.8 + position.y * 40.0) * 0.6;
+        vec3 p = mod(position * size + drift - cameraPosition, size) - size * 0.5 + cameraPosition;
+        vec4 v = viewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * v;
+        gl_PointSize = clamp((vHot > 0.5 ? 46.0 : 34.0) * (0.5 + fract(position.z * 31.0)) / -v.z, 1.0, 9.0) * step(1.2, -v.z);
+      }`,
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      layout(location = 0) out vec4 outColor;
+      layout(location = 1) out vec4 gInfo;
+      uniform vec3 uMoon;
+      varying float vHot;
+      void main() {
+        if (length(gl_PointCoord - 0.5) > 0.5) discard;
+        outColor = vec4(sqrt(mix(uMoon * 0.62, vec3(1.0, 0.3, 0.06), vHot)), 0.85);
+        gInfo = vec4(0.0);
+      }`,
+  }))
+  m.frustumCulled = false
+  m.renderOrder = 6
+  return m
+}

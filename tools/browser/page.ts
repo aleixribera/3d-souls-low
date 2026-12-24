@@ -1,0 +1,24 @@
+import { spawn } from 'node:child_process'
+import { chromium, type Browser, type Page } from 'playwright'
+
+const SIZE = process.env.PHONE ? { width: 844, height: 390 } : { width: 1600, height: 900 }
+
+/** Serves the built game and opens it in a Chromium that draws on the real GPU. PHONE=1 is a phone held sideways. */
+export async function openGame(port = 4180): Promise<{ page: Page; browser: Browser; errors: string[]; close: () => Promise<void> }> {
+  const server = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' })
+  const url = `http://localhost:${port}/#dev`
+  for (let i = 0; i < 60; i++) {
+    if (await fetch(url).then((r) => r.ok, () => false)) break
+    await new Promise((r) => setTimeout(r, 150))
+  }
+  const browser = await chromium.launch({ headless: false, args: ['--ozone-platform=wayland', '--use-angle=gl', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const page = await browser.newPage({ viewport: SIZE })
+  const errors: string[] = []
+  page.on('console', (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(m.text().slice(0, 900)) })
+  page.on('pageerror', (e) => errors.push(`${e.message}\n${e.stack?.slice(0, 700)}`))
+  // Asking for the pointer crashes Chromium on the headless display.
+  await page.addInitScript(() => { Element.prototype.requestPointerLock = async () => {} })
+  await page.goto(url)
+  await page.waitForFunction(() => 'tolls' in window && document.getElementById('veil')!.classList.contains('off'), undefined, { timeout: 30000 }).catch(() => errors.push('the game never opened'))
+  return { page, browser, errors, close: async () => { await browser.close(); server.kill() } }
+}

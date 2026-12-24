@@ -1,0 +1,126 @@
+import { Color, Vector3 } from 'three'
+import { FOES } from '../sim/content/foes.ts'
+import type { Event, Foe, World } from '../sim/types.ts'
+import type { Hud } from '../ui/hud.ts'
+import type { FoeActor, PlayerActor } from '../view/actors.ts'
+import { KIND, type Effects } from '../view/effects.ts'
+import type { Session } from './session.ts'
+import type { Sound } from './sound.ts'
+
+const PALE = new Color(1.0, 0.93, 0.78), HOT = new Color(1.0, 0.45, 0.1), RED = new Color(1.0, 0.07, 0.03), DUST = new Color(0.16, 0.18, 0.23), BLOOD = new Color(0.55, 0.04, 0.02), INK = new Color(0.012, 0.016, 0.026)
+
+export interface Cast {
+  session: Session
+  effects: Effects
+  sound: Sound
+  hud: Hud
+  players: PlayerActor[]
+  foes: Map<number, FoeActor>
+}
+
+const away = new Vector3()
+
+/** Turns what happened in the rules into light, dust, sound and weight. It only reads the world. */
+export function react(cast: Cast, world: World, events: readonly Event[]): void {
+  for (const e of events) one(cast, world, e)
+}
+
+function one(cast: Cast, world: World, e: Event): void {
+  const { session, effects, sound, hud, foes } = cast
+  const foe = 'foe' in e ? world.foes.find((f) => f.id === e.foe) : undefined, actor = foe && foes.get(foe.id)
+  switch (e.type) {
+    case 'swing': sound.swing(e.strike === 'heavy' || e.strike === 'light4'); break
+    case 'dash': {
+      sound.dash()
+      const p = world.players[e.player]!
+      effects.burst(KIND.puff, { x: p.x, y: p.y + 0.15, z: p.z }, 4, 1.4, 0.45, 0.3, DUST, { flat: 0.2 })
+      break
+    }
+    case 'hit': {
+      const weight = e.damage > 60 ? 0.16 : e.damage > 18 ? 0.075 : e.open ? 0.05 : 0.028
+      session.freeze(weight)
+      if (e.strike === 'finish') sound.finish()
+      else sound.hit(e.open)
+      const p = world.players[e.player]!
+      away.set(e.x - p.x, 0.25, e.z - p.z).normalize()
+      effects.burst(KIND.star, e, 1, 0, 0.12, e.open ? 0.75 : 0.45, PALE)
+      effects.burst(KIND.spark, e, e.open ? 9 : 5, e.open ? 7 : 5, 0.35, 0.035, e.open ? HOT : PALE, { along: away, fall: 12 })
+      if (e.open) effects.burst(KIND.puff, e, 5, 3, 0.4, 0.22, BLOOD, { along: away, fall: 5 })
+      actor?.strike(1, 0.9, 0.75, e.open ? 0.75 : 0.4)
+      break
+    }
+    case 'deflect': {
+      session.freeze(e.last ? 0.13 : 0.07)
+      sound.deflect(e.last)
+      cast.players[e.player]!.deflected()
+      effects.burst(KIND.star, e, 1, 0, e.last ? 0.24 : 0.15, e.last ? 1.9 : 1.15, PALE)
+      effects.burst(KIND.spark, e, e.last ? 34 : 18, e.last ? 13 : 10, 0.55, 0.045, HOT, { fall: 16, up: 1.5 })
+      effects.burst(KIND.spark, e, 8, 7, 0.4, 0.04, PALE, { fall: 14, up: 1 })
+      break
+    }
+    case 'block': {
+      session.freeze(0.05)
+      sound.block()
+      const p = world.players[e.player]!
+      effects.burst(KIND.spark, { x: p.x + Math.sin(p.yaw) * 0.7, y: p.y + 1.2, z: p.z + Math.cos(p.yaw) * 0.7 }, 6, 5, 0.3, 0.035, PALE, { fall: 14 })
+      break
+    }
+    case 'guardbreak': sound.broken(); cast.players[e.player]!.strike(1, 0.9, 0.7, 0.7); break
+    case 'hurt': {
+      session.freeze(0.08)
+      sound.hurt()
+      const p = world.players[e.player]!
+      cast.players[e.player]!.strike(0.9, 0.05, 0.02, 0.85)
+      effects.burst(KIND.puff, { x: p.x, y: p.y + 1.1, z: p.z }, 7, 4, 0.45, 0.22, BLOOD, { fall: 5 })
+      break
+    }
+    case 'attack': if (foe) omen(cast, foe, actor); break
+    case 'blow': if (foe) blow(cast, foe, e.attack, e.index); break
+    case 'broken':
+      session.freeze(0.12)
+      sound.broken()
+      if (actor) {
+        effects.burst(KIND.star, actor.figure.at.chest, 1, 0, 0.35, 2.6, PALE)
+        effects.burst(KIND.spark, actor.figure.at.chest, 26, 9, 0.7, 0.05, PALE, { fall: 12 })
+      }
+      break
+    case 'phase':
+      sound.broken()
+      sound.crumble()
+      actor?.rouse()
+      if (foe) { const line = FOES[foe.kind]!.lines?.phase; if (line) hud.say(line) }
+      break
+    case 'dead':
+      if (actor) {
+        effects.burst(KIND.puff, actor.figure.at.chest, 16, 3.5, 0.9, 0.5, INK, { up: 0.8 })
+        effects.burst(KIND.ember, actor.figure.at.chest, 26, 2.5, 2.2, 0.05, HOT, { up: 1.4, fall: -0.6 })
+      }
+      if (foe && FOES[foe.kind]!.boss) { session.freeze(0.35); sound.crumble() }
+      break
+    case 'down': sound.hurt(); break
+    default: break
+  }
+}
+
+/** A red blow is told at once, over the foe's head: nothing but a dash answers it. */
+function omen(cast: Cast, foe: Foe, actor: FoeActor | undefined): void {
+  const attack = FOES[foe.kind]!.attacks.find((a) => a.id === foe.attack)
+  if (!attack?.blows.some((b) => b.red) || !actor) return
+  cast.sound.omen()
+  const h = actor.figure.at.head
+  cast.effects.burst(KIND.star, { x: h.x, y: h.y + 0.5, z: h.z }, 1, 0, 0.75, FOES[foe.kind]!.boss ? 2.4 : 1.5, RED)
+  actor.strike(1, 0.05, 0.02, 0.8)
+}
+
+function blow(cast: Cast, foe: Foe, id: string, index: number): void {
+  const kind = FOES[foe.kind]!, shape = kind.attacks.find((a) => a.id === id)!.blows[index]!.shape
+  if (shape.type === 'arc') { if (kind.boss) cast.sound.bigSwing(); else cast.sound.swing(true); return }
+  if (shape.type === 'lane') { cast.sound.bigSwing(); return }
+  if (shape.type === 'disc' && shape.z < 1.5) return
+  if (kind.boss) cast.sound.slam()
+  else cast.sound.step(true)
+  const reach = shape.z
+  const at = { x: foe.x + Math.sin(foe.yaw) * reach, y: foe.y + 0.15, z: foe.z + Math.cos(foe.yaw) * reach }
+  cast.effects.burst(KIND.puff, at, kind.boss ? 16 : 8, kind.boss ? 6 : 3.5, 0.75, kind.boss ? 0.75 : 0.4, DUST, { flat: 0.25, up: 0.6 })
+  cast.effects.burst(KIND.spark, at, kind.boss ? 26 : 8, 9, 0.7, 0.05, HOT, { up: 4, fall: 18 })
+}

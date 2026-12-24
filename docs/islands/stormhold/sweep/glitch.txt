@@ -1,5 +1,0 @@
-zfight: 15724 triangles, 0 coplanar overlapping pairs of 1 m2 or more (0 smaller)
-walk desktop: 677 samples over 68 meshes; inside 0, close 0, blocked 0
-walk phone: 677 samples over 68 meshes; inside 0, close 0, blocked 0
-totals {"inside":0,"close":0,"zfight":0,"overlap":0,"foeInside":0,"fell":0,"off":0,"air":0,"sunk":0,"post":0,"rail":0,"stuck":0}; console clean
-ok: every count at its bar

@@ -1,57 +1,36 @@
 # Plan
 
-The order of work under `VISION.md`. **Open World was deleted by Aleix on 2026-12-12** (gone since v7.363.0, its own
-plan too; nothing may reintroduce it or use its systems as a reference).
+Order of work under `VISION.md`. An item is done when its check has been watched in the running game.
 
-## Now — the engine migration (Aleix, 2026-12-12)
+1. **The duel.** Done. `npm run bot`: who only attacks loses, a skilled player wins, the boss takes 60 to 120 s.
+2. **Level one, The Belfry.** Done. `tools/browser/run.sh skilled 3` plays it from the title to the choice of a power;
+   `tools/browser/run.sh "'only attacks'" 5` hears the third toll.
+3. **Its art.** Done. `tools/browser/look.sh` photographs every moment, foe and boss attack.
+4. **Its speed.** Done. `tools/browser/measure.sh` in the laptop's Firefox at 1080p: 60 fps, 1% lows above 50.
+5. **The code.** In review.
+6. **Live** at `/souls`: merge to main, CI publishes the container, the home server takes it, play the public link.
+7. **Co-op for up to four.** The rules run apart from the screen, so the server runs the same code; each player's own
+   machine judges that player's deflects, so lag never eats one. Check: several browsers finish a level with 100 ms of
+   lag, and one drops out and comes back.
+8. **Levels two and three**, each with its own place, colour, foes and a boss that fights by different rules. Each one
+   passes checks 1 to 4. The live game gets each as soon as it is ready.
 
-Move the game from the legacy one-file JavaScript setup to the Vite + TypeScript core, in playable steps.
+## The floors
 
-- **Baseline first (non-negotiable):** Story's current combat and movement is the baseline — same timings, feel,
-  behaviour. It is recorded in `docs/migration/player-baseline.json` (`tools/sim-replay-hash.cjs` never records the
-  player); check the port against it with `node tools/player-baseline.cjs --verify`.
-- **Step 1 — the rest of the player state machine and combat into `src/sim`** (old code keeps input and rendering
-  glue; Story, Boss Rush and Practice all keep working). Every slice must leave `node tools/sim-replay-hash.cjs`
-  unchanged; last migrated slice: 152e870c. Scout-ranked slices (2026-12-09):
-  1. state names/groups → `src/sim/player/states.ts` — **done**
-  2. parry/counter timing → `src/sim/combat/counter.ts` — **done**
-  3. input buffer rules → `src/sim/player/buffer.ts` — **done**
-  4. resolve order → `src/sim/combat/resolve.ts` — **done**
-  5. finisher sequence timing → `src/sim/combat/finisher.ts`
-  6. player physics → `src/sim/player/physics.ts`
-  7. `takeHit` damage/knockback sequence → sim
-  8. the machine itself → `src/sim/player/machine.ts`
-  9. ability mods as typed tuning
-- **Step 2** — `src/sim` in a Web Worker, fixed timestep; the renderer interpolates, never waits on the sim.
-- **Step 3** — `src/world` streams levels, models and assets as the player moves (test level ≥ 4x current size, no
-  hitches across chunk borders).
-- **Step 4** — delete the legacy code paths once nothing uses them.
+Three floors, then the run is won. Each boss breaks one rule the last one taught.
 
-**Done when:** all three modes run on the new core, the sim runs in the worker, streaming works on the test level,
-Story combat matches the recorded baseline, tests and the build pass, and the live build is published.
+**1. The Belfry**, open to a night storm: ember red under blue. *The Sexton* rang the bell for a hundred years and is
+deaf from it. Half of it is still on his back. He swings its clapper: slow, then in time, then too fast. **His rule:
+hold your ground and deflect the string.** Foes: Ropehand (his sideways rhythm), Verger (his slam, and red means dash).
 
-Status notes after each step go to `docs/migration/`.
+**2. The Cistern**, the tower's drowned vaults: one green light in black water. *The Drowned Canon*, a bishop as big as
+a boat, up to the waist in the water with a lamp on his crozier. **His rule: he is only there when he strikes.** He
+goes under, the lamp goes with him, and the light and the rings on the water say where he will come up. Deflect that
+blow and he is stranded. Later the candles drown and his lamp is the only light. Foes: Eeler (goes under too, comes up
+behind a rising gaff), Fontbearer (swings a stone font, drags red along the floor).
 
-## Record — the old modes' backlog (paused before 2026-12-12)
-
-Done: P, P1, S1-S3, S4a, S4c, S7, R1-R5, S6 (v7.328), Auto-lanterns, Music 1/level+boss + crossfades (v7.321),
-Linear Story + no scorecard (v7.321), Enemy draw 200 m + Miniboss bar + Slow-drip regen + Boss blue/red signs +
-Lantern kneel (v7.320), Corvel CLEAR + SoW HUD (v7.323), Windup/squash/hitstop/slowmo audio + Camera slider
-(v7.330-331). Kept as a record only; worked on if a mode breaks. The full backlog and the standing goals of
-2026-12-03: `git show 67db3f9d:PLAN.md`.
-
-### Balance targets (Aleix, 2026-11-21)
-
-- **Rush median fight reached:** a new player 4-6; skilled with no good kit 12-15; skilled with two or more
-  legendaries 25-30, under 5% past 40. Difficulty depends only on how far the run has got, never on team size.
-- **Fights:** a boss 45-90 s, a pair under 2 min. A full-health player falls to 3-4 clean boss hits early, 2 late.
-- **Attacking pays:** a counter about 2-3x a light hit; counters and Finishing Blows about a third of a skilled
-  player's damage. Rarities: a common +10-15% felt over a fight, a rare noticed every fight, a legendary takes over
-  when it fires. Card odds 3% legendary; crates 70/25/5; starter set 6/4/2.
-- **Windows stay** (dash 0.3 s, deflect about 0.35 s).
-
-### Quality bar
-
-- **Boss:** our boss frames hold up beside a reference game's on readability and spectacle.
-- **Feel:** Aleix's, as he plays (anime action, sharp poses, weight on hits, counters landing clean).
-- **Speed:** P1's check met on the Fedora laptop: locked 60 fps, 1% lows 57+, the whole game.
+**3. The Foundry**, where the bell was cast and where it fell back: white-gold metal in black iron. *Maudlin* is the
+bell itself, worn by the founder who made it: two huge arms through its torn sides, a sledge, and no face. **Its rule:
+never strike the bell.** A blow on its bronze does nothing but ring it, and the third ring is answered with a red wave.
+Only deflects open it: then it tips back, and the founder is inside. Foes: Raker (long, fast strings), Slagman (a cold
+crust that must be cracked by a deflect: the bell's rule, small).

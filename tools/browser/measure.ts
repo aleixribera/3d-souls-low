@@ -1,0 +1,61 @@
+// Measures a whole boss fight in the laptop's own Firefox at 1080p: tools/browser/measure.sh
+// The page is the built game with one script added that lets a bot play and reports every frame's time.
+import { spawn } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { extname, join, normalize } from 'node:path'
+
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg' }
+const level = Number(process.argv[2] ?? 0)
+const probe = `<script type="module">
+  const wait = (f) => new Promise((r) => { const i = setInterval(() => { if (f()) { clearInterval(i); r() } }, 100) })
+  addEventListener('error', (e) => fetch('/done', { method: 'POST', body: JSON.stringify({ error: e.message }) }))
+  await wait(() => window.tolls && document.getElementById('veil').classList.contains('off'))
+  const t = window.tolls
+  t.play()
+  t.game.restart(3, ${level})
+  t.game.pilot = t.bot('perfect', 3)
+  const frames = []
+  let last = performance.now(), on = false
+  const gl = document.createElement('canvas').getContext('webgl2'), info = gl.getExtension('WEBGL_debug_renderer_info')
+  const tick = (now) => {
+    const w = t.game.world, fight = w.awake && w.encounter === w.level.encounters.length - 1 && w.stage === 'play'
+    if (fight && on) frames.push(now - last)
+    on = fight
+    last = now
+    if (w.stage === 'play') requestAnimationFrame(tick)
+    else fetch('/done', { method: 'POST', body: JSON.stringify({ frames, level: w.level.name, stage: w.stage, size: innerWidth + 'x' + innerHeight + ' drawn at ' + t.stage.resolution, agent: navigator.userAgent, gpu: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), calls: t.stage.renderer.info.render.calls, triangles: t.stage.renderer.info.render.triangles }) })
+  }
+  requestAnimationFrame(tick)
+</script>`
+const profile = mkdtempSync(join(tmpdir(), 'tolls-'))
+writeFileSync(join(profile, 'user.js'), ['browser.shell.checkDefaultBrowser", false', 'datareporting.policy.dataSubmissionEnabled", false', 'browser.aboutwelcome.enabled", false', 'media.autoplay.default", 0', 'full-screen-api.warning.timeout", 0'].map((p) => `user_pref("${p});`).join('\n'))
+let done: (body: string) => void
+const result = new Promise<string>((r) => { done = r })
+const server = createServer((req, res) => {
+  const path = req.url!.split(/[?#]/)[0]!
+  if (process.env.WAIT) console.log(req.method, path)
+  if (path === '/done') {
+    let body = ''
+    req.on('data', (d) => { body += d }).on('end', () => { res.end(); done(body) })
+    return
+  }
+  try {
+    const file = path === '/' ? '/index.html' : path
+    let data: Buffer | string = readFileSync(join('dist', normalize(file)))
+    if (path === '/') data = data.toString().replace('</body>', `${probe}</body>`)
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(data)
+  } catch { res.writeHead(404).end() }
+}).listen(4321, '127.0.0.1')
+const firefox = spawn('firefox', ['--no-remote', '--profile', profile, '--kiosk', 'http://127.0.0.1:4321/#dev'], { stdio: process.env.WAIT ? 'inherit' : 'ignore', env: { ...process.env, MOZ_ENABLE_WAYLAND: '1' } })
+const r = JSON.parse(await Promise.race([result, new Promise<string>((f) => setTimeout(() => f('{"error":"nothing came back in 5 minutes"}'), Number(process.env.WAIT ?? 300) * 1000))]))
+firefox.kill()
+server.close()
+setTimeout(() => { rmSync(profile, { recursive: true, force: true }); process.exit(r.error ? 1 : 0) }, 1500)
+if (r.error) console.log(`FAILED: ${r.error}`)
+else {
+  const f = (r.frames as number[]).toSorted((a, b) => b - a), sum = (l: number[]): number => l.reduce((a, b) => a + b, 0), worst = f.slice(0, Math.max(1, Math.floor(f.length / 100)))
+  console.log(`${r.agent}\n${r.gpu}\n${r.size}, ${r.calls} draw calls, ${r.triangles} triangles`)
+  console.log(`${r.level}, boss fight of ${(sum(f) / 1000).toFixed(1)} s, ended ${r.stage}: ${(1000 * f.length / sum(f)).toFixed(1)} fps average, 1% low ${(1000 * worst.length / sum(worst)).toFixed(1)} fps, worst frame ${f[0]!.toFixed(1)} ms`)
+}

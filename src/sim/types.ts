@@ -1,0 +1,227 @@
+/** The shapes shared by the rules. Everything here is plain data, so a world can be saved, compared or sent. */
+
+export const DT = 1 / 60
+
+/** What a player asks for this step. Buttons are "held"; the rules find the presses. */
+export interface Input {
+  /** Wanted direction on the ground, in world space, length 0 to 1. */
+  mx: number
+  mz: number
+  light: boolean
+  heavy: boolean
+  guard: boolean
+  dash: boolean
+}
+
+export type Action = 'light' | 'heavy' | 'guard' | 'dash'
+
+export type PlayerState = 'free' | 'guard' | 'strike' | 'dash' | 'hurt' | 'guardbroken' | 'finish' | 'down'
+
+export interface Player {
+  id: number
+  x: number
+  y: number
+  z: number
+  yaw: number
+  vx: number
+  vz: number
+  hp: number
+  /** Breath: swings, dashes and blocked blows spend it. A clean deflect gives some back. */
+  stamina: number
+  sinceSpent: number
+  state: PlayerState
+  /** Seconds in the current state. */
+  t: number
+  /** The running strike (a key of STRIKES), or ''. */
+  strike: string
+  /** Which blow of the light string comes next. */
+  combo: number
+  /** The foe being fought: kept in view, faced and lunged at. -1 for none. */
+  target: number
+  /** One queued action and how long it has waited. */
+  queued: Action | ''
+  queuedFor: number
+  /** Seconds since guard was pressed, and how many presses missed lately (they shrink the window). */
+  guardFor: number
+  misses: number
+  sinceGuard: number
+  /** Seconds left in which a light attack is a riposte. */
+  edge: number
+  /** Health that landing blows can still win back, and how long it lasts. */
+  rally: number
+  rallyFor: number
+  sinceHurt: number
+  held: { light: boolean; heavy: boolean; guard: boolean; dash: boolean }
+  powers: string[]
+}
+
+export type FoeState = 'wait' | 'stalk' | 'attack' | 'recoil' | 'broken' | 'dead'
+
+export interface Foe {
+  id: number
+  kind: string
+  x: number
+  y: number
+  z: number
+  yaw: number
+  /** Ground speed this step, for the animation. */
+  vx: number
+  vz: number
+  hp: number
+  posture: number
+  state: FoeState
+  t: number
+  /** The running attack (an id in the foe's list), or ''. */
+  attack: string
+  /** Per blow of the running attack, a bit for each player it already met. */
+  met: number[]
+  target: number
+  /** Seconds until the next attack. */
+  rest: number
+  last: string
+  side: number
+  phase: number
+  sinceHit: number
+}
+
+export type Shape =
+  /** Everything within `r` and `half` radians either side of `at` (0 is straight ahead). */
+  | { type: 'arc'; r: number; half: number; at?: number }
+  /** A disc `z` metres ahead. */
+  | { type: 'disc'; z: number; r: number }
+  /** A lane straight ahead. */
+  | { type: 'lane'; length: number; half: number }
+  /** A wave that spreads over the ground from `z` metres ahead. */
+  | { type: 'wave'; z: number; speed: number; max: number; width: number }
+
+export interface Blow {
+  /** When it lands, in seconds from the attack's start. The rules, the pose and the sound all read this number. */
+  t: number
+  /** How long it stays dangerous. */
+  for: number
+  shape: Shape
+  damage: number
+  /** The stamina it costs a guarding player; deflecting it adds the same to the foe's posture. */
+  posture: number
+  /** A red blow cannot be guarded or deflected, only dashed. */
+  red?: boolean
+  push?: number
+}
+
+export interface Attack {
+  id: string
+  blows: Blow[]
+  /** When the foe is free again. */
+  end: number
+  /** Distance to the target at which it may start. */
+  from: number
+  to: number
+  weight: number
+  /** Only from this phase on (0 is the first). */
+  phase?: number
+  /** Turning speed up to time t; after the last entry it holds its line. */
+  aim: { until: number; rate: number }[]
+  /** Forward speed between two times. */
+  drive?: { from: number; to: number; speed: number }[]
+}
+
+export interface FoeKind {
+  id: string
+  name: string
+  boss: boolean
+  hp: number
+  posture: number
+  radius: number
+  height: number
+  speed: number
+  /** Where it likes to stand between attacks. */
+  keep: number
+  /** Seconds between attacks, per phase: [least, most]. */
+  rest: [number, number][]
+  /** Health shares at which the next phase starts. */
+  phases: number[]
+  /** Seconds open after its last blow is deflected, and after its posture breaks. */
+  recoil: number
+  broken: number
+  attacks: Attack[]
+  /** What it says when it wakes, when it changes and when it dies. */
+  lines?: { wake: string; phase: string; end: string }
+}
+
+/** A flat or sloping piece of ground. y = y0 + sx * x + sz * z. */
+export interface Floor {
+  points: [number, number][]
+  y0: number
+  sx?: number
+  sz?: number
+}
+
+export interface Encounter {
+  /** It wakes when a player comes this close to `x, z`. */
+  x: number
+  z: number
+  wake: number
+  /** Where the team stands up after a toll. */
+  back: { x: number; z: number; yaw: number }
+  foes: { kind: string; x: number; z: number; yaw: number }[]
+}
+
+export interface Level {
+  id: string
+  name: string
+  start: { x: number; z: number; yaw: number }
+  floors: Floor[]
+  /** Solid round things. `phase` makes one appear when the boss reaches that phase (a hole he made). */
+  posts: { x: number; z: number; r: number; phase?: number }[]
+  /** In order; the last one is the boss. */
+  encounters: Encounter[]
+}
+
+export type Event =
+  | { type: 'swing'; player: number; strike: string }
+  | { type: 'hit'; foe: number; player: number; strike: string; damage: number; open: boolean; x: number; y: number; z: number }
+  | { type: 'deflect'; foe: number; player: number; last: boolean; x: number; y: number; z: number }
+  | { type: 'block'; foe: number; player: number }
+  | { type: 'guardbreak'; player: number }
+  | { type: 'hurt'; foe: number; player: number; damage: number; attack: string }
+  | { type: 'evade'; foe: number; player: number }
+  | { type: 'dash'; player: number }
+  | { type: 'attack'; foe: number; attack: string }
+  | { type: 'blow'; foe: number; attack: string; index: number }
+  | { type: 'broken'; foe: number }
+  | { type: 'finish'; foe: number; player: number }
+  | { type: 'finished'; foe: number; player: number }
+  | { type: 'phase'; foe: number; phase: number }
+  | { type: 'dead'; foe: number }
+  | { type: 'wake'; encounter: number }
+  | { type: 'cleared'; encounter: number }
+  | { type: 'down'; player: number }
+  | { type: 'toll'; count: number }
+  | { type: 'stand' }
+  | { type: 'offer' }
+  | { type: 'land'; depth: number }
+  | { type: 'over' }
+
+export type Stage = 'play' | 'fallen' | 'falling' | 'over'
+
+export interface World {
+  tick: number
+  seed: number
+  depth: number
+  level: Level
+  stage: Stage
+  /** Seconds in the current stage. */
+  t: number
+  tolls: number
+  /** The encounter the team is on, and whether it has woken. */
+  encounter: number
+  awake: boolean
+  phase: number
+  players: Player[]
+  foes: Foe[]
+  nextId: number
+  /** The powers on offer during the fall; each player takes one. */
+  offers: string[][]
+  /** What happened this step. The view, the sound and the network read it; the rules never do. */
+  events: Event[]
+}

@@ -1,0 +1,117 @@
+// Takes pictures of chosen moments of the built game: tools/browser/look.sh [moment…]   (no names: all of them)
+import { mkdirSync } from 'node:fs'
+import { FOES } from '../../src/sim/content/foes.ts'
+import { openGame } from './page.ts'
+
+const wanted = process.argv.slice(2), out = 'out/shots'
+mkdirSync(out, { recursive: true })
+const { page, errors, close } = await openGame()
+await page.evaluate(() => {
+  const w = window as any, t = w.tolls, g = t.game
+  const none = { mx: 0, mz: 0, light: false, heavy: false, guard: false, dash: false }
+  w.run = (seconds: number, input = {}) => {
+    g.pilot = () => ({ ...none, ...input })
+    for (let n = Math.round(seconds * 60); n > 0; n--) g.frame(1 / 60, true)
+  }
+  /** A fresh run at an encounter, the player where the picture needs them, facing its first foe. */
+  w.at = (encounter: number, px: number, pz: number, awake = true) => {
+    g.restart(7)
+    const world = g.world, p = world.players[0]
+    const from = world.level.encounters.slice(0, encounter).reduce((n: number, e: any) => n + e.foes.length, 0)
+    world.foes.splice(0, from)
+    for (let i = 0; i < from; i++) world.foes.unshift({ ...world.foes[0], id: -1 - i, state: 'dead', t: 99, hp: 0, x: 0, z: 0, y: -50 })
+    world.encounter = encounter
+    p.x = px; p.z = pz
+    p.y = [7, 4.4, 0][encounter]
+    p.hp = 9999
+    const f = world.foes[from]
+    p.yaw = Math.atan2(f.x - px, f.z - pz)
+    if (awake) w.run(0.1)
+    g.camera.reset(p.yaw)
+    w.run(1 / 60)
+    return f
+  }
+  /** Puts a foe in the middle of one of its attacks. */
+  w.attack = (f: any, id: string, until: number) => {
+    const p = g.world.players[0]
+    f.yaw = Math.atan2(p.x - f.x, p.z - f.z)
+    f.state = 'attack'; f.attack = id; f.t = 0
+    w.run(until)
+  }
+})
+type Run = () => Promise<void>
+const shots: Record<string, Run> = {}
+const snap = async (name: string, wait = 60): Promise<void> => { await page.waitForTimeout(wait); await page.screenshot({ path: `${out}/${name}.png` }) }
+const hold = (): Promise<void> => page.evaluate(() => { const t = (window as any).tolls; t.menu.close(); if (t.mode() !== 'play') t.play(); t.held = true; document.getElementById('place')!.style.visibility = 'hidden' })
+
+shots.title = () => snap('title', 900)
+/** The picture for the Arcade's card: the title without its words. */
+shots.card = async () => { await page.evaluate(() => { document.getElementById('menu')!.style.visibility = 'hidden' }); await snap('card', 900); await page.evaluate(() => { document.getElementById('menu')!.style.visibility = '' }) }
+shots.start = async () => { await hold(); await page.evaluate(() => (window as any).run(0.6)); await snap('start', 700) }
+shots.stair = async () => { await hold(); await page.evaluate(() => { const w = window as any; w.at(0, -18.3, -16, false) }); await snap('stair') }
+const stands: Record<string, [encounter: number, x: number, z: number]> = { ropehand: [0, -18.2, -8.4], verger: [1, -16.2, 9], sexton: [2, 10.6, 20.4] }
+for (const [kind, [encounter, x, z]] of Object.entries(stands)) {
+  shots[kind] = async () => {
+    await hold()
+    await page.evaluate(([e, px, pz]) => { const w = window as any; const f = w.at(e, px, pz); f.x = px + (e === 2 ? 4.4 : 1.4); f.z = pz - 1.6; f.y = w.tolls.game.world.players[0].y; w.run(0.25) }, [encounter, x, z] as const)
+    await snap(kind)
+  }
+  for (const a of FOES[kind]!.attacks) {
+    shots[`${kind}-${a.id}`] = async () => {
+      await hold()
+      for (const [part, at] of [['a', a.blows[0]!.t * 0.8], ['b', a.blows[a.blows.length - 1]!.t + (a.blows[0]!.shape.type === 'wave' ? 0.5 : 0.02)]] as const) {
+        await page.evaluate(([e, px, pz, id, until, far]) => {
+          const w = window as any, f = w.at(e, px, pz)
+          f.x = px + far; f.z = pz - 1; f.y = w.tolls.game.world.players[0].y
+          w.attack(f, id, until)
+        }, [encounter, x, z, a.id, at, kind === 'sexton' ? 4.6 : 2] as const)
+        await snap(`${kind}-${a.id}-${part}`)
+      }
+    }
+  }
+}
+const die = (until: number): Promise<void> => page.evaluate((t) => {
+  const w = window as any, f = w.at(2, 10.6, 20.4)
+  f.x = 15; f.hp = 1
+  w.run(0.3)
+  f.hp = 0
+  w.run(t)
+}, until)
+shots.rage = async () => {
+  await hold()
+  await page.evaluate(() => { const w = window as any, f = w.at(2, 10.6, 20.4); f.x = 15.4; f.z = 19; f.hp = 700; w.run(1.1) })
+  await snap('rage')
+}
+shots.fall = async () => { await hold(); for (const [name, t] of [['fall-a', 1.4], ['fall-b', 2.8]] as const) { await die(t); await snap(name) } }
+shots.powers = async () => { await hold(); await die(5.2); await snap('powers-a'); await page.evaluate(() => (window as any).run(2.5)); await snap('powers-b') }
+/** A move as a strip of frames, close up: `press` at the start, then a picture every `every` seconds. */
+const strip = (name: string, press: string, every: number, count = 12, setup = ''): void => {
+  shots[name] = async () => {
+    await hold()
+    await page.evaluate((code) => {
+      const w = window as any, f = w.at(2, 10.6, 20.4)
+      f.x = 13.4; f.z = 20
+      w.run(0.3)
+      f.state = 'stalk'
+      if (code) new Function('f', 'w', code)(f, w)
+    }, setup)
+    for (let i = 0; i < count; i++) {
+      await page.evaluate(([p, s, first]) => { const w = window as any; const input = p === 'light' ? { light: w.odd++ % 2 === 0 } : first ? JSON.parse(p) : {}; w.run(s, input) }, [press, every, i === 0] as const)
+      await page.waitForTimeout(40)
+      await page.screenshot({ path: `${out}/${name}-${String(i).padStart(2, '0')}.png`, clip: { x: 480, y: 260, width: 640, height: 560 } })
+    }
+  }
+}
+await page.evaluate(() => { (window as any).odd = 0 })
+strip('strip-light', 'light', 0.1)
+strip('strip-heavy', '{"heavy":true}', 0.08)
+strip('strip-dash', '{"dash":true,"mx":0.3,"mz":1}', 0.05)
+strip('strip-finish', '{"light":true}', 0.12, 12, "f.state = 'broken'; f.t = 0.3")
+shots.controls = async () => { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await snap('controls', 300); await page.keyboard.press('Escape') }
+for (const name of wanted.length ? wanted : Object.keys(shots)) {
+  const run = shots[name]
+  if (run) await run()
+  else console.log(`no moment called ${name}; there are: ${Object.keys(shots).join(' ')}`)
+}
+console.log(errors.length ? `PAGE ERRORS\n${[...new Set(errors)].slice(0, 12).join('\n---\n')}` : 'no page errors')
+await close()
