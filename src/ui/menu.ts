@@ -32,6 +32,8 @@ export class Menu {
       b.addEventListener('click', c.run)
       b.addEventListener('pointerenter', () => this.point(i))
       b.addEventListener('focus', () => this.point(i))
+      // Keys choose through `update` alone; the browser's own click on Enter or Space would choose twice.
+      for (const type of ['keydown', 'keyup'] as const) b.addEventListener(type, (e) => { if (e.code === 'Enter' || e.code === 'Space') e.preventDefault() })
       where.append(b)
       return b
     })
@@ -43,6 +45,7 @@ export class Menu {
     if (!quiet && i !== this.at) this.onMove()
     this.at = i
     this.buttons.forEach((b, j) => b.classList.toggle('at', j === i))
+    this.buttons[i]!.focus({ preventScroll: true })
   }
 
   update(input: MenuInput): void {
@@ -51,7 +54,7 @@ export class Menu {
     const back = this.across ? input.left : input.up, on = this.across ? input.right : input.down
     if (back) this.point((this.at + n - 1) % n)
     if (on) this.point((this.at + 1) % n)
-    if (input.ok && !this.root.querySelector('button:focus-visible')) this.buttons[this.at]!.click()
+    if (input.ok) this.buttons[this.at]!.click()
     else if (input.back || input.pause) this.onBack?.()
   }
 

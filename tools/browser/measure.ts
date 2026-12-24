@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
-import { extname, join } from 'node:path'
+import { extname, join, normalize } from 'node:path'
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg' }
 const level = Number(process.argv[2] ?? 0)
@@ -43,12 +43,12 @@ const server = createServer((req, res) => {
   }
   try {
     const file = path === '/' ? '/index.html' : path
-    let data: Buffer | string = readFileSync(join('dist', file))
+    let data: Buffer | string = readFileSync(join('dist', normalize(file)))
     if (path === '/') data = data.toString().replace('</body>', `${probe}</body>`)
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(data)
   } catch { res.writeHead(404).end() }
-}).listen(4321)
-const firefox = spawn('firefox', ['--no-remote', '--profile', profile, '--kiosk', 'http://localhost:4321/#dev'], { stdio: process.env.WAIT ? 'inherit' : 'ignore', env: { ...process.env, MOZ_ENABLE_WAYLAND: '1' } })
+}).listen(4321, '127.0.0.1')
+const firefox = spawn('firefox', ['--no-remote', '--profile', profile, '--kiosk', 'http://127.0.0.1:4321/#dev'], { stdio: process.env.WAIT ? 'inherit' : 'ignore', env: { ...process.env, MOZ_ENABLE_WAYLAND: '1' } })
 const r = JSON.parse(await Promise.race([result, new Promise<string>((f) => setTimeout(() => f('{"error":"nothing came back in 5 minutes"}'), Number(process.env.WAIT ?? 300) * 1000))]))
 firefox.kill()
 server.close()

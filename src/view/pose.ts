@@ -80,6 +80,9 @@ export class Track {
     }
   }
 
+  /** When its keys are: a test holds them against the rules' own times. */
+  get times(): number[] { return this.keys.map((k) => k.t) }
+
   sample(t: number, out: PoseData): void {
     const keys = this.keys
     let i = 1

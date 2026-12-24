@@ -106,7 +106,7 @@ async function start(): Promise<void> {
     const real = Math.max(0, now - last) / 1000, dt = Math.min(0.05, real)
     last = now
     if (dev.held) return stage.render()
-    const input = controls.menu()
+    const input = controls.menu(menu.open)
     if (menu.open) menu.update(input)
     else if (input.pause && mode === 'play') pause()
     if (mode === 'title') game.titleFrame(dt)

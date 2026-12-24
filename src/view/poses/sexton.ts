@@ -60,7 +60,7 @@ export const SEXTON: FoePoses = {
       { t: 1.0, ease: 'in', pose: { hips: [0, -0.14, 0.2], lean: [38, 22, 0], hand: [0, 0.8, 1.2], blade: [-720, -4], tip: [-720, 4.2, 0.75], feet: over } },
       { t: 1.16, ease: 'out', pose: { lean: [42, 26, 0], tip: [-720, 7.2, 0.35] } },
       { t: 1.5, pose: { hips: [0, -0.2, 0.05], lean: [30, 0, 0], hand: [0, 0.74, 1.0], tip: [-720, 7.2, 0.2], off: 'grip' } },
-      { t: 1.7, ease: 'in', pose: { hips: [0, -0.12, -0.16], lean: [-12, -40, 0], hand: [-70, 0.5, 1.2], blade: [-714, 4], tip: [-720, 6.4, 0.5], feet: set } },
+      { t: 1.75, ease: 'in', pose: { hips: [0, -0.12, -0.16], lean: [-12, -40, 0], hand: [-70, 0.5, 1.2], blade: [-714, 4], tip: [-720, 6.4, 0.5], feet: set } },
       { t: 1.95, ease: 'line', pose: { lean: [-16, -56, 0], hand: [-96, 0.56, 1.3], blade: [-730, 10], tip: [-722, 1.4, 0.7] } },
       { t: 2.6, pose: { ...stance, turn: 0, blade: [-750, -46], tip: [-762, 1.0, 0.2], feet: set } },
     ]),

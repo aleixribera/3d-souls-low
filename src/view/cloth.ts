@@ -10,6 +10,7 @@ const v = new Vector3(), w = new Vector3(), want = new Vector3(), q = new Quater
 export class Cloth {
   private readonly chains: Chain[] = []
   private started = false
+  private owed = 0
   private readonly size: number
 
   /** `parentOf` gives the index of the body bone a chain hangs from. */
@@ -35,7 +36,10 @@ export class Cloth {
    * `turnOf` and `placeOf` give a body bone in world space; `ground` is the height under the feet.
    */
   update(dt: number, turnOf: (bone: number, out: Quaternion) => Quaternion, placeOf: (bone: number, local: Vector3, out: Vector3) => Vector3, legs: Leg[], ground: number, wind: Vector3): void {
-    const steps = dt > 0 ? Math.max(1, Math.min(3, Math.round(dt * 60))) : 0
+    // Sixty steps a second on any display. Rounding lets a little time be owed or lent, so 60 Hz is one step a frame.
+    this.owed = Math.min(this.owed + dt * 60, 3)
+    const steps = Math.max(0, Math.round(this.owed))
+    this.owed -= steps
     for (const c of this.chains) {
       turnOf(c.parent, parentQ)
       const root = placeOf(c.parent, c.offsets[0]!, v)

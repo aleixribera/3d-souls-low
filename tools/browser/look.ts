@@ -18,7 +18,7 @@ await page.evaluate(() => {
     g.restart(7)
     const world = g.world, p = world.players[0]
     const from = world.level.encounters.slice(0, encounter).reduce((n: number, e: any) => n + e.foes.length, 0)
-    world.foes.splice(0, from).forEach(() => 0)
+    world.foes.splice(0, from)
     for (let i = 0; i < from; i++) world.foes.unshift({ ...world.foes[0], id: -1 - i, state: 'dead', t: 99, hp: 0, x: 0, z: 0, y: -50 })
     world.encounter = encounter
     p.x = px; p.z = pz
@@ -96,7 +96,7 @@ const strip = (name: string, press: string, every: number, count = 12, setup = '
       if (code) new Function('f', 'w', code)(f, w)
     }, setup)
     for (let i = 0; i < count; i++) {
-      await page.evaluate(([p, s, first]) => { const w = window as any; const input = p === 'light' ? { light: Math.random() < 2 && w.odd++ % 2 === 0 } : first ? JSON.parse(p) : {}; w.run(s, input) }, [press, every, i === 0] as const)
+      await page.evaluate(([p, s, first]) => { const w = window as any; const input = p === 'light' ? { light: w.odd++ % 2 === 0 } : first ? JSON.parse(p) : {}; w.run(s, input) }, [press, every, i === 0] as const)
       await page.waitForTimeout(40)
       await page.screenshot({ path: `${out}/${name}-${String(i).padStart(2, '0')}.png`, clip: { x: 480, y: 260, width: 640, height: 560 } })
     }

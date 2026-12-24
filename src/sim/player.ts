@@ -92,6 +92,9 @@ function walk(p: Player, input: Input, speed: number, foe: Foe | undefined, face
   else if (input.mx || input.mz) p.yaw = turnTo(p.yaw, yawOf(input.mx, input.mz), PLAYER.turn * DT)
 }
 
+/** Whether someone is about to run this foe through: it is theirs, and it lives until they do. */
+export const isClaimed = (world: World, foe: Foe): boolean => world.players.some((p) => p.state === 'finish' && p.target === foe.id && p.t < PLAYER.finish.hit)
+
 /** Starts the queued action if there is one. With `defend`, only guard and dash count. */
 function act(world: World, p: Player, input: Input, foe: Foe | undefined, defend = false): boolean {
   if (p.queued === 'dash' && p.stamina > 0) {
@@ -121,7 +124,7 @@ function act(world: World, p: Player, input: Input, foe: Foe | undefined, defend
   if ((p.queued === 'light' || p.queued === 'heavy') && p.stamina > 0) {
     const heavy = p.queued === 'heavy'
     p.queued = ''
-    if (foe?.state === 'broken' && Math.hypot(foe.x - p.x, foe.z - p.z) < PLAYER.finish.reach + FOES[foe.kind]!.radius) {
+    if (foe?.state === 'broken' && !isClaimed(world, foe) && Math.hypot(foe.x - p.x, foe.z - p.z) < PLAYER.finish.reach + FOES[foe.kind]!.radius) {
       enter(p, 'finish')
       p.vx = p.vz = 0
       p.yaw = yawOf(foe.x - p.x, foe.z - p.z)
@@ -173,7 +176,7 @@ function land(world: World, p: Player, id: string): void {
   const s = STRIKES[id]!, wave = id === 'heavy' ? bonus(p.powers, 'wave') : 0
   const deeper = id === 'riposte' ? 1 + bonus(p.powers, 'edge') : 1
   for (const foe of world.foes) {
-    if (foe.state === 'dead' || foe.state === 'wait') continue
+    if (foe.state === 'dead' || foe.state === 'wait' || foe.hp <= 0) continue
     const dx = foe.x - p.x, dz = foe.z - p.z, d = Math.hypot(dx, dz) - FOES[foe.kind]!.radius
     if (d <= s.reach && Math.abs(turn(p.yaw, yawOf(dx, dz))) <= s.half) strikeFoe(world, p, foe, id, s.damage * deeper, s.posture)
     if (wave && d <= 4.5 && foe.hp > 0) strikeFoe(world, p, foe, 'wave', wave, 8)

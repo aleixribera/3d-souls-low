@@ -2,15 +2,17 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { FOES } from '../src/sim/content/foes.ts'
 import { LEVELS } from '../src/sim/content/levels.ts'
+import { POWERS } from '../src/sim/content/powers.ts'
 import { createFoe } from '../src/sim/foe.ts'
 import { heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
 import { createWorld, idle, step } from '../src/sim/world.ts'
 import type { Attack, Input, World } from '../src/sim/types.ts'
 import { createBot } from '../src/dev/bot.ts'
+import { FOE_POSES } from '../src/view/poses/foes.ts'
 
 /** One foe in front of one player on the bell floor, starting one attack. */
-function duel(kind: string, attack: Attack, gap: number): World {
-  const world = createWorld(1), p = world.players[0]!
+function duel(kind: string, attack: Attack, gap: number, players = 1): World {
+  const world = createWorld(1, players), p = world.players[0]!
   world.encounter = 2
   world.awake = true
   Object.assign(p, { x: 8, y: 0, z: 14, yaw: Math.PI / 2 })
@@ -55,6 +57,13 @@ for (const kind of Object.values(FOES)) for (const attack of kind.attacks) {
     })
   })
 }
+
+test('every blow lands on a key of its animation', () => {
+  for (const kind of Object.values(FOES)) for (const a of kind.attacks) {
+    const { times } = FOE_POSES[kind.id]!.attacks[a.id]!
+    for (const b of a.blows) assert.ok(times.some((t) => Math.abs(t - b.t) < 0.05), `${kind.id} ${a.id}: no key at ${b.t}`)
+  }
+})
 
 test('no red blow can be guarded', () => {
   for (const kind of Object.values(FOES)) for (const a of kind.attacks) a.blows.forEach((b, i) => {
@@ -104,6 +113,49 @@ test('a blow without a push still tells the view it hurt', () => {
   } finally { if (push !== undefined) blow.push = push }
   assert.ok(world.players[0]!.hp < 100)
   assert.ok(seen.includes('hurt'))
+})
+
+test('a blow is judged for every player it reaches, even when the first one deflects it', () => {
+  const hook = FOES.ropehand!.attacks.find((a) => a.id === 'hook')!, world = duel('ropehand', hook, 2, 2)
+  const [one, two] = world.players, foe = world.foes[3]!
+  Object.assign(two!, { x: one!.x, y: 0, z: one!.z + 0.6, yaw: one!.yaw })
+  while (foe.state === 'attack') step(world, [{ ...idle(), guard: foe.t > hook.blows[0]!.t - 0.1 }, idle()])
+  assert.equal(foe.state, 'recoil')
+  assert.equal(one!.hp, 100)
+  assert.ok(two!.hp < 100)
+})
+
+test('one finisher to a broken foe, and nothing kills it before the blade does', () => {
+  const world = duel('ropehand', FOES.ropehand!.attacks[0]!, 2, 2), foe = world.foes[3]!
+  Object.assign(world.players[1]!, { x: 12, y: 0, z: 14, yaw: -Math.PI / 2 })
+  Object.assign(foe, { state: 'broken', attack: '', t: 0, hp: 20 })
+  const seen: string[] = []
+  for (let i = 0; i < 90; i++) {
+    step(world, [{ ...idle(), heavy: i === 0 }, { ...idle(), light: i % 12 === 0 }])
+    seen.push(...world.events.flatMap((e) => (e.type === 'finish' || e.type === 'finished' || e.type === 'dead' ? [e.type] : [])))
+  }
+  assert.deepEqual(seen, ['finish', 'finished', 'dead'])
+})
+
+test('a foe that dies in a step lands nothing in it', () => {
+  const hook = FOES.ropehand!.attacks.find((a) => a.id === 'hook')!, world = duel('ropehand', hook, 2), foe = world.foes[3]!
+  foe.t = hook.blows[0]!.t - 0.001
+  foe.hp = 0
+  world.players[0]!.hp = 1
+  step(world, [idle()])
+  assert.equal(foe.state, 'dead')
+  assert.notEqual(world.players[0]!.state, 'down')
+  assert.ok(!world.events.some((e) => e.type === 'hurt'))
+})
+
+test('a team with every power falls on without a choice', () => {
+  const world = createWorld(1)
+  world.players[0]!.powers = Object.keys(POWERS)
+  world.encounter = world.level.encounters.length - 1
+  world.awake = true
+  for (const foe of world.foes) foe.state = 'dead'
+  for (let i = 0; i < 60 * 12 && world.depth === 0; i++) step(world, [idle()])
+  assert.equal(world.depth, 1)
 })
 
 test('the third toll ends the run, and not before', () => {

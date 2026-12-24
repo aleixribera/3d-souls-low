@@ -6,6 +6,9 @@ import { createBot, STYLES } from '../src/dev/bot.ts'
 const RUNS = 60
 const started = performance.now()
 let steps = 0
+const wrong: string[] = []
+/** What the duel promises, by style: the share of runs won, at least and at most. */
+const WINS: Record<string, [least: number, most: number]> = { 'only attacks': [0, 0], 'only dashes': [0, 0.05], 'new player': [0, 0.3], learning: [0.7, 1], skilled: [0.95, 1], perfect: [1, 1] }
 for (const [name, style] of Object.entries(STYLES)) {
   let won = 0, tolls = 0, stuck = 0
   const boss: number[] = [], level: number[] = [], hurt: Record<string, number> = {}
@@ -28,8 +31,13 @@ for (const [name, style] of Object.entries(STYLES)) {
     } else if (world.stage !== 'over') stuck++
   }
   boss.sort((a, b) => a - b)
+  const [least, most] = WINS[name]!, middle = boss[boss.length >> 1]
+  if (won / RUNS < least || won / RUNS > most) wrong.push(`${name} wins ${won} of ${RUNS}`)
+  if (stuck) wrong.push(`${name} gets stuck ${stuck} times`)
+  if (least > 0.5 && middle && (middle < 60 || middle > 120)) wrong.push(`${name} needs ${middle.toFixed(0)} s for the boss`)
   const mid = (xs: number[]): string => (xs.length ? xs[xs.length >> 1]!.toFixed(0) : '-')
   console.log(`${name.padEnd(13)} wins ${((won / RUNS) * 100).toFixed(0).padStart(3)}%  tolls ${(tolls / RUNS).toFixed(2)}  boss ${mid(boss)} s  to boss ${mid(level.filter(Boolean).sort((a, b) => a - b))} s  stuck ${stuck}  hurt by ${JSON.stringify(hurt)}`)
 }
 const ms = performance.now() - started
 console.log(`${steps} steps in ${(ms / 1000).toFixed(1)} s: ${((ms * 1000) / steps).toFixed(2)} us a step`)
+if (wrong.length) { console.error(`NOT AS PROMISED: ${wrong.join('; ')}`); process.exitCode = 1 }

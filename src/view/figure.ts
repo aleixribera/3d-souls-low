@@ -34,7 +34,7 @@ const X = new Vector3(1, 0, 0), Z = new Vector3(0, 0, 1)
 
 /**
  * One character on screen. Each frame it blends the walk clips, lays the pose over them, reaches hands and feet to
- * their places and lets the cloth swing. Nothing here allocates per frame.
+ * their places and lets the cloth swing. The maths works in place and leaves next to nothing to collect.
  */
 export class Figure {
   readonly root = new Group()

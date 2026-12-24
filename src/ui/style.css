@@ -44,7 +44,8 @@ h2 { font: 650 clamp(38px, min(6vw, 13vh), 84px)/.9 "Grenze Gotisch Variable", s
 .choices { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 button { all: unset; box-sizing: border-box; cursor: pointer; color: var(--dim); font: 500 31px/1.2 Grenze, serif; padding: 4px 18px 6px 0; text-shadow: 0 2px 0 var(--ink), 0 0 10px var(--ink); }
 button.at { color: var(--bone); background: linear-gradient(var(--ember), var(--ember)) 0 50% / 5px 62% no-repeat; padding-left: 18px; }
-button:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+/* The focused choice is always the marked one. */
+button:focus-visible { outline: none; }
 .dark { position: absolute; inset: 0; background: rgb(7 9 14 / .78); }
 table { border-collapse: collapse; font-size: 22px; margin-bottom: 24px; }
 td { padding: 6px 30px 6px 0; vertical-align: baseline; }

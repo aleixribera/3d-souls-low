@@ -58,7 +58,7 @@ function strainFoe(world: World, foe: Foe, amount: number): void {
 /** Every blow of every foe against every player this step. */
 export function landFoeBlows(world: World): void {
   for (const foe of world.foes) {
-    if (foe.state !== 'attack') continue
+    if (foe.state !== 'attack' || foe.hp <= 0) continue
     const attack = attackOf(foe)!
     for (let i = 0; i < attack.blows.length; i++) {
       const blow = attack.blows[i]!, age = foe.t - blow.t
@@ -70,8 +70,8 @@ export function landFoeBlows(world: World): void {
         if (!touches(blow.shape, foe, age, p.x, p.z, PLAYER.radius)) continue
         foe.met[i]! |= bit
         meet(world, foe, attack, i, blow, p)
-        if (foe.state !== 'attack') break
       }
+      // Everyone the blow reached has been judged; what was to follow it is lost.
       if (foe.state !== 'attack') break
     }
   }

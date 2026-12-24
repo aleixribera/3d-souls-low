@@ -46,6 +46,7 @@ export class Game {
   private still = idle()
   private stepIn = 0
   private streakIn = 0
+  private landing: ReturnType<typeof setTimeout> | undefined
 
   constructor(parts: Parts) {
     this.parts = parts
@@ -64,6 +65,8 @@ export class Game {
 
   /** Starts a new run, from the top unless told otherwise. */
   restart(seed = (Math.random() * 2 ** 31) | 0, depth = 0): void {
+    clearTimeout(this.landing)
+    document.getElementById('veil')!.classList.add('off')
     this.session.world = createWorld(seed, 1, depth)
     this.enter()
   }
@@ -85,7 +88,7 @@ export class Game {
     inkUniforms.uTime.value += dt
     if (live) {
       const input = this.pilot ? this.pilot(world) : world.stage === 'play' || world.stage === 'fallen' ? controls.read(dt, this.camera.yaw) : this.still
-      session.advance(dt, input, (events) => this.after(events))
+      if (session.advance(dt, input, (events) => this.after(events))) controls.spend()
     }
     this.show(live ? dt : 0)
     controls.lookX = controls.lookY = 0
@@ -142,24 +145,29 @@ export class Game {
           if (line) hud.say(line, 3)
         }
         break
-      case 'offer': menu.powers(world.offers[0]!, (id) => this.take(id)); break
+      case 'offer': if (world.offers[0]!.length) menu.powers(world.offers[0]!, (id) => this.take(id)); break
+      case 'land': this.land(); break
       case 'over': this.onOver(world.depth); break
       default: break
     }
   }
 
   private take(id: string): void {
-    const { menu, sound, hud } = this.parts, veil = document.getElementById('veil')!
+    const { menu, sound } = this.parts, veil = document.getElementById('veil')!
     menu.close()
     sound.choose()
     veil.classList.remove('off')
-    setTimeout(() => {
+    this.landing = setTimeout(() => {
       choosePower(this.world, 0, id)
-      this.enter()
-      sound.play('belfry')
+      this.land()
       veil.classList.add('off')
-      hud.herald(`Floor ${this.world.depth + 1}`)
     }, 700)
+  }
+
+  private land(): void {
+    this.enter()
+    this.parts.sound.play('belfry')
+    this.parts.hud.herald(`Floor ${this.world.depth + 1}`)
   }
 
   /** The awake boss, if the team is on it. */
@@ -238,7 +246,7 @@ export class Game {
       if (world.foes.some((f) => f.id === id)) continue
       actor.leave()
       this.foes.delete(id)
-      this.trails.get(actor)?.mesh.removeFromParent()
+      this.trails.get(actor)?.leave()
       this.trails.delete(actor)
     }
     for (const foe of world.foes) {

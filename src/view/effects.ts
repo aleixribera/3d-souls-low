@@ -111,6 +111,12 @@ class Trail {
   private static readonly LENGTH = Trail.KEEP * Trail.BETWEEN
   private readonly life: number
 
+  leave(): void {
+    this.mesh.removeFromParent()
+    this.mesh.geometry.dispose()
+    this.mesh.material.dispose()
+  }
+
   update(dt: number, cutting: boolean, from: Vector3, point: Vector3): void {
     const { points, pool } = this
     for (const p of points) p.t += dt

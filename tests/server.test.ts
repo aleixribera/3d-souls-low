@@ -22,6 +22,7 @@ test('the page server gives out the folder and nothing beside it', async () => {
     const part = await get('/song.mp3', { range: 'bytes=2-4' })
     assert.equal(part.status, 206)
     assert.equal(await part.text(), '234')
+    assert.equal((await get('/song.mp3', { range: 'bytes=5-2' })).status, 200)
     for (const path of ['/..%2fsecret.txt', '/%2e%2e/secret.txt', '/nothing', '//etc/passwd']) assert.equal((await get(path)).status, 404, path)
   } finally {
     server.close()

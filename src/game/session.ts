@@ -16,13 +16,14 @@ export class Session {
   /** Holds everything still for a moment: the weight of a blow. */
   freeze(seconds: number): void { this.frozen = Math.max(this.frozen, seconds) }
 
-  /** `after` runs once per step, with what happened in it. */
-  advance(dt: number, input: Input, after: (events: Event[]) => void): void {
+  /** `after` runs once per step, with what happened in it. Says whether there was a step at all. */
+  advance(dt: number, input: Input, after: (events: Event[]) => void): boolean {
     if (this.frozen > 0) {
       this.frozen -= dt
-      return
+      return false
     }
     this.owed = Math.min(this.owed + dt * this.speed, DT * 5)
+    const stepped = this.owed >= DT
     while (this.owed >= DT) {
       this.owed -= DT
       step(this.world, [input])
@@ -30,5 +31,6 @@ export class Session {
       if (this.frozen > 0) { this.owed = 0; break }
     }
     this.between = this.owed / DT
+    return stepped
   }
 }

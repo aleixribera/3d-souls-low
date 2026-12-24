@@ -40,7 +40,7 @@ export function serveFolder(folder: string): (req: IncomingMessage, res: ServerR
     if (packed) headers['content-encoding'] = 'gzip'
     const body = packed ? file.packed! : file.body, range = !packed && /^bytes=(\d+)-(\d*)$/.exec(String(req.headers.range ?? ''))
     headers['accept-ranges'] = 'bytes'
-    if (range && Number(range[1]) < body.length) {
+    if (range && Number(range[1]) < body.length && (!range[2] || Number(range[2]) >= Number(range[1]))) {
       // Browsers fetch music in pieces.
       const from = Number(range[1]), to = Math.min(range[2] ? Number(range[2]) : Infinity, body.length - 1), part = body.subarray(from, to + 1)
       res.writeHead(206, { ...headers, 'content-range': `bytes ${from}-${to}/${body.length}`, 'content-length': part.length }).end(req.method === 'HEAD' ? undefined : part)
