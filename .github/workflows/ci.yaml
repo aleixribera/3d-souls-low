@@ -50,7 +50,9 @@ jobs:
       - name: The container answers as it will run at home
         run: |
           docker run -d --name game --read-only --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:3080:3000 "$IMAGE:latest"
-          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3080/healthz
+          trap 'docker logs game' EXIT
+          # Docker opens the port before the server listens, and resets what comes in between.
+          curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:3080/healthz
           curl -fsS http://127.0.0.1:3080/ | grep -q 'Three Tolls'
           curl -fsS -o /dev/null http://127.0.0.1:3080/models/belfry.glb
       - name: Publish

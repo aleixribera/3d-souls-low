@@ -5,7 +5,7 @@ import { openGame } from './page.ts'
 
 const wanted = process.argv.slice(2), out = 'out/shots'
 mkdirSync(out, { recursive: true })
-const { page, errors, close } = await openGame(process.env.PHONE ? { width: 844, height: 390 } : undefined)
+const { page, errors, close } = await openGame()
 await page.evaluate(() => {
   const w = window as any, t = w.tolls, g = t.game
   const none = { mx: 0, mz: 0, light: false, heavy: false, guard: false, dash: false }

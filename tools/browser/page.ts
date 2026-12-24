@@ -1,8 +1,10 @@
 import { spawn } from 'node:child_process'
 import { chromium, type Browser, type Page } from 'playwright'
 
-/** Serves the built game and opens it in a Chromium that draws on the real GPU. */
-export async function openGame(size = { width: 1600, height: 900 }, port = 4180): Promise<{ page: Page; browser: Browser; errors: string[]; close: () => Promise<void> }> {
+const SIZE = process.env.PHONE ? { width: 844, height: 390 } : { width: 1600, height: 900 }
+
+/** Serves the built game and opens it in a Chromium that draws on the real GPU. PHONE=1 is a phone held sideways. */
+export async function openGame(port = 4180): Promise<{ page: Page; browser: Browser; errors: string[]; close: () => Promise<void> }> {
   const server = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' })
   const url = `http://localhost:${port}/#dev`
   for (let i = 0; i < 60; i++) {
@@ -10,7 +12,7 @@ export async function openGame(size = { width: 1600, height: 900 }, port = 4180)
     await new Promise((r) => setTimeout(r, 150))
   }
   const browser = await chromium.launch({ headless: false, args: ['--ozone-platform=wayland', '--use-angle=gl', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
-  const page = await browser.newPage({ viewport: size })
+  const page = await browser.newPage({ viewport: SIZE })
   const errors: string[] = []
   page.on('console', (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(m.text().slice(0, 900)) })
   page.on('pageerror', (e) => errors.push(`${e.message}\n${e.stack?.slice(0, 700)}`))
