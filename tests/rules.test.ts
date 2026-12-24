@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { FOES } from '../src/sim/content/foes.ts'
+import { LEVELS } from '../src/sim/content/levels.ts'
+import { createFoe } from '../src/sim/foe.ts'
+import { heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
+import { createWorld, idle, step } from '../src/sim/world.ts'
+import type { Attack, Input, World } from '../src/sim/types.ts'
+import { createBot } from './bot.ts'
+
+/** One foe in front of one player on the bell floor, starting one attack. */
+function duel(kind: string, attack: Attack, gap: number): World {
+  const world = createWorld(1), p = world.players[0]!
+  world.encounter = 2
+  world.awake = true
+  Object.assign(p, { x: 8, y: 0, z: 14, yaw: Math.PI / 2 })
+  const foe = createFoe(99, kind, 8 + gap, 0, 14, -Math.PI / 2)
+  Object.assign(foe, { state: 'attack', attack: attack.id, met: attack.blows.map(() => 0) })
+  world.foes = [world.foes[0]!, world.foes[1]!, world.foes[2]!, foe]
+  return world
+}
+
+/** Tries every moment to press `button`; true if one of them takes the attack without a scratch. */
+function answer(kind: string, attack: Attack, button: 'guard' | 'dash', index: number): boolean {
+  const gap = Math.max(attack.from, Math.min(attack.to, 4)) || 3
+  const from = attack.blows[index]!.t
+  for (let at = from - 0.4; at < from + 1.1; at += 1 / 60) {
+    for (const [mx, mz] of [[0, 0], [1, 0], [0, 1], [-1, 0]] as const) {
+      const world = duel(kind, attack, gap)
+      const foe = world.foes[3]!
+      // Only this blow counts: the others are marked as already met.
+      foe.met = attack.blows.map((_, i) => (i === index ? 0 : 1))
+      let hurt = false, met = false
+      while (world.foes[3]!.state === 'attack' && !hurt) {
+        const input: Input = { ...idle(), mx, mz }
+        if (Math.abs(foe.t - at) < 1 / 100) input[button] = true
+        if (button === 'guard') { input.mx = input.mz = 0 }
+        step(world, [input])
+        for (const e of world.events) {
+          if (e.type === 'hurt' || e.type === 'block') hurt = true
+          if (e.type === 'deflect' || e.type === 'evade') met = true
+        }
+      }
+      if (!hurt && met) return true
+    }
+  }
+  return false
+}
+
+for (const kind of Object.values(FOES)) for (const attack of kind.attacks) {
+  test(`${kind.id}'s ${attack.id} can be answered, blow by blow`, () => {
+    attack.blows.forEach((blow, i) => {
+      if (!blow.red) assert.ok(answer(kind.id, attack, 'guard', i), `blow ${i} cannot be deflected`)
+      assert.ok(answer(kind.id, attack, 'dash', i), `blow ${i} cannot be dashed`)
+    })
+  })
+}
+
+test('no red blow can be guarded', () => {
+  for (const kind of Object.values(FOES)) for (const a of kind.attacks) a.blows.forEach((b, i) => {
+    if (b.red) assert.ok(!answer(kind.id, a, 'guard', i), `${a.id} ${i}`)
+  })
+})
+
+for (const level of LEVELS) test(`${level.id}: where floors overlap, there is no step too high to walk`, () => {
+  for (const a of level.floors) for (const b of level.floors) {
+    if (a === b) continue
+    for (let x = -40; x < 40; x += 0.25) for (let z = -40; z < 40; z += 0.25) {
+      if (isOnFloor(a, x, z) && isOnFloor(b, x, z)) assert.ok(Math.abs(heightAt(a, x, z) - heightAt(b, x, z)) < 0.5, `${x}, ${z}`)
+    }
+  }
+})
+
+test('the ground never lets a body off it', () => {
+  const level = LEVELS[0]!, body = { x: 13, y: 0, z: 12 }, rnd = { seed: 5 }
+  let yaw = 0
+  for (let i = 0; i < 20000; i++) {
+    yaw += Math.sin(i * 0.013 + rnd.seed) * 0.2
+    moveOnGround(level, 0, body, body.x + Math.sin(yaw) * 0.3, body.z + Math.cos(yaw) * 0.3, 0.4)
+    assert.ok(level.floors.some((f) => isOnFloor(f, body.x, body.z, 0.01)), `${i}: ${body.x}, ${body.z}`)
+  }
+})
+
+test('the third toll ends the run, and not before', () => {
+  const world = createWorld(3), bot = createBot({ mash: true }, 1)
+  world.players[0]!.hp = 1
+  const tolls: number[] = []
+  while (world.stage === 'play' && world.tick < 60 * 600) {
+    step(world, [bot(world)])
+    const p = world.players[0]!
+    if (p.state !== 'down') p.hp = Math.min(p.hp, 1)
+    for (const e of world.events) if (e.type === 'toll') tolls.push(e.count)
+  }
+  assert.deepEqual(tolls, [1, 2, 3])
+  assert.equal(world.stage, 'over')
+})
+
+test('the same seed and inputs give the same run', () => {
+  const run = (): string => {
+    const world = createWorld(11), bot = createBot({ error: 0.1, nerve: 0.8 }, 4)
+    for (let i = 0; i < 60 * 90; i++) step(world, [bot(world)])
+    return JSON.stringify(world)
+  }
+  assert.equal(run(), run())
+})
+
+test('a world survives being saved and loaded mid-fight', () => {
+  const bot = createBot({ error: 0.05 }, 4), world = createWorld(12)
+  for (let i = 0; i < 60 * 25; i++) step(world, [bot(world)])
+  const copy = JSON.parse(JSON.stringify(world)) as World
+  const input: Input = { ...idle(), light: true, mx: 1 }
+  for (let i = 0; i < 600; i++) { step(world, [input]); step(copy, [input]) }
+  assert.deepEqual(copy, JSON.parse(JSON.stringify(world)))
+})

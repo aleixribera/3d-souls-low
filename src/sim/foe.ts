@@ -1,0 +1,122 @@
+import { attackOf, spentAt } from './blows.ts'
+import { FOES } from './content/foes.ts'
+import { moveOnGround } from './ground.ts'
+import { random, turn, turnTo, yawOf } from './math.ts'
+import { DT, type Attack, type Foe, type FoeKind, type Player, type World } from './types.ts'
+
+export function createFoe(id: number, kind: string, x: number, y: number, z: number, yaw: number): Foe {
+  return {
+    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp: FOES[kind]!.hp, posture: 0, state: 'wait', t: 0, attack: '', met: [],
+    target: -1, rest: 1, last: '', side: 1, phase: 0, sinceHit: 9,
+  }
+}
+
+export function stepFoe(world: World, foe: Foe): void {
+  const kind = FOES[foe.kind]!
+  foe.t += DT
+  foe.sinceHit += DT
+  foe.vx = foe.vz = 0
+  if (foe.state === 'dead' || foe.state === 'wait') return
+  if (foe.sinceHit > 2.5 && foe.state === 'stalk') foe.posture = Math.max(0, foe.posture - kind.posture * 0.05 * DT)
+  const player = nearest(world, foe)
+  switch (foe.state) {
+    case 'recoil':
+      if (foe.t > kind.recoil) calm(world, foe, kind, 0.25)
+      break
+    case 'broken':
+      if (foe.t > kind.broken) calm(world, foe, kind, 0.4)
+      break
+    case 'attack': attack(world, foe, kind, player); break
+    case 'stalk': if (player) stalk(world, foe, kind, player); break
+  }
+  if (foe.vx || foe.vz) moveOnGround(world.level, world.phase, foe, foe.x + foe.vx * DT, foe.z + foe.vz * DT, kind.radius)
+}
+
+/** Back to stalking. `share` scales the wait before the next attack. */
+function calm(world: World, foe: Foe, kind: FoeKind, share = 1): void {
+  const [least, most] = kind.rest[Math.min(foe.phase, kind.rest.length - 1)]!
+  foe.state = 'stalk'
+  foe.t = 0
+  foe.attack = ''
+  foe.rest = (least + (most - least) * random(world)) * share
+  foe.side = random(world) < 0.5 ? -1 : 1
+}
+
+function nearest(world: World, foe: Foe): Player | undefined {
+  let best: Player | undefined, score = Infinity
+  for (const p of world.players) {
+    if (p.state === 'down') continue
+    const d = Math.hypot(p.x - foe.x, p.z - foe.z) - (p.id === foe.target ? 2 : 0)
+    if (d < score) { score = d; best = p }
+  }
+  foe.target = best?.id ?? -1
+  return best
+}
+
+function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
+  // A phase starts between attacks, never by cutting one short.
+  if (foe.phase < kind.phases.length && foe.hp <= kind.hp * kind.phases[foe.phase]!) {
+    foe.phase++
+    if (kind.boss) world.phase = foe.phase
+    foe.rest = 1.4
+    world.events.push({ type: 'phase', foe: foe.id, phase: foe.phase })
+  }
+  const dx = p.x - foe.x, dz = p.z - foe.z, d = Math.hypot(dx, dz) || 1
+  foe.yaw = turnTo(foe.yaw, yawOf(dx, dz), 4.5 * DT)
+  foe.rest -= DT
+  const next = foe.rest <= 0 && Math.abs(turn(foe.yaw, yawOf(dx, dz))) < 0.6 && mayAttack(world, foe) ? choose(world, foe, kind, d) : undefined
+  if (next) {
+    foe.state = 'attack'
+    foe.t = 0
+    foe.attack = foe.last = next.id
+    foe.met = next.blows.map(() => 0)
+    world.events.push({ type: 'attack', foe: foe.id, attack: next.id })
+    return
+  }
+  // Hold the distance and circle; close in when it is time to strike and nothing reaches.
+  const keep = foe.rest <= 0 ? kind.keep * 0.6 : kind.keep
+  const closing = d > keep + 0.5 ? 1 : d < keep - 0.9 && foe.rest > 0 ? -0.55 : 0
+  const speed = kind.speed * (foe.rest <= 0 || d > keep + 4 ? 1.5 : 1)
+  const round = closing > 0 ? 0.25 : 0.5
+  foe.vx = ((dx / d) * closing + (dz / d) * foe.side * round) * speed
+  foe.vz = ((dz / d) * closing - (dx / d) * foe.side * round) * speed
+}
+
+/** Only one foe presses at a time; another may start once that one's string is spent. */
+function mayAttack(world: World, foe: Foe): boolean {
+  for (const other of world.foes) {
+    if (other === foe || other.state !== 'attack') continue
+    if (other.t < spentAt(attackOf(other)!) + 0.3) return false
+  }
+  return true
+}
+
+function choose(world: World, foe: Foe, kind: FoeKind, d: number): Attack | undefined {
+  let total = 0
+  for (const a of kind.attacks) total += weigh(a, foe, d)
+  let pick = random(world) * total
+  for (const a of kind.attacks) {
+    const w = weigh(a, foe, d)
+    if (w > 0 && (pick -= w) <= 0) return a
+  }
+  return undefined
+}
+
+const weigh = (a: Attack, foe: Foe, d: number): number =>
+  d < a.from || d > a.to || (a.phase ?? 0) > foe.phase ? 0 : a.id === foe.last ? a.weight * 0.2 : a.weight
+
+function attack(world: World, foe: Foe, kind: FoeKind, p: Player | undefined): void {
+  const a = attackOf(foe)!
+  if (foe.t >= a.end) return calm(world, foe, kind)
+  if (p) {
+    const aim = a.aim.find((x) => foe.t < x.until)
+    if (aim) foe.yaw = turnTo(foe.yaw, yawOf(p.x - foe.x, p.z - foe.z), aim.rate * DT)
+  }
+  const drive = a.drive?.find((x) => foe.t >= x.from && foe.t < x.to)
+  if (!drive) return
+  // A step in stops short of the player; a charge (one that is itself the blow) does not.
+  const ram = a.blows.some((b) => b.red && b.shape.type === 'disc')
+  if (!ram && p && Math.hypot(p.x - foe.x, p.z - foe.z) < kind.radius + 1.3) return
+  foe.vx = Math.sin(foe.yaw) * drive.speed
+  foe.vz = Math.cos(foe.yaw) * drive.speed
+}

@@ -1,57 +1,32 @@
 # Plan
 
-The order of work under `VISION.md`. **Open World was deleted by Aleix on 2026-12-12** (gone since v7.363.0, its own
-plan too; nothing may reintroduce it or use its systems as a reference).
+Order of work under `VISION.md`. An item is done when its check has been watched in the running game.
 
-## Now — the engine migration (Aleix, 2026-12-12)
+## Now: the first level, finished (vertical slice)
 
-Move the game from the legacy one-file JavaScript setup to the Vite + TypeScript core, in playable steps.
+1. **The duel, gray box.** One room, the Sexton, the whole combat kit. Check: a scripted player that only attacks
+   loses, one that deflects well wins, the fight takes 60 to 120 s, and every attack can be deflected or dashed.
+2. **The level, gray box.** The Belfry: the way down to the boss, two kinds of foe that teach pieces of his moveset,
+   three tolls, the floor breaking. Check: a scripted run plays from the start to the fall.
+3. **Art.** Models from Blender scripts, the light, the effects, the sound, the menus. Check: screenshots beside the
+   references, at desktop size; 60 fps on the laptop in Firefox.
+4. **The fall and the three powers.** Check: a run goes from boss one into the next floor with no cut.
+5. **Replace the live game** at `/souls`, when 1 to 4 hold and only then.
 
-- **Baseline first (non-negotiable):** Story's current combat and movement is the baseline — same timings, feel,
-  behaviour. It is recorded in `docs/migration/player-baseline.json` (`tools/sim-replay-hash.cjs` never records the
-  player); check the port against it with `node tools/player-baseline.cjs --verify`.
-- **Step 1 — the rest of the player state machine and combat into `src/sim`** (old code keeps input and rendering
-  glue; Story, Boss Rush and Practice all keep working). Every slice must leave `node tools/sim-replay-hash.cjs`
-  unchanged; last migrated slice: 152e870c. Scout-ranked slices (2026-12-09):
-  1. state names/groups → `src/sim/player/states.ts` — **done**
-  2. parry/counter timing → `src/sim/combat/counter.ts` — **done**
-  3. input buffer rules → `src/sim/player/buffer.ts` — **done**
-  4. resolve order → `src/sim/combat/resolve.ts` — **done**
-  5. finisher sequence timing → `src/sim/combat/finisher.ts`
-  6. player physics → `src/sim/player/physics.ts`
-  7. `takeHit` damage/knockback sequence → sim
-  8. the machine itself → `src/sim/player/machine.ts`
-  9. ability mods as typed tuning
-- **Step 2** — `src/sim` in a Web Worker, fixed timestep; the renderer interpolates, never waits on the sim.
-- **Step 3** — `src/world` streams levels, models and assets as the player moves (test level ≥ 4x current size, no
-  hitches across chunk borders).
-- **Step 4** — delete the legacy code paths once nothing uses them.
+## Next
 
-**Done when:** all three modes run on the new core, the sim runs in the worker, streaming works on the test level,
-Story combat matches the recorded baseline, tests and the build pass, and the live build is published.
+6. Levels two and three, each with a new boss that fights by different rules.
+7. Co-op for up to four. The rules already run apart from the screen, so the server runs the same code; each player's
+   own machine judges that player's deflects, so lag never eats one.
 
-Status notes after each step go to `docs/migration/`.
+## The first level
 
-## Record — the old modes' backlog (paused before 2026-12-12)
+**The Belfry**, open to a night storm. Colour: ember red under blue-black. The bell is gone; its hole is the first
+thing you see.
 
-Done: P, P1, S1-S3, S4a, S4c, S7, R1-R5, S6 (v7.328), Auto-lanterns, Music 1/level+boss + crossfades (v7.321),
-Linear Story + no scorecard (v7.321), Enemy draw 200 m + Miniboss bar + Slow-drip regen + Boss blue/red signs +
-Lantern kneel (v7.320), Corvel CLEAR + SoW HUD (v7.323), Windup/squash/hitstop/slowmo audio + Camera slider
-(v7.330-331). Kept as a record only; worked on if a mode breaks. The full backlog and the standing goals of
-2026-12-03: `git show 67db3f9d:PLAN.md`.
+**The Sexton** rang it for a hundred years and is deaf from it. Four metres tall, bent under the empty yoke the bell
+hung from. His weapon is the bell's iron clapper on its chain. He swings it like the bell he misses: slow, then in
+time, then too fast. Taking his power gives you the clapper's swing.
 
-### Balance targets (Aleix, 2026-11-21)
-
-- **Rush median fight reached:** a new player 4-6; skilled with no good kit 12-15; skilled with two or more
-  legendaries 25-30, under 5% past 40. Difficulty depends only on how far the run has got, never on team size.
-- **Fights:** a boss 45-90 s, a pair under 2 min. A full-health player falls to 3-4 clean boss hits early, 2 late.
-- **Attacking pays:** a counter about 2-3x a light hit; counters and Finishing Blows about a third of a skilled
-  player's damage. Rarities: a common +10-15% felt over a fight, a rare noticed every fight, a legendary takes over
-  when it fires. Card odds 3% legendary; crates 70/25/5; starter set 6/4/2.
-- **Windows stay** (dash 0.3 s, deflect about 0.35 s).
-
-### Quality bar
-
-- **Boss:** our boss frames hold up beside a reference game's on readability and spectacle.
-- **Feel:** Aleix's, as he plays (anime action, sharp poses, weight on hits, counters landing clean).
-- **Speed:** P1's check met on the Fedora laptop: locked 60 fps, 1% lows 57+, the whole game.
+**Foes:** the *Ropehand* (hook pole, sweeps: the Sexton's sideways rhythm) and the *Verger* (a two-handed snuffer,
+slow overhead: the Sexton's slam). Few of them, always dangerous.
