@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Everything is asked for next to this page, so /souls must be /souls/. The proxy hides the path from the server.
+    if (!location.pathname.endsWith('/')) location.replace(`${location.pathname}/${location.search}${location.hash}`)
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A souls duel down a tower that goes into the earth. Three lives, and a bell that counts them.">
   <title>Three Tolls</title>
