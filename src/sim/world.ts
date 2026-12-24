@@ -6,7 +6,7 @@ import { PLAYER } from './content/strikes.ts'
 import { createFoe, stepFoe } from './foe.ts'
 import { groundAt, moveOnGround } from './ground.ts'
 import { random } from './math.ts'
-import { createPlayer, maxDashes, maxHp, stepPlayer } from './player.ts'
+import { createPlayer, maxHp, maxStamina, stepPlayer } from './player.ts'
 import { DT, type Input, type Player, type World } from './types.ts'
 
 /** The team's lives. */
@@ -59,7 +59,7 @@ function stand(world: World, at: { x: number; z: number; yaw: number }): void {
     const p = createPlayer(old.id, x, groundAt(world.level, x, z), z, at.yaw)
     p.powers = old.powers
     p.hp = maxHp(p)
-    p.dashes = maxDashes(p)
+    p.stamina = maxStamina(p)
     p.held = old.held
     world.players[i] = p
   })

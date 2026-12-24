@@ -26,7 +26,9 @@ export interface Player {
   vx: number
   vz: number
   hp: number
-  posture: number
+  /** Breath: swings, dashes and blocked blows spend it. A clean deflect gives some back. */
+  stamina: number
+  sinceSpent: number
   state: PlayerState
   /** Seconds in the current state. */
   t: number
@@ -39,8 +41,6 @@ export interface Player {
   /** One queued action and how long it has waited. */
   queued: Action | ''
   queuedFor: number
-  dashes: number
-  dashRefill: number
   /** Seconds since guard was pressed, and how many presses missed lately (they shrink the window). */
   guardFor: number
   misses: number
@@ -101,7 +101,7 @@ export interface Blow {
   for: number
   shape: Shape
   damage: number
-  /** What it adds to a guarding player's posture; deflecting it adds the same to the foe's. */
+  /** The stamina it costs a guarding player; deflecting it adds the same to the foe's posture. */
   posture: number
   /** A red blow cannot be guarded or deflected, only dashed. */
   red?: boolean

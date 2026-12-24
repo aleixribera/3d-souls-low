@@ -11,8 +11,11 @@ Everything else is the agents' starting point: change it when play shows somethi
 2. **Three lives for the whole team.** Three retries, shared. When they are gone the run is over.
 3. **The story is told inside the challenge itself.**
 4. **Single-player first**, with co-op built in.
-5. **Combat is the deflect duel, improved.** Shadow of War's crowd combat was too easy. It is gone.
-6. **Bosses are the point.** Everything before one earns its place or is cut. No filler.
+5. **Combat is the deflect duel with stamina.** Shadow of War's crowd combat was too easy. It is gone. Stamina is back
+   (Aleix, 2026-12-24: "I remember the era when stamina was still a thing, the bosses were cool"): swings, dashes and
+   blocks spend it, a clean deflect gives breath back.
+6. **Bosses are the point**, and as extreme as we can make them (Aleix on the Sexton: "this style of bosses ... but
+   even more"). Everything before one earns its place or is cut. No filler.
 7. **No pirates.** The look is the agents' choice; cel shading is allowed, not required.
 8. **Quality before breadth.** One finished level first, then more. Fewer bosses, never worse ones.
 9. It runs in the browser at 60 fps on Aleix's laptop (Intel UHD graphics, Firefox).

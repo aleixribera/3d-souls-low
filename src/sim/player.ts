@@ -9,12 +9,17 @@ import { DT, type Action, type Foe, type Input, type Player, type World } from '
 const ACTIONS: Action[] = ['light', 'heavy', 'guard', 'dash']
 
 export const maxHp = (p: Player): number => PLAYER.hp + bonus(p.powers, 'hp')
-export const maxDashes = (p: Player): number => PLAYER.dash.count + bonus(p.powers, 'dashes')
+export const maxStamina = (p: Player): number => PLAYER.stamina + bonus(p.powers, 'stamina')
+
+export function spend(p: Player, stamina: number): void {
+  p.stamina = Math.max(0, p.stamina - stamina)
+  p.sinceSpent = 0
+}
 
 export function createPlayer(id: number, x: number, y: number, z: number, yaw: number): Player {
   return {
-    id, x, y, z, yaw, vx: 0, vz: 0, hp: PLAYER.hp, posture: 0, state: 'free', t: 0, strike: '', combo: 0, target: -1,
-    queued: '', queuedFor: 0, dashes: PLAYER.dash.count, dashRefill: 0, guardFor: 9, misses: 0, sinceGuard: 9, edge: 0,
+    id, x, y, z, yaw, vx: 0, vz: 0, hp: PLAYER.hp, stamina: PLAYER.stamina, sinceSpent: 9, state: 'free', t: 0, strike: '', combo: 0, target: -1,
+    queued: '', queuedFor: 0, guardFor: 9, misses: 0, sinceGuard: 9, edge: 0,
     rally: 0, rallyFor: 0, sinceHurt: 9, held: { light: false, heavy: false, guard: false, dash: false }, powers: [],
   }
 }
@@ -33,11 +38,8 @@ export function stepPlayer(world: World, p: Player, input: Input): void {
   p.edge = Math.max(0, p.edge - DT)
   if (p.sinceGuard > PLAYER.forgive) p.misses = 0
   if ((p.rallyFor -= DT) <= 0) p.rally = 0
-  if (p.state !== 'guardbroken') p.posture = Math.max(0, p.posture - PLAYER.postureBack * DT * (p.state === 'guard' ? 0.5 : 1))
-  if (p.dashes < maxDashes(p) && (p.dashRefill += DT) >= PLAYER.dash.refill) {
-    p.dashes++
-    p.dashRefill = 0
-  }
+  p.sinceSpent += DT
+  if (p.sinceSpent > PLAYER.staminaWait) p.stamina = Math.min(maxStamina(p), p.stamina + PLAYER.staminaBack * DT * (p.state === 'guard' ? 0.5 : 1))
   p.queuedFor += DT
   for (const a of ACTIONS) {
     if (input[a] && !p.held[a]) {
@@ -92,10 +94,9 @@ function walk(p: Player, input: Input, speed: number, foe: Foe | undefined, face
 
 /** Starts the queued action if there is one. With `defend`, only guard and dash count. */
 function act(world: World, p: Player, input: Input, foe: Foe | undefined, defend = false): boolean {
-  if (p.queued === 'dash' && p.dashes > 0) {
+  if (p.queued === 'dash' && p.stamina > 0) {
     p.queued = ''
-    p.dashes--
-    p.dashRefill = 0
+    spend(p, PLAYER.dash.stamina)
     // With no direction held, a dash goes back from the foe.
     const still = !input.mx && !input.mz
     const yaw = !still ? yawOf(input.mx, input.mz) : foe ? yawOf(p.x - foe.x, p.z - foe.z) : p.yaw
@@ -117,7 +118,7 @@ function act(world: World, p: Player, input: Input, foe: Foe | undefined, defend
     return true
   }
   if (defend) return false
-  if (p.queued === 'light' || p.queued === 'heavy') {
+  if ((p.queued === 'light' || p.queued === 'heavy') && p.stamina > 0) {
     const heavy = p.queued === 'heavy'
     p.queued = ''
     if (foe?.state === 'broken' && Math.hypot(foe.x - p.x, foe.z - p.z) < PLAYER.finish.reach + FOES[foe.kind]!.radius) {
@@ -133,6 +134,7 @@ function act(world: World, p: Player, input: Input, foe: Foe | undefined, defend
     else p.strike = STRING[p.combo]!
     p.combo = heavy || p.strike === 'riposte' ? 0 : (p.combo + 1) % STRING.length
     if (p.strike === 'riposte') p.edge = 0
+    spend(p, STRIKES[p.strike]!.stamina)
     world.events.push({ type: 'swing', player: p.id, strike: p.strike })
     return true
   }

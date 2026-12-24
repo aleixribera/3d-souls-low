@@ -2,6 +2,7 @@ import { PLAYER } from './content/strikes.ts'
 import { bonus } from './content/powers.ts'
 import { FOES } from './content/foes.ts'
 import { turn, yawOf } from './math.ts'
+import { maxStamina, spend } from './player.ts'
 import { DT, type Attack, type Blow, type Foe, type Player, type Shape, type World } from './types.ts'
 
 /** Does a blow of this shape, `age` seconds after it landed, touch a body? */
@@ -88,7 +89,7 @@ function meet(world: World, foe: Foe, attack: Attack, index: number, blow: Blow,
       p.misses = 0
       p.sinceGuard = PLAYER.forgive
       p.edge = PLAYER.edge
-      p.posture = Math.max(0, p.posture - 8)
+      p.stamina = Math.min(maxStamina(p), p.stamina + PLAYER.deflectBreath)
       world.events.push({
         type: 'deflect', foe: foe.id, player: p.id, last,
         x: p.x + Math.sin(p.yaw) * 0.8, y: p.y + 1.3, z: p.z + Math.cos(p.yaw) * 0.8,
@@ -102,10 +103,9 @@ function meet(world: World, foe: Foe, attack: Attack, index: number, blow: Blow,
       return
     }
     world.events.push({ type: 'block', foe: foe.id, player: p.id })
-    p.posture += blow.posture
+    spend(p, blow.posture * 1.4)
     harm(world, foe, attack, p, blow.damage * PLAYER.chip, 0)
-    if (p.posture >= PLAYER.posture && p.hp > 0) {
-      p.posture = 0
+    if (p.stamina <= 0 && p.hp > 0) {
       p.state = 'guardbroken'
       p.t = 0
       world.events.push({ type: 'guardbreak', player: p.id })

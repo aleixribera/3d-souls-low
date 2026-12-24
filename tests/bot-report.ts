@@ -1,6 +1,6 @@
 import { attackOf } from '../src/sim/blows.ts'
 import { choosePower, createWorld, step } from '../src/sim/world.ts'
-import { createBot, type Style } from './bot.ts'
+import { createBot, type Style } from '../src/dev/bot.ts'
 
 /** How each kind of player does over many runs of the first floor. Run it after any change to a number. */
 const STYLES: Record<string, Style> = {

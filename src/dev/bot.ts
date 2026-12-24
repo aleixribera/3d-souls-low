@@ -1,9 +1,9 @@
-import { FOES } from '../src/sim/content/foes.ts'
-import { PLAYER } from '../src/sim/content/strikes.ts'
-import { attackOf, isOpen } from '../src/sim/blows.ts'
-import { random } from '../src/sim/math.ts'
-import { idle } from '../src/sim/world.ts'
-import type { Blow, Input, World } from '../src/sim/types.ts'
+import { FOES } from '../sim/content/foes.ts'
+import { PLAYER } from '../sim/content/strikes.ts'
+import { attackOf, isOpen } from '../sim/blows.ts'
+import { random } from '../sim/math.ts'
+import { idle } from '../sim/world.ts'
+import type { Blow, Input, World } from '../sim/types.ts'
 
 export interface Style {
   /** Attacks whether or not the foe is open. */
@@ -59,7 +59,7 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
     const d = Math.hypot(goal.x - p.x, goal.z - p.z) - FOES[goal.kind]!.radius
     const reach = goal.state === 'broken' ? PLAYER.finish.reach - 0.3 : 3.2
     if (d > reach) steer(input, p, goal, 1)
-    else if (style.mash || isOpen(goal) || p.edge > 0 || (goal.state === 'stalk' && goal.rest > 0.45)) input.light = pressed % 8 < 4
+    else if (style.mash || isOpen(goal) || p.edge > 0 || (goal.state === 'stalk' && goal.rest > 0.45)) input.light = pressed % 8 < 4 && (style.mash || p.stamina > 25)
     return input
   }
 }

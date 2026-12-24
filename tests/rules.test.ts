@@ -6,7 +6,7 @@ import { createFoe } from '../src/sim/foe.ts'
 import { heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
 import { createWorld, idle, step } from '../src/sim/world.ts'
 import type { Attack, Input, World } from '../src/sim/types.ts'
-import { createBot } from './bot.ts'
+import { createBot } from '../src/dev/bot.ts'
 
 /** One foe in front of one player on the bell floor, starting one attack. */
 function duel(kind: string, attack: Attack, gap: number): World {
