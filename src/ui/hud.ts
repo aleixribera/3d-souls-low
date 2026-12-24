@@ -61,11 +61,12 @@ export class Hud {
     this.foePosture.el.classList.toggle('near', posture > 0.75 || foe.state === 'broken')
   }
 
-  /** Something said aloud. */
+  /** Something said aloud; '' ends it at once. */
   say(text: string, seconds = 3.4): void {
-    this.line.textContent = text
-    this.line.classList.add('on')
     clearTimeout(this.lineTimer)
+    this.line.classList.toggle('on', text !== '')
+    if (!text) return
+    this.line.textContent = text
     this.lineTimer = setTimeout(() => this.line.classList.remove('on'), seconds * 1000)
   }
 

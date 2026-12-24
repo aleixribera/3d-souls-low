@@ -144,8 +144,8 @@ export interface FoeKind {
   recoil: number
   broken: number
   attacks: Attack[]
-  /** What it says when it wakes and when it changes. */
-  lines?: { wake: string; phase: string }
+  /** What it says when it wakes, when it changes and when it dies. */
+  lines?: { wake: string; phase: string; end: string }
 }
 
 /** A flat or sloping piece of ground. y = y0 + sx * x + sz * z. */

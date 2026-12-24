@@ -10,7 +10,7 @@ await page.keyboard.press('Enter')
 await page.evaluate(([name, n]) => {
   const w = window as any, t = w.tolls
   t.game.restart(Number(n))
-  t.game.pilot = t.createBot(name, Number(n))
+  t.game.pilot = t.bot(name, Number(n))
   w.log = []
   w.frames = []
   let last = performance.now(), key = ''

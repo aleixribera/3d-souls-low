@@ -17,13 +17,13 @@ const HOLD = 3.4
 
 export const idle = (): Input => ({ mx: 0, mz: 0, light: false, heavy: false, guard: false, dash: false })
 
-export function createWorld(seed: number, players = 1): World {
+export function createWorld(seed: number, players = 1, depth = 0): World {
   const world: World = {
     tick: 0, seed, depth: 0, level: LEVELS[0]!, stage: 'play', t: 0, tolls: 0, encounter: 0, awake: false, phase: 0,
     players: [], foes: [], nextId: 1, offers: [], events: [],
   }
   for (let i = 0; i < players; i++) world.players.push(createPlayer(i, 0, 0, 0, 0))
-  enterLevel(world, 0)
+  enterLevel(world, depth)
   return world
 }
 

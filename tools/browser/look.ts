@@ -42,7 +42,7 @@ await page.evaluate(() => {
 type Run = () => Promise<void>
 const shots: Record<string, Run> = {}
 const snap = async (name: string, wait = 60): Promise<void> => { await page.waitForTimeout(wait); await page.screenshot({ path: `${out}/${name}.png` }) }
-const hold = (): Promise<void> => page.evaluate(() => { const t = (window as any).tolls; if (t.mode() !== 'play') t.play(); t.held = true; document.getElementById('place')!.style.visibility = 'hidden' })
+const hold = (): Promise<void> => page.evaluate(() => { const t = (window as any).tolls; t.menu.close(); if (t.mode() !== 'play') t.play(); t.held = true; document.getElementById('place')!.style.visibility = 'hidden' })
 
 shots.title = () => snap('title', 900)
 shots.start = async () => { await hold(); await page.evaluate(() => (window as any).run(0.6)); await snap('start', 700) }
@@ -68,6 +68,27 @@ for (const [kind, [encounter, x, z]] of Object.entries(stands)) {
     }
   }
 }
+const die = (until: number): Promise<void> => page.evaluate((t) => {
+  const w = window as any, f = w.at(2, 10.6, 20.4)
+  f.x = 15; f.hp = 1
+  w.run(0.3)
+  f.hp = 0
+  w.run(t)
+}, until)
+shots.rage = async () => {
+  await hold()
+  await page.evaluate(() => { const w = window as any, f = w.at(2, 10.6, 20.4); f.x = 15.4; f.z = 19; f.hp = 700; w.run(1.1) })
+  await snap('rage')
+}
+shots.fall = async () => { await hold(); for (const [name, t] of [['fall-a', 1.4], ['fall-b', 2.8]] as const) { await die(t); await snap(name) } }
+shots.powers = async () => { await hold(); await die(5.2); await snap('powers-a'); await page.evaluate(() => (window as any).run(2.5)); await snap('powers-b') }
+shots.over = async () => {
+  await hold()
+  await page.evaluate(() => { const w = window as any; w.at(2, 10.6, 20.4); w.tolls.game.world.tolls = 2; w.tolls.game.world.players[0].hp = 1; w.tolls.held = false })
+  await page.waitForFunction(() => (window as any).tolls.mode() === 'over', undefined, { timeout: 25000 })
+  await snap('over', 700)
+}
+shots.controls = async () => { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await snap('controls', 300); await page.keyboard.press('Escape') }
 for (const name of wanted.length ? wanted : Object.keys(shots)) {
   const run = shots[name]
   if (run) await run()

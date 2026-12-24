@@ -9,7 +9,7 @@ const load = async (name: string): Promise<Group> => (await loader.loadAsync(`mo
 
 const BUILDS: Record<string, Build> = {
   player: { second: -0.1, point: 1.2, from: 0.35 },
-  sexton: { second: -0.28, point: 0.5, from: 0.2 },
+  sexton: { second: -0.28, point: 0.5, from: 0.2, chain: 1.22 },
   ropehand: { second: 0.55, point: 1.75, from: 1.1 },
   verger: { second: 0.5, point: 1.6, from: 1.05 },
 }

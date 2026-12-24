@@ -54,14 +54,18 @@ def tunic(m):
 
 
 def hood(m):
-    """A flour sack over the head, tied at the neck, its two corners knotted like stubby ears."""
+    """A flour sack over the head, tied at the neck, gathered in a knot on top."""
     c = m.head('head') + Vector((0, -0.01, 0.09))
     rows = [(-0.15, 0.075, 0.08, 0), (-0.1, 0.12, 0.13, -0.005), (0.0, 0.145, 0.15, -0.01), (0.09, 0.15, 0.14, 0.0), (0.16, 0.135, 0.105, 0.012), (0.195, 0.09, 0.05, 0.02)]
     m.loft([Ring((0, c.y + dy, c.z + z), rx, ry, {'head': 1} if z > -0.12 else {'neck': 0.5, 'head': 0.5}, shape=lambda a, z=z: 1 + 0.09 * noise(a * 3 + z * 9, 6)) for z, rx, ry, dy in rows], SACK, 12)
-    for x, h in ((1, 0.075), (-1, 0.045)):
-        k = Vector((x * 0.115, c.y + 0.015, c.z + 0.16))
-        m.limb(k, k + Vector((x * 0.055, 0.01, h)), [0.05, 0.024, 0.044, 0.02], {'head': 1}, SACK, seg=7)
-        m.limb(k + Vector((x * 0.014, 0.003, h * 0.3)), k + Vector((x * 0.026, 0.005, h * 0.5)), [0.031, 0.031], {'head': 1}, ROPE, seg=7)
+    # The sack is gathered and tied off on top, and its mouth falls over to one side.
+    k = Vector((0.0, c.y + 0.02, c.z + 0.185))
+    m.limb(k, k + Vector((0.01, 0.02, 0.09)), [0.075, 0.034, 0.036], {'head': 1}, SACK, seg=8)
+    m.limb(k + Vector((0.005, 0.01, 0.045)), k + Vector((0.008, 0.015, 0.07)), [0.043, 0.043], {'head': 1}, ROPE, seg=8)
+    pts = [k + Vector(p) for p in ((0.01, 0.02, 0.08), (0.05, 0.06, 0.16), (0.12, 0.12, 0.13), (0.17, 0.17, 0.02))]
+    m.cloth_bones('sack', 'head', pts)
+    for i, (p, q) in enumerate(zip(pts, pts[1:])):
+        m.limb(p, q, [0.036 + 0.022 * i, 0.05 + 0.024 * i], {f'cloth_sack_{i}': 1}, SACK if i < 2 else SACK_DARK, seg=7)
     m.rope([(math.cos(a) * 0.09, math.sin(a) * 0.095, c.z - 0.13) for a in [TAU * i / 10 for i in range(11)]], 0.02, {'neck': 0.6, 'head': 0.4}, ROPE, seg=5)
     # One hole to see through, torn wide, with an ember behind it.
     m.box((0.035, c.y - 0.135, c.z + 0.03), (0.075, 0.03, 0.06), {'head': 1}, (0, 0, 0), axes=((1, 0.2, 0.25), (0, 1, 0), (-0.25, 0, 1)))

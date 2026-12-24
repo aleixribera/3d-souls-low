@@ -142,6 +142,12 @@ class Model:
             self.extra[f'cloth_{name}_{i}'] = (parent if i == 0 else f'cloth_{name}_{i - 1}', Vector(a), Vector(b))
 
     # --- finishing
+    def grow(self, k, prop):
+        """Scales everything built so far; `prop` is the same body at its new size."""
+        self.v = [p * k for p in self.v]
+        self.extra = {name: (parent, a * k, b * k) for name, (parent, a, b) in self.extra.items()}
+        self.bones = rig.skeleton(prop)
+
     def shade(self, rays=40, reach=0.5, tree=None):
         """Bakes how closed-in each point is into the colour: black gathers where shapes meet."""
         tree = tree or BVHTree.FromPolygons(self.v, self.f)

@@ -74,6 +74,7 @@ export class Sound {
   private ring(partials: Partials, freq: number, gain: number, decay: number, wet: number, pan = 0): void {
     const t = this.ctx.currentTime, out = this.out(gain, wet, pan)
     for (const [ratio, g, d] of partials) {
+      if (freq * ratio > 16000) continue
       const o = this.ctx.createOscillator(), e = this.ctx.createGain()
       o.frequency.value = freq * ratio * (1 + (Math.random() - 0.5) * 0.004)
       e.gain.setValueAtTime(0, t)

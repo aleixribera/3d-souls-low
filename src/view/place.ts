@@ -12,8 +12,8 @@ export class Place {
   private readonly pieces: Piece[] = []
   private readonly lamps: Vector3[] = []
   private readonly material = inkMaterial({ doubleSided: true })
-  /** A moving light of its own: the boss's weapon. */
-  readonly moving = { at: new Vector3(0, -999, 0), color: new Color(), reach: 0 }
+  /** The lights a boss carries: his weapon and his heart. A `reach` of 0 is out. */
+  readonly carried = [0, 1].map(() => ({ at: new Vector3(), color: new Color(), reach: 0 }))
   private readonly near: { at: Vector3; d: number }[] = []
   readonly lampColor = new Color(1.0, 0.42, 0.12)
 
@@ -60,14 +60,14 @@ export class Place {
     this.light(x, z)
   }
 
-  /** Gives the picture its lamps: the moving one first, then the nearest. */
+  /** Gives the picture its lamps: the carried ones first, then the nearest. */
   private light(x: number, z: number): void {
     const at = inkUniforms.uLampAt.value, colors = inkUniforms.uLampColor.value, t = inkUniforms.uTime.value
     let slot = 0
-    if (this.moving.reach > 0) {
-      at[0]!.set(this.moving.at.x, this.moving.at.y, this.moving.at.z, this.moving.reach)
-      colors[0]!.copy(this.moving.color)
-      slot = 1
+    for (const c of this.carried) {
+      if (c.reach <= 0) continue
+      at[slot]!.set(c.at.x, c.at.y, c.at.z, c.reach)
+      colors[slot++]!.copy(c.color)
     }
     for (const l of this.near) l.d = (l.at.x - x) ** 2 + (l.at.z - z) ** 2
     this.near.sort((a, b) => a.d - b.d)

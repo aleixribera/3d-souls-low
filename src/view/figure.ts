@@ -2,7 +2,7 @@ import { Group, Quaternion, Vector3, type Bone as ThreeBone, type Object3D, type
 import { clamp, lerp, turn } from '../sim/math.ts'
 import { B, BONES, PARENT, type Bone, type Clip } from './clips.ts'
 import { Cloth, type Leg } from './cloth.ts'
-import { inkMaterial, type InkMaterial } from './ink.ts'
+import { inkMaterial, inkUniforms, type InkMaterial } from './ink.ts'
 import { P, type PoseData } from './pose.ts'
 import { basis, Limb } from './reach.ts'
 
@@ -12,6 +12,8 @@ export interface Build {
   /** The weapon's point and the start of its cutting part, in metres from the first hand: the trail runs between them. */
   point: number
   from: number
+  /** For a weapon on a chain: how much bigger its parts are than they were drawn. */
+  chain?: number
 }
 
 const RAD = Math.PI / 180
@@ -251,7 +253,7 @@ export class Figure {
     this.legs[2]!.a.copy(places[B.thighR]!); this.legs[2]!.b.copy(places[B.shinR]!)
     this.legs[3]!.a.copy(places[B.shinR]!); this.legs[3]!.b.copy(places[B.footR]!)
     this.legs.forEach((leg, i) => { this.toWorld(leg.a); this.toWorld(leg.b); leg.r = (i % 2 ? 0.13 : 0.17) * this.unit })
-    const t = performance.now() / 1000
+    const t = inkUniforms.uTime.value
     this.wind.set(Math.sin(t * 0.9) * 0.5 + 0.8, 0, Math.sin(t * 0.63 + 1) * 0.6).multiplyScalar(0.6 + 0.4 * Math.sin(t * 2.3))
     this.cloth.update(dt, this.turnOf, this.placeOf, this.legs, this.root.position.y, this.wind)
     // The weapon, for trails and sparks.
@@ -267,11 +269,11 @@ export class Figure {
 
   /** The clapper goes where the pose says, and the chain hangs between it and the haft. */
   private stringUp(pose: PoseData): void {
-    const from = v0.addScaledVector(v1, 0.52)
+    const big = this.build.chain ?? 1, from = v0.addScaledVector(v1, 0.52 * big)
     const tip = place(v2, pose[P.tip]!, pose[P.tip + 1]!, pose[P.tip + 2]!, this.unit)
-    tip.y = Math.max(tip.y, 0.34)
+    tip.y = Math.max(tip.y, 0.46 * big)
     const d = from.distanceTo(tip), slack = Math.sqrt(Math.max(0, 9.5 - d * d)) * 0.38, n = this.links.length
-    const hips = q1.copy(this.turns[0]!).invert(), size = clamp(d / n / 0.15, 1, 1.9)
+    const hips = q1.copy(this.turns[0]!).invert(), size = clamp(d / n / (0.15 * big), 1, 1.7)
     const at = (k: number, out: Vector3): Vector3 => {
       out.copy(from).lerp(tip, k)
       out.y = Math.max(0.05, out.y - slack * 4 * k * (1 - k))
@@ -289,7 +291,7 @@ export class Figure {
     at(0.96, dirV)
     dirV.subVectors(tip, dirV).normalize()
     clapper.quaternion.copy(hips).multiply(q0.setFromUnitVectors(Z, dirV)).multiply(LINK)
-    clapper.position.copy(tip).addScaledVector(dirV, -0.42).sub(this.places[0]!).applyQuaternion(hips)
+    clapper.position.copy(tip).addScaledVector(dirV, -0.42 * big).sub(this.places[0]!).applyQuaternion(hips)
     this.toWorld(this.at.clapper.copy(tip))
     this.at.point.copy(this.at.clapper)
     this.at.from.copy(pole.copy(from).lerp(tip, 0.72))

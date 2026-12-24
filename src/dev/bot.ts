@@ -15,6 +15,16 @@ export interface Style {
   dashOnly?: boolean
 }
 
+/** The players the reports and the browser scripts use. */
+export const STYLES: Record<string, Style> = {
+  'only attacks': { mash: true },
+  'new player': { error: 0.16, nerve: 0.7 },
+  'learning': { error: 0.11, nerve: 0.9 },
+  'skilled': { error: 0.06, nerve: 0.97 },
+  'perfect': { error: 0 },
+  'only dashes': { error: 0.08, nerve: 0.95, dashOnly: true },
+}
+
 /** A scripted player. It sees only what a person can: where foes are and how far along their swing is. */
 export function createBot(style: Style, seed: number): (world: World, me?: number) => Input {
   const rng = { seed }

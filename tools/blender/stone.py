@@ -251,4 +251,37 @@ def bell(m, p, r, h, color, tilt=(0, 0, 1), seg=16, gap=None, glow_inside=None):
         m.loft([Ring(p - axis * h * (k + d), r * (w + 0.03), r * (w + 0.03), {}, u, v) for d in (-0.02, 0.02)], mix(color, (1, 1, 1), 0.06), seg, caps=(False, False), open_from=open_from)
 
 
-__all__ = ['at', 'load', 'height', 'ragged', 'parts', 'paved', 'stairs', 'column', 'rubble', 'beam', 'arch', 'candles', 'bell', 'slab', 'bed', 'Model', 'Polygon', 'Point', 'unary_union', 'affinity']
+def banner(m, p, side, out, long, wide, red, dark, sign, seed):
+    """A long cloth hung from `p`, in folds, torn to strips below, with the bell of the tower sewn on. `out` is where it faces."""
+    cols, rows = 10, 9
+    def on(u, v):
+        fold = 0.13 * math.sin(u * 9 + seed) * (0.3 + v) + 0.25 * noise(v * 3 + seed, 2) * v
+        return p + side * (u * wide * (1 - 0.12 * v)) + out * fold - Vector((0, 0, long * v))
+    ends = [1 - 0.3 * abs(noise(j * 1.7 + seed, 5)) for j in range(cols + 1)]
+    for flip in (False, True):
+        grid = [[m.vert(on((j / cols - 0.5), i / rows * ends[j]) + out * (-0.02 if flip else 0.02), mix(red, dark, min(1, i / rows * 1.1 + 0.25 * (j % 2))), {}) for j in range(cols + 1)] for i in range(rows + 1)]
+        for i in range(rows):
+            for j in range(cols):
+                # The lower strips have come apart.
+                if i >= rows - 3 and j % 3 == (seed % 3):
+                    continue
+                q = (grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j])
+                m.face(*(reversed(q) if flip else q))
+    m.limb(on(-0.56, 0), on(0.56, 0), [0.09, 0.09], {}, (0.05, 0.05, 0.06), seg=5)
+    # The bell, cut from pale cloth.
+    shape = ((0.0, 0.1), (0.08, 0.3), (0.3, 0.36), (0.6, 0.44), (0.82, 0.62), (0.9, 0.86), (1.0, 0.9))
+    tall, w = wide * 0.62, wide * 0.36
+    def sewn(x, y):
+        return on(x / wide, (long * 0.16 + y) / long) + out * 0.06
+    prev = None
+    for y, r in shape:
+        row = [m.vert(sewn(w * r * k, tall * y), sign, {}) for k in (-1, -0.5, 0, 0.5, 1)]
+        if prev:
+            for a in range(4):
+                m.face(prev[a], prev[a + 1], row[a + 1], row[a])
+        prev = row
+    tongue = [m.vert(sewn(x, tall * y), sign, {}) for x, y in ((-w * 0.2, 1.05), (w * 0.2, 1.05), (w * 0.12, 1.22), (-w * 0.12, 1.22))]
+    m.face(*tongue)
+
+
+__all__ = ['banner', 'at', 'load', 'height', 'ragged', 'parts', 'paved', 'stairs', 'column', 'rubble', 'beam', 'arch', 'candles', 'bell', 'slab', 'bed', 'Model', 'Polygon', 'Point', 'unary_union', 'affinity']

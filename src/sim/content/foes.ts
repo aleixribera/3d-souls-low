@@ -8,9 +8,9 @@ const SIDE = 1.5
  */
 const sexton: FoeKind = {
   id: 'sexton', name: 'The Sexton', boss: true,
-  hp: 1600, posture: 225, radius: 1.1, height: 4.2, speed: 3.1, keep: 4.6,
+  hp: 1600, posture: 225, radius: 1.2, height: 5.1, speed: 3.1, keep: 4.6,
   rest: [[0.75, 1.35], [0.4, 0.9]], phases: [0.55], recoil: 1.35, broken: 4,
-  lines: { wake: 'I cannot hear it. Tell me that it rang.', phase: 'Louder.' },
+  lines: { wake: 'I cannot hear it. Tell me that it rang.', phase: 'Louder.', end: 'There. I hear it.' },
   attacks: [
     {
       id: 'sweep', from: 0, to: 6.2, weight: 3, end: 1.75,

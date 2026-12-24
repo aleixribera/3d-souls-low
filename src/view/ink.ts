@@ -17,6 +17,8 @@ export const inkUniforms = {
   /** xyz: place, w: reach. */
   uLampAt: { value: Array.from({ length: LAMPS }, () => new Vector4(0, -999, 0, 1)) },
   uLampColor: { value: Array.from({ length: LAMPS }, () => new Color(0, 0, 0)) },
+  /** Where the player's chest is: what must never be hidden. */
+  uSubject: { value: new Vector3(0, -999, 0) },
   uTime: { value: 0 },
 }
 
@@ -54,7 +56,7 @@ precision highp float;
 #include <shadowmap_pars_fragment>
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 gInfo;
-uniform vec3 uMoonDir, uMoon, uShade, uFog, uPit;
+uniform vec3 uMoonDir, uMoon, uShade, uFog, uPit, uSubject;
 uniform vec4 uFogRange;
 uniform vec4 uLampAt[${LAMPS}];
 uniform vec3 uLampColor[${LAMPS}];
@@ -68,6 +70,16 @@ void main() {
   vec3 n = inverseTransformDirection(nv, viewMatrix);
   vec3 toEye = cameraPosition - vWorld;
   float far = length(toEye);
+  if (uRim < 0.5) {
+    // Stone between the eye and the player, or right before the eye, thins out in a fine weave.
+    vec3 line = uSubject - cameraPosition;
+    float k = clamp(-dot(toEye, line) / dot(line, line), 0.0, 1.0);
+    float off = length(cameraPosition + line * k - vWorld);
+    float gone = max(1.0 - smoothstep(2.2, 3.6, far), (1.0 - smoothstep(0.8, 1.5, off)) * step(k, 0.86));
+    ivec2 p = ivec2(gl_FragCoord.xy) & 3;
+    float weave = (float((p.x ^ p.y) * 4 + p.y * 2 + (p.x & 1)) + 0.5) / 20.0;
+    if (gone > weave || (gone > 0.0 && !gl_FrontFacing)) discard;
+  }
   vec3 paint = vPaint.rgb;
   float open = min(1.0, vPaint.a / 0.9);
   vec3 c;

@@ -90,12 +90,12 @@ class Trail {
   constructor(color: Color, life: number) {
     this.life = life
     const g = new BufferGeometry()
-    this.at = new BufferAttribute(new Float32Array(Trail.LENGTH * 6), 3).setUsage(DynamicDrawUsage)
-    this.fade = new BufferAttribute(new Float32Array(Trail.LENGTH * 2), 1).setUsage(DynamicDrawUsage)
+    this.at = new BufferAttribute(new Float32Array((Trail.LENGTH + 1) * 6), 3).setUsage(DynamicDrawUsage)
+    this.fade = new BufferAttribute(new Float32Array((Trail.LENGTH + 1) * 2), 1).setUsage(DynamicDrawUsage)
     g.setAttribute('position', this.at)
     g.setAttribute('fade', this.fade)
     const index: number[] = []
-    for (let i = 0; i < Trail.LENGTH - 1; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)
+    for (let i = 0; i < Trail.LENGTH; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)
     g.setIndex(index)
     this.mesh = new Mesh(g, new ShaderMaterial({
       glslVersion: GLSL3, transparent: true, depthWrite: false, side: DoubleSide, blending: NormalBlending, uniforms: { uColor: { value: color } },
@@ -105,32 +105,51 @@ class Trail {
     }))
     this.mesh.frustumCulled = false
   }
-  private static readonly LENGTH = 40
+  private static readonly KEEP = 24
+  /** Points drawn between two frames, on a curve through them: a fast swing is only four or five frames long. */
+  private static readonly BETWEEN = 5
+  private static readonly LENGTH = Trail.KEEP * Trail.BETWEEN
   private readonly life: number
 
   update(dt: number, cutting: boolean, from: Vector3, point: Vector3): void {
-    for (const p of this.points) p.t += dt
-    while (this.points.length && this.points[0]!.t > this.life) this.pool.push(this.points.shift()!)
-    if (cutting && dt > 0) {
-      const p = this.pool.pop() ?? { a: new Vector3(), b: new Vector3(), t: 0 }
+    const { points, pool } = this
+    for (const p of points) p.t += dt
+    while (points.length && points[0]!.t > this.life) pool.push(points.shift()!)
+    const newest = points[points.length - 1]
+    if (cutting && dt > 0 && (!newest || newest.b.distanceToSquared(point) > 0.0004)) {
+      const p = pool.pop() ?? { a: new Vector3(), b: new Vector3(), t: 0 }
       p.a.copy(from); p.b.copy(point); p.t = 0
-      this.points.push(p)
-      if (this.points.length > Trail.LENGTH) this.pool.push(this.points.shift()!)
+      points.push(p)
+      if (points.length > Trail.KEEP) pool.push(points.shift()!)
     }
-    const n = this.points.length
+    const n = points.length
     this.mesh.visible = n > 1
     if (n < 2) return
-    for (let i = 0; i < n; i++) {
-      const p = this.points[i]!
-      this.at.setXYZ(i * 2, p.a.x, p.a.y, p.a.z)
-      this.at.setXYZ(i * 2 + 1, p.b.x, p.b.y, p.b.z)
-      const f = 1 - p.t / this.life
-      this.fade.setX(i * 2, f)
-      this.fade.setX(i * 2 + 1, f)
+    let at = 0
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = points[Math.max(0, i - 1)]!, p1 = points[i]!, p2 = points[i + 1]!, p3 = points[Math.min(n - 1, i + 2)]!
+      const count = i === n - 2 ? Trail.BETWEEN + 1 : Trail.BETWEEN
+      for (let j = 0; j < count; j++, at++) {
+        const k = j / Trail.BETWEEN, f = 1 - (p1.t + (p2.t - p1.t) * k) / this.life
+        curve(p0.a, p1.a, p2.a, p3.a, k)
+        this.at.setXYZ(at * 2, spot.x, spot.y, spot.z)
+        curve(p0.b, p1.b, p2.b, p3.b, k)
+        this.at.setXYZ(at * 2 + 1, spot.x, spot.y, spot.z)
+        this.fade.setX(at * 2, f)
+        this.fade.setX(at * 2 + 1, f)
+      }
     }
-    this.mesh.geometry.setDrawRange(0, (n - 1) * 6)
+    this.mesh.geometry.setDrawRange(0, (at - 1) * 6)
     this.at.needsUpdate = this.fade.needsUpdate = true
   }
+}
+
+const spot = new Vector3()
+
+/** The point `k` of the way from b to c on a smooth curve through all four, into `spot`. */
+function curve(a: Vector3, b: Vector3, c: Vector3, d: Vector3, k: number): void {
+  const one = (p: number, q: number, r: number, s: number): number => 0.5 * (2 * q + (r - p) * k + (2 * p - 5 * q + 4 * r - s) * k * k + (3 * q - p - 3 * r + s) * k * k * k)
+  spot.set(one(a.x, b.x, c.x, d.x), one(a.y, b.y, c.y, d.y), one(a.z, b.z, c.z, d.z))
 }
 
 export type { Trail }

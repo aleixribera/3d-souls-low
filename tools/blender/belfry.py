@@ -5,12 +5,12 @@ import random
 from mathutils import Vector
 
 from kit import TAU, hexa, mix, noise, save_scene
-from stone import Model, Point, Polygon, affinity, arch, at, bell, beam, candles, column, height, load, parts, paved, ragged, rubble, stairs, unary_union
+from stone import Model, Point, Polygon, affinity, arch, at, banner, bell, beam, candles, column, height, load, parts, paved, ragged, rubble, stairs, unary_union
 
 STONE, PALE, ROCK = hexa('#5a6270'), hexa('#858c97'), hexa('#363c48')
 WALL = hexa('#4a5261')
 WOOD, IRON, BRONZE, VERDIGRIS = hexa('#5b4030'), hexa('#3d444f'), hexa('#8a6431'), hexa('#4d6a62')
-ROPE, RED, RED_DARK = hexa('#9b8558'), hexa('#a8261a'), hexa('#5d130e')
+ROPE, RED, RED_DARK, BONE = hexa('#9b8558'), hexa('#a8261a'), hexa('#5d130e'), hexa('#c9b48c')
 WAX, FLAME, CORE = hexa('#d9cba6'), hexa('#ff8a2a'), hexa('#ffe08a')
 PAVING = (STONE, PALE, ROCK)
 CENTRE = (4.0, 2.0)
@@ -88,7 +88,8 @@ def shaft(m):
     """The tower's wall: tall arches in a ring, whole on the far side, bitten away towards the storm."""
     count, radius = 22, 43
     for i in range(count):
-        a = TAU * i / count
+        # Turned so that the ledge where a run starts looks out through an opening.
+        a = TAU * (i + 0.4) / count
         x, z = CENTRE[0] + math.sin(a) * radius, CENTRE[1] + math.cos(a) * radius
         torn = max(0.0, noise(i * 0.7, 4)) * 1.4
         tall = 13 + 5 * noise(i * 0.55, 8)
@@ -100,20 +101,9 @@ def shaft(m):
             m.box(at(x * 0.985, y, z * 0.985), (12.4, 3.4, 1.0), {}, mix(WALL, (0, 0, 0), 0.25), axes=((math.cos(a), math.sin(a), 0), (math.sin(a), -math.cos(a), 0), (0, 0, 1)))
     # Red cloth, torn, down a few of the piers.
     for i in (1, 4, 6, 9, 13, 16, 19):
-        a = TAU * (i + 0.5) / count
+        a = TAU * (i + 0.9) / count
         x, z = CENTRE[0] + math.sin(a) * (radius - 1.7), CENTRE[1] + math.cos(a) * (radius - 1.7)
-        side = Vector((math.cos(a), math.sin(a), 0))
-        top, long = 12 + 2 * noise(i, 2), 13 + 5 * noise(i, 3)
-        prev = None
-        for j in range(8):
-            k = j / 7
-            c = at(x, top - long * k, z)
-            w = 1.25 - 0.25 * k + 0.2 * noise(j + i, 6)
-            row = [m.vert(c - side * w + Vector((0, 0, noise(j * 2 + i, 1) * (0.9 if j == 7 else 0))), mix(RED, RED_DARK, k), {}), m.vert(c + side * w, mix(RED, RED_DARK, k), {})]
-            if prev:
-                m.face(prev[0], prev[1], row[1], row[0])
-                m.face(prev[1], prev[0], row[0], row[1])
-            prev = row
+        banner(m, at(x, 12 + 2 * noise(i, 2), z), Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)), 14 + 5 * noise(i, 3), 3.6, RED, RED_DARK, BONE, i)
 
 
 def frame(m, marks):

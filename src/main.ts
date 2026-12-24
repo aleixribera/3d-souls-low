@@ -24,7 +24,7 @@ async function start(): Promise<void> {
   const bar = veil.querySelector('b')!
   const assets = new Assets()
   const stage = new Stage(canvas)
-  await Promise.all([assets.load(['player', 'ropehand', 'verger', 'sexton', 'belfry'], (k) => { bar.style.transform = `scaleX(${k})` }), document.fonts.load('600 40px "Grenze Gotisch Variable"'), document.fonts.load('500 20px Grenze')])
+  await Promise.all([assets.load(['player', 'ropehand', 'verger', 'sexton', 'belfry', 'shaft'], (k) => { bar.style.transform = `scaleX(${k})` }), document.fonts.load('600 40px "Grenze Gotisch Variable"'), document.fonts.load('500 20px Grenze')])
   const controls = new Controls(canvas), hud = new Hud(), menu = new Menu(), sound = new Sound()
   const game = new Game({ stage, assets, controls, hud, menu, sound })
   let mode: Mode = 'title', volume = Number(store.get('volume') ?? 8)
@@ -95,8 +95,8 @@ async function start(): Promise<void> {
   // `#dev` hands the running game to the scripts in tools/browser; `held` lets them move time themselves.
   const dev = { game, stage, hud, sound, menu, play, held: false, mode: () => mode }
   if (location.hash.includes('dev')) {
-    const { createBot } = await import('./dev/bot.ts')
-    Object.assign(window, { tolls: Object.assign(dev, { createBot }) })
+    const { createBot, STYLES } = await import('./dev/bot.ts')
+    Object.assign(window, { tolls: Object.assign(dev, { bot: (style: string, seed: number) => createBot(STYLES[style]!, seed) }) })
   }
 
   title()

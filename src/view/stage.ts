@@ -32,7 +32,10 @@ void main() {
   float jump = (max(max(da, db), max(de, df)) - near) / near;
   float ids = step(0.002, abs(na.a - nb.a) + abs(ne.a - nf.a));
   float turned = max(distance(na.rgb, nb.rgb), distance(ne.rgb, nf.rgb));
-  float line = max(max(smoothstep(0.02, 0.05, step1), ids), max(smoothstep(0.32, 0.5, turned) * 0.75, smoothstep(0.1, 0.2, jump)));
+  // Joints in a floor seen from afar are thinner than a pixel: let them go before they break into dots.
+  float flat_ = min(min(na.b, nb.b), min(ne.b, nf.b)) * 2.0 - 1.0;
+  float fine = smoothstep(0.1, 0.32, flat_) * (1.0 - smoothstep(12.0, 30.0, near));
+  float line = max(max(smoothstep(0.02, 0.05, step1) * max(fine, step(0.12, step1)), ids), max(smoothstep(0.32, 0.5, turned) * 0.75 * fine, smoothstep(0.1, 0.2, jump)));
   line *= 1.0 - smoothstep(26.0, 60.0, near);
   vec3 c = texture2D(tColor, vUv).rgb;
   // Soften the stairs along a line with its neighbours.
