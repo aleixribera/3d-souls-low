@@ -81,6 +81,31 @@ test('the ground never lets a body off it', () => {
   }
 })
 
+test('a deflect that staggers one foe does not hide the blow of another', () => {
+  const hook = FOES.ropehand!.attacks.find((a) => a.id === 'hook')!
+  const world = duel('ropehand', hook, 2)
+  const first = world.foes[3]!, second = { ...structuredClone(first), id: 100, x: 6, yaw: Math.PI / 2 }
+  world.foes.push(second)
+  let blows: number[] = []
+  while (!blows.length) {
+    step(world, [{ ...idle(), guard: first.t > hook.blows[0]!.t - 0.1 }])
+    blows = world.events.flatMap((e) => (e.type === 'blow' ? [e.foe] : []))
+  }
+  assert.equal(world.foes[3]!.state, 'recoil')
+  assert.deepEqual(blows, [99, 100])
+})
+
+test('a blow without a push still tells the view it hurt', () => {
+  const hook = FOES.ropehand!.attacks.find((a) => a.id === 'hook')!, blow = hook.blows[0]!, push = blow.push
+  const world = duel('ropehand', hook, 2), seen: string[] = []
+  delete blow.push
+  try {
+    while (world.foes[3]!.state === 'attack') { step(world, [idle()]); seen.push(...world.events.map((e) => e.type)) }
+  } finally { if (push !== undefined) blow.push = push }
+  assert.ok(world.players[0]!.hp < 100)
+  assert.ok(seen.includes('hurt'))
+})
+
 test('the third toll ends the run, and not before', () => {
   const world = createWorld(3), bot = createBot({ mash: true }, 1)
   world.players[0]!.hp = 1

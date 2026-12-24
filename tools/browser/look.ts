@@ -45,6 +45,8 @@ const snap = async (name: string, wait = 60): Promise<void> => { await page.wait
 const hold = (): Promise<void> => page.evaluate(() => { const t = (window as any).tolls; t.menu.close(); if (t.mode() !== 'play') t.play(); t.held = true; document.getElementById('place')!.style.visibility = 'hidden' })
 
 shots.title = () => snap('title', 900)
+/** The picture for the Arcade's card: the title without its words. */
+shots.card = async () => { await page.evaluate(() => { document.getElementById('menu')!.style.visibility = 'hidden' }); await snap('card', 900); await page.evaluate(() => { document.getElementById('menu')!.style.visibility = '' }) }
 shots.start = async () => { await hold(); await page.evaluate(() => (window as any).run(0.6)); await snap('start', 700) }
 shots.stair = async () => { await hold(); await page.evaluate(() => { const w = window as any; w.at(0, -18.3, -16, false) }); await snap('stair') }
 const stands: Record<string, [encounter: number, x: number, z: number]> = { ropehand: [0, -18.2, -8.4], verger: [1, -16.2, 9], sexton: [2, 10.6, 20.4] }
@@ -105,7 +107,6 @@ strip('strip-light', 'light', 0.1)
 strip('strip-heavy', '{"heavy":true}', 0.08)
 strip('strip-dash', '{"dash":true,"mx":0.3,"mz":1}', 0.05)
 strip('strip-finish', '{"light":true}', 0.12, 12, "f.state = 'broken'; f.t = 0.3")
-strip('strip-run', '{}', 0.08, 12, "w.stay = 1")
 shots.controls = async () => { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await snap('controls', 300); await page.keyboard.press('Escape') }
 for (const name of wanted.length ? wanted : Object.keys(shots)) {
   const run = shots[name]

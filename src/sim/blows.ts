@@ -70,8 +70,9 @@ export function landFoeBlows(world: World): void {
         if (!touches(blow.shape, foe, age, p.x, p.z, PLAYER.radius)) continue
         foe.met[i]! |= bit
         meet(world, foe, attack, i, blow, p)
-        if (foe.state !== 'attack') return
+        if (foe.state !== 'attack') break
       }
+      if (foe.state !== 'attack') break
     }
   }
 }
@@ -104,7 +105,7 @@ function meet(world: World, foe: Foe, attack: Attack, index: number, blow: Blow,
     }
     world.events.push({ type: 'block', foe: foe.id, player: p.id })
     spend(p, blow.posture * 1.4)
-    harm(world, foe, attack, p, blow.damage * PLAYER.chip, 0)
+    harm(world, p, blow.damage * PLAYER.chip)
     if (p.stamina <= 0 && p.hp > 0) {
       p.state = 'guardbroken'
       p.t = 0
@@ -112,7 +113,11 @@ function meet(world: World, foe: Foe, attack: Attack, index: number, blow: Blow,
     }
     return
   }
-  harm(world, foe, attack, p, blow.damage, blow.push ?? 0)
+  const push = blow.push ?? 0, away = yawOf(p.x - foe.x, p.z - foe.z)
+  p.vx = Math.sin(away) * push
+  p.vz = Math.cos(away) * push
+  world.events.push({ type: 'hurt', foe: foe.id, player: p.id, damage: blow.damage, attack: attack.id })
+  harm(world, p, blow.damage)
   if (p.hp <= 0) return
   p.state = 'hurt'
   p.t = 0
@@ -120,17 +125,11 @@ function meet(world: World, foe: Foe, attack: Attack, index: number, blow: Blow,
   p.combo = 0
 }
 
-function harm(world: World, foe: Foe, attack: Attack, p: Player, damage: number, push: number): void {
+function harm(world: World, p: Player, damage: number): void {
   p.hp = Math.max(0, p.hp - damage)
   p.rally = damage
   p.rallyFor = PLAYER.rally
   p.sinceHurt = 0
-  if (push) {
-    const yaw = yawOf(p.x - foe.x, p.z - foe.z)
-    p.vx = Math.sin(yaw) * push
-    p.vz = Math.cos(yaw) * push
-    world.events.push({ type: 'hurt', foe: foe.id, player: p.id, damage, attack: attack.id })
-  }
   if (p.hp > 0) return
   p.state = 'down'
   p.t = 0

@@ -14,3 +14,23 @@ Order of work under `VISION.md`. An item is done when its check has been watched
    lag, and one drops out and comes back.
 8. **Levels two and three**, each with its own place, colour, foes and a boss that fights by different rules. Each one
    passes checks 1 to 4. The live game gets each as soon as it is ready.
+
+## The floors
+
+Three floors, then the run is won. Each boss breaks one rule the last one taught.
+
+**1. The Belfry**, open to a night storm: ember red under blue. *The Sexton* rang the bell for a hundred years and is
+deaf from it. Half of it is still on his back. He swings its clapper: slow, then in time, then too fast. **His rule:
+hold your ground and deflect the string.** Foes: Ropehand (his sideways rhythm), Verger (his slam, and red means dash).
+
+**2. The Cistern**, the tower's drowned vaults: one green light in black water. *The Drowned Canon*, a bishop as big as
+a boat, up to the waist in the water with a lamp on his crozier. **His rule: he is only there when he strikes.** He
+goes under, the lamp goes with him, and the light and the rings on the water say where he will come up. Deflect that
+blow and he is stranded. Later the candles drown and his lamp is the only light. Foes: Eeler (goes under too, comes up
+behind a rising gaff), Fontbearer (swings a stone font, drags red along the floor).
+
+**3. The Foundry**, where the bell was cast and where it fell back: white-gold metal in black iron. *Maudlin* is the
+bell itself, worn by the founder who made it: two huge arms through its torn sides, a sledge, and no face. **Its rule:
+never strike the bell.** A blow on its bronze does nothing but ring it, and the third ring is answered with a red wave.
+Only deflects open it: then it tips back, and the founder is inside. Foes: Raker (long, fast strings), Slagman (a cold
+crust that must be cracked by a deflect: the bell's rule, small).
