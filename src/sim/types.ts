@@ -260,6 +260,8 @@ export type Stage = 'play' | 'fallen' | 'falling' | 'over' | 'won'
 export interface World {
   tick: number
   seed: number
+  /** 0 is the tower as it is first met; at 1 and 2 its foes wait less, turn sooner and hit harder. */
+  peal: number
   depth: number
   level: Level
   stage: Stage

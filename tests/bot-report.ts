@@ -15,14 +15,15 @@ const FLOORS: { made: string; fresh: [least: number, most: number] }[] = [{ made
 /** Every boss fight that was won, by floor, whoever won it. */
 const fights: number[][] = LEVELS.map(() => [])
 const TEAMS = [...Object.entries(STYLES).map(([name, style]) => ({ name, style, size: 1 })), ...[2, 4].map((size) => ({ name: `${size} learning`, style: STYLES.learning!, size }))]
-const only = process.argv[2]
+/** A floor's name, or nothing for all of them; and which peal, from 0. Only the first is held to what is promised. */
+const only = process.argv[2], peal = Number(process.argv[3] ?? 0)
 for (const [depth, floor] of LEVELS.entries()) for (const { name, style, size } of TEAMS) {
-  if (only && only !== floor.id) continue
+  if (only && only !== 'all' && only !== floor.id) continue
   if (name === 'only attacks') console.log(`\n${floor.name}`)
   let won = 0, tolls = 0, stuck = 0
   const boss: number[] = [], level: number[] = [], hurt: Record<string, number> = {}
   for (let run = 0; run < RUNS; run++) {
-    const world = createWorld(run + 1, size, depth), bots = world.players.map((_, i) => createBot(style, run * 7 + 3 + i))
+    const world = createWorld(run + 1, size, depth, peal), bots = world.players.map((_, i) => createBot(style, run * 7 + 3 + i))
     for (const p of world.players) { for (let i = 0; i < depth; i++) p.powers.push(threeFor(world, p)[0]!); mend(p) }
     let bossFrom = 0
     for (; world.tick < 60 * 900 && world.stage !== 'over' && world.stage !== 'falling' && world.stage !== 'won'; steps++) {
@@ -56,4 +57,4 @@ for (const [depth, all] of fights.entries()) {
 }
 const ms = performance.now() - started
 console.log(`${steps} steps in ${(ms / 1000).toFixed(1)} s: ${((ms * 1000) / steps).toFixed(2)} us a step`)
-if (wrong.length) { console.error(`NOT AS PROMISED: ${wrong.join('; ')}`); process.exitCode = 1 }
+if (wrong.length && !peal) { console.error(`NOT AS PROMISED: ${wrong.join('; ')}`); process.exitCode = 1 }

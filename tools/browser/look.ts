@@ -243,10 +243,14 @@ shots.settings = async () => {
   await snap('controls', 300)
 }
 shots.menus = async () => {
-  await page.evaluate(() => { localStorage.setItem('three-tolls:run', JSON.stringify({ v: 1, seed: 7, depth: 2, powers: ['marrow', 'obol'], tolls: 1, tally: { ticks: 22000, deflects: 112, hurts: 13 } })); localStorage.setItem('three-tolls:bests', JSON.stringify({ ticks: 52000, deflects: 312, hurts: 53, tolls: 1 })) })
+  await page.evaluate(() => { localStorage.setItem('three-tolls:peals', '1'); localStorage.setItem('three-tolls:run', JSON.stringify({ v: 1, seed: 7, peal: 1, depth: 2, powers: ['marrow', 'obol'], tolls: 1, tally: { ticks: 22000, deflects: 112, hurts: 13 } })); localStorage.setItem('three-tolls:bests-1', JSON.stringify({ ticks: 52000, deflects: 312, hurts: 53, tolls: 1 })) })
   await page.reload()
   await page.waitForFunction(() => (window as any).tolls?.mode?.() === 'title')
   await snap('title-saved', 1200)
+  await page.locator('#menu button', { hasText: 'from the top' }).click()
+  await snap('peals', 300)
+  await page.keyboard.press('Backspace')
+  await page.waitForTimeout(200)
   await page.keyboard.press('Enter')
   await snap('resumed', 900)
   await page.evaluate(() => { const g = (window as any).tolls.game, w = g.world; w.tolls = 3; w.stage = 'over' })

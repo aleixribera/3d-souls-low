@@ -21,9 +21,12 @@ const MORE = { hp: 0.7, posture: 0.6 }
 
 export const idle = (): Input => ({ mx: 0, mz: 0, light: false, heavy: false, guard: false, dash: false })
 
-export function createWorld(seed: number, players = 1, depth = 0): World {
+/** How many times over the tower can be gone down, each harder than the last. */
+export const PEALS = 3
+
+export function createWorld(seed: number, players = 1, depth = 0, peal = 0): World {
   const world: World = {
-    tick: 0, seed, depth: 0, level: levelAt(0), stage: 'play', t: 0, tolls: 0, encounter: 0, awake: false, phase: 0, wiped: -1,
+    tick: 0, seed, peal, depth: 0, level: levelAt(0), stage: 'play', t: 0, tolls: 0, encounter: 0, awake: false, phase: 0, wiped: -1,
     players: [], foes: [], nextId: 1, offers: [], events: [], deeds: [],
   }
   for (let i = 0; i < players; i++) world.players.push(createPlayer(i, 0, 0, 0, 0))

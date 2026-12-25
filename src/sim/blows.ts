@@ -199,8 +199,12 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
   p.combo = 0
 }
 
-function harm(world: World, p: Player, damage: number): void {
-  if (!damage) return
+/** How much harder every blow is in each later peal. */
+const HARDER = 0.2
+
+function harm(world: World, p: Player, plain: number): void {
+  if (!plain) return
+  const damage = plain * (1 + HARDER * world.peal)
   p.hp = Math.max(0, p.hp - damage)
   p.rally = damage
   p.rallyFor = PLAYER.rally

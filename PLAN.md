@@ -38,11 +38,16 @@ order. Each is done only when it was watched in the running game, and measured w
     damaged or from another version is ignored, never a crash.
 13. **Settings that a finished game has:** music and effects apart, camera speed, inverted look, softer flashes, full screen.
 14. **Reasons to go down again:** more powers that change how you play, what a run came to at its end (time, deflects,
-    tolls), and the best of each kept.
+    tolls), and the best of each kept. Stilling the bell opens a second peal of the same tower, and then a third: foes wait
+    less, turn sooner and hit harder (`world.peal`; `node tests/bot-report.ts all 1`). Alone only, for now.
+
+How it is made: a scene is a `Tale` (`src/game/tale.ts`: shots, cues, a skip), run by `Game` in place of the rules.
+`src/game/saves.ts` holds the run that waits, and `tests/keep.test.ts` what it must never do. `look.sh opening ending
+settings menus` photographs all of it.
 
 ## The floors
 
-Four floors, then the run is won. Each boss breaks one rule the last one taught.
+Five floors, then the run is won. Each boss breaks one rule the last one taught.
 
 **1. The Belfry**, open to a night storm: ember red under blue. *The Sexton* rang the bell for a hundred years and is
 deaf from it. Half of it is still on his back. He swings its clapper: slow, then in time, then too fast. **His rule:
@@ -64,3 +69,9 @@ crust that must be cracked by a deflect: the bell's rule, small).
 whose name he poured into the bell so that she would sleep. She fights with a tuning fork taller than she is. **Her
 rule: every blow comes twice.** Her echo stands where she struck and strikes again; only deflecting the last of
 them opens her. Once she is angry the echo can strike first. Foes: Delver (one heavy pick, echoed), Canary (fast, with a red shriek).
+
+**5. The Quiet**, what lay under everything and was kept asleep: black figures and blue fire on white ash, and the light
+falls with every toll. *Knell* tolled for everyone who fell in the tower, and has a bell for a head. It has a life for
+each toll. **Its rule: every string is rung first, and then struck in the same time** (`call`). The first part is held and
+deflected; in the second it is under the ash, and there only when it strikes; in the third every blow comes twice. Foes:
+Crier (rings, then strikes), Bearer (a coffin lid for a weapon; burrows, and drags red).

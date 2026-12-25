@@ -43,13 +43,16 @@ export function stepFoe(world: World, foe: Foe): void {
   }
 }
 
+/** In each later peal: this share less rest between attacks, and phases that begin with this much more health left. */
+const LESS_REST = 0.2, SOONER = 0.08
+
 /** Back to stalking. `share` scales the wait before the next attack. */
 function calm(world: World, foe: Foe, kind: FoeKind, share = 1): void {
   const [least, most] = kind.rest[Math.min(foe.phase, kind.rest.length - 1)]!
   foe.state = 'stalk'
   foe.t = 0
   foe.attack = ''
-  foe.rest = (least + (most - least) * random(world)) * share
+  foe.rest = (least + (most - least) * random(world)) * share * (1 - LESS_REST * world.peal)
   foe.side = random(world) < 0.5 ? -1 : 1
 }
 
@@ -66,7 +69,7 @@ function nearest(world: World, foe: Foe): Player | undefined {
 
 function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
   // A phase starts between attacks, never by cutting one short.
-  if (foe.phase < kind.phases.length && foe.hp <= foe.hpMax * kind.phases[foe.phase]!) {
+  if (foe.phase < kind.phases.length && foe.hp <= foe.hpMax * (kind.phases[foe.phase]! + SOONER * world.peal)) {
     foe.phase++
     if (kind.boss) world.phase = foe.phase
     foe.rest = 1.4

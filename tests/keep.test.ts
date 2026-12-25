@@ -10,7 +10,7 @@ const { better, clock, count, newTally } = await import('../src/game/tally.ts')
 const { choosePower, createWorld, idle, step } = await import('../src/sim/world.ts')
 const { maxHp } = await import('../src/sim/player.ts')
 
-const KEY = 'three-tolls:run', good = { v: 1, seed: 7, depth: 2, powers: ['marrow', 'obol'], tolls: 1, tally: { ticks: 900, deflects: 12, hurts: 3 } }
+const KEY = 'three-tolls:run', good = { v: 1, seed: 7, peal: 1, depth: 2, powers: ['marrow', 'obol'], tolls: 1, tally: { ticks: 900, deflects: 12, hurts: 3 } }
 beforeEach(() => kept.clear())
 
 test('a run taken up again stands at the head of its floor with its powers, its tolls and full health', () => {
@@ -18,6 +18,7 @@ test('a run taken up again stands at the head of its floor with its powers, its 
   assert.equal(world.depth, 2)
   assert.equal(world.level.id, 'foundry')
   assert.equal(world.tolls, 1)
+  assert.equal(world.peal, 1)
   assert.deepEqual(p.powers, ['marrow', 'obol'])
   assert.equal(p.hp, maxHp(p))
   for (let i = 0; i < 120; i++) step(world, [idle()])
@@ -30,7 +31,7 @@ test('what is saved is what is read back', () => {
 })
 
 test('a damaged save, or one from another version, is no save', () => {
-  const bad: unknown[] = [undefined, null, 3, 'x', [], {}, { ...good, v: 2 }, { ...good, depth: 0 }, { ...good, depth: 99 }, { ...good, depth: 1.5 }, { ...good, tolls: 3 }, { ...good, tolls: -1 },
+  const bad: unknown[] = [undefined, null, 3, 'x', [], {}, { ...good, v: 2 }, { ...good, peal: 3 }, { ...good, peal: undefined }, { ...good, depth: 0 }, { ...good, depth: 99 }, { ...good, depth: 1.5 }, { ...good, tolls: 3 }, { ...good, tolls: -1 },
     { ...good, powers: ['marrow'] }, { ...good, powers: ['marrow', 'marrow'] }, { ...good, powers: ['marrow', 'toString'] }, { ...good, powers: 'xy' }, { ...good, tally: null }, { ...good, tally: { ticks: -1, deflects: 0, hurts: 0 } }, { ...good, seed: 'a' }]
   for (const b of bad) assert.equal(asSave(b), undefined, JSON.stringify(b))
   for (const text of ['', '{', 'null', '[1']) { kept.set(KEY, text); assert.equal(new SavedRun().waiting, undefined) }

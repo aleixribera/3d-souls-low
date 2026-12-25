@@ -100,7 +100,7 @@ export class Game {
   private get eye(): PerspectiveCamera { return this.parts.stage.camera }
 
   /** Starts a new run, from the top unless told otherwise. */
-  restart(seed = (Math.random() * 2 ** 31) | 0, depth = 0): void { this.resume(createWorld(seed, 1, depth)) }
+  restart(seed = (Math.random() * 2 ** 31) | 0, depth = 0, peal = 0): void { this.resume(createWorld(seed, 1, depth, peal)) }
 
   /** Goes on with a solo run from where its world stands. */
   resume(world: World, tally = newTally()): void {
