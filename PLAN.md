@@ -54,30 +54,39 @@ levels, more foes before each boss, a tutorial.
 15. **Ten long levels**, laid out from a list of rooms by `src/sim/content/way.ts` (the lists are `ways.ts`) and built from
     the same data by `tools/blender/way.py`. After changing a room, build its model again. `look.sh way-spire` (or any other)
     photographs all of its fights.
-16. **Six new foes, five captains, ten wardens, arts, traps, bells to rest at, waves.**
-17. **How long it is.** `npm run bot -- all 0 12` plays the whole tower as each kind of player and says what is off. Bots
+16. **Eleven new foes, ten captains a floor's middle can call back in pairs, fifteen bosses of their own, arts, traps, bells to
+    rest at, waves.**
+17. **How long it is.** `npm run length` plays it as someone would the first time (slow hands, reads the lines, looks round,
+    rests, walks back after a fall): about 195 minutes in v11, 117 in v10. Those pauses are guesses written at the top of
+    `tests/first-time.ts`; one real evening is worth more than all of it. `npm run bot -- all 0 12` plays the whole tower as each kind of player and says what is off. Bots
     run straight, never read, never look round and never open a menu: a person needs a good deal more than their time.
-18. **It stays fast and small.** `tools/blender/pack.ts` halves the models; a floor leaves the graphics card when it is left.
+18. **It is harder further down.** Powers add up faster than the foes used to: by the third act the bosses fell in half a
+    minute. `might` on each level (`levels.ts`) is the answer, and the report's column of boss seconds is where to look.
+19. **It stays fast and small.** `tools/blender/pack.ts` halves the models; a floor leaves the graphics card when it is left.
 
 Next, when play shows it is wanted: peals for teams, more arts, and a boss's second look on a later peal.
 
 ## The floors
 
-Five acts of three levels. The first two of an act are long ways down (fifteen fights, three bells, a captain in the
-middle, a warden at the end); the third is the place the act is named for: two hard fights and the boss that breaks one
+Five acts of four levels. The first three of an act are long ways down (about seventeen fights, four bells, captains in
+the middle, a boss of its own at the end; the Spire, which teaches, is shorter); the fourth is the place the act is named for: two hard fights and the boss that breaks one
 rule the last one taught.
 
 | Act | Long ways, and their wardens | The place, and its boss |
 | --- | --- | --- |
-| 1. Storm | The Spire (the Doorward), The Loft (Matins and Lauds) | The Belfry: the Sexton |
-| 2. Water | The Sluices (the Lockkeeper), The Drowned Crypts (the Abbess Below) | The Cistern: the Drowned Canon |
-| 3. Fire | The Slag Yards (Clinker), The Moulds (the First Pour) | The Foundry: Maudlin |
-| 4. Ore | The Upper Seam (the Foreman), The Blind Galleries (the Nightjar) | The Lode: Hush |
-| 5. Ash | The Ash Fields (the Pyre), The Long Procession (the Marshal of the Dead) | The Quiet: Knell |
+| 1. Storm | The Spire (the Doorward), The Loft (Matins and Lauds), The Carillon (the Carillonneur) | The Belfry: the Sexton |
+| 2. Water | The Sluices (the Lockkeeper), The Drowned Crypts (the Abbess Below), The Black Landing (the Ferryman) | The Cistern: the Drowned Canon |
+| 3. Fire | The Slag Yards (Clinker), The Moulds (the First Pour), The Hammer Hall (the Three Hammers) | The Foundry: Maudlin |
+| 4. Ore | The Upper Seam (the Foreman), The Blind Galleries (the Nightjar), The Shotworks (the Shotfirer) | The Lode: Hush |
+| 5. Ash | The Ash Fields (the Pyre), The Long Procession (the Marshal of the Dead), The Last Camp (the One Before You) | The Quiet: Knell |
 
 The rabble (`foes/rabble.ts`) comes all the way down: Novice (weak, in numbers), Fowler (bolts, keeps away), Pavise
 (a church door for a shield: heavy blows, a deflect, or a way round), Censer (runs at you and bursts), Cantor (heals the
-rest: goes first), Penitent (a duellist who answers blows that go on too long).
+rest: goes first), Penitent (a duellist who answers blows that go on too long). Each act's third level adds one of its own: Tumbler (vaults
+over you), Bailer (throws water you can turn back), Striker (a hammer nothing stops), Digger (comes up under you), Fallen
+(your own moves). The five bosses there: *the Carillonneur* plays the bells that hang in his arena; *the Ferryman* is
+dangerous at his pole's end and slow inside it; *the Three Hammers* strike in turn, one, two, three; *the Shotfirer*'s
+charges hurt him too; *the One Before You* fights as you do.
 
 **The Belfry**, open to a night storm: ember red under blue. *The Sexton* rang the bell for a hundred years and is
 deaf from it. Half of it is still on his back. He swings its clapper: slow, then in time, then too fast. **His rule:

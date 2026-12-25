@@ -11,7 +11,7 @@ const only = process.argv[2], peal = Number(process.argv[3] ?? 0), RUNS = Number
 /** Nobody should need longer than this for one floor. */
 const LIMIT = 60 * 60 * 45
 /** Minutes for the whole tower, at least and at most, and the longest a player of this kind may take for one floor. */
-const HOURS: Record<string, [least: number, most: number, floor: number]> = { skilled: [55, 150, 14], learning: [70, 190, 20] }
+const HOURS: Record<string, [least: number, most: number, floor: number]> = { skilled: [90, 150, 14], learning: [105, 190, 20] }
 /** The median boss fight that is won, in seconds; the first two are short on purpose. */
 const BOSS = (depth: number): [least: number, most: number] => [depth < 2 ? 20 : 38, 130]
 const TEAMS = [...Object.entries(STYLES).filter(([name]) => name !== 'only attacks').map(([name, style]) => ({ name, style, size: 1 })), { name: '3 learning', style: STYLES.learning!, size: 3 }]

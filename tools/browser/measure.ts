@@ -1,17 +1,23 @@
 // Measures a whole floor, the way down and the boss fight, in the laptop's own Firefox at 1080p: tools/browser/measure.sh [floor] [fight to begin at]
+// EACH=8 plays only that many seconds of every fight, which is enough to find a slow room; `all` does so on every floor.
 // The page is the built game with one script added that lets a bot play and reports every frame's time.
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join, normalize } from 'node:path'
+import { LEVELS } from '../../src/sim/content/levels.ts'
 import { createWorld, equip, goTo } from '../../src/sim/world.ts'
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg' }
-const level = Number(process.argv[2] ?? 0), from = Number(process.argv[3] ?? 0)
-const world = createWorld(3, 1, level)
-equip(world, world.players[0]!, level, 0)
-if (from) goTo(world, from)
+const level = Number(process.argv[2] ?? 0), from = Number(process.argv[3] ?? 0), each = Number(process.env.EACH || 0)
+const at = (fight: number): object => {
+  const world = createWorld(3, 1, level)
+  equip(world, world.players[0]!, level, 0)
+  if (fight) goTo(world, fight)
+  return { ...world, level: undefined }
+}
+const worlds = each ? LEVELS[level]!.encounters.map((_, i) => at(i)) : [at(from)]
 const probe = `<script type="module">
   const wait = (f) => new Promise((r) => { const i = setInterval(() => { if (f()) { clearInterval(i); r() } }, 100) })
   addEventListener('error', (e) => fetch('/done', { method: 'POST', body: JSON.stringify({ error: e.message }) }))
@@ -19,16 +25,20 @@ const probe = `<script type="module">
   const t = window.tolls
   t.play()
   t.game.restart(3, ${level})
-  { const { level } = t.game.world; t.game.resume(Object.assign(${JSON.stringify({ ...world, level: undefined })}, { level })) }
+  const worlds = ${JSON.stringify(worlds)}, each = ${each * 1000}
+  let next = 0, since = 0
+  const begin = () => { const { level } = t.game.world; t.game.resume(Object.assign(worlds[next++], { level })); since = performance.now(); on = false }
   t.game.pilot = t.bot('perfect', 3)
   const frames = [[], []]
   let last = performance.now(), on = false
+  begin()
   const gl = document.createElement('canvas').getContext('webgl2'), info = gl.getExtension('WEBGL_debug_renderer_info')
   const tick = (now) => {
-    const w = t.game.world, fight = Number(w.awake && w.encounter === w.level.encounters.length - 1), still = w.stage === 'play' || w.stage === 'rest'
-    if (w.tick > 120 && on) frames[fight].push([now - last, w.encounter])
+    const w = t.game.world, fight = Number(w.awake && w.encounter === w.level.encounters.length - 1), still = each ? next < worlds.length || now - since < each : w.stage === 'play' || w.stage === 'rest'
+    if (now - since > 2000 && on) frames[fight].push([now - last, w.encounter])
     on = w.stage === 'play'
     last = now
+    if (each && next < worlds.length && now - since > each) begin()
     if (w.stage === 'rest') { const [first] = w.offers[0] ?? []; if (first) t.game.session.choose(first) }
     if (still) requestAnimationFrame(tick)
     else fetch('/done', { method: 'POST', body: JSON.stringify({ frames, level: w.level.name, stage: w.stage, size: innerWidth + 'x' + innerHeight + ' drawn at ' + t.stage.resolution, agent: navigator.userAgent, gpu: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), calls: t.stage.renderer.info.render.calls, triangles: t.stage.renderer.info.render.triangles }) })
