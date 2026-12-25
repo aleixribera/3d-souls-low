@@ -136,7 +136,7 @@ function attack(world: World, foe: Foe, kind: FoeKind, p: Player | undefined): v
   if (!drive) return
   // A step in stops short of the player; a charge (one that is itself the blow) does not.
   const ram = a.blows.some((b) => b.red && b.shape.type === 'disc')
-  if (!ram && p && Math.hypot(p.x - foe.x, p.z - foe.z) < kind.radius + 1.3) return
+  if (!ram && drive.speed > 0 && p && Math.hypot(p.x - foe.x, p.z - foe.z) < kind.radius + 1.3) return
   foe.vx = Math.sin(foe.yaw) * drive.speed
   foe.vz = Math.cos(foe.yaw) * drive.speed
 }

@@ -46,6 +46,12 @@ export const THEMES: Record<string, Theme> = {
     pit: new Color(0.95, 0.36, 0.05), fogRange: new Vector4(26, 92, -3, 30), sky: 0, motes: new Color(1.0, 0.62, 0.2),
     lamp: new Color(1.5, 0.92, 0.34), fire: new Color(1.0, 0.72, 0.3), dust: new Color(0.2, 0.16, 0.15),
   },
+  lode: {
+    models: ['canary', 'delver', 'hush', 'lode'], music: 'lode', bossMusic: 'hush',
+    moonDir: new Vector3(-0.4, 0.82, -0.34).normalize(), moon: new Color(0.66, 0.6, 0.86), shade: new Color(0.034, 0.028, 0.062), fog: new Color(0.009, 0.006, 0.022),
+    pit: new Color(0.15, 0.045, 0.48), fogRange: new Vector4(24, 88, -3, 30), sky: 0, motes: new Color(0.55, 0.3, 1.0),
+    lamp: new Color(0.62, 0.36, 1.3), fire: new Color(0.56, 0.32, 1.0), dust: new Color(0.17, 0.15, 0.24),
+  },
 }
 
 /** Gives the whole picture a floor's light. */

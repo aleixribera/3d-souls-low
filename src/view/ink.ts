@@ -63,8 +63,9 @@ uniform vec3 uMoonDir, uMoon, uShade, uFog, uPit, uSubject;
 uniform vec4 uFogRange;
 uniform vec4 uLampAt[${LAMPS}];
 uniform vec3 uLampColor[${LAMPS}];
-uniform float uRim, uId, uGlow;
-uniform vec4 uFlash, uDye;
+uniform float uRim, uId, uGlow, uOmen;
+uniform vec4 uFlash, uDye, uGhost;
+const vec3 OMEN = vec3(1.0, 0.07, 0.03);
 varying vec4 vPaint;
 varying vec3 vNormalV;
 varying vec3 vWorld;
@@ -82,6 +83,15 @@ void main() {
     ivec2 p = ivec2(gl_FragCoord.xy) & 3;
     float weave = (float((p.x ^ p.y) * 4 + p.y * 2 + (p.x & 1)) + 0.5) / 20.0;
     if (gone > weave || (gone > 0.0 && !gl_FrontFacing)) discard;
+  }
+  if (uGhost.a >= 0.0) {
+    // An echo: one colour, solid at its outline and in what glows, thin in between.
+    float rim = 1.0 - abs(dot(n, toEye / far)), lit = step(0.97, vPaint.a);
+    ivec2 q = ivec2(gl_FragCoord.xy) & 3;
+    if ((float((q.x ^ q.y) * 4 + q.y * 2 + (q.x & 1)) + 0.5) / 20.0 > uGhost.a * max(lit, 0.36 + 0.8 * smoothstep(0.3, 0.75, rim))) discard;
+    outColor = vec4(sqrt(mix(uGhost.rgb, OMEN, uOmen) * max(lit, 0.3 + 0.7 * smoothstep(0.4, 0.8, rim))), 1.0);
+    gInfo = vec4(nv * 0.5 + 0.5, uId);
+    return;
   }
   vec3 paint = vPaint.rgb;
   // A teammate's red cloth takes their own colour.
@@ -110,6 +120,8 @@ void main() {
     float edge = 1.0 - max(0.0, dot(n, toEye / far));
     c += uMoon * uRim * smoothstep(0.6, 0.66, edge) * smoothstep(-0.35, 0.1, facing) * (0.25 + paint);
   }
+  // What cannot be guarded is red until it has landed: all that glows, and the outline of the rest.
+  if (uOmen > 0.0) c = mix(c, OMEN, uOmen * max(step(0.97, vPaint.a), 0.15 + 0.75 * smoothstep(0.45, 0.7, 1.0 - max(0.0, dot(n, toEye / far)))));
   c = mix(c, uFlash.rgb, uFlash.a);
   float deep = clamp((uFogRange.z - vWorld.y) / uFogRange.w, 0.0, 1.0);
   c = mix(c, uPit * (0.25 + deep), deep * 0.85);
@@ -130,6 +142,9 @@ export function inkMaterial(options: { rim?: number; glow?: number; doubleSided?
   const uniforms: Record<string, IUniform> = UniformsUtils.merge([UniformsLib.lights, {
     uRim: { value: options.rim ?? 0 }, uGlow: { value: options.glow ?? 1.6 }, uId: { value: ((ids++ * 37) % 251 + 2) / 255 },
     uFlash: { value: new Vector4(1, 1, 1, 0) }, uDye: { value: new Vector4(0, 0, 0, 0) },
+    uOmen: { value: 0 },
+    // An echo's colour and how much of it is there; below 0 is a body of flesh and stone.
+    uGhost: { value: new Vector4(0, 0, 0, -1) },
   }])
   return new ShaderMaterial({
     vertexShader: vertex, fragmentShader: fragment, uniforms: Object.assign(uniforms, inkUniforms),

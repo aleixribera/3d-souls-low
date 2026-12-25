@@ -17,6 +17,9 @@ const BUILDS: Record<string, Build> = {
   maudlin: { second: 0.95, point: 2.9, from: 1.9, leaves: 118 },
   slagman: { second: 0.5, point: 1.7, from: 1.0, leaves: 80 },
   raker: { second: 0.6, point: 1.9, from: 1.25 },
+  delver: { second: 0.55, point: 1.4, from: 0.95 },
+  canary: { second: 0.1, point: 1.25, from: 0.4 },
+  hush: { second: 0.75, point: 3.2, from: 1.75 },
   fontbearer: { second: 0.5, point: 1.7, from: 0.95 },
 }
 

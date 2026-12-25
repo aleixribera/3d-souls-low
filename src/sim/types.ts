@@ -120,6 +120,8 @@ export interface Blow {
   posture: number
   /** A red blow cannot be guarded or deflected, only dashed. */
   red?: boolean
+  /** It is not the foe that strikes it but the echo of it. */
+  echo?: boolean
   push?: number
 }
 
@@ -138,6 +140,8 @@ export interface Attack {
   aim: { until: number; rate: number }[]
   /** It is under the water between these times, where nothing touches it, and goes after its target at `speed`. */
   under?: { from: number; to: number; speed: number }[]
+  /** Its echoes, by how many seconds each comes after the foe itself (before it, if negative). */
+  echo?: number[]
   /** Seconds open after its last blow is deflected, when that is not the kind's usual. */
   recoil?: number
   /** Forward speed between two times. */

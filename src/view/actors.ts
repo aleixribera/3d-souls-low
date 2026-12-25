@@ -3,6 +3,7 @@ import { attackOf, isOpen } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
 import { clamp, turn } from '../sim/math.ts'
 import { DT, type Foe, type Player } from '../sim/types.ts'
+import { Path, type Echo } from './echo.ts'
 import type { Figure } from './figure.ts'
 import { FOE_POSES } from './poses/foes.ts'
 import { PLAYER_POSES } from './poses/player.ts'
@@ -148,16 +149,27 @@ export class FoeActor extends Actor {
   private rousing = 0
   /** How far under the water it is, 0 to 1, and how deep it stands in it when it is not. */
   under = 0
+  /** How much it shows that its next blow cannot be guarded, 0 to 1. */
+  omen = 0
   private wade = 0
 
-  constructor(figure: Figure, scene: Scene, foe: Foe) {
+  /** What strikes after it, or before. */
+  readonly echoes: Echo[]
+
+  constructor(figure: Figure, scene: Scene, foe: Foe, echoes: Echo[]) {
     super(figure, scene)
+    this.echoes = echoes
     this.kind = foe.kind
     this.follow(foe, true)
     this.wade = figure.build.wade ?? 0
   }
 
   step(foe: Foe): void { this.follow(foe) }
+
+  override leave(): void {
+    super.leave()
+    for (const e of this.echoes) e.leave()
+  }
 
   /** A new phase: he throws his head back before he goes on. */
   rouse(): void { this.rousing = 1.2 }
@@ -172,6 +184,7 @@ export class FoeActor extends Actor {
     }
   }
   private push = 0
+  private readonly path = new Path()
   rung(): void { this.push += 2.2 }
 
   show(foe: Foe, dt: number, between: number): void {
@@ -190,7 +203,9 @@ export class FoeActor extends Actor {
     this.speed += (v - this.speed) * Math.min(1, dt * 9)
     this.heading = v > 0.3 ? turn(foe.yaw, Math.atan2(foe.vx, foe.vz)) : 0
     this.rousing -= dt
-    const attack = attackOf(foe)
+    const attack = attackOf(foe), next = attack?.blows.find((b) => t < b.t + 0.12)
+    this.omen += ((next?.red ? 1 : 0) - this.omen) * Math.min(1, dt * 12)
+    this.figure.material.uniforms.uOmen!.value = this.omen > 0.02 ? this.omen : 0
     if (attack) this.play(poses.attacks[attack.id]!, t, dt, 0.16)
     else if (foe.state === 'recoil') this.play(poses.recoil, t, dt, 0.05)
     else if (foe.state === 'broken' || foe.state === 'dead') this.play(poses.broken, foe.state === 'dead' ? Math.min(t, 2) : t, dt, 0.06)
@@ -199,6 +214,9 @@ export class FoeActor extends Actor {
     const small = foe.state === 'dead' && !FOES[this.kind]!.boss
     this.stood = small ? Math.max(0, this.stood - dt * 5) : 1
     this.figure.update(dt, this.pose, this.speed, this.heading, this.stood, small ? { clip: 'death', t } : undefined)
+    if (!this.echoes.length) return
+    this.path.note(foe.attacks, t, this)
+    for (let i = 0; i < this.echoes.length; i++) this.echoes[i]!.show(dt, attack, attack?.echo?.[i], poses, t, this.path, this)
   }
 }
 
