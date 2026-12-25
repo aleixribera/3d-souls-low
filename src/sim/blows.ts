@@ -158,7 +158,7 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
     tell(0)
     world.events.push({ type: 'block', foe: foe.id, player: p.id })
     spend(p, blow.posture * 1.4)
-    harm(world, p, blow.damage * PLAYER.chip)
+    harm(world, p, blow.damage * PLAYER.chip * (1 - bonus(p.powers, 'chip')))
     if (p.stamina <= 0 && p.hp > 0) {
       p.state = 'guardbroken'
       p.t = 0

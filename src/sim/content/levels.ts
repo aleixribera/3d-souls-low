@@ -118,4 +118,40 @@ const foundry: Level = {
   ],
 }
 
-export const LEVELS: Level[] = [belfry, cistern, foundry]
+/**
+ * The Lode, the seam the bell's metal was dug from. A ledge at the mouth of the working, the gallery the miners left,
+ * and the hollow at its heart where the ore still grows.
+ */
+const lode: Level = {
+  id: 'lode', name: 'The Lode',
+  start: { x: 27, z: -9, yaw: -Math.PI / 2 },
+  floors: [
+    // The mouth of the working.
+    { points: [[20, -13], [28, -14.5], [31.5, -8.5], [28.5, -3], [20, -4]], y0: 7 },
+    // Cut steps: from x 20 (7 m) to x 11.4 (4 m).
+    { points: [[20.4, -11.6], [20.4, -5.8], [11, -5.6], [11, -11.4]], y0: 4 - 11.4 * (3 / 8.6), sx: 3 / 8.6 },
+    // The gallery.
+    { points: [[11.6, -14.2], [11.8, -3.6], [4, -1.6], [-7.6, -2], [-10.6, -7.6], [-6, -14], [3, -16]], y0: 4 },
+    // The ore slide: from z -2 (4 m) to z 8.4 (0 m).
+    { points: [[-6.6, -2.6], [-0.6, -2.4], [-0.4, 8.8], [-6.6, 8.8]], y0: 4 - 2 * (4 / 10.4), sz: -4 / 10.4 },
+    // The hollow.
+    { points: [[-14.6, 9.6], [-7, 8], [1.6, 8], [9.6, 10.4], [13, 19], [10.4, 29.6], [2, 34.4], [-9, 33.6], [-16.6, 27], [-18, 17]], y0: 0 },
+  ],
+  posts: [
+    { x: 24.6, z: -12, r: 0.7 }, { x: 25.4, z: -5, r: 0.6 },
+    { x: 4.4, z: -13.4, r: 1 }, { x: 1.6, z: -4, r: 0.8 },
+    { x: -13.2, z: 15.4, r: 1.1 }, { x: 8.2, z: 26.4, r: 1.1 },
+    // Ore that breaks up through the floor once she is awake.
+    { x: 7.4, z: 14.6, r: 1.6, phase: 1 }, { x: -11.6, z: 27.6, r: 1.6, phase: 1 },
+  ],
+  encounters: [
+    { x: 7.6, z: -8.6, wake: 6, back: { x: 22.4, z: -8.6, yaw: -Math.PI / 2 }, foes: [{ kind: 'delver', x: 5, z: -8.8, yaw: Math.PI / 2 }] },
+    {
+      x: -4.4, z: -8, wake: 5.6, back: { x: 8.6, z: -8.6, yaw: -Math.PI / 2 },
+      foes: [{ kind: 'canary', x: -7, z: -10.2, yaw: Math.PI / 2 }, { kind: 'delver', x: -6.6, z: -5.4, yaw: Math.PI / 2 }],
+    },
+    { x: -2.6, z: 19.8, wake: 11, back: { x: -3.5, z: 3.4, yaw: 0 }, foes: [{ kind: 'hush', x: -2.6, z: 24.4, yaw: Math.PI }] },
+  ],
+}
+
+export const LEVELS: Level[] = [belfry, cistern, foundry, lode]

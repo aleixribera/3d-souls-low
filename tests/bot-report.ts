@@ -11,7 +11,7 @@ const wrong: string[] = []
 /** What the duel promises, by style: the share of runs won, at least and at most. */
 const WINS: Record<string, [least: number, most: number]> = { 'only attacks': [0, 0], 'only dashes': [0, 0.05], learning: [0.7, 1], '2 learning': [0.7, 1], '4 learning': [0.7, 1], skilled: [0.95, 1], perfect: [1, 1] }
 /** By floor: who it is made for, and how often someone new to the game gets through it. The first one lets most of them down the stairs. */
-const FLOORS: { made: string; fresh: [least: number, most: number] }[] = [{ made: 'new player', fresh: [0.45, 0.8] }, { made: 'learning', fresh: [0.05, 0.4] }, { made: 'learning', fresh: [0, 0.3] }]
+const FLOORS: { made: string; fresh: [least: number, most: number] }[] = [{ made: 'new player', fresh: [0.45, 0.8] }, { made: 'learning', fresh: [0.05, 0.4] }, { made: 'learning', fresh: [0, 0.3] }, { made: 'learning', fresh: [0, 0.2] }]
 /** Every boss fight that was won, by floor, whoever won it. */
 const fights: number[][] = LEVELS.map(() => [])
 const TEAMS = [...Object.entries(STYLES).map(([name, style]) => ({ name, style, size: 1 })), ...[2, 4].map((size) => ({ name: `${size} learning`, style: STYLES.learning!, size }))]

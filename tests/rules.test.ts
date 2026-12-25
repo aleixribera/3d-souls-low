@@ -61,7 +61,14 @@ for (const kind of Object.values(FOES)) for (const attack of kind.attacks) {
 test('every blow lands on a key of its animation', () => {
   for (const kind of Object.values(FOES)) for (const a of kind.attacks) {
     const { times } = FOE_POSES[kind.id]!.attacks[a.id]!
-    for (const b of a.blows) assert.ok(times.some((t) => Math.abs(t - b.t) < 0.05), `${kind.id} ${a.id}: no key at ${b.t}`)
+    for (const b of a.blows) if (!b.echo) assert.ok(times.some((t) => Math.abs(t - b.t) < 0.05), `${kind.id} ${a.id}: no key at ${b.t}`)
+  }
+})
+
+test('an echo does what its foe did, when its foe did it', () => {
+  for (const { id, attacks } of Object.values(FOES)) for (const a of attacks) {
+    const own = a.blows.filter((b) => !b.echo), due = (a.echo ?? []).flatMap((d) => own.map((b) => `${(b.t + d).toFixed(2)} ${b.shape.type} ${b.red}`))
+    assert.deepEqual(a.blows.filter((b) => b.echo).map((b) => `${b.t.toFixed(2)} ${b.shape.type} ${b.red}`), due, `${id}, ${a.id}`)
   }
 })
 
