@@ -13,6 +13,7 @@ import { FoeActor, PlayerActor } from '../view/actors.ts'
 import type { Assets } from '../view/assets.ts'
 import { FollowCamera } from '../view/camera.ts'
 import { Descent } from '../view/descent.ts'
+import { echoesOf, type Echo } from '../view/echo.ts'
 import { Effects, KIND, type Trail } from '../view/effects.ts'
 import { inkUniforms } from '../view/ink.ts'
 import { Tower, type Place } from '../view/place.ts'
@@ -115,8 +116,10 @@ export class Game {
   private dismiss<A extends FoeActor | PlayerActor>(from: Map<number, A>, id: number, actor: A): void {
     actor.leave()
     from.delete(id)
-    this.trails.get(actor)?.leave()
-    this.trails.delete(actor)
+    for (const a of [actor, ...('echoes' in actor ? actor.echoes : [])]) {
+      this.trails.get(a)?.leave()
+      this.trails.delete(a)
+    }
   }
 
   private get me(): Player { return this.world.players[this.session.me]! }
@@ -352,7 +355,7 @@ export class Game {
     for (const foe of world.foes) {
       let actor = this.foes.get(foe.id)
       if (!actor) {
-        actor = new FoeActor(assets.figure(foe.kind), stage.scene, foe)
+        actor = new FoeActor(assets.figure(foe.kind), stage.scene, foe, echoesOf(foe.kind, () => assets.figure(foe.kind), stage.scene, this.theme.fire))
         this.foes.set(foe.id, actor)
       }
       const far = foe.state === 'dead' && foe.t > 5 && !FOES[foe.kind]!.boss
@@ -361,8 +364,9 @@ export class Game {
       actor.show(foe, dt, between)
       if (foe.state === 'dead') actor.figure.root.position.y -= drop
       const attack = attackOf(foe), boss = FOES[foe.kind]!.boss
-      const cutting = attack?.blows.some((b) => foe.t > b.t - 0.15 && foe.t < b.t + 0.13) ?? false
+      const cutting = attack?.blows.some((b) => !b.echo && foe.t > b.t - 0.15 && foe.t < b.t + 0.13) ?? false
       this.cutTrail(actor, dt, cutting, this.theme.fire, boss ? 0.2 : 0.14)
+      for (const e of actor.echoes) this.cutTrail(e, dt, e.cutting, this.theme.fire, boss ? 0.2 : 0.14)
       if (boss) this.burn(actor, foe, dt)
     }
   }
@@ -386,7 +390,7 @@ export class Game {
   }
   private emberIn = 0
 
-  private cutTrail(actor: PlayerActor | FoeActor, dt: number, cutting: boolean, color: Color, life: number): void {
+  private cutTrail(actor: PlayerActor | FoeActor | Echo, dt: number, cutting: boolean, color: Color, life: number): void {
     let trail = this.trails.get(actor)
     if (!trail) {
       if (!cutting) return

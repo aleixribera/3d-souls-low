@@ -39,7 +39,8 @@ await page.evaluate(() => {
     const p = g.world.players[0]
     f.yaw = Math.atan2(p.x - f.x, p.z - f.z)
     f.state = 'attack'; f.attack = id; f.t = 0
-    w.run(until)
+    // A blow that lands holds everything still for a moment, so it is the foe's own time that counts.
+    for (let n = 0; n < 400 && f.state === 'attack' && f.t < until; n++) w.run(1 / 60)
   }
 })
 type Run = () => Promise<void>
@@ -63,6 +64,7 @@ const stands: Record<string, [depth: number, encounter: number, x: number, z: nu
   eeler: [1, 0, 21, -4.4], fontbearer: [1, 1, 5.4, -1.2], canon: [1, 2, 0.8, 19],
   slagman: [2, 0, -5.6, -8.8], raker: [2, 1, 6.6, -9.4], maudlin: [2, 2, 5.6, 18],
   delver: [3, 0, 7.6, -9.4], canary: [3, 1, -4.2, -10.4],
+  hush: [3, 2, -3, 17],
 }
 for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
   shots[kind] = async () => {
@@ -75,7 +77,11 @@ for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
     shots[`${kind}-${a.id}`] = async () => {
       await hold()
       await floor(depth)
-      for (const [part, at] of [['a', a.blows[0]!.t * (a.under ? 0.93 : 0.8)], ['b', a.blows[a.blows.length - 1]!.t + (a.blows[0]!.shape.type === 'wave' ? 0.5 : 0.02)]] as const) {
+      for (const [part, at] of [
+        ['a', a.blows[0]!.t * (a.under ? 0.93 : 0.8)], ['b', a.blows[a.blows.length - 1]!.t + (a.blows[0]!.shape.type === 'wave' ? 0.5 : 0.02)],
+        // One with an echo: its own first blow too, and the echo winding up.
+        ...(a.echo ? [['c', a.blows[0]!.t + 0.03], ['d', a.blows.find((b, i) => b.echo !== a.blows[0]!.echo && i)!.t - 0.17]] as const : []),
+      ] as const) {
         await page.evaluate(([e, px, pz, id, until, far]) => {
           const w = window as any, f = w.at(e, px, pz)
           f.x = px + far; f.z = pz + (w.depth ? 2.6 : -1); f.y = w.tolls.game.world.players[0].y
@@ -149,6 +155,15 @@ shots.lode = async () => {
     await boss(`f.phase = 1; w.tolls.game.world.phase = 1; f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.8); f.hp = 0; w.run(${t})`)
     await snap(name)
   }
+}
+shots.hush = async () => {
+  await hold()
+  await floor(3)
+  const boss = (code: string): Promise<void> => page.evaluate((c) => { const w = window as any, f = w.at(2, -3, 17); f.x = -2.6; f.z = 22.6; new Function('f', 'w', c)(f, w) }, code)
+  await boss('f.rest = 9; w.run(0.6)'); await snap('hush')
+  await boss("f.state = 'recoil'; f.openFor = 9; f.t = 0; w.run(0.9)"); await snap('hush-recoil')
+  await boss("f.state = 'broken'; f.breaks = 1; f.t = 0; w.run(1.4)"); await snap('hush-broken')
+  await boss("f.hp = 700; f.t = 1; w.run(2.6); f.x = -2; f.z = 23; w.attack(f, 'round', 1.7)"); await snap('hush-rage')
 }
 shots.fall = async () => { await hold(); for (const [name, t] of [['fall-a', 1.4], ['fall-b', 2.8]] as const) { await die(t); await snap(name) } }
 shots.powers = async () => { await hold(); await die(5.2); await snap('powers-a'); await page.evaluate(() => (window as any).run(2.5)); await snap('powers-b') }
