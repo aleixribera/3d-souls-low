@@ -40,7 +40,6 @@ export class Game {
   readonly camera = new FollowCamera()
   /** Drives the player instead of the controls (tests and the title). */
   pilot: ((world: World, me: number) => Input) | undefined
-  onEnd: (won: boolean) => void = () => {}
   private readonly tower: Tower
   private readonly descent: Descent
   private readonly effects: Effects
@@ -220,8 +219,6 @@ export class Game {
         break
       }
       case 'land': menu.close(); this.once(() => this.land()); break
-      case 'over': this.onEnd(false); break
-      case 'won': this.onEnd(true); break
       default: break
     }
   }

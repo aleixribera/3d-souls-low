@@ -74,11 +74,11 @@ void main() {
   vec3 toEye = cameraPosition - vWorld;
   float far = length(toEye);
   if (uRim < 0.5) {
-    // Stone between the eye and the player, or right before the eye, thins out in a fine weave.
+    // Stone between the eye and the player, or right before the eye, thins out in a fine weave. What they walk on does not.
     vec3 line = uSubject - cameraPosition;
     float k = clamp(-dot(toEye, line) / dot(line, line), 0.0, 1.0);
     float off = length(cameraPosition + line * k - vWorld);
-    float gone = max(1.0 - smoothstep(2.2, 3.6, far), (1.0 - smoothstep(0.8, 1.5, off)) * step(k, 0.86));
+    float gone = max(1.0 - smoothstep(2.2, 3.6, far), (1.0 - smoothstep(0.8, 1.5, off)) * step(k, 0.86) * step(n.y, 0.7));
     ivec2 p = ivec2(gl_FragCoord.xy) & 3;
     float weave = (float((p.x ^ p.y) * 4 + p.y * 2 + (p.x & 1)) + 0.5) / 20.0;
     if (gone > weave || (gone > 0.0 && !gl_FrontFacing)) discard;

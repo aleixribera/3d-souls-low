@@ -123,6 +123,15 @@ for (; Date.now() - started < 200_000 * floors + 100_000;) {
     for (const page of pages) await page.waitForFunction(() => (window as any).tolls.menu.open)
     await pages[0]!.waitForTimeout(1500)
     for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/${s.stage}-${i}.png` })
+    // Someone who reloads now still gets to see how it ended.
+    if (size > 1) {
+      await open(1)
+      await press(pages[1]!, /Go down together/)
+      await press(pages[1]!, /Back to your team/)
+      await pages[1]!.waitForFunction(() => (window as any).tolls.mode() === 'over', undefined, { timeout: 20000 })
+      say('player 2 reloaded after the end and sees it')
+      await watch(pages[1]!, 1, styles[1]!)
+    }
     await press(pages[0]!, /Go down again/)
     for (const page of pages) await joined(page)
     await pages[0]!.waitForTimeout(1000)

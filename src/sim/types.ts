@@ -235,8 +235,6 @@ export type Event =
   | { type: 'stand' }
   | { type: 'offer' }
   | { type: 'land'; depth: number }
-  | { type: 'over' }
-  | { type: 'won' }
 
 export type Stage = 'play' | 'fallen' | 'falling' | 'over' | 'won'
 

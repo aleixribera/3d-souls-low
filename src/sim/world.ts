@@ -119,9 +119,8 @@ function settle(world: World, players: readonly Player[]): void {
   separate(world, players)
   if (world.stage === 'play') follow(world)
   else if (world.t > HOLD) {
-    if (world.depth < LEVELS.length - 1) return offer(world)
-    setStage(world, 'won')
-    world.events.push({ type: 'won' })
+    if (world.depth < LEVELS.length - 1) offer(world)
+    else setStage(world, 'won')
   }
 }
 
@@ -209,11 +208,7 @@ export function mend(p: Player): void {
 /** The whole team is down: when it has lain there, the fight starts over with every foe in it back. */
 function fallen(world: World, from: number, count: number): void {
   if ((world.wiped += DT) < LIE) return
-  if (world.tolls >= TOLLS) {
-    setStage(world, 'over')
-    world.events.push({ type: 'over' })
-    return
-  }
+  if (world.tolls >= TOLLS) return setStage(world, 'over')
   const e = world.level.encounters[world.encounter]!
   for (let i = 0; i < count; i++) {
     const f = e.foes[i]!

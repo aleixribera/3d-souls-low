@@ -137,16 +137,17 @@ async function start(): Promise<void> {
       { label: 'Leave the tower', run: leave },
     ], { back: resume })
   }
-  game.onEnd = (won) => {
-    const { depth, tolls } = game.world
+  /** The run is over, one way or the other. Seen from the run itself, so that someone who comes back late sees it too. */
+  function end(): void {
+    const { depth, tolls, stage: at } = game.world, won = at === 'won'
     mode = 'over'
     hud.show(false)
     const best = Math.max(depth + 1, Number(store.get('best') ?? 0))
     store.set('best', String(best))
     document.exitPointerLock?.()
     if (won) store.set('stilled', String(Math.min(tolls, Number(store.get('stilled') ?? tolls))))
-    const heading = won ? 'The bell<br>is still' : 'The bell<br>has rung', who = link ? 'All of you' : 'You'
-    menu.sheet(heading, `<p>${won ? `It ${TIMES[tolls]} for ${link ? 'all of you' : 'you'}.` : `${who} fell on floor ${depth + 1}.${best > depth + 1 ? ` Your deepest is ${best}.` : ''}`}</p>`, [
+    const heading = won ? 'The bell<br>is still' : 'The bell<br>has rung'
+    menu.sheet(heading, `<p>${won ? `It ${TIMES[tolls]} on your way down.` : `${link ? 'All of you' : 'You'} fell on floor ${depth + 1}.${best > depth + 1 ? ` Your deepest is ${best}.` : ''}`}</p>`, [
       { label: 'Go down again', run: link ? () => link?.session.again() : play },
       { label: 'Leave the tower', run: leave },
     ])
@@ -178,6 +179,7 @@ async function start(): Promise<void> {
       game.titleFrame(dt)
     }
     else game.frame(dt, mode === 'play')
+    if ((mode === 'play' || mode === 'pause') && (game.world.stage === 'over' || game.world.stage === 'won')) end()
     follow()
     stage.render()
     stage.pace(real)
