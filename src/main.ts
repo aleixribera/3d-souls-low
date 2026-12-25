@@ -53,7 +53,7 @@ async function start(): Promise<void> {
     mode = 'play'
     menu.close()
     sound.wake()
-    sound.play('belfry')
+    sound.play(game.music)
     hud.show(true)
     hud.herald(game.world.level.name)
     grab()

@@ -80,6 +80,8 @@ export interface Foe {
   t: number
   /** The running attack (an id in the foe's list), or ''. */
   attack: string
+  /** How long its present recoil lasts. */
+  openFor: number
   /** How many attacks it has started, how often its posture broke, and the last break that was finished. */
   attacks: number
   breaks: number
@@ -132,6 +134,10 @@ export interface Attack {
   phase?: number
   /** Turning speed up to time t; after the last entry it holds its line. */
   aim: { until: number; rate: number }[]
+  /** It is under the water between these times, where nothing touches it, and goes after its target at `speed`. */
+  under?: { from: number; to: number; speed: number }[]
+  /** Seconds open after its last blow is deflected, when that is not the kind's usual. */
+  recoil?: number
   /** Forward speed between two times. */
   drive?: { from: number; to: number; speed: number }[]
 }
@@ -154,6 +160,8 @@ export interface FoeKind {
   /** Seconds open after its last blow is deflected, and after its posture breaks. */
   recoil: number
   broken: number
+  /** It is under the water whenever it is not attacking or open. */
+  hides?: boolean
   attacks: Attack[]
   /** What it says when it wakes, when it changes and when it dies. */
   lines?: { wake: string; phase: string; end: string }

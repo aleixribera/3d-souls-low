@@ -37,6 +37,15 @@ export function attackOf(foe: Foe): Attack | undefined {
   return foe.attack ? FOES[foe.kind]!.attacks.find((a) => a.id === foe.attack) : undefined
 }
 
+/** How long a foe that hides takes to sink once it is done. */
+const SINK = 0.5
+
+/** Under the water: nothing reaches it and it touches nothing. */
+export function isUnder(foe: Foe): boolean {
+  if (foe.state === 'stalk') return FOES[foe.kind]!.hides === true && foe.t > SINK
+  return foe.state === 'attack' && (attackOf(foe)!.under?.some((u) => foe.t >= u.from && foe.t < u.to) ?? false)
+}
+
 export function isOpen(foe: Foe): boolean {
   if (foe.state === 'recoil' || foe.state === 'broken') return true
   const attack = foe.state === 'attack' ? attackOf(foe) : undefined
@@ -70,6 +79,7 @@ export function apply(world: World, deed: Deed): void {
     if (!deed.posture) return
     strainFoe(world, foe, deed.posture)
     if (!deed.last || !running || foe.state !== 'attack') return
+    foe.openFor = attackOf(foe)!.recoil ?? FOES[foe.kind]!.recoil
     foe.state = 'recoil'
     foe.t = 0
     foe.attack = ''
@@ -78,6 +88,7 @@ export function apply(world: World, deed: Deed): void {
   if (deed.finish) {
     if (foe.finished >= deed.finish) return
     foe.finished = deed.finish
+    foe.openFor = FOES[foe.kind]!.recoil
     foe.state = 'recoil'
     foe.t = 0
     foe.attack = ''
@@ -118,7 +129,7 @@ export function landFoeBlows(world: World, players: readonly Player[]): void {
 function meet(world: World, foe: Foe, attack: Attack, number: number, index: number, p: Player): void {
   const { dash } = PLAYER, blow = attack.blows[index]!, last = index === attack.blows.length - 1
   const tell = (posture: number): void => enact(world, { type: 'met', foe: foe.id, by: p.id, attack: number, index, posture, last })
-  if (p.state === 'dash' && p.t >= dash.safeFrom && p.t <= dash.safeTo) {
+  if (p.state === 'dash' && p.t >= dash.safeFrom && p.t <= dash.safeTo + bonus(p.powers, 'dash')) {
     world.events.push({ type: 'evade', foe: foe.id, player: p.id })
     tell(0)
     return

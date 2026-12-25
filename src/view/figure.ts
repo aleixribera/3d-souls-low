@@ -12,6 +12,9 @@ export interface Build {
   /** The weapon's point and the start of its cutting part, in metres from the first hand: the trail runs between them. */
   point: number
   from: number
+  /** For one that lives in water: how deep it stands, and how deep it goes. */
+  wade?: number
+  deep?: number
   /** For a weapon on a chain: how much bigger its parts are than they were drawn. */
   chain?: number
 }
@@ -42,10 +45,10 @@ export class Figure {
   /** Hip height: the unit poses are written in. */
   readonly unit: number
   /** World places the effects and the camera use, fresh after every update. */
-  readonly at = { point: new Vector3(), from: new Vector3(), chest: new Vector3(), head: new Vector3(), clapper: new Vector3() }
+  readonly at = { point: new Vector3(), from: new Vector3(), chest: new Vector3(), head: new Vector3(), lamp: new Vector3() }
   phase = Math.random()
   private readonly clips: Record<string, Clip>
-  private readonly build: Build
+  readonly build: Build
   private readonly bones: ThreeBone[]
   private readonly loose = new Map<string, ThreeBone>()
   private readonly offsets: Vector3[]
@@ -265,6 +268,7 @@ export class Figure {
     this.toWorld(at.chest.copy(places[B.chest]!))
     this.toWorld(at.head.copy(places[B.head]!))
     if (this.links.length) this.stringUp(pose)
+    else at.lamp.copy(at.point).lerp(at.from, 0.45)
   }
 
   /** The clapper goes where the pose says, and the chain hangs between it and the haft. */
@@ -292,8 +296,8 @@ export class Figure {
     dirV.subVectors(tip, dirV).normalize()
     clapper.quaternion.copy(hips).multiply(q0.setFromUnitVectors(Z, dirV)).multiply(LINK)
     clapper.position.copy(tip).addScaledVector(dirV, -0.42 * big).sub(this.places[0]!).applyQuaternion(hips)
-    this.toWorld(this.at.clapper.copy(tip))
-    this.at.point.copy(this.at.clapper)
+    this.toWorld(this.at.lamp.copy(tip))
+    this.at.point.copy(this.at.lamp)
     this.at.from.copy(pole.copy(from).lerp(tip, 0.72))
     this.toWorld(this.at.from)
   }

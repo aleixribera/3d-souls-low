@@ -1,4 +1,4 @@
-import { isClaimed, landFoeBlows } from './blows.ts'
+import { isClaimed, isUnder, landFoeBlows } from './blows.ts'
 import { FOES } from './content/foes.ts'
 import { LEVELS } from './content/levels.ts'
 import { POWERS } from './content/powers.ts'
@@ -7,7 +7,7 @@ import { createFoe, stepFoe } from './foe.ts'
 import { groundAt, moveOnGround } from './ground.ts'
 import { random } from './math.ts'
 import { createPlayer, maxHp, maxStamina, stepPlayer } from './player.ts'
-import { DT, type Input, type Player, type World } from './types.ts'
+import { DT, type Input, type Level, type Player, type World } from './types.ts'
 
 /** The team's lives. */
 export const TOLLS = 3
@@ -23,7 +23,7 @@ export const idle = (): Input => ({ mx: 0, mz: 0, light: false, heavy: false, gu
 
 export function createWorld(seed: number, players = 1, depth = 0): World {
   const world: World = {
-    tick: 0, seed, depth: 0, level: LEVELS[0]!, stage: 'play', t: 0, tolls: 0, encounter: 0, awake: false, phase: 0, wiped: -1,
+    tick: 0, seed, depth: 0, level: levelAt(0), stage: 'play', t: 0, tolls: 0, encounter: 0, awake: false, phase: 0, wiped: -1,
     players: [], foes: [], nextId: 1, offers: [], events: [], deeds: [],
   }
   for (let i = 0; i < players; i++) world.players.push(createPlayer(i, 0, 0, 0, 0))
@@ -31,10 +31,12 @@ export function createWorld(seed: number, players = 1, depth = 0): World {
   return world
 }
 
+/** Until more floors are built, the tower repeats, and `depth` keeps counting. */
+export const levelAt = (depth: number): Level => LEVELS[depth % LEVELS.length]!
+
 function enterLevel(world: World, depth: number): void {
   world.depth = depth
-  // Until more floors are built, the tower repeats, and `depth` keeps counting.
-  world.level = LEVELS[depth % LEVELS.length]!
+  world.level = levelAt(depth)
   world.encounter = 0
   world.foes = []
   world.offers = []
@@ -147,7 +149,7 @@ export function separate(world: World, players: readonly Player[]): void {
     const a = foes[i]!
     if (a.state === 'dead') continue
     const ra = FOES[a.kind]!.radius
-    for (const p of players) {
+    if (!isUnder(a)) for (const p of players) {
       const need = ra + PLAYER.radius, dx = p.x - a.x, dz = p.z - a.z, d = Math.hypot(dx, dz) || 1e-6
       if (d < need && p.state !== 'down') moveOnGround(level, phase, p, a.x + (dx / d) * need, a.z + (dz / d) * need, PLAYER.radius)
     }

@@ -4,13 +4,15 @@ import type { Event, Foe, World } from '../sim/types.ts'
 import type { Hud } from '../ui/hud.ts'
 import type { FoeActor, PlayerActor } from '../view/actors.ts'
 import { KIND, type Effects } from '../view/effects.ts'
+import type { Theme } from '../view/themes.ts'
 import type { Runner } from './session.ts'
 import type { Sound } from './sound.ts'
 
-const PALE = new Color(1.0, 0.93, 0.78), HOT = new Color(1.0, 0.45, 0.1), RED = new Color(1.0, 0.07, 0.03), DUST = new Color(0.16, 0.18, 0.23), BLOOD = new Color(0.55, 0.04, 0.02), INK = new Color(0.012, 0.016, 0.026)
+const PALE = new Color(1.0, 0.93, 0.78), RED = new Color(1.0, 0.07, 0.03), BLOOD = new Color(0.55, 0.04, 0.02), INK = new Color(0.012, 0.016, 0.026)
 
 export interface Cast {
   session: Runner
+  theme: Theme
   effects: Effects
   sound: Sound
   hud: Hud
@@ -37,7 +39,7 @@ function one(cast: Cast, world: World, e: Event): void {
     case 'dash': {
       sound.dash()
       const p = world.players[e.player]!
-      effects.burst(KIND.puff, { x: p.x, y: p.y + 0.15, z: p.z }, 4, 1.4, 0.45, 0.3, DUST, { flat: 0.2 })
+      effects.burst(KIND.puff, { x: p.x, y: p.y + 0.15, z: p.z }, 4, 1.4, 0.45, 0.3, cast.theme.dust, { flat: 0.2 })
       break
     }
     case 'hit': {
@@ -48,7 +50,7 @@ function one(cast: Cast, world: World, e: Event): void {
       const p = world.players[e.player]!
       away.set(e.x - p.x, 0.25, e.z - p.z).normalize()
       effects.burst(KIND.star, e, 1, 0, 0.12, e.open ? 0.75 : 0.45, PALE)
-      effects.burst(KIND.spark, e, e.open ? 9 : 5, e.open ? 7 : 5, 0.35, 0.035, e.open ? HOT : PALE, { along: away, fall: 12 })
+      effects.burst(KIND.spark, e, e.open ? 9 : 5, e.open ? 7 : 5, 0.35, 0.035, e.open ? cast.theme.fire : PALE, { along: away, fall: 12 })
       if (e.open) effects.burst(KIND.puff, e, 5, 3, 0.4, 0.22, BLOOD, { along: away, fall: 5 })
       actor?.strike(1, 0.9, 0.75, e.open ? 0.75 : 0.4)
       break
@@ -58,7 +60,7 @@ function one(cast: Cast, world: World, e: Event): void {
       sound.deflect(e.last)
       cast.players.get(e.player)?.deflected()
       effects.burst(KIND.star, e, 1, 0, e.last ? 0.24 : 0.15, e.last ? 1.9 : 1.15, PALE)
-      effects.burst(KIND.spark, e, e.last ? 34 : 18, e.last ? 13 : 10, 0.55, 0.045, HOT, { fall: 16, up: 1.5 })
+      effects.burst(KIND.spark, e, e.last ? 34 : 18, e.last ? 13 : 10, 0.55, 0.045, cast.theme.fire, { fall: 16, up: 1.5 })
       effects.burst(KIND.spark, e, 8, 7, 0.4, 0.04, PALE, { fall: 14, up: 1 })
       break
     }
@@ -97,7 +99,7 @@ function one(cast: Cast, world: World, e: Event): void {
     case 'dead':
       if (actor) {
         effects.burst(KIND.puff, actor.figure.at.chest, 16, 3.5, 0.9, 0.5, INK, { up: 0.8 })
-        effects.burst(KIND.ember, actor.figure.at.chest, 26, 2.5, 2.2, 0.05, HOT, { up: 1.4, fall: -0.6 })
+        effects.burst(KIND.ember, actor.figure.at.chest, 26, 2.5, 2.2, 0.05, cast.theme.fire, { up: 1.4, fall: -0.6 })
       }
       if (foe && FOES[foe.kind]!.boss) { freeze(0.35); sound.crumble() }
       break
@@ -125,6 +127,6 @@ function blow(cast: Cast, foe: Foe, id: string, index: number): void {
   else cast.sound.step(true)
   const reach = shape.z
   const at = { x: foe.x + Math.sin(foe.yaw) * reach, y: foe.y + 0.15, z: foe.z + Math.cos(foe.yaw) * reach }
-  cast.effects.burst(KIND.puff, at, kind.boss ? 16 : 8, kind.boss ? 6 : 3.5, 0.75, kind.boss ? 0.75 : 0.4, DUST, { flat: 0.25, up: 0.6 })
-  cast.effects.burst(KIND.spark, at, kind.boss ? 26 : 8, 9, 0.7, 0.05, HOT, { up: 4, fall: 18 })
+  cast.effects.burst(KIND.puff, at, kind.boss ? 16 : 8, kind.boss ? 6 : 3.5, 0.75, kind.boss ? 0.75 : 0.4, cast.theme.dust, { flat: 0.25, up: 0.6 })
+  cast.effects.burst(KIND.spark, at, kind.boss ? 26 : 8, 9, 0.7, 0.05, cast.theme.fire, { up: 4, fall: 18 })
 }

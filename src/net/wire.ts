@@ -1,6 +1,6 @@
-import { LEVELS } from '../sim/content/levels.ts'
 import { STRIKES } from '../sim/content/strikes.ts'
 import { createPlayer, maxHp, maxStamina } from '../sim/player.ts'
+import { levelAt } from '../sim/world.ts'
 import type { Deed, Event, Foe, Player, PlayerState, Stage, World } from '../sim/types.ts'
 
 /** What goes over the network, and nothing else: how a world is packed for it, and how little of a client is believed. */
@@ -11,7 +11,7 @@ export type FromClient = { join: string; token?: string } | { step: Step } | { c
 export type FromServer = { hello: { tower: string; seat: number; token: string } } | { no: 'full' | 'gone' } | { state: State; ack: number }
 
 type PackedPlayer = [x: number, y: number, z: number, yaw: number, vx: number, vz: number, hp: number, stamina: number, state: PlayerState, t: number, strike: string, target: number, life: number]
-type PackedFoe = [id: number, kind: string, x: number, y: number, z: number, yaw: number, vx: number, vz: number, hp: number, hpMax: number, posture: number, postureMax: number, state: Foe['state'], t: number, attack: string, attacks: number, breaks: number, finished: number, met: number[], target: number, rest: number, phase: number]
+type PackedFoe = [id: number, kind: string, x: number, y: number, z: number, yaw: number, vx: number, vz: number, hp: number, hpMax: number, posture: number, postureMax: number, state: Foe['state'], t: number, attack: string, attacks: number, breaks: number, finished: number, met: number[], target: number, rest: number, phase: number, openFor: number]
 
 export interface State {
   /** Which run this is; it changes when the team starts over. */
@@ -41,7 +41,7 @@ export function packPlayer(p: Player): PackedPlayer {
 }
 
 function packFoe(f: Foe): PackedFoe {
-  return [f.id, f.kind, mm(f.x), mm(f.y), mm(f.z), mm(f.yaw), mm(f.vx), mm(f.vz), mm(f.hp), mm(f.hpMax), mm(f.posture), mm(f.postureMax), f.state, fine(f.t), f.attack, f.attacks, f.breaks, f.finished, f.met, f.target, mm(f.rest), f.phase]
+  return [f.id, f.kind, mm(f.x), mm(f.y), mm(f.z), mm(f.yaw), mm(f.vx), mm(f.vz), mm(f.hp), mm(f.hpMax), mm(f.posture), mm(f.postureMax), f.state, fine(f.t), f.attack, f.attacks, f.breaks, f.finished, f.met, f.target, mm(f.rest), f.phase, f.openFor]
 }
 
 /** Nothing about it moves any more, or yet. */
@@ -64,7 +64,7 @@ function put(p: Player, packed: PackedPlayer): void {
 /** Makes `world` what the server says it is, all but player `me`, who is the client's own. */
 export function install(world: World, state: State, me: number): void {
   const { tick, depth, stage, t, tolls, encounter, awake, phase, wiped, offers } = state
-  Object.assign(world, { tick, depth, stage, t, tolls, encounter, awake, phase, wiped, offers, level: LEVELS[depth % LEVELS.length]! })
+  Object.assign(world, { tick, depth, stage, t, tolls, encounter, awake, phase, wiped, offers, level: levelAt(depth) })
   state.players.forEach((s, i) => {
     let p = world.players[i]
     if (i !== me || !p || p.life !== s.p[12]) {
@@ -79,8 +79,8 @@ export function install(world: World, state: State, me: number): void {
   const before = new Map(world.foes.map((f) => [f.id, f]))
   world.foes = state.foes.flatMap((s) => {
     if (typeof s === 'number') return before.get(s) ?? []
-    const [id, kind, x, y, z, yaw, vx, vz, hp, hpMax, posture, postureMax, now, time, attack, attacks, breaks, finished, met, target, rest, own] = s
-    return { id, kind, x, y, z, yaw, vx, vz, hp, hpMax, posture, postureMax, state: now, t: time, attack, attacks, breaks, finished, met: [...met], target, rest, phase: own, last: attack, side: 1, sinceHit: 9 }
+    const [id, kind, x, y, z, yaw, vx, vz, hp, hpMax, posture, postureMax, now, time, attack, attacks, breaks, finished, met, target, rest, own, openFor] = s
+    return { id, kind, x, y, z, yaw, vx, vz, hp, hpMax, posture, postureMax, state: now, t: time, attack, attacks, breaks, finished, met: [...met], target, rest, phase: own, openFor, last: attack, side: 1, sinceHit: 9 }
   })
 }
 

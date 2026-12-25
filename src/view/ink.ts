@@ -5,15 +5,18 @@ import {
 /** How many lamps (small coloured lights) the picture has. The nearest to the player are used. */
 export const LAMPS = 6
 
-/** Shared by every ink material, so one write changes the whole picture. */
+/** Shared by every ink material, so one write changes the whole picture. Each floor's are in themes.ts. */
 export const inkUniforms = {
-  uMoonDir: { value: new Vector3(0.4, 0.8, -0.3).normalize() },
-  uMoon: { value: new Color(0.62, 0.78, 1.0) },
-  uShade: { value: new Color(0.05, 0.065, 0.11) },
-  uFog: { value: new Color(0.02, 0.03, 0.055) },
-  uPit: { value: new Color(0.5, 0.09, 0.02) },
+  uMoonDir: { value: new Vector3(0, 1, 0) },
+  uMoon: { value: new Color() },
+  uShade: { value: new Color() },
+  uFog: { value: new Color() },
+  uPit: { value: new Color() },
+  /** 1 under the open night, 0 under a roof. */
+  uSky: { value: 1 },
+  uMotes: { value: new Color() },
   /** x, y: where distance fog starts and ends. z: the height where the pit's glow starts. w: its depth. */
-  uFogRange: { value: new Vector4(22, 85, -2, 26) },
+  uFogRange: { value: new Vector4() },
   /** xyz: place, w: reach. */
   uLampAt: { value: Array.from({ length: LAMPS }, () => new Vector4(0, -999, 0, 1)) },
   uLampColor: { value: Array.from({ length: LAMPS }, () => new Color(0, 0, 0)) },

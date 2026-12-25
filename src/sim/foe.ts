@@ -7,7 +7,7 @@ import { DT, type Attack, type Foe, type FoeKind, type Player, type World } from
 export function createFoe(id: number, kind: string, x: number, y: number, z: number, yaw: number): Foe {
   const { hp, posture } = FOES[kind]!
   return {
-    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', attacks: 0, breaks: 0, finished: 0, met: [],
+    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', openFor: 0, attacks: 0, breaks: 0, finished: 0, met: [],
     target: -1, rest: 1, last: '', side: 1, phase: 0, sinceHit: 9,
   }
 }
@@ -22,7 +22,7 @@ export function stepFoe(world: World, foe: Foe): void {
   const player = nearest(world, foe)
   switch (foe.state) {
     case 'recoil':
-      if (foe.t > kind.recoil) calm(world, foe, kind, 0.25)
+      if (foe.t > foe.openFor) calm(world, foe, kind, 0.25)
       break
     case 'broken':
       if (isClaimed(world, foe)) foe.t = Math.min(foe.t, 1)
@@ -109,6 +109,18 @@ function choose(world: World, foe: Foe, kind: FoeKind, d: number): Attack | unde
 const weigh = (a: Attack, foe: Foe, d: number): number =>
   d < a.from || d > a.to || (a.phase ?? 0) > foe.phase ? 0 : a.id === foe.last ? a.weight * 0.2 : a.weight
 
+/** It stays where it is this long before it comes up, so the rings can be trusted; and comes up this far from its target. */
+const SURE = 0.35, SHORT = 2
+
+/** Under the water, after its target. */
+function hunt(foe: Foe, speed: number, p: Player | undefined): void {
+  if (!p || !speed) return
+  const dx = p.x - foe.x, dz = p.z - foe.z, d = Math.hypot(dx, dz) || 1
+  const go = Math.max(-speed, Math.min(speed, (d - SHORT) / DT))
+  foe.vx = (dx / d) * go
+  foe.vz = (dz / d) * go
+}
+
 function attack(world: World, foe: Foe, kind: FoeKind, p: Player | undefined): void {
   const a = attackOf(foe)!
   if (foe.t >= a.end) return calm(world, foe, kind)
@@ -116,6 +128,8 @@ function attack(world: World, foe: Foe, kind: FoeKind, p: Player | undefined): v
     const aim = a.aim.find((x) => foe.t < x.until)
     if (aim) foe.yaw = turnTo(foe.yaw, yawOf(p.x - foe.x, p.z - foe.z), aim.rate * DT)
   }
+  const under = a.under?.find((u) => foe.t >= u.from && foe.t < u.to)
+  if (under) return hunt(foe, under.speed * (foe.t < under.to - SURE ? 1 : 0), p)
   const drive = a.drive?.find((x) => foe.t >= x.from && foe.t < x.to)
   if (!drive) return
   // A step in stops short of the player; a charge (one that is itself the blow) does not.

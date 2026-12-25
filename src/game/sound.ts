@@ -136,6 +136,7 @@ export class Sound {
   broken(): void { this.ring(BELL, 196, 1.2, 2.6, 0.9); this.hiss('lowpass', 5000, 200, 0.5, 0.8, 0.6, 0.5) }
   finish(): void { this.hiss('lowpass', 2600, 120, 0.5, 1.3, 0.8, 0.5); this.thud(44, 0.7, 1.5, 0.6); this.ring(BLADE, 640, 0.6, 0.9, 0.7) }
   slam(): void { this.thud(38, 0.8, 1.6, 0.7); this.hiss('lowpass', 1800, 90, 0.7, 1.2, 0.7, 0.6) }
+  splash(big: boolean): void { this.hiss('lowpass', big ? 2600 : 3400, 240, big ? 0.9 : 0.45, big ? 1.3 : 0.6, 0.6, 0.5, 0.02); if (big) this.thud(46, 0.5, 0.8, 0.5) }
   /** Red: cannot be guarded. */
   omen(): void { this.ring(BLADE, 210, 0.9, 0.7, 0.7); this.hiss('bandpass', 2400, 500, 0.4, 0.35, 4, 0.5, 0.02) }
   step(heavy: boolean): void { if (heavy) this.thud(42, 0.2, 0.55, 0.25); this.hiss('lowpass', heavy ? 500 : 900, 160, heavy ? 0.16 : 0.07, heavy ? 0.4 : 0.09, 0.7, 0.08) }
