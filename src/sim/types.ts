@@ -50,6 +50,12 @@ export interface Player {
   /** Health that landing blows can still win back, and how long it lasts. */
   rally: number
   rallyFor: number
+  /** Seconds until a riposte strikes its second time, or 0. */
+  again: number
+  /** Deflects in a row since the last blow that landed. */
+  streak: number
+  /** Whether this fight's killing blow was already survived. */
+  spared: boolean
   held: { light: boolean; heavy: boolean; guard: boolean; dash: boolean }
   powers: string[]
   /** Counts how often the run has put this player somewhere: what their machine says of an earlier life is not believed. */
@@ -137,6 +143,10 @@ export interface Attack {
   weight: number
   /** Only from this phase on (0 is the first). */
   phase?: number
+  /** Only up to this phase. */
+  upTo?: number
+  /** It is rung first: a bell sounds at each of these times, and the foe's own blows follow in the same time. */
+  call?: number[]
   /** Turning speed up to time t; after the last entry it holds its line. */
   aim: { until: number; rate: number }[]
   /** It is under the water between these times, where nothing touches it, and goes after its target at `speed`. */
@@ -227,6 +237,8 @@ export type Event =
   | { type: 'evade'; foe: number; player: number }
   | { type: 'dash'; player: number }
   | { type: 'attack'; foe: number; attack: string }
+  /** One stroke of the bell that says how the coming string goes. */
+  | { type: 'call'; foe: number; index: number }
   | { type: 'blow'; foe: number; attack: string; index: number }
   | { type: 'broken'; foe: number }
   | { type: 'finish'; foe: number; player: number }
@@ -236,6 +248,8 @@ export type Event =
   | { type: 'wake'; encounter: number }
   | { type: 'cleared'; encounter: number }
   | { type: 'down'; player: number }
+  /** A killing blow that did not kill. */
+  | { type: 'spared'; player: number }
   | { type: 'toll'; count: number }
   | { type: 'stand' }
   | { type: 'offer' }

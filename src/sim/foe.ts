@@ -119,7 +119,7 @@ function choose(world: World, foe: Foe, kind: FoeKind, d: number): Attack | unde
 }
 
 const weigh = (a: Attack, foe: Foe, d: number): number =>
-  d < a.from || d > a.to || (a.phase ?? 0) > foe.phase ? 0 : a.id === foe.last ? a.weight * 0.2 : a.weight
+  d < a.from || d > a.to || (a.phase ?? 0) > foe.phase || (a.upTo ?? 9) < foe.phase ? 0 : a.id === foe.last ? a.weight * 0.2 : a.weight
 
 /** It stays where it is this long before it comes up, so the rings can be trusted; and comes up this far from its target. */
 const SURE = 0.35, SHORT = 2
@@ -136,6 +136,7 @@ function hunt(foe: Foe, speed: number, p: Player | undefined): void {
 function attack(world: World, foe: Foe, kind: FoeKind, p: Player | undefined): void {
   const a = attackOf(foe)!
   if (foe.t >= a.end) return calm(world, foe, kind)
+  a.call?.forEach((at, index) => { if (foe.t >= at && foe.t - DT < at) world.events.push({ type: 'call', foe: foe.id, index }) })
   if (p) {
     const aim = a.aim.find((x) => foe.t < x.until)
     if (aim) foe.yaw = turnTo(foe.yaw, yawOf(p.x - foe.x, p.z - foe.z), aim.rate * DT)

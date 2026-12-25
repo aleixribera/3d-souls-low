@@ -2,7 +2,7 @@ import { PLAYER } from './content/strikes.ts'
 import { bonus } from './content/powers.ts'
 import { FOES } from './content/foes.ts'
 import { turn, yawOf } from './math.ts'
-import { maxStamina, spend } from './player.ts'
+import { maxHp, maxStamina, spend } from './player.ts'
 import { DT, type Attack, type Blow, type Deed, type Foe, type Player, type Shape, type World } from './types.ts'
 
 /** Does a blow of this shape, `age` seconds after it landed, touch a body? */
@@ -155,6 +155,7 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
   const tell = (posture: number): void => enact(world, { type: 'met', foe: foe.id, by: p.id, attack: number, index, posture, last })
   if (p.state === 'dash' && p.t >= dash.safeFrom && p.t <= dash.safeTo + bonus(p.powers, 'dash')) {
     world.events.push({ type: 'evade', foe: foe.id, player: p.id })
+    if (bonus(p.powers, 'slip')) p.edge = PLAYER.edge
     tell(0)
     return
   }
@@ -164,6 +165,7 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
       p.misses = 0
       p.sinceGuard = PLAYER.forgive
       p.edge = PLAYER.edge
+      p.streak = Math.min(p.streak + 1, PLAYER.streak)
       p.stamina = Math.min(maxStamina(p), p.stamina + PLAYER.deflectBreath)
       world.events.push({
         type: 'deflect', foe: foe.id, player: p.id, last,
@@ -184,6 +186,7 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
     return
   }
   tell(0)
+  p.streak = 0
   const push = blow.push ?? 0, away = yawOf(p.x - foe.x, p.z - foe.z)
   p.vx = Math.sin(away) * push
   p.vz = Math.cos(away) * push
@@ -201,6 +204,12 @@ function harm(world: World, p: Player, damage: number): void {
   p.hp = Math.max(0, p.hp - damage)
   p.rally = damage
   p.rallyFor = PLAYER.rally
+  const spare = bonus(p.powers, 'spare')
+  if (p.hp <= 0 && spare && !p.spared) {
+    p.spared = true
+    p.hp = spare
+    world.events.push({ type: 'spared', player: p.id })
+  }
   if (p.hp > 0) return
   p.state = 'down'
   p.t = 0
@@ -219,7 +228,8 @@ export function strikeFoe(world: World, p: Player, foe: Foe, strike: string, dam
     world.events.push({ type: 'ring', foe: foe.id, player: p.id, count: Math.min(foe.rings + 1, bronze.rings), ...at })
     return enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: 0, posture: 0, open, finish })
   }
-  const whole = damage * (1 + bonus(p.powers, 'damage')) * (open ? 1 : PLAYER.guarded), dealt = Math.min(foe.hp, whole)
+  const whole = damage * (1 + bonus(p.powers, 'damage') + p.streak * bonus(p.powers, 'tempo')) * (open ? 1 : PLAYER.guarded), dealt = Math.min(foe.hp, whole)
+  if (open) p.hp = Math.min(maxHp(p), p.hp + dealt * bonus(p.powers, 'drink'))
   if (p.rally > 0) {
     const back = Math.min(p.rally, dealt * PLAYER.rallyBack)
     p.rally -= back

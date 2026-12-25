@@ -154,4 +154,41 @@ const lode: Level = {
   ],
 }
 
-export const LEVELS: Level[] = [belfry, cistern, foundry, lode]
+/**
+ * The Quiet, under everything: ash as white as bone, and in it every bell that ever fell down the shaft. A drift at the
+ * foot of the fall, the field of bells, and the round where the last of them is still being rung.
+ */
+const quiet: Level = {
+  id: 'quiet', name: 'The Quiet',
+  start: { x: 0, z: -34, yaw: 0 },
+  floors: [
+    // The drift that broke the fall.
+    { points: [[-6, -38], [5, -38.5], [8, -32], [5, -26.5], [-4, -26], [-8, -31]], y0: 5 },
+    // Down its side: from z -27 (5 m) to z -17 (2.5 m).
+    { points: [[-3.6, -27], [3.8, -27.2], [4.4, -16.6], [-3.8, -16.6]], y0: 5 - 27 * 0.25, sz: -0.25 },
+    // The field of bells.
+    { points: [[-13, -17], [13.5, -17.4], [17, -9], [13, -1], [2, 1.2], [-11, 0], [-16, -8]], y0: 2.5 },
+    // The last way down: from z 0 (2.5 m) to z 10 (0 m).
+    { points: [[-3.5, -0.6], [4, -0.8], [4.6, 10.4], [-4, 10.4]], y0: 2.5, sz: -0.25 },
+    // The round.
+    { points: [[-10, 10], [10, 9.6], [17, 16], [18, 27], [12, 36], [0, 39], [-12, 36.4], [-18, 27], [-17, 16]], y0: 0 },
+  ],
+  posts: [
+    { x: -5.4, z: -32.6, r: 0.9 },
+    { x: -10.4, z: -13.4, r: 1.2 }, { x: 11.2, z: -12.6, r: 1.3 }, { x: -8.4, z: -3.2, r: 1 }, { x: 13.2, z: -6.4, r: 0.8 },
+    { x: -11.4, z: 17.4, r: 1.3 }, { x: 12, z: 30, r: 1.3 },
+    // What it digs up as it gets angrier.
+    { x: 10.4, z: 17, r: 1.6, phase: 1 }, { x: -10, z: 31, r: 1.6, phase: 1 },
+    { x: 0.6, z: 34.4, r: 1.8, phase: 2 },
+  ],
+  encounters: [
+    { x: -3, z: -11.4, wake: 6.6, back: { x: 0, z: -24, yaw: 0 }, foes: [{ kind: 'crier', x: -4.4, z: -9.4, yaw: Math.PI }] },
+    {
+      x: 6, z: -6, wake: 6.4, back: { x: -5, z: -12, yaw: 1.2 },
+      foes: [{ kind: 'bearer', x: 8.6, z: -6.6, yaw: -1.6 }, { kind: 'crier', x: 6, z: -2.4, yaw: -2.4 }],
+    },
+    { x: 0, z: 22, wake: 11, back: { x: 0.2, z: 4, yaw: 0 }, foes: [{ kind: 'knell', x: 0, z: 27, yaw: Math.PI }] },
+  ],
+}
+
+export const LEVELS: Level[] = [belfry, cistern, foundry, lode, quiet]

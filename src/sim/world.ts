@@ -203,6 +203,7 @@ function follow(world: World): void {
 export function mend(p: Player): void {
   if (p.state === 'down') { p.state = 'free'; p.t = 0; p.life++ }
   p.hp = maxHp(p)
+  p.spared = false
 }
 
 /** The whole team is down: when it has lain there, the fight starts over with every foe in it back. */

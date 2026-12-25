@@ -70,6 +70,8 @@ export function install(world: World, state: State, me: number): void {
     if (i !== me || !p || p.life !== s.p[12]) {
       p = i === me || !p ? createPlayer(i, 0, 0, 0, 0) : p
       put(p, s.p)
+      // A new life in the middle of a fight is someone who left it and came back: no second mercy for that.
+      p.spared = awake
       world.players[i] = p
     }
     p.powers = s.powers
@@ -86,7 +88,7 @@ export function install(world: World, state: State, me: number): void {
 
 const STATES: readonly PlayerState[] = ['free', 'guard', 'strike', 'dash', 'hurt', 'guardbroken', 'finish', 'down']
 /** What a client may tell of its own player. Everything else is the server's to say. */
-const OWN = new Set(['swing', 'hit', 'ring', 'deflect', 'block', 'guardbreak', 'hurt', 'evade', 'dash', 'finish', 'down'])
+const OWN = new Set(['swing', 'hit', 'ring', 'deflect', 'block', 'guardbreak', 'hurt', 'evade', 'dash', 'finish', 'down', 'spared'])
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
 /** Reads a client's message, or gives nothing if it is not one. */

@@ -3,6 +3,7 @@ import { CANON, EELER, FONTBEARER } from './cistern.ts'
 import { MAUDLIN, RAKER, SLAGMAN } from './foundry.ts'
 import { CANARY, DELVER } from './lodefoes.ts'
 import { HUSH } from './lode.ts'
+import { BEARER, CRIER, KNELL } from './quiet.ts'
 import { SEXTON } from './sexton.ts'
 
 /** How a kind of foe moves. A track's times are the attack's own: each blow lands on a key written for it. */
@@ -101,4 +102,4 @@ const VERGER: FoePoses = {
   ]),
 }
 
-export const FOE_POSES: Record<string, FoePoses> = { sexton: SEXTON, ropehand: ROPEHAND, verger: VERGER, canon: CANON, eeler: EELER, fontbearer: FONTBEARER, maudlin: MAUDLIN, raker: RAKER, slagman: SLAGMAN, delver: DELVER, canary: CANARY, hush: HUSH }
+export const FOE_POSES: Record<string, FoePoses> = { sexton: SEXTON, ropehand: ROPEHAND, verger: VERGER, canon: CANON, eeler: EELER, fontbearer: FONTBEARER, maudlin: MAUDLIN, raker: RAKER, slagman: SLAGMAN, delver: DELVER, canary: CANARY, hush: HUSH, knell: KNELL, crier: CRIER, bearer: BEARER }

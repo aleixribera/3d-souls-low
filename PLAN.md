@@ -24,6 +24,22 @@ Order of work under `VISION.md`. An item is done when its check has been watched
    (`foe.struck`). `tools/browser/music.sh` hears every song. Whatever cannot be guarded stays red until it has landed (`uOmen`).
    `FLOORS=4 tools/browser/team.sh 4 100` plays the whole tower.
 
+## The whole game (v9)
+
+Goal (Aleix, 2026-12-25): the entire game, finished from start to end, fun, fast. What was missing after four floors, in
+order. Each is done only when it was watched in the running game, and measured where it can be.
+
+10. **The last floor and its boss.** The way down ends where the bell was meant to be heard: what it kept asleep. Three
+    phases, one for each toll, and each asks for a rule the tower taught (hold and deflect; only there when it strikes; every
+    blow twice). Passes checks 1 to 4 like every floor.
+11. **A beginning and an ending**, played in the engine and skippable: the bell breaks loose; the tower goes quiet, and
+    the way up. Then the credits.
+12. **A run can be left and taken up again.** Solo, saved at the head of each floor: powers, tolls, time. A save that is
+    damaged or from another version is ignored, never a crash.
+13. **Settings that a finished game has:** music and effects apart, camera speed, inverted look, softer flashes, full screen.
+14. **Reasons to go down again:** more powers that change how you play, what a run came to at its end (time, deflects,
+    tolls), and the best of each kept.
+
 ## The floors
 
 Four floors, then the run is won. Each boss breaks one rule the last one taught.

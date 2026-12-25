@@ -67,6 +67,22 @@ test('every blow lands on a key of its animation', () => {
   }
 })
 
+test('what is rung is what is struck: the same strokes, the same time apart', () => {
+  for (const { id, attacks } of Object.values(FOES)) for (const a of attacks) {
+    if (!a.call) continue
+    const own = a.blows.filter((b) => !b.echo), wait = own[0]!.t - a.call[0]!
+    assert.equal(a.call.length, own.length, `${id} ${a.id}`)
+    a.call.forEach((c, i) => assert.ok(Math.abs(own[i]!.t - c - wait) < 0.011, `${id} ${a.id}: stroke ${i} is rung at ${c} and struck at ${own[i]!.t}`))
+    assert.ok(wait >= 0.7, `${id} ${a.id}: no time between the call and its answer`)
+  }
+})
+
+test('every pose keeps its keys in order', () => {
+  for (const [id, { attacks, recoil, broken }] of Object.entries(FOE_POSES)) for (const [name, { times }] of Object.entries({ ...attacks, recoil, broken })) {
+    for (let i = 1; i < times.length; i++) assert.ok(times[i]! >= times[i - 1]!, `${id} ${name}: ${times[i]} after ${times[i - 1]}`)
+  }
+})
+
 test('an echo does what its foe did, when its foe did it', () => {
   for (const { id, attacks } of Object.values(FOES)) for (const a of attacks) {
     const own = a.blows.filter((b) => !b.echo), due = (a.echo ?? []).flatMap((d) => own.map((b) => `${(b.t + d).toFixed(2)} ${JSON.stringify(b.shape)} ${b.red}`))

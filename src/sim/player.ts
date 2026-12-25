@@ -20,7 +20,7 @@ export function createPlayer(id: number, x: number, y: number, z: number, yaw: n
   return {
     id, x, y, z, yaw, vx: 0, vz: 0, hp: PLAYER.hp, stamina: PLAYER.stamina, sinceSpent: 9, state: 'free', t: 0, strike: '', combo: 0, target: -1,
     queued: '', queuedFor: 0, guardFor: 9, misses: 0, sinceGuard: 9, edge: 0,
-    rally: 0, rallyFor: 0, held: { light: false, heavy: false, guard: false, dash: false }, powers: [], life: 0, away: false,
+    rally: 0, rallyFor: 0, again: 0, streak: 0, spared: false, held: { light: false, heavy: false, guard: false, dash: false }, powers: [], life: 0, away: false,
   }
 }
 
@@ -51,6 +51,11 @@ export function stepPlayer(world: World, p: Player, input: Input): void {
   if (p.state === 'down') return
 
   const foe = pickTarget(world, p, input)
+  if (p.again > 0 && (p.again -= DT) <= 0) {
+    p.again = 0
+    const s = STRIKES.riposte!
+    if (foe && !isUnder(foe) && foe.hp > 0 && Math.hypot(foe.x - p.x, foe.z - p.z) - FOES[foe.kind]!.radius <= s.reach + 1) strikeFoe(world, p, foe, 'again', s.damage * (1 + bonus(p.powers, 'edge')) * bonus(p.powers, 'again'), s.posture)
+  }
   switch (p.state) {
     case 'free':
       if (!act(world, p, input, foe)) walk(p, input, PLAYER.run, foe)
@@ -171,6 +176,7 @@ function strike(world: World, p: Player, input: Input, foe: Foe | undefined): vo
 function land(world: World, p: Player, id: string): void {
   const s = STRIKES[id]!, wave = id === 'heavy' ? bonus(p.powers, 'wave') : 0
   const deeper = id === 'riposte' ? 1 + bonus(p.powers, 'edge') : 1
+  if (id === 'riposte' && bonus(p.powers, 'again')) p.again = PLAYER.again
   for (const foe of world.foes) {
     if (foe.state === 'dead' || foe.state === 'wait' || foe.hp <= 0 || isUnder(foe)) continue
     const dx = foe.x - p.x, dz = foe.z - p.z, d = Math.hypot(dx, dz) - FOES[foe.kind]!.radius
