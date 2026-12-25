@@ -1,17 +1,17 @@
 import { createPlayer, maxHp } from './player.ts'
 import type { Player, World } from './types.ts'
-import { choosePower, place, present, threeFor } from './world.ts'
+import { choosePower, equip, place, present } from './world.ts'
 
 /** Players coming and going in the middle of a run. A seat, with its powers, is kept for whoever left it. */
 
 export const SEATS = 4
 
-/** A new player, with as many powers as the floors the team has been through. */
+/** A new player, with as many powers as the team has been offered. */
 export function join(world: World): Player {
   const id = world.players.length, p = createPlayer(id, 0, 0, 0, 0)
   world.players.push(p)
   world.offers.push([])
-  for (let i = 0; i < world.depth; i++) p.powers.push(...threeFor(world, p).slice(0, 1))
+  equip(world, p, world.depth, world.rested ? world.encounter : world.encounter - 1)
   p.away = true
   p.hp = maxHp(p)
   comeBack(world, p)

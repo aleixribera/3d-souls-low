@@ -48,6 +48,10 @@ export const PLAYER = {
   /** Share of a blow's damage that a held guard lets through. */
   chip: 0.3,
   edge: 0.9,
+  /** Seconds between a riposte and its echo, for who has one. */
+  again: 0.24,
+  /** Deflects in a row that still count for more. */
+  streak: 6,
   dash: { time: 0.32, distance: 4.4, safeFrom: 0.02, safeTo: 0.27, stamina: 24 },
   hurt: 0.42,
   hurtCancel: 0.24,

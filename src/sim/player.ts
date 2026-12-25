@@ -1,12 +1,13 @@
-import { isClaimed, isUnder, strikeFoe } from './blows.ts'
+import { ARTS } from './content/arts.ts'
+import { isAbsent, isClaimed, isUnder, strikeFoe } from './blows.ts'
 import { FOES } from './content/foes.ts'
-import { bonus } from './content/powers.ts'
+import { artOf, bonus } from './content/powers.ts'
 import { PLAYER, STRIKES, STRING } from './content/strikes.ts'
 import { moveOnGround } from './ground.ts'
 import { clamp, turn, turnTo, yawOf } from './math.ts'
 import { DT, type Action, type Foe, type Input, type Player, type World } from './types.ts'
 
-const ACTIONS: Action[] = ['light', 'heavy', 'guard', 'dash']
+const ACTIONS: Action[] = ['light', 'heavy', 'guard', 'dash', 'art']
 
 export const maxHp = (p: Player): number => PLAYER.hp + bonus(p.powers, 'hp')
 export const maxStamina = (p: Player): number => PLAYER.stamina + bonus(p.powers, 'stamina')
@@ -20,7 +21,7 @@ export function createPlayer(id: number, x: number, y: number, z: number, yaw: n
   return {
     id, x, y, z, yaw, vx: 0, vz: 0, hp: PLAYER.hp, stamina: PLAYER.stamina, sinceSpent: 9, state: 'free', t: 0, strike: '', combo: 0, target: -1,
     queued: '', queuedFor: 0, guardFor: 9, misses: 0, sinceGuard: 9, edge: 0,
-    rally: 0, rallyFor: 0, held: { light: false, heavy: false, guard: false, dash: false }, powers: [], life: 0, away: false,
+    rally: 0, rallyFor: 0, again: 0, art: 0, streak: 0, spared: false, held: { light: false, heavy: false, guard: false, dash: false, art: false }, powers: [], life: 0, away: false,
   }
 }
 
@@ -38,7 +39,7 @@ export function stepPlayer(world: World, p: Player, input: Input): void {
   if (p.sinceGuard > PLAYER.forgive) p.misses = 0
   if ((p.rallyFor -= DT) <= 0) p.rally = 0
   p.sinceSpent += DT
-  if (p.sinceSpent > PLAYER.staminaWait) p.stamina = Math.min(maxStamina(p), p.stamina + PLAYER.staminaBack * DT * (p.state === 'guard' ? 0.5 : 1))
+  if (p.sinceSpent > PLAYER.staminaWait) p.stamina = Math.min(maxStamina(p), p.stamina + PLAYER.staminaBack * (1 + bonus(p.powers, 'breathe')) * DT * (p.state === 'guard' ? 0.5 : 1))
   p.queuedFor += DT
   for (const a of ACTIONS) {
     if (input[a] && !p.held[a]) {
@@ -51,6 +52,11 @@ export function stepPlayer(world: World, p: Player, input: Input): void {
   if (p.state === 'down') return
 
   const foe = pickTarget(world, p, input)
+  if (p.again > 0 && (p.again -= DT) <= 0) {
+    p.again = 0
+    const s = STRIKES.riposte!
+    if (foe && !isUnder(foe) && foe.hp > 0 && Math.hypot(foe.x - p.x, foe.z - p.z) - FOES[foe.kind]!.radius <= s.reach + 1) strikeFoe(world, p, foe, 'again', s.damage * (1 + bonus(p.powers, 'edge')) * bonus(p.powers, 'again'), s.posture)
+  }
   switch (p.state) {
     case 'free':
       if (!act(world, p, input, foe)) walk(p, input, PLAYER.run, foe)
@@ -73,8 +79,9 @@ export function stepPlayer(world: World, p: Player, input: Input): void {
       if (p.t > PLAYER.guardbroken) enter(p, 'free')
       break
     case 'finish': finish(world, p); break
+    case 'art': art(world, p); break
   }
-  moveOnGround(world.level, world.phase, p, p.x + p.vx * DT, p.z + p.vz * DT, PLAYER.radius)
+  moveOnGround(world, p, p.x + p.vx * DT, p.z + p.vz * DT, PLAYER.radius)
 }
 
 function slow(p: Player, rate: number): void {
@@ -117,6 +124,20 @@ function act(world: World, p: Player, input: Input, foe: Foe | undefined, defend
     return true
   }
   if (defend) return false
+  if (p.queued === 'art') {
+    p.queued = ''
+    const id = artOf(p.powers)
+    if (id && p.art >= 1) {
+      enter(p, 'art')
+      p.strike = id
+      p.art = 0
+      p.vx = p.vz = 0
+      if (foe) p.yaw = yawOf(foe.x - p.x, foe.z - p.z)
+      else if (input.mx || input.mz) p.yaw = yawOf(input.mx, input.mz)
+      world.events.push({ type: 'art', player: p.id, art: id })
+      return true
+    }
+  }
   if ((p.queued === 'light' || p.queued === 'heavy') && p.stamina > 0) {
     const heavy = p.queued === 'heavy'
     p.queued = ''
@@ -169,14 +190,32 @@ function strike(world: World, p: Player, input: Input, foe: Foe | undefined): vo
 }
 
 function land(world: World, p: Player, id: string): void {
-  const s = STRIKES[id]!, wave = id === 'heavy' ? bonus(p.powers, 'wave') : 0
-  const deeper = id === 'riposte' ? 1 + bonus(p.powers, 'edge') : 1
+  const s = STRIKES[id]!, wave = id === 'heavy' ? bonus(p.powers, 'wave') : 0, weight = id === 'heavy' ? 1 + bonus(p.powers, 'heavy') : 1
+  const deeper = id === 'riposte' ? 1 + bonus(p.powers, 'edge') : id === 'light4' ? 1 + bonus(p.powers, 'fourth') : weight
+  if (id === 'riposte' && bonus(p.powers, 'again')) p.again = PLAYER.again
   for (const foe of world.foes) {
-    if (foe.state === 'dead' || foe.state === 'wait' || foe.hp <= 0 || isUnder(foe)) continue
+    if (isAbsent(foe) || foe.hp <= 0 || isUnder(foe)) continue
     const dx = foe.x - p.x, dz = foe.z - p.z, d = Math.hypot(dx, dz) - FOES[foe.kind]!.radius
-    if (d <= s.reach && Math.abs(turn(p.yaw, yawOf(dx, dz))) <= s.half) strikeFoe(world, p, foe, id, s.damage * deeper, s.posture)
+    if (d <= s.reach && Math.abs(turn(p.yaw, yawOf(dx, dz))) <= s.half) strikeFoe(world, p, foe, id, s.damage * deeper, s.posture * weight)
     if (wave && d <= 4.5 && foe.hp > 0) strikeFoe(world, p, foe, 'wave', wave, 8)
   }
+}
+
+/** The running art: see ARTS. */
+function art(world: World, p: Player): void {
+  const a = ARTS[p.strike]!, far = a.distance ?? 0, now = p.t >= a.hit && p.t - DT < a.hit
+  const speed = far && p.t < a.hit ? far / a.hit : 0
+  p.vx = Math.sin(p.yaw) * speed
+  p.vz = Math.cos(p.yaw) * speed
+  if (now && a.heal) p.hp = Math.min(maxHp(p), p.hp + a.heal)
+  if (now && a.damage) for (const foe of world.foes) {
+    if (isAbsent(foe) || foe.hp <= 0 || isUnder(foe)) continue
+    const dx = foe.x - p.x, dz = foe.z - p.z, r = FOES[foe.kind]!.radius
+    // Round the player, or along the line they came by.
+    const back = -(dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)), aside = Math.abs(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw))
+    if (far ? back > -2 - r && back < far + r && aside < a.reach! + r : Math.hypot(dx, dz) - r <= a.reach!) strikeFoe(world, p, foe, 'art', a.damage, a.posture ?? 0)
+  }
+  if (p.t >= a.end) enter(p, 'free')
 }
 
 function finish(world: World, p: Player): void {
@@ -188,7 +227,7 @@ function finish(world: World, p: Player): void {
     p.vz = (dz / d) * close * 5
   } else p.vx = p.vz = 0
   if (p.t >= f.hit && p.t - DT < f.hit && foe) {
-    strikeFoe(world, p, foe, 'finish', f.damage, 0)
+    strikeFoe(world, p, foe, 'finish', f.damage * (1 + bonus(p.powers, 'last')), 0)
     p.hp = Math.min(maxHp(p), p.hp + f.heal + bonus(p.powers, 'finishHeal'))
   }
   if (p.t >= f.end) enter(p, 'free')
@@ -199,7 +238,7 @@ function pickTarget(world: World, p: Player, input: Input): Foe | undefined {
   let best: Foe | undefined, score = Infinity
   const pushed = input.mx || input.mz ? yawOf(input.mx, input.mz) : p.yaw
   for (const foe of world.foes) {
-    if (foe.state === 'dead' || foe.state === 'wait') continue
+    if (isAbsent(foe)) continue
     if (foe.id === p.target && (p.state === 'strike' || p.state === 'finish')) return foe
     const dx = foe.x - p.x, dz = foe.z - p.z, d = Math.hypot(dx, dz) - FOES[foe.kind]!.radius
     if (d > PLAYER.aimRange && !FOES[foe.kind]!.boss) continue

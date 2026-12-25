@@ -27,7 +27,8 @@ export interface Pose {
 }
 
 type Ease = 'smooth' | 'in' | 'out' | 'line'
-export interface Key { t: number; pose: Pose; ease?: Ease }
+/** `from` is a whole pose to start this key from, instead of the key before it. */
+export interface Key { t: number; pose: Pose; ease?: Ease; from?: PoseData }
 
 export const P = {
   hips: 0, turn: 3, lean: 4, head: 7, hand: 9, blade: 12, grip: 14, free: 15, off: 16, plant: 19, footL: 20, footR: 24, tip: 28, size: 31,
@@ -73,7 +74,7 @@ export class Track {
   constructor(keys: Key[]) {
     let last = still({})
     for (const k of keys) {
-      const data = last.slice()
+      const data = (k.from ?? last).slice()
       write(data, k.pose)
       this.keys.push({ t: k.t, ease: k.ease ?? 'smooth', data })
       last = data

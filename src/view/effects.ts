@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry,
+  BufferAttribute, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry,
   Mesh, NormalBlending, PlaneGeometry, RingGeometry, ShaderMaterial, Vector3, type Scene,
 } from 'three'
 import { inkUniforms } from './ink.ts'
@@ -15,7 +15,7 @@ const info = 'layout(location = 0) out vec4 outColor; layout(location = 1) out v
 const particleVertex = /* glsl */ `
 attribute vec4 aPlace, aSpeed, aLook;
 attribute vec2 aKind;
-uniform float uTime;
+uniform float uTime, uFlashing;
 varying vec2 vAt;
 varying vec4 vLook;
 varying float vKind;
@@ -39,7 +39,7 @@ void main() {
     vec2 p = d * position.y * (size * 2.0 + fast * 0.045) + vec2(-d.y, d.x) * position.x * size * (1.0 - k);
     v.xy += p;
   } else {
-    float grow = aKind.x < 1.5 ? 0.45 + 1.1 * sqrt(k) : aKind.x > 2.5 ? 1.0 : 1.0 - k * 0.6;
+    float grow = aKind.x < 1.5 ? 0.45 + 1.1 * sqrt(k) : aKind.x > 2.5 ? uFlashing : 1.0 - k * 0.6;
     v.xy += position.xy * size * grow * 2.0;
   }
   gl_Position = projectionMatrix * v;
@@ -82,12 +82,13 @@ void main() {
 /** A flat ribbon behind a weapon while it cuts. */
 class Trail {
   readonly mesh: Mesh<BufferGeometry, ShaderMaterial>
+  readonly color = new Color()
   private readonly at: BufferAttribute
   private readonly fade: BufferAttribute
   private readonly points: { a: Vector3; b: Vector3; t: number }[] = []
   private readonly pool: { a: Vector3; b: Vector3; t: number }[] = []
 
-  constructor(color: Color, life: number) {
+  constructor(life: number) {
     this.life = life
     const g = new BufferGeometry()
     this.at = new BufferAttribute(new Float32Array((Trail.LENGTH + 1) * 6), 3).setUsage(DynamicDrawUsage)
@@ -98,7 +99,7 @@ class Trail {
     for (let i = 0; i < Trail.LENGTH; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)
     g.setIndex(index)
     this.mesh = new Mesh(g, new ShaderMaterial({
-      glslVersion: GLSL3, transparent: true, depthWrite: false, side: DoubleSide, blending: NormalBlending, uniforms: { uColor: { value: color } },
+      glslVersion: GLSL3, transparent: true, depthWrite: false, side: DoubleSide, blending: NormalBlending, uniforms: { uColor: { value: this.color } },
       vertexShader: 'attribute float fade; varying float vFade; varying float vSide; void main() { vFade = fade; vSide = float(gl_VertexID % 2); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
       fragmentShader: `precision highp float; ${info} uniform vec3 uColor; varying float vFade; varying float vSide;
         void main() { float a = step(1.0 - vFade, vSide * 0.98 + 0.02) * step(0.02, vFade); if (a < 0.5) discard; outColor = vec4(sqrt(uColor), 0.82); gInfo = vec4(0.0); }`,
@@ -182,15 +183,15 @@ export class Effects {
     this.geometry.setAttribute('aKind', this.data.kind)
     this.geometry.instanceCount = MAX
     const mesh = new Mesh(this.geometry, new ShaderMaterial({
-      glslVersion: GLSL3, vertexShader: particleVertex, fragmentShader: particleFragment, transparent: true, depthWrite: false, side: DoubleSide, uniforms: { uTime: inkUniforms.uTime },
+      glslVersion: GLSL3, vertexShader: particleVertex, fragmentShader: particleFragment, transparent: true, depthWrite: false, side: DoubleSide, uniforms: { uTime: inkUniforms.uTime, uFlashing: inkUniforms.uFlashing },
     }))
     mesh.frustumCulled = false
     mesh.renderOrder = 5
     scene.add(mesh)
   }
 
-  trail(color: Color, life: number): Trail {
-    const t = new Trail(color, life)
+  trail(life: number): Trail {
+    const t = new Trail(life)
     this.scene.add(t.mesh)
     return t
   }
@@ -221,7 +222,7 @@ export class Effects {
     let ring = this.rings[this.ringsUsed]
     if (!ring) {
       ring = new Mesh(new RingGeometry(0.5, 1, 64, 1), new ShaderMaterial({
-        glslVersion: GLSL3, transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
+        glslVersion: GLSL3, transparent: true, depthWrite: false, side: DoubleSide,
         uniforms: { uColor: { value: new Color() }, uStrength: { value: 1 }, uInner: { value: 0.9 }, uOuter: { value: 1 }, uTall: { value: 0 } },
         // The ring's inner rim lies on the ground and the outer one stands up a little: a wave, not a decal.
         vertexShader: `uniform float uInner, uOuter, uTall; varying vec2 vUv; void main() { vUv = uv; float r = length(position.xy); vec2 d = position.xy / r;

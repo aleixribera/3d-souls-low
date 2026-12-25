@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { FOES } from '../src/sim/content/foes.ts'
-import { LEVELS } from '../src/sim/content/levels.ts'
+import { BELFRY, LEVELS } from '../src/sim/content/levels.ts'
 import { POWERS } from '../src/sim/content/powers.ts'
-import { originOf } from '../src/sim/blows.ts'
+import { easeOf, originOf } from '../src/sim/blows.ts'
 import { createFoe } from '../src/sim/foe.ts'
-import { heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
-import { createWorld, idle, step } from '../src/sim/world.ts'
+import { groundAt, heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
+import { choosePower, createWorld, goTo, idle, retake, step } from '../src/sim/world.ts'
 import type { Attack, Input, World } from '../src/sim/types.ts'
 import { createBot } from '../src/dev/bot.ts'
 import { Path, placedAt } from '../src/view/echo.ts'
@@ -14,13 +14,14 @@ import { FOE_POSES } from '../src/view/poses/foes.ts'
 
 /** One foe in front of one player on the bell floor, starting one attack. */
 function duel(kind: string, attack: Attack, gap: number, players = 1): World {
-  const world = createWorld(1, players), p = world.players[0]!
+  const world = createWorld(1, players, LEVELS.indexOf(BELFRY)), p = world.players[0]!
   world.encounter = 2
   world.awake = true
   Object.assign(p, { x: 8, y: 0, z: 14, yaw: Math.PI / 2 })
   const foe = createFoe(99, kind, 8 + gap, 0, 14, -Math.PI / 2)
-  Object.assign(foe, { state: 'attack', attack: attack.id, met: attack.blows.map(() => 0) })
-  world.foes = [world.foes[0]!, world.foes[1]!, world.foes[2]!, foe]
+  Object.assign(foe, { of: 2, state: 'attack', attack: attack.id, met: attack.blows.map(() => 0) })
+  // Three who are long gone, so that it is always the fourth.
+  world.foes = [...[1, 2, 3].map((id) => ({ ...createFoe(id, 'ropehand', 0, 0, 0, 0), state: 'dead' as const })), foe]
   return world
 }
 
@@ -64,6 +65,22 @@ test('every blow lands on a key of its animation', () => {
   for (const kind of Object.values(FOES)) for (const a of kind.attacks) {
     const { times } = FOE_POSES[kind.id]!.attacks[a.id]!
     for (const b of a.blows) if (!b.echo) assert.ok(times.some((t) => Math.abs(t - b.t) < 0.05), `${kind.id} ${a.id}: no key at ${b.t}`)
+  }
+})
+
+test('what is rung is what is struck: the same strokes, the same time apart', () => {
+  for (const { id, attacks } of Object.values(FOES)) for (const a of attacks) {
+    if (!a.call) continue
+    const own = a.blows.filter((b) => !b.echo), wait = own[0]!.t - a.call[0]!
+    assert.equal(a.call.length, own.length, `${id} ${a.id}`)
+    a.call.forEach((c, i) => assert.ok(Math.abs(own[i]!.t - c - wait) < 0.011, `${id} ${a.id}: stroke ${i} is rung at ${c} and struck at ${own[i]!.t}`))
+    assert.ok(wait >= 0.7, `${id} ${a.id}: no time between the call and its answer`)
+  }
+})
+
+test('every pose keeps its keys in order', () => {
+  for (const [id, { attacks, recoil, broken }] of Object.entries(FOE_POSES)) for (const [name, { times }] of Object.entries({ ...attacks, recoil, broken })) {
+    for (let i = 1; i < times.length; i++) assert.ok(times[i]! >= times[i - 1]!, `${id} ${name}: ${times[i]} after ${times[i - 1]}`)
   }
 })
 
@@ -122,18 +139,19 @@ test('no red blow can be guarded', () => {
 for (const level of LEVELS) test(`${level.id}: where floors overlap, there is no step too high to walk`, () => {
   for (const a of level.floors) for (const b of level.floors) {
     if (a === b) continue
-    for (let x = -40; x < 40; x += 0.25) for (let z = -40; z < 40; z += 0.25) {
+    const [x0, x1] = [0, 0].map((_, i) => Math[i ? 'min' : 'max'](...[a, b].map((f) => Math[i ? 'max' : 'min'](...f.points.map((p) => p[0]))))), [z0, z1] = [0, 0].map((_, i) => Math[i ? 'min' : 'max'](...[a, b].map((f) => Math[i ? 'max' : 'min'](...f.points.map((p) => p[1])))))
+    for (let x = x0!; x < x1!; x += 0.25) for (let z = z0!; z < z1!; z += 0.25) {
       if (isOnFloor(a, x, z) && isOnFloor(b, x, z)) assert.ok(Math.abs(heightAt(a, x, z) - heightAt(b, x, z)) < 0.5, `${x}, ${z}`)
     }
   }
 })
 
 test('the ground never lets a body off it', () => {
-  const level = LEVELS[0]!, body = { x: 13, y: 0, z: 12 }, rnd = { seed: 5 }
+  const level = BELFRY, body = { x: 13, y: 0, z: 12 }, rnd = { seed: 5 }
   let yaw = 0
   for (let i = 0; i < 20000; i++) {
     yaw += Math.sin(i * 0.013 + rnd.seed) * 0.2
-    moveOnGround(level, 0, body, body.x + Math.sin(yaw) * 0.3, body.z + Math.cos(yaw) * 0.3, 0.4)
+    moveOnGround({ level, phase: 0, encounter: 0 }, body, body.x + Math.sin(yaw) * 0.3, body.z + Math.cos(yaw) * 0.3, 0.4)
     assert.ok(level.floors.some((f) => isOnFloor(f, body.x, body.z, 0.01)), `${i}: ${body.x}, ${body.z}`)
   }
 })
@@ -198,6 +216,7 @@ test('a foe that dies in a step lands nothing in it', () => {
 
 test('a team with every power falls on without a choice', () => {
   const world = createWorld(1)
+  world.level = { ...world.level, gift: [] }
   world.players[0]!.powers = Object.keys(POWERS)
   world.encounter = world.level.encounters.length - 1
   world.awake = true
@@ -221,7 +240,7 @@ test('a blade on closed bronze only rings it, the third ring is answered, and a 
     assert.deepEqual([foe.attack, foe.hp, foe.posture], [bronze.answer, hp, 0], id)
     // The last blow of its first string, met on the beat.
     Object.assign(foe, { attack: string.id, t: string.blows[last]!.t - 0.2, met: string.blows.map((_, i) => (i === last ? 0 : 1)) })
-    Object.assign(p, { state: 'free', t: 0, x: foe.x - 2.6, z: foe.z, yaw: Math.PI / 2, vx: 0, vz: 0, stamina: 100 })
+    Object.assign(p, { state: 'free', queued: '', t: 0, x: foe.x - 2.6, z: foe.z, yaw: Math.PI / 2, vx: 0, vz: 0, stamina: 100 })
     foe.yaw = -Math.PI / 2
     while (foe.state === 'attack') step(world, [{ ...idle(), guard: foe.t > string.blows[last]!.t - 0.08 }])
     assert.equal(foe.state, 'recoil', id)
@@ -240,7 +259,7 @@ test('the last floor offers nothing: its boss dead, the run is won, and stays wo
   assert.ok(!seen.includes('offer') && !world.offers.length)
 })
 
-test('the third toll ends the run, and not before', () => {
+test('the third toll stops the run, and not before; it goes on from the last bell with its lives whole', () => {
   const world = createWorld(3), bot = createBot({ mash: true }, 1)
   world.players[0]!.hp = 1
   const tolls: number[] = []
@@ -252,6 +271,110 @@ test('the third toll ends the run, and not before', () => {
   }
   assert.deepEqual(tolls, [1, 2, 3])
   assert.equal(world.stage, 'over')
+  retake(world)
+  assert.deepEqual([world.stage, world.tolls, world.rung, world.encounter], ['play', 0, 3, world.head])
+})
+
+test('nobody walks round a sleeping fight: deep in its room it wakes', () => {
+  for (const level of LEVELS) for (const room of level.rooms ?? []) {
+    if (room.encounter < 0) continue
+    const e = level.encounters[room.encounter]!, floor = level.floors[room.floor]!
+    for (const [x, z] of floor.points) {
+      const world = createWorld(3, 1, LEVELS.indexOf(level))
+      goTo(world, room.encounter)
+      const at = { x: x + (e.x - x) * 0.1, z: z + (e.z - z) * 0.1 }
+      if (Math.hypot(at.x - e.back.x, at.z - e.back.z) <= room.r + 0.5) continue
+      Object.assign(world.players[0]!, at, { y: groundAt(level, at.x, at.z) })
+      world.rested = true
+      step(world, [idle()])
+      assert.ok(world.awake, `${level.id} fight ${room.encounter} sleeps on with someone at ${at.x.toFixed(1)} ${at.z.toFixed(1)}`)
+    }
+  }
+})
+
+test('the boss of a short floor is not lost again after the third toll', () => {
+  const world = createWorld(3, 1, LEVELS.findIndex((l) => l.id === 'foundry'))
+  goTo(world, 1)
+  world.head = 0
+  world.awake = true
+  for (const foe of world.foes) foe.state = 'dead'
+  step(world, [idle()])
+  assert.deepEqual([world.encounter, world.head], [2, 2])
+})
+
+test('a bell forgives the tolls, gives everyone one small thing, and is where a lost run goes on from', () => {
+  const world = createWorld(3, 2), at = world.level.encounters.findIndex((e) => e.rest), { rest } = world.level.encounters[at]!
+  goTo(world, at)
+  world.rested = false
+  world.head = 0
+  world.tolls = 2
+  Object.assign(world.players[1]!, { x: rest!.x + 1.5, z: rest!.z, hp: 5 })
+  step(world, [idle(), idle()])
+  assert.deepEqual([world.stage, world.tolls, world.head, world.players[1]!.hp], ['rest', 0, at, 100])
+  for (const p of world.players) {
+    assert.equal(world.offers[p.id]!.length, 3)
+    choosePower(world, p.id, world.offers[p.id]![0]!)
+  }
+  step(world, [idle(), idle()])
+  assert.deepEqual([world.stage, world.players.map((p) => p.powers.length)], ['play', [1, 1]])
+  for (let i = 0; i < 60; i++) step(world, [idle(), idle()])
+  assert.equal(world.stage, 'play', 'it gives once')
+})
+
+test('the way on is only there once its fight is won, and a later wave only once the one before it is dead', () => {
+  const world = createWorld(5, 1), { level } = world
+  for (const [i, e] of level.encounters.entries()) {
+    if (i === level.encounters.length - 1) break
+    const gate = level.floors.find((f) => f.after === i)!, [x, z] = [0, 1].map((k) => gate.points.reduce((s, p) => s + p[k as 0 | 1], 0) / gate.points.length)
+    for (const n of [i, i + 1]) {
+      const room = level.floors[level.floors.indexOf(gate) - 1]!, body = { x: e.x, y: heightAt(room, e.x, e.z), z: e.z }
+      for (let k = 0; k < 400; k++) {
+        const dx = x! - body.x, dz = z! - body.z, d = Math.hypot(dx, dz) || 1, go = Math.min(d, 0.06)
+        moveOnGround({ level: { ...level, posts: [] }, phase: 0, encounter: n }, body, body.x + (dx / d) * go, body.z + (dz / d) * go, 0.4)
+      }
+      assert.equal(Math.hypot(body.x - x!, body.z - z!) < 0.1, n > i, `${i} at ${n}`)
+    }
+    assert.ok(e.foes.some((f) => !f.wave), `${i}`)
+  }
+  const at = level.encounters.findIndex((e) => e.foes.some((f) => f.wave)), e = level.encounters[at]!
+  goTo(world, at)
+  Object.assign(world.players[0]!, { x: e.x, z: e.z, hp: 1e6 })
+  step(world, [idle()])
+  const mine = world.foes.filter((f) => f.of === at)
+  assert.deepEqual(mine.map((f) => f.state === 'buried'), e.foes.map((f) => f.wave !== undefined))
+  for (const f of mine) if (f.state !== 'buried') f.hp = 0
+  const seen: string[] = []
+  for (let i = 0; i < 3; i++) { step(world, [idle()]); seen.push(...world.events.map((x) => x.type)) }
+  assert.ok(seen.includes('wave') && !seen.includes('cleared'))
+  assert.ok(mine.every((f, i) => (e.foes[i]!.wave === 1 ? f.state === 'rise' : true)))
+})
+
+for (const level of LEVELS) test(`${level.id}: everyone in it stands on its ground, and away from its columns`, () => {
+  for (const e of level.encounters) {
+    for (const f of [...e.foes, e.back, ...(e.rest ? [e.rest] : [])]) assert.ok(level.floors.some((g) => isOnFloor(g, f.x, f.z)), `${f.x}, ${f.z}`)
+    for (const f of e.foes) for (const p of level.posts) if (!p.phase) assert.ok(Math.hypot(f.x - p.x, f.z - p.z) > p.r + FOES[f.kind]!.radius, `${f.kind} ${f.x}, ${f.z}`)
+  }
+})
+
+test('a fight that keeps beating a team hits softer, and the next one does not', () => {
+  const world = createWorld(3)
+  const fall = (): void => {
+    const e = world.level.encounters[world.encounter]!
+    if (world.stage === 'over') retake(world)
+    Object.assign(world.players[0]!, { x: e.x, z: e.z })
+    for (let i = 0; i < 300 && !world.awake; i++) step(world, [idle()])
+    world.players[0]!.state = 'down'
+    for (let i = 0; i < 400 && (world.wiped < 0 || world.awake); i++) step(world, [idle()])
+  }
+  const seen = [1, 2, 3, 4].map(() => { fall(); return easeOf(world) })
+  assert.deepEqual([world.falls, ...seen.map((v) => v.toFixed(2))], [4, '1.00', '1.00', '0.93', '0.86'])
+  world.falls = 99
+  assert.equal(easeOf(world), 0.5)
+  world.encounter++
+  assert.equal(easeOf(world), 1)
+  world.encounter--
+  world.peal = 1
+  assert.equal(easeOf(world), 1)
 })
 
 test('the same seed and inputs give the same run', () => {
@@ -270,4 +393,11 @@ test('a world survives being saved and loaded mid-fight', () => {
   const input: Input = { ...idle(), light: true, mx: 1 }
   for (let i = 0; i < 600; i++) { step(world, [input]); step(copy, [input]) }
   assert.deepEqual(copy, JSON.parse(JSON.stringify(world)))
+})
+
+test('no foe is ever left standing at a distance from which it can do nothing', () => {
+  for (const kind of Object.values(FOES)) {
+    const all = kind.attacks.filter((a) => a.weight > 0 && !a.phase)
+    for (let d = 0; d < kind.keep + 1; d += 0.1) assert.ok(all.some((a) => d >= a.from && d <= a.to), `${kind.id} has nothing at ${d.toFixed(1)} m`)
+  }
 })

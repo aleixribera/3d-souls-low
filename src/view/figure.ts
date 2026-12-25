@@ -46,6 +46,8 @@ export class Figure {
   readonly material: InkMaterial
   /** Hip height: the unit poses are written in. */
   readonly unit: number
+  /** How much bigger it stands than its model was made. */
+  readonly size: number
   /** World places the effects and the camera use, fresh after every update. */
   readonly at = { point: new Vector3(), from: new Vector3(), chest: new Vector3(), head: new Vector3(), lamp: new Vector3() }
   phase = Math.random()
@@ -71,7 +73,9 @@ export class Figure {
   private readonly wind = new Vector3()
   private legYaw = 0
 
-  constructor(model: Object3D, clips: Record<string, Clip>, build: Build) {
+  constructor(model: Object3D, clips: Record<string, Clip>, build: Build, size = 1, tint?: readonly [number, number, number]) {
+    this.size = size
+    this.root.scale.setScalar(size)
     this.clips = clips
     this.build = build
     const all = new Map<string, ThreeBone>()
@@ -100,8 +104,9 @@ export class Figure {
       const bone = this.loose.get(`leaf_${s}`)
       if (bone) this.leaves.push({ bone, shut: bone.quaternion.clone(), side: s === 'L' ? 1 : -1 })
     }
-    this.cloth = new Cloth(this.loose, (name) => B[name as Bone], this.unit)
+    this.cloth = new Cloth(this.loose, (name) => B[name as Bone], this.unit, size)
     this.material = inkMaterial({ rim: 1, doubleSided: true })
+    if (tint) (this.material.uniforms.uTint!.value as Vector3).fromArray(tint)
     model.traverse((o) => {
       const mesh = o as SkinnedMesh
       if (!mesh.isSkinnedMesh) return
@@ -142,12 +147,12 @@ export class Figure {
     const back = Math.abs(heading) > 1.75
     const wanted = speed < 0.3 ? 0 : clamp(back ? turn(Math.PI, heading) : heading, -1.2, 1.2)
     this.legYaw += (wanted - this.legYaw) * Math.min(1, dt * 12)
-    const s = speed / (this.unit / 0.92)
+    const s = speed / this.size / (this.unit / 0.92)
     const stride = s < 1.4 ? 1.7 : s < 3.6 ? lerp(1.7, 3.2, (s - 1.4) / 2.2) : lerp(3.2, 4.4, Math.min(1, (s - 3.6) / 2.8))
     this.phase = (this.phase + (dt * s * (back ? -1 : 1)) / stride + 1) % 1
     const walk = clamp(s / 1.4, 0, 1) * clamp((3.6 - s) / 2.2, 0, 1), sprint = clamp((s - 3.6) / 2.8, 0, 1)
     const run = s > 1.4 ? clamp((s - 1.4) / 2.2, 0, 1) * (1 - sprint) : 0
-    this.idle += dt * (0.92 / this.unit) ** 0.5
+    this.idle += dt * (0.92 / (this.unit * this.size)) ** 0.5
     add('idle', this.idle, clamp(1 - s / 1.4, 0, 1))
     for (const [name, k] of [['walk', walk], ['run', run], ['sprint', sprint]] as const) add(name, this.phase * this.clips[name]!.length, k)
   }
@@ -256,8 +261,8 @@ export class Figure {
   }
 
   private readonly turnOf = (b: number, out: Quaternion): Quaternion => out.copy(this.turns[b]!).premultiply(this.root.quaternion)
-  private readonly placeOf = (b: number, local: Vector3, out: Vector3): Vector3 => out.copy(local).applyQuaternion(this.turns[b]!).add(this.places[b]!).applyQuaternion(this.root.quaternion).add(this.root.position)
-  private readonly toWorld = (v: Vector3): Vector3 => v.applyQuaternion(this.root.quaternion).add(this.root.position)
+  private readonly placeOf = (b: number, local: Vector3, out: Vector3): Vector3 => out.copy(local).applyQuaternion(this.turns[b]!).add(this.places[b]!).multiplyScalar(this.size).applyQuaternion(this.root.quaternion).add(this.root.position)
+  private readonly toWorld = (v: Vector3): Vector3 => v.multiplyScalar(this.size).applyQuaternion(this.root.quaternion).add(this.root.position)
 
   private swingLoose(dt: number, pose: PoseData): void {
     const { at, places } = this
@@ -266,7 +271,7 @@ export class Figure {
     this.legs[1]!.a.copy(places[B.shinL]!); this.legs[1]!.b.copy(places[B.footL]!)
     this.legs[2]!.a.copy(places[B.thighR]!); this.legs[2]!.b.copy(places[B.shinR]!)
     this.legs[3]!.a.copy(places[B.shinR]!); this.legs[3]!.b.copy(places[B.footR]!)
-    this.legs.forEach((leg, i) => { this.toWorld(leg.a); this.toWorld(leg.b); leg.r = (i % 2 ? 0.13 : 0.17) * this.unit })
+    this.legs.forEach((leg, i) => { this.toWorld(leg.a); this.toWorld(leg.b); leg.r = (i % 2 ? 0.13 : 0.17) * this.unit * this.size })
     const t = inkUniforms.uTime.value
     this.wind.set(Math.sin(t * 0.9) * 0.5 + 0.8, 0, Math.sin(t * 0.63 + 1) * 0.6).multiplyScalar(0.6 + 0.4 * Math.sin(t * 2.3))
     this.cloth.update(dt, this.turnOf, this.placeOf, this.legs, this.root.position.y, this.wind)

@@ -14,7 +14,7 @@
 <body>
   <canvas id="view" aria-label="The game"></canvas>
   <div id="hud" hidden>
-    <div id="vitals"><div class="bar" id="health"><i></i><b></b></div><div class="bar" id="stamina"><b></b></div></div>
+    <div id="vitals"><div class="bar" id="health"><i></i><b></b></div><div class="bar" id="stamina"><b></b></div><div class="bar" id="art"><b></b></div></div>
     <div id="tolls" role="img"></div>
     <div id="team"></div>
     <div id="foe" hidden><div id="foe-name"></div><div class="bar" id="foe-health"><i></i><b></b></div><div class="bar" id="foe-posture"><b></b></div></div>
@@ -22,6 +22,16 @@
     <p id="hint" aria-live="polite"></p>
   </div>
   <div id="place" aria-live="polite"></div>
+  <section id="credits">
+    <h2>Three Tolls</h2>
+    <dl>
+      <dt>Tower, bosses, code and sounds</dt><dd>made for this game with Claude</dd>
+      <dt>Walking, running and falling</dt><dd>Quaternius, Universal Animation Library</dd>
+      <dt>Letters</dt><dd>Grenze and Grenze Gotisch, Omnibus-Type</dd>
+      <dt>Drawn with</dt><dd>three.js</dd>
+      <dt>Songs</dt><dd>from the game that stood here before</dd>
+    </dl>
+  </section>
   <p id="warning" role="status"></p>
   <main id="menu"></main>
   <div id="veil"></div>

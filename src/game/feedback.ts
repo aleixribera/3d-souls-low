@@ -1,4 +1,6 @@
 import { Color, Vector3 } from 'three'
+import { attackOf, isAbsent } from '../sim/blows.ts'
+import { ARTS } from '../sim/content/arts.ts'
 import { FOES } from '../sim/content/foes.ts'
 import type { Event, Foe, World } from '../sim/types.ts'
 import type { Hud } from '../ui/hud.ts'
@@ -8,7 +10,7 @@ import type { Theme } from '../view/themes.ts'
 import type { Runner } from './session.ts'
 import type { Sound } from './sound.ts'
 
-const PALE = new Color(1.0, 0.93, 0.78), RED = new Color(1.0, 0.07, 0.03), BLOOD = new Color(0.55, 0.04, 0.02), INK = new Color(0.012, 0.016, 0.026)
+const PALE = new Color(1.0, 0.93, 0.78), RED = new Color(1.0, 0.07, 0.03), BLOOD = new Color(0.55, 0.04, 0.02), HYMN = new Color(0.45, 1, 0.66), INK = new Color(0.012, 0.016, 0.026)
 
 export interface Cast {
   session: Runner
@@ -74,6 +76,12 @@ function one(cast: Cast, world: World, e: Event): void {
       effects.burst(KIND.star, e, 1, 0, e.last ? 0.24 : 0.15, e.last ? 1.9 : 1.15, PALE)
       effects.burst(KIND.spark, e, e.last ? 34 : 18, e.last ? 13 : 10, 0.55, 0.045, cast.theme.fire, { fall: 16, up: 1.5 })
       effects.burst(KIND.spark, e, 8, 7, 0.4, 0.04, PALE, { fall: 14, up: 1 })
+      // Something thrown goes back the way it came.
+      const flew = foe && attackOf(foe)?.blows.some((b) => b.shape.type === 'bolt')
+      if (actor && flew) {
+        const to = actor.figure.at.chest
+        for (let i = 1; i < 9; i++) effects.burst(KIND.spark, { x: e.x + (to.x - e.x) * i / 8, y: e.y + (to.y - e.y) * i / 8, z: e.z + (to.z - e.z) * i / 8 }, 2, 0.8, 0.12 + i * 0.03, 0.06, PALE)
+      }
       break
     }
     case 'block': {
@@ -92,7 +100,25 @@ function one(cast: Cast, world: World, e: Event): void {
       effects.burst(KIND.puff, { x: p.x, y: p.y + 1.1, z: p.z }, 7, 4, 0.45, 0.22, BLOOD, { fall: 5 })
       break
     }
+    case 'caught':
+      sound.block()
+      actor?.strike(1, 0.5, 0.2, 0.9)
+      if (actor) effects.burst(KIND.spark, actor.figure.at.chest, 14, 8, 0.5, 0.05, cast.theme.fire, { fall: 14 })
+      break
     case 'attack': if (foe) omen(cast, foe, actor); break
+    case 'call': {
+      if (!foe || !actor) break
+      const kind = FOES[foe.kind]!, last = e.index === attackOf(foe)!.call!.length - 1, h = actor.figure.at.head
+      sound.call(kind.boss, last)
+      actor.strike(0.4, 0.8, 1, last ? 0.4 : 0.25)
+      effects.burst(KIND.star, { x: h.x, y: h.y + (kind.boss ? 0.5 : 0.2), z: h.z }, 1, 0, last ? 0.42 : 0.26, (kind.boss ? 2 : 1.1) * (last ? 1.4 : 1), PALE)
+      break
+    }
+    case 'spared':
+      freeze(0.25)
+      sound.spared()
+      cast.players.get(e.player)?.strike(1, 0.95, 0.6, 1)
+      break
     case 'blow': if (foe) blow(cast, foe, e.attack, e.index); break
     case 'broken':
       freeze(0.12)
@@ -106,7 +132,12 @@ function one(cast: Cast, world: World, e: Event): void {
       sound.broken()
       sound.crumble()
       actor?.rouse()
-      if (foe) { const line = FOES[foe.kind]!.lines?.phase; if (line) hud.say(line) }
+      if (foe) {
+        const { lines, phases, boss } = FOES[foe.kind]!
+        if (lines) hud.say(lines.phase)
+        // One with a life for each toll: they are counted like the team's.
+        if (boss && phases.length > 1) sound.toll(e.phase)
+      }
       break
     case 'dead':
       if (actor) {
@@ -116,6 +147,27 @@ function one(cast: Cast, world: World, e: Event): void {
       if (foe && FOES[foe.kind]!.boss) { freeze(0.35); sound.crumble() }
       break
     case 'down': sound.hurt(); break
+    case 'art': {
+      const p = world.players[e.player]!, at = { x: p.x, y: p.y + 1.2, z: p.z }
+      sound.art(e.art)
+      cast.players.get(e.player)?.strike(1, 0.95, 0.75, 0.6)
+      effects.burst(KIND.star, at, 1, 0, 0.22, 1.7, PALE)
+      if (ARTS[e.art]!.heal) effects.burst(KIND.ember, at, 30, 1.6, 1.6, 0.05, PALE, { up: 1.8, fall: -0.5 })
+      break
+    }
+    case 'mend':
+      sound.hymn()
+      for (const f of world.foes) {
+        const other = foes.get(f.id)
+        if (f.id === e.foe || !other || f.of !== foe?.of || isAbsent(f)) continue
+        effects.burst(KIND.ember, other.figure.at.chest, 14, 1.2, 1.1, 0.05, HYMN, { up: 1.6, fall: -0.4 })
+        other.strike(0.5, 1, 0.7, 0.5)
+      }
+      break
+    case 'wave':
+      sound.rise()
+      for (const f of world.foes) if (f.state === 'rise') effects.burst(KIND.puff, { x: f.x, y: f.y + 0.15, z: f.z }, 12, 3.4, 0.8, 0.45, cast.theme.dust, { flat: 0.3, up: 1.4, fall: 5 })
+      break
     default: break
   }
 }
@@ -134,7 +186,15 @@ function blow(cast: Cast, foe: Foe, id: string, index: number): void {
   const kind = FOES[foe.kind]!, shape = kind.attacks.find((a) => a.id === id)!.blows[index]!.shape
   if (shape.type === 'arc') { if (kind.boss) cast.sound.bigSwing(); else cast.sound.swing(true); return }
   if (shape.type === 'lane') { cast.sound.bigSwing(); return }
-  if (shape.type === 'disc' && shape.z < 1.5) return
+  if (shape.type === 'bolt') { cast.sound.swing(false); return }
+  // What bursts, bursts all round; a charge has no one place.
+  if (shape.type === 'disc' && shape.z < 1.5) {
+    if (shape.z || shape.r < 2) return
+    cast.sound.slam()
+    cast.effects.burst(KIND.spark, { x: foe.x, y: foe.y + 0.8, z: foe.z }, 46, shape.r * 4, 0.45, 0.07, RED, { fall: 6, up: 1.5 })
+    cast.effects.burst(KIND.puff, { x: foe.x, y: foe.y + 0.4, z: foe.z }, 18, shape.r * 2.2, 0.6, 0.6, cast.theme.dust, { flat: 0.5, up: 1 })
+    return
+  }
   if (kind.boss) cast.sound.slam()
   else cast.sound.step(true)
   const reach = shape.z

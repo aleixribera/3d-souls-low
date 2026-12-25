@@ -86,6 +86,37 @@ export const PLAYER_POSES = {
       { t: 0.55, pose: { ...ready, hips: [0, 0, 0], turn: 0, feet: STANCE } },
     ]),
   } as Record<string, Track>,
+  arts: {
+    // The blade goes up, and into the ground.
+    toll: new Track([
+      { t: 0, pose: { ...ready, feet: STANCE } },
+      { t: 0.24, ease: 'out', pose: { hips: [0, 0.1, -0.04], turn: -6, lean: [-20, -6, 0], head: [-10, 0], hand: [-10, 0.3, 2.06], blade: [0, -86], off: 'grip', feet: { L: [0.16, 0.24, 8, 0.05], R: [-0.17, -0.26, -34, 0] } } },
+      { t: 0.42, ease: 'in', pose: { hips: [0, -0.44, 0.06], turn: 0, lean: [44, 0, 0], head: [6, 0], hand: [-4, 0.52, 0.92], blade: [0, -84], feet: { L: [0.18, 0.4, 8, 0], R: [-0.18, -0.42, -40, 0] } } },
+      { t: 0.6, pose: { hips: [0, -0.46, 0.06], lean: [47, 0, 0], hand: [-4, 0.52, 0.88] } },
+      { t: 0.85, pose: { ...ready, hips: [0, 0, 0], turn: 0, feet: STANCE } },
+    ]),
+    // Low, and then past everything.
+    fall: new Track([
+      { t: 0, pose: { ...ready, feet: STANCE } },
+      { t: 0.07, ease: 'out', pose: { hips: [0, -0.26, 0], turn: -34, lean: [36, -62, 0], head: [-20, 40], hand: [-112, 0.5, 0.86], blade: [-176, 2], off: 'grip', feet: 'walk' } },
+      { t: 0.26, ease: 'line', pose: { hips: [0, -0.24, 0.12], turn: 26, lean: [30, 58, 0], head: [-14, -30], hand: [86, 0.6, 1.0], blade: [150, 0], off: [-60, 0.5, 0.8], feet: { L: [0.2, 0.55, 8, 0], R: [-0.2, -0.45, -40, 0] } } },
+      { t: 0.5, pose: { hips: [0, -0.1, 0.05], turn: 10, lean: [12, 22, 0], hand: [60, 0.46, 0.96], blade: [120, -16] } },
+    ]),
+    // The blade upright before the face, and nothing moves.
+    still: new Track([
+      { t: 0, pose: { ...ready, feet: STANCE } },
+      { t: 0.12, ease: 'out', pose: { hips: [0, 0, 0], turn: 0, lean: [-3, 0, 0], head: [6, 0], hand: [-4, 0.4, 1.2], blade: [0, 88], off: 'grip', feet: STANCE } },
+      { t: 1.4, pose: { hips: [0, 0.02, 0], hand: [-4, 0.4, 1.26] } },
+      { t: 1.6, pose: { ...ready, feet: STANCE } },
+    ]),
+    // On one knee behind the blade.
+    mend: new Track([
+      { t: 0, pose: { ...ready, feet: STANCE } },
+      { t: 0.3, ease: 'out', pose: { hips: [0, -0.46, 0], turn: 0, lean: [24, 0, 0], head: [30, 0], hand: [0, 0.4, 0.98], blade: [0, -88], off: 'grip', feet: { L: [0.16, 0.3, 6, 0], R: [-0.16, -0.36, -10, 0.02] } } },
+      { t: 0.6, ease: 'in', pose: { hips: [0, -0.5, 0], lean: [30, 0, 0], head: [38, 0] } },
+      { t: 0.9, pose: { ...ready, hips: [0, 0, 0], head: [2, 0], feet: STANCE } },
+    ]),
+  } as Record<string, Track>,
   // Up the broken foe, the blade in to the guard, and off again.
   finish: new Track([
     { t: 0, pose: { ...ready, feet: STANCE } },

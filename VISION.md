@@ -25,8 +25,11 @@ Everything else is the agents' starting point: change it when play shows somethi
 A tower goes down into the earth, not up. At its top hung a bell. Tonight it broke loose and fell through every floor,
 and whatever lived on each floor has changed around the hole it left. You go down after it.
 
-- **The bell is the story and the rule.** It tolls each time the team falls. At the third toll the run is over. The
-  number is never only a counter: the player hears it, from below, closer on every floor.
+- **Nobody is held up for good.** On the first way down, a fight that has beaten a team three times starts to hit a
+  little softer with every further fall, to half at the least. The game never says so. Later peals do not do it.
+- **The bell is the story and the rule.** It tolls each time the team falls. At the third toll the run stops, and goes
+  on from the last bell the team rested at. That is the agents' reading of Core 2 since the tower became about three hours
+  long (Aleix, 2026-12-25): losing three hours to one boss is not a retry. Aleix can take it back.
 - **Killing a boss breaks its floor.** You fall with the wreckage into the next level. No menu, no loading, no
   scorecard. During the fall you choose one of three powers; one is a move taken from the boss.
 - **Every arena is being destroyed while you fight in it**, by the boss's own blows.
@@ -39,6 +42,16 @@ and whatever lived on each floor has changed around the hole it left. You go dow
 - Every blow is readable from the body before it lands. A blow that hurt you is one you can name.
 - The player is never locked by something frustrating: inputs queue, and defence cancels recovery.
 - The camera keeps the boss in view by itself, glides, and never shakes.
+
+## How it teaches
+
+One thing at a time (Aleix, 2026-12-25: "right now it throws too much on the face of the new player").
+
+- The Spire is the tutorial and never says so: one weak foe and one button, then the next. A hint shows only until its
+  move has been made, and the first deflect is asked for in slow time.
+- A new foe is met alone before it is met in company. A new trap is met in a room where little else happens.
+- An act's first level is easier than the last level of the act above it.
+- The first two bosses are short.
 
 ## Look
 

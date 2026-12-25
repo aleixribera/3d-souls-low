@@ -4,6 +4,8 @@ import { createBot, STYLES } from '../src/dev/bot.ts'
 import { TeamSession } from '../src/game/team.ts'
 import { random } from '../src/sim/math.ts'
 import type { Event, Input, World } from '../src/sim/types.ts'
+import { BELFRY, LEVELS } from '../src/sim/content/levels.ts'
+import { createWorld, idle, offersBefore } from '../src/sim/world.ts'
 import { Room, type Seat } from '../server/room.ts'
 
 /** A line that delays, unevenly, but keeps its order, as a WebSocket does. */
@@ -72,12 +74,15 @@ class Client {
     this.down?.run(this.net.now)
     if (this.asleep || !this.on) return
     const { team } = this, p = team.world.players[team.me]
-    const input = p && team.ready && !this.calm ? this.bot(team.world, team.me) : { mx: 0, mz: 0, light: false, heavy: false, guard: false, dash: false }
+    const input = p && team.ready && !this.calm ? this.bot(team.world, team.me) : idle()
     team.step(input, (events) => this.events.push(...events.filter((e) => !('player' in e) || e.player === team.me)))
-    const three = team.world.stage === 'falling' && team.world.offers[team.me]
+    const three = (team.world.stage === 'falling' || team.world.stage === 'rest') && team.world.offers[team.me]
     if (three && three.length && team.world.t > 1) { this.net.chosen++; team.choose(three[0]!) }
   }
 }
+
+/** The runs here begin on a short floor. */
+const START = LEVELS.indexOf(BELFRY), FIGHTS = BELFRY.encounters, GIVEN = offersBefore(START, 0).length
 
 class Net {
   now = 0
@@ -87,10 +92,11 @@ class Net {
   readonly room: Room
   readonly clients: Client[] = []
   readonly delay: () => number
-  constructor(seed: number, delay: (rng: { seed: number }) => number) {
+  constructor(seed: number, delay: (rng: { seed: number }) => number, depth = START) {
     const rng = { seed }
     let tokens = 0
     this.room = new Room('t', () => seed, () => `token ${++tokens}`)
+    this.room.world = createWorld(seed, 0, depth)
     this.delay = () => delay(rng)
   }
   add(style: string, seed: number): Client {
@@ -113,16 +119,27 @@ const count = (c: Client, type: Event['type']): number => c.events.filter((e) =>
 for (const size of [1, 2, 4]) test(`${size} good players finish the floor together over a line with 100 ms of lag`, () => {
   const net = new Net(size + 20, lag)
   for (let i = 0; i < size; i++) assert.ok(net.add('perfect', i).connect())
-  while (net.room.world.depth === 0 && net.room.world.stage !== 'over' && net.now < 60 * 400) net.tick()
-  assert.equal(net.room.world.depth, 1)
+  while (net.room.world.depth === START && net.room.world.stage !== 'over' && net.now < 60 * 400) net.tick()
+  assert.equal(net.room.world.depth, START + 1)
   assert.equal(net.room.world.tolls, 0)
   for (let i = 0; i < 60; i++) net.tick()
   for (const c of net.clients) {
     assert.ok(count(c, 'deflect') > 3, 'everyone deflected something')
     assert.ok(count(c, 'hurt') <= 6, `hurt ${count(c, 'hurt')} times: the lag eats deflects`)
-    for (const type of ['wake', 'cleared', 'dead', 'land'] as const) assert.equal(count(c, type), { wake: 3, cleared: 3, dead: 4, land: 1 }[type], type)
-    assert.equal(c.team.world.players[c.team.me]!.powers.length, 1)
-    assert.equal(c.team.world.depth, 1)
+    for (const type of ['wake', 'cleared', 'dead', 'land'] as const) assert.equal(count(c, type), { wake: FIGHTS.length, cleared: FIGHTS.length, dead: FIGHTS.flatMap((e) => e.foes).length, land: 1 }[type], type)
+    assert.equal(c.team.world.players[c.team.me]!.powers.length, GIVEN + 1)
+    assert.equal(c.team.world.depth, START + 1)
+  }
+})
+
+test('two go down the whole first floor, resting at its bells', () => {
+  const net = new Net(4, lag, 0), { encounters } = LEVELS[0]!, rests = encounters.filter((e) => e.rest).length
+  for (let i = 0; i < 2; i++) net.add('perfect', i).connect()
+  while (net.room.world.depth === 0 && net.now < 60 * 1500) net.tick()
+  for (let i = 0; i < 60; i++) net.tick()
+  for (const c of net.clients) {
+    assert.deepEqual([count(c, 'rest'), count(c, 'cleared'), count(c, 'land'), c.team.world.depth], [rests, encounters.length, 1, 1])
+    assert.equal(c.team.world.players[c.team.me]!.powers.length, rests + 1)
   }
 })
 
@@ -166,13 +183,14 @@ test('any order of coming, going, sleeping and falling keeps the promises', () =
       else if (dice < 0.003 && c.on) c.reload()
       else if (dice < (c.asleep ? 0.02 : 0.005)) { c.asleep = !c.asleep; c.since = net.now }
       const before = room.world.tolls, { world } = room
-      // Softer foes, so that runs get to their falls and their ends.
-      for (const f of world.foes) if (f.state === 'stalk') f.hp = Math.min(f.hp, f.hpMax * 0.3)
+      // Softer foes in most of them, so that runs get to their falls and their ends.
+      for (const f of world.foes) if (f.state === 'stalk') f.hp = seed % 3 ? Math.min(f.hp, f.hpMax * 0.3) : f.hpMax
+      if (seed % 3 === 0) for (const p of world.players) p.hp = Math.min(p.hp, 20)
       net.tick()
       for (const p of room.world.players) if (!p.away) left.set(room.seats[p.id]!.token, { hp: p.hp, stamina: p.stamina, down: p.state === 'down', powers: p.powers.join(), encounter: room.world.depth * 10 + room.world.encounter, wiped: room.world.wiped, tolls: room.world.tolls })
       assert.ok(room.seats.length <= 4)
       assert.equal(new Set(room.seats.map((s) => s.token)).size, room.seats.length)
-      if (world.tolls !== before) {
+      if (world.tolls > before) {
         assert.equal(world.tolls, before + 1)
         assert.ok(net.now - rang > 60 * 3, `seed ${seed}: two tolls for one fall`)
         assert.ok(world.players.every((p) => p.away || p.state === 'down'), `seed ${seed}: it rang with someone standing`)
@@ -189,7 +207,7 @@ test('any order of coming, going, sleeping and falling keeps the promises', () =
       busy = world.stage === 'falling' && room.players ? busy + 1 : 0
       assert.ok(busy < 60 * 30, `seed ${seed}: the fall never ends`)
       if (world.stage === 'over') { ends.over++; break }
-      if (world.depth === 2) { ends.down++; break }
+      if (world.depth > START) { ends.down++; break }
     }
     assert.ok(tolls <= 3)
   }
@@ -219,7 +237,7 @@ test('every screen ends up with what the server has', () => {
   }
 })
 
-test('a team that lost can go down again, and nothing of the old run counts', () => {
+test('a team that lost goes on from the last bell, and one that won from the top, and nothing of the old run counts', () => {
   const net = new Net(3, lag)
   for (let i = 0; i < 2; i++) net.add('only attacks', i).connect()
   while (net.room.world.stage !== 'over' && net.now < 60 * 300) net.tick()
@@ -227,8 +245,12 @@ test('a team that lost can go down again, and nothing of the old run counts', ()
   for (let i = 0; i < 20; i++) net.tick()
   net.clients[0]!.team.again()
   for (let i = 0; i < 40; i++) net.tick()
-  assert.equal(net.room.world.stage, 'play')
-  assert.equal(net.room.world.tolls, 0)
+  assert.deepEqual([net.room.world.stage, net.room.world.tolls, net.room.world.rung, net.clients[0]!.team.run], ['play', 0, 3, 1])
+  net.room.world.stage = 'won'
+  for (let i = 0; i < 20; i++) net.tick()
+  net.clients[0]!.team.again()
+  for (let i = 0; i < 40; i++) net.tick()
+  assert.deepEqual([net.room.world.stage, net.room.world.tolls], ['play', 0])
   const hp = net.room.world.foes.map((f) => f.hp), seat = net.room.seats[0]!, foe = net.room.world.foes[0]!
   foe.state = 'stalk'
   net.room.receive(seat, JSON.stringify({ step: { n: 1e6, r: 1, p: [0, 0, 0, 0, 0, 0, 1, 1, 'free', 0, '', -1, 2], d: [{ type: 'strike', foe: foe.id, by: 0, damage: 50, posture: 5, open: true, finish: 0 }], e: [] } }))
@@ -257,9 +279,15 @@ test('every screen has every sleeping foe: after a toll, on the next floor and i
   same(net, 'after a toll')
   Object.assign(room.world, { stage: 'falling', offers: [[], []], t: 9 })
   settle()
-  assert.equal(room.world.depth, 1)
+  assert.equal(room.world.depth, START + 1)
   same(net, 'on the next floor')
   room.world.stage = 'over'
+  settle()
+  net.clients[0]!.team.again()
+  settle()
+  assert.equal(net.clients[1]!.team.run, 1)
+  same(net, 'from the last bell')
+  room.world.stage = 'won'
   settle()
   net.clients[0]!.team.again()
   settle()
@@ -329,8 +357,8 @@ test('the fall does not wait for someone who left, nor for ever for someone who 
       // Their page is open, but they do not choose.
       if (!goes) net.room.seats[1]!.silent = 0
     }
-    assert.equal(world.depth, 1)
+    assert.equal(world.depth, START + 1)
     assert.ok(net.now - from < (goes ? 60 * 4 : 60 * 28))
-    assert.deepEqual(world.players.map((p) => p.powers.length), [1, 1])
+    assert.deepEqual(world.players.map((p) => p.powers.length), [GIVEN + 1, GIVEN + 1])
   }
 })

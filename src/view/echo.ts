@@ -70,7 +70,7 @@ export class Echo {
 
   /** `t` is the foe's time in `attack`, `delay` how long after it this one strikes. Without either it fades. */
   show(dt: number, attack: Attack | undefined, delay: number | undefined, poses: FoePoses, t: number, path: Path, foe: Place): void {
-    const { root, unit } = this.figure
+    const { root } = this.figure, unit = this.figure.unit * this.figure.size
     this.cutting = false
     if (!attack || delay === undefined) this.strength = Math.max(0, this.strength - dt * 6)
     else {

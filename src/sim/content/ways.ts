@@ -1,0 +1,261 @@
+import { way } from './way.ts'
+
+/**
+ * The long ways down. Each brings a few things that are new, alone at first, then among what is already known; one who
+ * holds the middle of it; and three bells to rest at.
+ */
+
+/** Act one: the top of the tower. The first of them teaches, one thing at a time. */
+export const spire = way({
+  id: 'spire', name: 'The Spire', seed: 2, deep: 26, gift: ['arttoll', 'artfall', 'artmend'],
+  rooms: [
+    { form: 'round', r: 6 },
+    { form: 'round', r: 6.5, foes: 'sleeper', posts: 0, say: 'They still sleep up here.' },
+    { form: 'hall', r: 7, foes: 'sleeper', posts: 2 },
+    { form: 'broken', r: 7, foes: 'novice', posts: 1 },
+    { form: 'hall', r: 7.5, foes: 'novice novice' },
+    { form: 'round', r: 7.5, foes: 'zealot', posts: 2, say: 'This one is not asleep.' },
+    { rest: true },
+    { form: 'wedge', r: 8, foes: 'novice novice | novice' },
+    { form: 'broken', r: 8, foes: 'zealot novice' },
+    { form: 'long', r: 8, foes: 'sleeper sleeper sleeper sleeper', posts: 2 },
+    { form: 'round', r: 9.5, foes: 'sleepwalker', posts: 3 },
+    { rest: true },
+    { form: 'hall', r: 8, foes: 'novice novice | zealot' },
+    { form: 'round', r: 8, foes: 'ropehand', posts: 2, say: 'It rang the small bells, once.' },
+    { form: 'long', r: 8, foes: 'novice novice novice', posts: 0, swing: 1, say: 'Someone left the bells swinging.' },
+    { form: 'broken', r: 8, foes: 'ropehand novice | zealot zealot' },
+    { form: 'hall', r: 8.5, foes: 'verger', posts: 4 },
+    { rest: true },
+    { r: 13, foes: 'doorward' },
+  ],
+})
+
+export const loft = way({
+  id: 'loft', name: 'The Loft', seed: 6, deep: 30, might: 1.1,
+  rooms: [
+    { form: 'broken', r: 6 },
+    { form: 'hall', r: 7.5, foes: 'novice novice novice' },
+    { form: 'long', r: 7.5, foes: 'fowler', posts: 2, say: 'It does not come nearer. You will have to.' },
+    { form: 'wedge', r: 8, foes: 'fowler novice novice | zealot' },
+    { form: 'round', r: 8, foes: 'zealot zealot', posts: 0, swing: 1 },
+    { form: 'broken', r: 8, foes: 'fowler fowler | novice novice novice' },
+    { rest: true },
+    { form: 'round', r: 8, foes: 'censer censer', posts: 0, say: 'They run. Let them pass.' },
+    { form: 'hall', r: 8, foes: 'ropehand novice | censer censer' },
+    { form: 'round', r: 10, foes: 'falconer', posts: 3 },
+    { rest: true },
+    { form: 'long', r: 8, foes: 'zealot zealot fowler | censer censer censer' },
+    { form: 'round', r: 8.5, foes: 'verger novice | novice novice', posts: 3 },
+    { form: 'broken', r: 8.5, foes: 'novice novice novice | fowler fowler | zealot zealot' },
+    { form: 'hall', r: 9, foes: 'ropehand ropehand', posts: 0, swing: 2 },
+    { form: 'wedge', r: 8.5, foes: 'zealot zealot zealot | verger fowler' },
+    { form: 'round', r: 9, foes: 'novice novice novice novice | ropehand verger', press: 2, posts: 2 },
+    { rest: true },
+    { foes: 'matins lauds' },
+  ],
+})
+
+/** Act two: where the water is kept. */
+export const sluices = way({
+  id: 'sluices', name: 'The Sluices', seed: 38, deep: 28, might: 1.2,
+  rooms: [
+    { form: 'hall', r: 6 },
+    { form: 'round', r: 7.5, foes: 'novice novice novice | zealot' },
+    { form: 'long', r: 7.5, foes: 'pavise', posts: 0, say: 'It carries the door it was told to keep shut.' },
+    { form: 'hall', r: 8, foes: 'pavise novice novice' },
+    { form: 'round', r: 8.5, foes: 'zealot zealot', posts: 0, burst: 4, say: 'The floor breathes. Do not stand where it does.' },
+    { form: 'broken', r: 8, foes: 'fowler fowler | censer censer censer' },
+    { rest: true },
+    { form: 'round', r: 8.5, foes: 'eeler', posts: 2, say: 'Watch the water.' },
+    { form: 'wedge', r: 8.5, foes: 'pavise fowler fowler | novice novice' },
+    { form: 'long', r: 8.5, foes: 'eeler novice novice | zealot zealot' },
+    { form: 'round', r: 10, foes: 'gatewarden', posts: 2 },
+    { rest: true },
+    { form: 'hall', r: 8.5, foes: 'novice novice novice novice | eeler' },
+    { form: 'round', r: 9, foes: 'pavise zealot zealot', posts: 0, burst: 5 },
+    { form: 'broken', r: 8.5, foes: 'pavise pavise | censer censer fowler' },
+    { form: 'long', r: 9, foes: 'ropehand fowler | verger', posts: 0, swing: 2 },
+    { form: 'wedge', r: 9, foes: 'eeler eeler | novice novice novice' },
+    { rest: true },
+    { foes: 'lockkeeper' },
+  ],
+})
+
+export const crypts = way({
+  id: 'crypts', name: 'The Drowned Crypts', seed: 132, deep: 30, might: 1.28,
+  rooms: [
+    { form: 'round', r: 6 },
+    { form: 'hall', r: 8, foes: 'eeler | novice novice novice' },
+    { form: 'round', r: 8, foes: 'cantor novice novice', posts: 2, say: 'As long as it sings, they do not stay down.' },
+    { form: 'broken', r: 8, foes: 'cantor zealot zealot | fowler fowler' },
+    { form: 'round', r: 8.5, foes: 'fontbearer', posts: 2, say: 'Everything it lost, it carries.' },
+    { form: 'long', r: 8.5, foes: 'cantor pavise zealot' },
+    { rest: true },
+    { form: 'wedge', r: 8.5, foes: 'fontbearer fowler | censer censer censer' },
+    { form: 'hall', r: 8.5, foes: 'zealot zealot zealot | cantor cantor' },
+    { form: 'round', r: 9, foes: 'novice novice novice cantor', posts: 0, burst: 5 },
+    { form: 'round', r: 10, foes: 'precentor | novice novice novice', posts: 3 },
+    { rest: true },
+    { form: 'broken', r: 8.5, foes: 'fontbearer eeler' },
+    { form: 'long', r: 8.5, foes: 'novice novice novice cantor | pavise pavise' },
+    { form: 'hall', r: 9, foes: 'ropehand ropehand | verger cantor', posts: 0, swing: 2 },
+    { form: 'wedge', r: 9, foes: 'fowler fowler fowler | fontbearer pavise' },
+    { form: 'broken', r: 9, foes: 'censer censer censer censer | eeler cantor | zealot zealot' },
+    { rest: true },
+    { foes: 'abbess | cantor cantor' },
+  ],
+})
+
+/** Act three: where the bell was cast. */
+export const yards = way({
+  id: 'yards', name: 'The Slag Yards', seed: 76, deep: 28, might: 1.38,
+  rooms: [
+    { form: 'broken', r: 6 },
+    { form: 'round', r: 8, foes: 'zealot zealot | censer censer censer' },
+    { form: 'hall', r: 8, foes: 'penitent', posts: 2, say: 'It kept its own sword.' },
+    { form: 'wedge', r: 8, foes: 'novice novice novice novice | fowler fowler' },
+    { form: 'round', r: 8.5, foes: 'slagman', posts: 2, say: 'Bronze to the bone. It opens for a deflect.' },
+    { form: 'long', r: 8.5, foes: 'penitent fowler | censer censer censer' },
+    { rest: true },
+    { form: 'broken', r: 8.5, foes: 'raker', say: 'It does not stop at two.' },
+    { form: 'round', r: 9, foes: 'slagman novice novice', posts: 0, burst: 5 },
+    { form: 'hall', r: 8.5, foes: 'pavise pavise fowler fowler' },
+    { form: 'round', r: 10, foes: 'headsman', posts: 3 },
+    { rest: true },
+    { form: 'broken', r: 8.5, foes: 'raker zealot zealot | cantor pavise' },
+    { form: 'wedge', r: 9, foes: 'penitent | penitent novice novice' },
+    { form: 'round', r: 9, foes: 'slagman slagman', posts: 3 },
+    { form: 'long', r: 9, foes: 'censer censer censer | raker fowler', posts: 0, swing: 2 },
+    { form: 'hall', r: 9, foes: 'raker raker | novice novice novice novice | penitent', press: 2 },
+    { rest: true },
+    { foes: 'clinker' },
+  ],
+})
+
+export const moulds = way({
+  id: 'moulds', name: 'The Moulds', seed: 48, deep: 32, might: 1.46,
+  rooms: [
+    { form: 'hall', r: 6 },
+    { form: 'round', r: 8, foes: 'raker | zealot zealot zealot' },
+    { form: 'long', r: 8.5, foes: 'cantor slagman | novice novice', posts: 2 },
+    { form: 'broken', r: 8.5, foes: 'censer censer censer | censer censer censer' },
+    { form: 'hall', r: 8.5, foes: 'penitent cantor novice novice' },
+    { form: 'round', r: 9, foes: 'raker fowler fowler', posts: 0, burst: 6 },
+    { rest: true },
+    { form: 'wedge', r: 8.5, foes: 'slagman raker | zealot zealot' },
+    { form: 'long', r: 9, foes: 'pavise cantor pavise | penitent' },
+    { form: 'broken', r: 8.5, foes: 'penitent penitent' },
+    { form: 'round', r: 10, foes: 'stoker | censer censer', posts: 2 },
+    { rest: true },
+    { form: 'hall', r: 9, foes: 'zealot zealot zealot fowler fowler | slagman', posts: 3, press: 2 },
+    { form: 'round', r: 9, foes: 'raker penitent', posts: 0, swing: 2 },
+    { form: 'broken', r: 9, foes: 'fontbearer eeler | cantor zealot zealot' },
+    { form: 'long', r: 9, foes: 'novice novice novice novice | pavise pavise fowler | raker', press: 2 },
+    { form: 'wedge', r: 9, foes: 'slagman slagman | penitent penitent', posts: 4 },
+    { rest: true },
+    { foes: 'firstpour' },
+  ],
+})
+
+/** Act four: where the metal was dug. */
+export const seam = way({
+  id: 'seam', name: 'The Upper Seam', seed: 20, deep: 30, might: 1.55,
+  rooms: [
+    { form: 'broken', r: 6 },
+    { form: 'long', r: 8, foes: 'novice novice novice novice | zealot zealot', press: 2 },
+    { form: 'round', r: 8, foes: 'delver', posts: 2, say: 'It strikes twice. The second time it is not there.' },
+    { form: 'hall', r: 8.5, foes: 'pavise fowler fowler | penitent' },
+    { form: 'broken', r: 8.5, foes: 'delver zealot zealot | censer censer' },
+    { form: 'round', r: 8.5, foes: 'canary', posts: 2, say: 'It sings before the air goes bad.' },
+    { rest: true },
+    { form: 'wedge', r: 9, foes: 'raker cantor | canary' },
+    { form: 'round', r: 9, foes: 'penitent zealot zealot', posts: 0, burst: 6 },
+    { form: 'long', r: 9, foes: 'cantor penitent penitent' },
+    { form: 'round', r: 10, foes: 'winchman', posts: 2 },
+    { rest: true },
+    { form: 'hall', r: 9, foes: 'canary canary | novice novice novice', posts: 3 },
+    { form: 'broken', r: 9, foes: 'censer censer censer censer | delver slagman' },
+    { form: 'long', r: 9, foes: 'verger ropehand | delver', posts: 0, swing: 2 },
+    { form: 'round', r: 9, foes: 'slagman canary | fowler fowler fowler | zealot zealot' },
+    { form: 'wedge', r: 9, foes: 'delver delver | novice novice novice novice | penitent', press: 2 },
+    { rest: true },
+    { foes: 'foreman' },
+  ],
+})
+
+export const galleries = way({
+  id: 'galleries', name: 'The Blind Galleries', seed: 54, deep: 32, might: 1.62,
+  rooms: [
+    { form: 'long', r: 6 },
+    { form: 'round', r: 8, foes: 'canary novice novice novice' },
+    { form: 'broken', r: 8, foes: 'penitent zealot zealot | fowler fowler' },
+    { form: 'hall', r: 8.5, foes: 'delver cantor | raker' },
+    { form: 'round', r: 9, foes: 'canary canary', posts: 0, burst: 6 },
+    { form: 'long', r: 8.5, foes: 'pavise pavise pavise | censer censer censer' },
+    { rest: true },
+    { form: 'round', r: 8.5, foes: 'canary canary | penitent', posts: 3 },
+    { form: 'wedge', r: 9, foes: 'raker delver | zealot zealot' },
+    { form: 'hall', r: 9, foes: 'cantor cantor slagman' },
+    { form: 'round', r: 10, foes: 'blindverger', posts: 4 },
+    { rest: true },
+    { form: 'broken', r: 9, foes: 'novice novice novice novice novice | zealot zealot zealot', press: 2 },
+    { form: 'round', r: 9, foes: 'penitent penitent | canary canary', posts: 2 },
+    { form: 'long', r: 9.5, foes: 'raker raker', posts: 0, swing: 3 },
+    { form: 'hall', r: 9, foes: 'eeler fontbearer | delver cantor' },
+    { form: 'wedge', r: 9, foes: 'delver delver cantor | verger verger | fowler fowler fowler' },
+    { rest: true },
+    { foes: 'nightjar' },
+  ],
+})
+
+/** Act five: what is under everything. */
+export const ashes = way({
+  id: 'ashes', name: 'The Ash Fields', seed: 23, deep: 28, might: 1.7,
+  rooms: [
+    { form: 'broken', r: 6 },
+    { form: 'round', r: 8.5, foes: 'zealot zealot zealot | censer censer censer censer', press: 2 },
+    { form: 'wedge', r: 8.5, foes: 'crier', say: 'It says what it will do. Listen.' },
+    { form: 'hall', r: 8.5, foes: 'penitent penitent fowler' },
+    { form: 'broken', r: 8.5, foes: 'bearer', posts: 2, say: 'Count the bells it wears. They count too.' },
+    { form: 'round', r: 9, foes: 'crier novice novice novice | novice novice novice', press: 2 },
+    { rest: true },
+    { form: 'round', r: 9.5, foes: 'crier zealot zealot', posts: 0, burst: 7 },
+    { form: 'long', r: 9, foes: 'bearer cantor zealot | raker' },
+    { form: 'broken', r: 9, foes: 'canary delver', posts: 2 },
+    { form: 'round', r: 10, foes: 'almoner', posts: 2 },
+    { rest: true },
+    { form: 'round', r: 9, foes: 'crier crier | censer censer censer' },
+    { form: 'hall', r: 9, foes: 'pavise pavise cantor cantor | penitent' },
+    { form: 'long', r: 9.5, foes: 'bearer verger', posts: 0, swing: 2 },
+    { form: 'broken', r: 9, foes: 'slagman raker | canary canary' },
+    { form: 'wedge', r: 9.5, foes: 'bearer crier | penitent penitent | censer censer censer' },
+    { rest: true },
+    { foes: 'pyre' },
+  ],
+})
+
+export const procession = way({
+  id: 'procession', name: 'The Long Procession', seed: 15, deep: 34, might: 1.8,
+  rooms: [
+    { form: 'hall', r: 6 },
+    { form: 'long', r: 8.5, foes: 'novice novice novice novice | zealot zealot zealot | penitent', press: 2, say: 'All of them, one last time.' },
+    { form: 'round', r: 8.5, foes: 'ropehand verger', posts: 3 },
+    { form: 'hall', r: 8.5, foes: 'eeler fontbearer | cantor pavise' },
+    { form: 'broken', r: 9, foes: 'raker slagman' },
+    { form: 'wedge', r: 9, foes: 'delver canary cantor' },
+    { rest: true },
+    { form: 'round', r: 9, foes: 'crier bearer', posts: 2 },
+    { form: 'round', r: 9.5, foes: 'zealot zealot zealot fowler fowler', posts: 0, press: 2, burst: 7 },
+    { form: 'long', r: 9, foes: 'pavise pavise pavise fowler fowler fowler | censer censer censer censer', press: 2 },
+    { form: 'round', r: 10.5, foes: 'firstvow lastvow', posts: 2 },
+    { rest: true },
+    { form: 'hall', r: 9, foes: 'penitent penitent | penitent penitent', posts: 4 },
+    { form: 'broken', r: 9.5, foes: 'slagman slagman | raker raker' },
+    { form: 'long', r: 9.5, foes: 'canary canary | delver delver', posts: 0, swing: 3 },
+    { form: 'round', r: 9.5, foes: 'zealot zealot cantor | verger ropehand | delver' },
+    { form: 'broken', r: 9.5, foes: 'crier crier | bearer cantor | penitent raker' },
+    { rest: true },
+    { foes: 'marshal' },
+  ],
+})

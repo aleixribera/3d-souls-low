@@ -14,8 +14,8 @@ export const hush: FoeKind = {
       id: 'tine', from: 2, to: 7, weight: 3, end: 2.5, echo: [0.65],
       aim: [{ until: 0.8, rate: 4 }], drive: [{ from: 0.7, to: 0.95, speed: 8 }, { from: 1.05, to: 1.45, speed: -5 }],
       blows: [
-        { t: 0.95, for: 0.08, shape: { type: 'lane', length: 5.2, half: 0.8 }, damage: 19, posture: 20, push: 2 },
-        { t: 1.6, for: 0.08, echo: true, shape: { type: 'lane', length: 5.2, half: 0.8 }, damage: 19, posture: 22, push: 5 },
+        { t: 0.95, for: 0.08, shape: { type: 'lane', length: 5.2, half: 0.8 }, damage: 15, posture: 20, push: 2 },
+        { t: 1.6, for: 0.08, echo: true, shape: { type: 'lane', length: 5.2, half: 0.8 }, damage: 15, posture: 22, push: 5 },
       ],
     },
     {
@@ -23,18 +23,18 @@ export const hush: FoeKind = {
       id: 'strike', from: 0, to: 6.2, weight: 3, end: 2.9, echo: [0.75],
       aim: [{ until: 1.0, rate: 3.2 }], drive: [{ from: 0.85, to: 1.15, speed: 5 }, { from: 1.3, to: 1.7, speed: -5 }],
       blows: [
-        { t: 1.15, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.1 }, damage: 22, posture: 22, push: 2 },
-        { t: 1.9, for: 0.08, echo: true, shape: { type: 'disc', z: 3.2, r: 2.1 }, damage: 22, posture: 26, push: 6 },
+        { t: 1.15, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.1 }, damage: 18, posture: 22, push: 2 },
+        { t: 1.9, for: 0.08, echo: true, shape: { type: 'disc', z: 3.2, r: 2.1 }, damage: 18, posture: 26, push: 6 },
       ],
     },
     {
-      id: 'round', from: 0, to: 6, weight: 4, end: 3.2, echo: [0.9],
+      id: 'round', from: 0, to: 6, weight: 3, end: 3.2, echo: [0.9],
       aim: [{ until: 0.65, rate: 3.8 }, { until: 1.1, rate: 2.2 }], drive: [{ from: 0.55, to: 0.85, speed: 5 }, { from: 1.4, to: 1.7, speed: -4 }],
       blows: [
-        { t: 0.85, for: 0.1, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 14, posture: 12, push: 1 },
-        { t: 1.25, for: 0.1, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 14, posture: 12, push: 1 },
-        { t: 1.75, for: 0.1, echo: true, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 14, posture: 12, push: 1 },
-        { t: 2.15, for: 0.1, echo: true, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 17, posture: 22, push: 5 },
+        { t: 0.85, for: 0.1, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 11, posture: 12, push: 1 },
+        { t: 1.25, for: 0.1, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 11, posture: 12, push: 1 },
+        { t: 1.75, for: 0.1, echo: true, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 11, posture: 12, push: 1 },
+        { t: 2.15, for: 0.1, echo: true, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 14, posture: 22, push: 5 },
       ],
     },
     {
@@ -42,16 +42,16 @@ export const hush: FoeKind = {
       id: 'shiver', from: 0, to: 11, weight: 2, end: 3.2, echo: [0.8],
       aim: [{ until: 0.9, rate: 2.5 }],
       blows: [
-        { t: 1.1, for: 1.0, shape: { type: 'wave', z: 0.8, speed: 12, max: 12, width: 0.9 }, damage: 17, posture: 0, red: true, push: 5 },
-        { t: 1.9, for: 1.0, echo: true, shape: { type: 'wave', z: 0.8, speed: 12, max: 12, width: 0.9 }, damage: 17, posture: 0, red: true, push: 5 },
+        { t: 1.1, for: 1.0, shape: { type: 'wave', z: 0.8, speed: 12, max: 12, width: 0.9 }, damage: 14, posture: 0, red: true, push: 5 },
+        { t: 1.9, for: 1.0, echo: true, shape: { type: 'wave', z: 0.8, speed: 12, max: 12, width: 0.9 }, damage: 14, posture: 0, red: true, push: 5 },
       ],
     },
     {
       id: 'glide', from: 6, to: 14, weight: 5, end: 2.6, echo: [0.6],
       aim: [{ until: 1.0, rate: 4.5 }], drive: [{ from: 0.8, to: 1.15, speed: 17 }],
       blows: [
-        { t: 1.15, for: 0.1, shape: { type: 'arc', r: 5, half: 1.4 }, damage: 19, posture: 20, push: 2 },
-        { t: 1.75, for: 0.1, echo: true, shape: { type: 'arc', r: 5, half: 1.4 }, damage: 19, posture: 22, push: 5 },
+        { t: 1.15, for: 0.1, shape: { type: 'arc', r: 5, half: 1.4 }, damage: 15, posture: 20, push: 2 },
+        { t: 1.75, for: 0.1, echo: true, shape: { type: 'arc', r: 5, half: 1.4 }, damage: 15, posture: 22, push: 5 },
       ],
     },
     {
@@ -59,8 +59,8 @@ export const hush: FoeKind = {
       id: 'answer', from: 0, to: 6.4, weight: 4, phase: 1, end: 2.8, echo: [-0.6],
       aim: [{ until: 1.4, rate: 3 }], drive: [{ from: 0.65, to: 0.95, speed: 5 }],
       blows: [
-        { t: 0.95, for: 0.08, echo: true, shape: { type: 'arc', r: 5.4, half: 1.5 }, damage: 18, posture: 16, push: 2 },
-        { t: 1.55, for: 0.08, shape: { type: 'arc', r: 5.4, half: 1.5 }, damage: 22, posture: 24, push: 6 },
+        { t: 0.95, for: 0.08, echo: true, shape: { type: 'arc', r: 5.4, half: 1.5 }, damage: 14, posture: 16, push: 2 },
+        { t: 1.55, for: 0.08, shape: { type: 'arc', r: 5.4, half: 1.5 }, damage: 18, posture: 24, push: 6 },
       ],
     },
     {
@@ -68,17 +68,17 @@ export const hush: FoeKind = {
       id: 'canon', from: 0, to: 6.6, weight: 5, phase: 1, end: 4, echo: [0.7, 1.25, 1.65],
       aim: [{ until: 1.0, rate: 3.5 }, { until: 2.6, rate: 1.2 }], drive: [{ from: 0.8, to: 1.05, speed: 6 }, { from: 1.25, to: 1.65, speed: -5 }],
       blows: [
-        { t: 1.05, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 15, posture: 14, push: 1 },
-        { t: 1.75, for: 0.08, echo: true, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 15, posture: 14, push: 1 },
-        { t: 2.3, for: 0.08, echo: true, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 15, posture: 14, push: 1 },
-        { t: 2.7, for: 0.08, echo: true, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 19, posture: 26, push: 7 },
+        { t: 1.05, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 12, posture: 14, push: 1 },
+        { t: 1.75, for: 0.08, echo: true, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 12, posture: 14, push: 1 },
+        { t: 2.3, for: 0.08, echo: true, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 12, posture: 14, push: 1 },
+        { t: 2.7, for: 0.08, echo: true, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 15, posture: 26, push: 7 },
       ],
     },
     {
       // She drags a scream across the floor, and it has to be dashed before its echo is met.
       id: 'keen', from: 3, to: 13, weight: 3, phase: 1, end: 3.6, echo: [0.85],
       aim: [{ until: 1.0, rate: 4 }], drive: [{ from: 1.1, to: 1.55, speed: 14 }],
-      blows: [{ t: 1.15, for: 0.45, shape: { type: 'disc', z: 0.9, r: 1.9 }, damage: 20, posture: 0, red: true, push: 5 }, { t: 2, for: 0.45, echo: true, shape: { type: 'disc', z: 0.9, r: 1.9 }, damage: 20, posture: 0, red: true, push: 7 }],
+      blows: [{ t: 1.15, for: 0.45, shape: { type: 'disc', z: 0.9, r: 1.9 }, damage: 16, posture: 0, red: true, push: 5 }, { t: 2, for: 0.45, echo: true, shape: { type: 'disc', z: 0.9, r: 1.9 }, damage: 16, posture: 0, red: true, push: 7 }],
     },
   ],
 }

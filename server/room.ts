@@ -2,7 +2,7 @@ import { believe, isStill, packWorld, read, type FromServer, type Step } from '.
 import { apply } from '../src/sim/blows.ts'
 import { comeBack, join, leave, SEATS } from '../src/sim/team.ts'
 import type { Event, World } from '../src/sim/types.ts'
-import { choosePower, createWorld, open, present, stepTeam } from '../src/sim/world.ts'
+import { choosePower, createWorld, open, present, retake, stepTeam } from '../src/sim/world.ts'
 
 /**
  * One team in one tower. It has no sockets and no clock, so a test can put it through any order of events.
@@ -94,7 +94,9 @@ export class Room {
     else if ('again' in m && (this.world.stage === 'over' || this.world.stage === 'won')) this.again()
   }
 
+  /** From the last bell if the run was lost, from the top if it was won. */
   private again(): void {
+    if (this.world.stage === 'over') return retake(this.world)
     const { players } = this.world
     this.run++
     this.still.clear()
@@ -112,7 +114,7 @@ export class Room {
       seat.inbox.length = 0
     }
     stepTeam(world)
-    if (world.stage === 'falling' && world.t > CHOOSE) for (const p of world.players) this.hurry(p.id)
+    if ((world.stage === 'falling' || world.stage === 'rest') && world.t > CHOOSE) for (const p of world.players) this.hurry(p.id)
     told.push(...world.events)
     const some = JSON.stringify(packWorld(world, this.run, told, this.still))
     for (const seat of this.seats) {

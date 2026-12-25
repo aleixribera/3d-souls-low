@@ -1,4 +1,5 @@
 import { FOES } from '../sim/content/foes.ts'
+import { artOf } from '../sim/content/powers.ts'
 import { maxHp, maxStamina } from '../sim/player.ts'
 import type { Foe, Player } from '../sim/types.ts'
 import { TOLLS } from '../sim/world.ts'
@@ -28,6 +29,7 @@ export class Hud {
   private readonly root = $('hud')
   private readonly health = new Bar($('health'))
   private readonly stamina = new Bar($('stamina'))
+  private readonly art = new Bar($('art'))
   private readonly foeHealth = new Bar($('foe-health'))
   private readonly foePosture = new Bar($('foe-posture'))
   private readonly foe = $('foe')
@@ -37,6 +39,7 @@ export class Hud {
   private readonly hint = $('hint')
   private readonly place = $('place')
   private readonly team = $('team')
+  private readonly roll = $('credits')
   private matesNow = ''
   private rung = -1
   private lineTimer: ReturnType<typeof setTimeout> | undefined
@@ -46,10 +49,31 @@ export class Hud {
 
   show(on: boolean): void { this.root.hidden = !on }
 
+  /** A scene is on: only what is said is shown. */
+  tale(on: boolean): void {
+    this.root.classList.toggle('tale', on)
+    if (!on) return
+    this.show(true)
+    this.teach('')
+    this.place.classList.remove('on')
+  }
+
+  /** What a new player has no use for yet is not shown: their breath until it matters, the bells until one rings. */
+  spare(stamina: boolean, tolls: boolean, posture: boolean): void {
+    this.stamina.el.classList.toggle('not-yet', stamina)
+    this.tolls.classList.toggle('not-yet', tolls)
+    this.foePosture.el.classList.toggle('not-yet', posture)
+  }
+
+  credits(on: boolean): void { this.roll.classList.toggle('on', on) }
+
   update(p: Player, foe: Foe | undefined, tolls: number): void {
     this.health.set(p.hp / maxHp(p))
     this.stamina.set(p.stamina / maxStamina(p))
     this.stamina.el.classList.toggle('empty', p.stamina <= 0)
+    this.art.el.hidden = !artOf(p.powers)
+    this.art.set(p.art)
+    this.art.el.classList.toggle('full', p.art >= 1)
     if (tolls !== this.rung) {
       this.rung = tolls
       this.tolls.innerHTML = Array.from({ length: TOLLS }, (_, i) => `<svg viewBox="0 0 26 30" class="${i < tolls ? 'rung' : ''}" aria-hidden="true">${BELL}</svg>`).join('')

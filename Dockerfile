@@ -6,7 +6,7 @@ ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build && npm prune --omit=dev
+RUN npm run build && node server/pack.ts dist && npm prune --omit=dev
 
 FROM ${NODE}
 LABEL org.opencontainers.image.source="https://github.com/aleixribera/3d-souls-low"
