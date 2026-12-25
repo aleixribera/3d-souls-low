@@ -1,5 +1,5 @@
 /** What the fall offers. A power is a few numbers the rules read; one with `boss` is a move taken from that boss. */
-export interface Power {
+interface Power {
   id: string
   name: string
   text: string

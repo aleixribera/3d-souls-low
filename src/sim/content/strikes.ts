@@ -1,6 +1,6 @@
 /** The player's kit. Every number that decides how the duel feels is in this file. */
 
-export interface Strike {
+interface Strike {
   /** When it lands, when defence or the next blow may cut it short, and when it is over. */
   hit: number
   cancel: number

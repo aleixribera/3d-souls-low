@@ -145,7 +145,7 @@ test('any order of coming, going, sleeping and falling keeps the promises', () =
     const rng = { seed: seed * 7919 }, net = new Net(seed, (r) => (random(r) < 0.02 ? 25 : 2 + Math.floor(random(r) * 6)))
     const styles = Object.keys(STYLES)
     for (let i = 0; i < 5; i++) net.add(styles[Math.floor(random(rng) * styles.length)]!, seed * 10 + i)
-    const { room } = net, left = new Map<string, { hp: number; down: boolean; powers: string; encounter: number; wiped: number; tolls: number }>()
+    const { room } = net, left = new Map<string, { hp: number; stamina: number; down: boolean; powers: string; encounter: number; wiped: number; tolls: number }>()
     let tolls = 0, rang = -999, busy = 0
     net.clients[0]!.connect()
     for (let i = 0; i < 60 * 240; i++) {
@@ -158,6 +158,7 @@ test('any order of coming, going, sleeping and falling keeps the promises', () =
           // Unless the whole team stood up again, or won, meanwhile.
           if (world.stage === 'play' && world.awake && back.wiped < 0 && world.depth * 10 + world.encounter === back.encounter && world.tolls === back.tolls) {
             assert.ok(p.hp <= back.hp, `seed ${seed}: leaving healed`)
+            assert.ok(p.stamina <= back.stamina, `seed ${seed}: leaving gave breath`)
             assert.ok(!back.down || p.state === 'down', `seed ${seed}: leaving lifted`)
           }
         }
@@ -168,7 +169,7 @@ test('any order of coming, going, sleeping and falling keeps the promises', () =
       // Softer foes, so that runs get to their falls and their ends.
       for (const f of world.foes) if (f.state === 'stalk') f.hp = Math.min(f.hp, f.hpMax * 0.3)
       net.tick()
-      for (const p of room.world.players) if (!p.away) left.set(room.seats[p.id]!.token, { hp: p.hp, down: p.state === 'down', powers: p.powers.join(), encounter: room.world.depth * 10 + room.world.encounter, wiped: room.world.wiped, tolls: room.world.tolls })
+      for (const p of room.world.players) if (!p.away) left.set(room.seats[p.id]!.token, { hp: p.hp, stamina: p.stamina, down: p.state === 'down', powers: p.powers.join(), encounter: room.world.depth * 10 + room.world.encounter, wiped: room.world.wiped, tolls: room.world.tolls })
       assert.ok(room.seats.length <= 4)
       assert.equal(new Set(room.seats.map((s) => s.token)).size, room.seats.length)
       if (world.tolls !== before) {
@@ -234,6 +235,53 @@ test('a team that lost can go down again, and nothing of the old run counts', ()
   net.room.tick()
   assert.deepEqual(net.room.world.foes.map((f) => f.hp), hp)
   for (const c of net.clients) assert.ok(c.team.run === 2 && c.team.world.players[c.team.me]!.hp > 0 && c.team.world.stage === 'play')
+})
+
+/** What a screen shows of each foe that sleeps or fights, against what the server has. */
+const same = (net: Net, when: string): void => {
+  const list = (w: World): string => w.foes.map((f) => `${f.id} ${f.kind} ${f.state} ${Math.round(f.hp)}`).join()
+  for (const c of net.clients) assert.equal(list(c.team.world), list(net.room.world), when)
+}
+
+test('every screen has every sleeping foe: after a toll, on the next floor and in the next run', () => {
+  const net = new Net(3, () => 3), { room } = net
+  for (let i = 0; i < 2; i++) net.add('perfect', i).connect()
+  const settle = (): void => { for (let i = 0; i < 30; i++) net.tick() }
+  for (const c of net.clients) c.calm = true
+  settle()
+  same(net, 'at the start')
+  Object.assign(room.world, { awake: true, wiped: 0, tolls: 1 })
+  for (const p of room.world.players) p.state = 'down'
+  while (room.world.awake) net.tick()
+  settle()
+  same(net, 'after a toll')
+  Object.assign(room.world, { stage: 'falling', offers: [[], []], t: 9 })
+  settle()
+  assert.equal(room.world.depth, 1)
+  same(net, 'on the next floor')
+  room.world.stage = 'over'
+  settle()
+  net.clients[0]!.team.again()
+  settle()
+  assert.equal(net.clients[1]!.team.run, 2)
+  same(net, 'in the next run')
+})
+
+test('what was done in a life that is over does nothing', () => {
+  const net = new Net(3, () => 1), c = net.add('perfect', 1), { room } = net
+  c.connect()
+  for (let i = 0; i < 10; i++) net.tick()
+  const seat = room.seats[0]!, foe = room.world.foes[0]!, p = room.world.players[0]!, before = foe.hp
+  c.asleep = true
+  foe.state = 'stalk'
+  const strike = (life: number, n: number): void => {
+    room.receive(seat, JSON.stringify({ step: { n, r: 1, p: [p.x, p.y, p.z, 0, 0, 0, 100, 100, 'free', 0, '', -1, life], d: [{ type: 'strike', foe: foe.id, by: 0, damage: 50, posture: 5, open: true, finish: 0 }], e: [] } }))
+    room.tick()
+  }
+  strike(p.life - 1, 1e6)
+  assert.equal(foe.hp, before)
+  strike(p.life, 1e6 + 1)
+  assert.equal(foe.hp, before - 50)
 })
 
 test('a team that won can go down again, once', () => {

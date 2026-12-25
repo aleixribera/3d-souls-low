@@ -73,6 +73,8 @@ export class Game {
 
   /** What waits for the models of a floor that is reached before they are here. */
   private waiting: (() => void) | undefined
+  /** What happened in a shared run while its floor was not here yet. */
+  private missed: Event[] = []
   private once(then: () => void): void {
     this.waiting = undefined
     if (this.ready) return then()
@@ -105,6 +107,8 @@ export class Game {
   renew(): void {
     for (const [id, actor] of this.foes) this.dismiss(this.foes, id, actor)
     for (const [id, actor] of this.players) this.dismiss(this.players, id, actor)
+    this.sunk.clear()
+    this.missed = []
     this.once(() => this.enter())
   }
 
@@ -149,8 +153,11 @@ export class Game {
     const { world, session, parts } = this, { controls } = parts
     inkUniforms.uTime.value += dt
     if (this.waiting) {
-      if (session.shared) session.advance(dt, this.still, () => {})
-      return this.ready ? this.once(this.waiting) : undefined
+      if (session.shared) session.advance(dt, this.still, (events) => this.missed.push(...events))
+      if (!this.ready) return
+      this.once(this.waiting)
+      for (const e of this.missed.splice(0)) this.story(e)
+      return
     }
     if (live || session.shared) {
       const fights = live && moves(world) && !(session.shared && this.me.state === 'down')
@@ -214,6 +221,7 @@ export class Game {
         }
         break
       case 'offer': {
+        hud.say('')
         const three = world.offers[this.session.me]
         if (three?.length) menu.powers(three, (id) => this.take(id))
         break
@@ -411,7 +419,7 @@ export class Game {
       if (!actor?.figure.build.deep || foe.state === 'dead') continue
       this.sunk.set(foe.id, actor.under)
       const size = FOES[foe.kind]!.radius + 0.6, at = { x: foe.x, y: foe.y + 0.15, z: foe.z }
-      if (dt > 0 && (was > 0.55) !== (actor.under > 0.55)) {
+      if (dt > 0 && foe.state !== 'wait' && (was > 0.55) !== (actor.under > 0.55)) {
         this.parts.sound.splash(size > 1.5)
         effects.burst(KIND.puff, at, size > 1.5 ? 18 : 8, size * 3, 0.7, size * 0.36, theme.dust, { flat: 0.4, up: size * 2.4, fall: 9 })
         effects.burst(KIND.spark, at, size > 1.5 ? 30 : 12, size * 4, 0.8, 0.05, PALE, { up: size * 3.4, fall: 16 })

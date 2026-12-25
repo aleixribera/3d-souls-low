@@ -1,4 +1,4 @@
-import { believe, packWorld, read, type FromServer, type Step } from '../src/net/wire.ts'
+import { believe, isStill, packWorld, read, type FromServer, type Step } from '../src/net/wire.ts'
 import { apply } from '../src/sim/blows.ts'
 import { comeBack, join, leave, SEATS } from '../src/sim/team.ts'
 import type { Event, World } from '../src/sim/types.ts'
@@ -41,6 +41,8 @@ export class Room {
   readonly seats: Seat[] = []
   readonly name: string
   private run = 1
+  /** The foes that have not changed since everyone was told of them: their id says enough. */
+  private still = new Set<number>()
   private readonly token: () => string
   private readonly seed: () => number
 
@@ -95,6 +97,7 @@ export class Room {
   private again(): void {
     const { players } = this.world
     this.run++
+    this.still.clear()
     this.world = createWorld(this.seed(), players.length)
     players.forEach((old, i) => { this.world.players[i]!.away = old.away })
   }
@@ -111,12 +114,13 @@ export class Room {
     stepTeam(world)
     if (world.stage === 'falling' && world.t > CHOOSE) for (const p of world.players) this.hurry(p.id)
     told.push(...world.events)
-    const some = JSON.stringify(packWorld(world, this.run, told, false))
+    const some = JSON.stringify(packWorld(world, this.run, told, this.still))
     for (const seat of this.seats) {
       if (!seat.send) continue
-      seat.send(`{"ack":${seat.ack},"state":${seat.informed ? some : JSON.stringify(packWorld(world, this.run, told, true))}}`)
+      seat.send(`{"ack":${seat.ack},"state":${seat.informed ? some : JSON.stringify(packWorld(world, this.run, told))}}`)
       seat.informed = true
     }
+    this.still = new Set(world.foes.filter(isStill).map((f) => f.id))
   }
 
   private take(seat: Seat, step: Step, told: Event[]): void {
@@ -124,8 +128,8 @@ export class Room {
     seat.ack = step.n
     if (step.r !== this.run) return
     const p = this.world.players[seat.id]!
-    for (const deed of step.d) apply(this.world, { ...deed, by: seat.id })
     if (step.p[12] !== p.life) return
+    for (const deed of step.d) apply(this.world, { ...deed, by: seat.id })
     believe(p, step.p)
     for (const e of step.e) told.push({ ...e, player: seat.id } as Event)
   }

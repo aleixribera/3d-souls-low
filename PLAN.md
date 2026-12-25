@@ -4,8 +4,8 @@ Order of work under `VISION.md`. An item is done when its check has been watched
 
 1. **The duel.** Done. `npm run bot`: who only attacks loses, a skilled player wins, and the player a
    floor is made for (new to the game on the first, learning after that) needs 60 to 120 s for its boss. Aleix found the
-   first Sexton too long and too hard, and wants it more arcade: about six in ten newcomers now get past him, and a
-   good player is done in 45 s. Keep that climb: easy to enter, hard at the bottom.
+   first Sexton too long and too hard, and wants it more arcade: about seven in ten newcomers now get past him, a
+   good player is done in 55 s, and the median of all fights is 62 s. Keep that climb: easy to enter, hard at the bottom.
 2. **Level one, The Belfry.** Done. `tools/browser/run.sh skilled 3` plays it from the title to the choice of a power;
    `tools/browser/run.sh "'only attacks'" 5` hears the third toll.
 3. **Its art.** Done. `tools/browser/look.sh` photographs every moment, foe and boss attack.
