@@ -31,7 +31,7 @@ def build(look=False):
             stairs(still, floor, poly, (ROCK, ROCK_PALE, ROCK_DARK), i + 1)
         elif i < len(floors) - 1:
             cracked(still, floor, poly, i + 1, 1.15 if 'sz' in floor else 1.45, 1.6)
-    pieces = hollow(level, floors[-1], still)
+    pieces, wedged = hollow(level, floors[-1])
 
     line = [(30.4, 7, -9.4), (20.5, 7, -9.2)], [(10.6, 4, -6.4), (-3.4, 4, -6.6)], [(-3.6, 4, -2.2), (-3.4, 0, 8.4)]
     for a, b in line:
@@ -63,7 +63,7 @@ def build(look=False):
         cluster(still, at(x, y, z), r, tall, 7, 30 + i, lean=0.4)
         if light:
             lamp(x, y + tall * 0.6, z)
-    rim(still, level, floors)
+    rim(still, level, floors, wedged)
     # Too far up and out to throw a shade on the ground.
     far = Model('far')
     beams(far)
@@ -141,9 +141,10 @@ def cracked(m, floor, poly, seed, size, under):
     bed(m, floor, poly, ROCK_DARK, seed, under)
 
 
-def hollow(level, ground, still):
-    """The heart's floor. Light shows in its cracks; two growths of ore come up through it, and all of it falls in the end."""
-    last, pieces = level['floors'][-1], []
+def hollow(level, ground):
+    """The heart's floor. Light shows in its cracks; two growths of ore come up through it, and all of it falls in the end.
+    Gives the pieces, and the ground each falling one covers."""
+    last, pieces, wedged = level['floors'][-1], [], []
     posts = [p for p in level['posts'] if 'phase' in p]
     veins = unary_union([Polygon(vein(x0, z0, x1, z1, w, i)).buffer(0) for i, (x0, z0, x1, z1, w) in enumerate((
         (posts[0]['x'], posts[0]['z'], -4.0, 20.0, 0.9), (posts[1]['x'], posts[1]['z'], -4.0, 20.0, 0.9), (-4.0, 20.0, 1.5, 33.0, 0.6), (-4.0, 20.0, -16.0, 17.0, 0.5), (-4.0, 20.0, 11.0, 23.0, 0.5)))])
@@ -158,6 +159,7 @@ def hollow(level, ground, still):
                 for n in range(start, len(m.v)):
                     m.glow[n] = 1
         pieces.append(m)
+        wedged.append((wedge, m))
     for i, p in enumerate(posts):
         m = Model(f'rise_{p["phase"]}_{i}')
         c = at(p['x'], -0.2, p['z'])
@@ -169,7 +171,7 @@ def hollow(level, ground, still):
             lean = (out * 0.75 + UP).normalized()
             m.box(c + out * p['r'] * 1.02 + UP * 0.36, (p['r'] * 0.66, 0.2, 0.9 + 0.35 * noise(j * 1.3, 4)), {}, mix(ROCK, ROCK_PALE, 0.4 * (j % 3)), axes=(side, side.cross(lean), lean), taper=0.7)
         pieces.append(m)
-    return pieces
+    return pieces, wedged
 
 
 def vein(x0, z0, x1, z1, w, seed):
@@ -268,8 +270,8 @@ def prop(m, x, y, z, r):
     lantern(m, at(x - 1.2, y + 6.2, z - 0.2), 1.4)
 
 
-def rim(m, level, floors):
-    """Boulders and stunted ore where the ground stops."""
+def rim(still, level, floors, wedged):
+    """Boulders and stunted ore where the ground stops. Those round the hollow go down with the piece they lie on."""
     whole, rnd = unary_union([f.buffer(0.02) for f in floors]), random.Random(4)
     for poly, floor in zip(floors, level['floors']):
         d, line = 0.0, poly.exterior
@@ -282,6 +284,7 @@ def rim(m, level, floors):
             x, z = p.x + n[0] * 0.38 * s, p.y + n[1] * 0.38 * s
             if whole.contains(Point(p.x + n[0] * 0.6 * s, p.y + n[1] * 0.6 * s)) or noise(p.x * 0.45 + p.y * 0.3, 7) < -0.2:
                 continue
+            m = min(wedged, key=lambda w: w[0].distance(p))[1] if floor is level['floors'][-1] else still
             y, r = height(floor, p.x, p.y), rnd.uniform(0.36, 0.62)
             lump(m, at(x, y + 0.04, z), r, int(d * 10), mix(WALL, ROCK_PALE, rnd.uniform(0, 0.4)), 0.95)
             if rnd.random() < 0.2:
@@ -313,7 +316,7 @@ def shell(m):
     for s, (a0, a1, low, top) in enumerate(((-2.45, -1.5, -0.75, 0.5), (-1.28, -0.5, -0.8, 0.95), (-0.32, 0.5, -0.7, 0.62), (0.72, 1.3, -0.85, 1.05), (1.52, 2.2, -0.7, 0.42))):
         nu, nv = max(5, int((a1 - a0) / 0.13)), 8
         roof = lambda i, s=s, top=top: top * (1 + 0.3 * noise(i * 0.9, 20 + s))
-        inner = lambda i, j: on(a0 + (a1 - a0) * i / nu + 0.05 * noise(j * 1.1, s) * (1 if i in (0, nu) else 0), low + (roof(i) - low) * j / nv, radius * (1 + 0.025 * noise(i * 1.3 + j * 2.1, s)))
+        inner = lambda i, j: on(a0 + (a1 - a0) * i / nu + 0.05 * noise(j * 1.1, s) * (1 if i in (0, nu) else 0), low + (roof(i) - low) * j / nv, radius * (1 + 0.012 * noise(i * 0.5 + j * 0.4, s)))
         outer = lambda i, j: c + (inner(i, j) - c) * (1.15 + 0.05 * noise(i * 0.8 + j * 1.7, 30 + s))
         for i in range(nu):
             for j in range(nv):
