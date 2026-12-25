@@ -1,13 +1,13 @@
 // Several browsers go down together over a line with added lag: tools/browser/team.sh [players] [lag in ms, there and back]
 // One of them loses its line in the boss fight and comes back, and another reloads its page. Pictures go to out/team.
-// STYLE='only attacks' has all of them lose, and then go down again.
+// STYLE='only attacks' has all of them lose, and then go down again. FLOORS=3 goes on to the end of the tower.
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { connect, createServer, type Socket } from 'node:net'
 import { chromium, type Page } from 'playwright'
 import { SIZE } from './page.ts'
 
-const size = Number(process.argv[2] ?? 3), lag = Number(process.argv[3] ?? 100), out = 'out/team', live = process.env.GAME || undefined
+const size = Number(process.argv[2] ?? 3), lag = Number(process.argv[3] ?? 100), floors = Number(process.env.FLOORS ?? 1), out = 'out/team', live = process.env.GAME || undefined
 mkdirSync(out, { recursive: true })
 const server = live ? undefined : spawn('node', ['server/main.ts'], { env: { ...process.env, PORT: '4180' }, stdio: 'inherit' })
 // The added lag: every byte waits half of it on the way in and half on the way out. A line can also be cut, and kept cut.
@@ -83,7 +83,7 @@ const state = (i: number): Promise<State> => pages[i]!.evaluate(() => {
 const started = Date.now()
 const say = (text: string): void => console.log(`${((Date.now() - started) / 1000).toFixed(1).padStart(6)} s  ${text}`)
 let key = '', shot = 0, cut = 0, reloaded = false
-for (; Date.now() - started < 300_000;) {
+for (; Date.now() - started < 200_000 * floors + 100_000;) {
   await pages[0]!.waitForTimeout(400)
   const s = await state(0), now = `floor ${s.depth + 1} fight ${s.encounter} ${s.awake ? 'on' : 'off'} ${s.stage} tolls ${s.tolls}`
   if (now !== key) { key = now; say(`${now}  team: ${s.team}`) }
@@ -116,13 +116,13 @@ for (; Date.now() - started < 300_000;) {
     for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/fall-${i}.png` })
     for (const page of pages) if (await page.evaluate(() => (window as any).tolls.menu.open)) { await page.keyboard.press('Enter'); await page.waitForTimeout(500) }
     await pages[0]!.waitForTimeout(2000)
-    for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/landed-${i}.png` })
-    break
+    for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/landed-${s.depth + 2}-${i}.png` })
+    if (s.depth + 1 >= floors) break
   }
-  if (s.stage === 'over') {
+  if (s.stage === 'over' || s.stage === 'won') {
     for (const page of pages) await page.waitForFunction(() => (window as any).tolls.menu.open)
     await pages[0]!.waitForTimeout(1500)
-    for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/over-${i}.png` })
+    for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/${s.stage}-${i}.png` })
     await press(pages[0]!, /Go down again/)
     for (const page of pages) await joined(page)
     await pages[0]!.waitForTimeout(1000)

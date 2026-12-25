@@ -1,5 +1,5 @@
 import { Vector4, type Color, type Scene } from 'three'
-import { attackOf } from '../sim/blows.ts'
+import { attackOf, isOpen } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
 import { clamp, turn } from '../sim/math.ts'
 import { DT, type Foe, type Player } from '../sim/types.ts'
@@ -163,6 +163,18 @@ export class FoeActor extends Actor {
   /** A new phase: he throws his head back before he goes on. */
   rouse(): void { this.rousing = 1.2 }
 
+  /** The leaves of its front: thrown wide with a bounce, pulled shut slower. A blow on them makes them rattle. */
+  private swing(open: boolean, dt: number): void {
+    const { figure } = this, n = Math.ceil(dt / 0.01) || 1, h = dt / n
+    for (let i = 0; i < n; i++) {
+      this.push += ((open ? 260 : 90) * ((open ? 1 : 0) - figure.open) - (open ? 13 : 15) * this.push) * h
+      figure.open += this.push * h
+      if (figure.open < 0) { figure.open = 0; this.push *= -0.3 }
+    }
+  }
+  private push = 0
+  rung(): void { this.push += 2.2 }
+
   show(foe: Foe, dt: number, between: number): void {
     this.settle(between)
     this.fade(dt)
@@ -174,6 +186,7 @@ export class FoeActor extends Actor {
       this.wade += (stands - this.wade) * Math.min(1, dt * 5)
       this.figure.root.position.y -= this.wade + (deep - this.wade) * this.under
     }
+    if (this.figure.build.leaves) this.swing(isOpen(foe) || foe.state === 'dead', dt)
     const v = Math.hypot(foe.vx, foe.vz)
     this.speed += (v - this.speed) * Math.min(1, dt * 9)
     this.heading = v > 0.3 ? turn(foe.yaw, Math.atan2(foe.vx, foe.vz)) : 0

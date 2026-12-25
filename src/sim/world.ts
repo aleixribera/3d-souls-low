@@ -31,8 +31,7 @@ export function createWorld(seed: number, players = 1, depth = 0): World {
   return world
 }
 
-/** Until more floors are built, the tower repeats, and `depth` keeps counting. */
-export const levelAt = (depth: number): Level => LEVELS[depth % LEVELS.length]!
+export const levelAt = (depth: number): Level => LEVELS[depth]!
 
 function enterLevel(world: World, depth: number): void {
   world.depth = depth
@@ -119,7 +118,11 @@ function settle(world: World, players: readonly Player[]): void {
   bury(world)
   separate(world, players)
   if (world.stage === 'play') follow(world)
-  else if (world.t > HOLD) offer(world)
+  else if (world.t > HOLD) {
+    if (world.depth < LEVELS.length - 1) return offer(world)
+    setStage(world, 'won')
+    world.events.push({ type: 'won' })
+  }
 }
 
 function bury(world: World): void {

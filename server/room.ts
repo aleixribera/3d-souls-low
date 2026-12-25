@@ -89,7 +89,7 @@ export class Room {
     comeBack(this.world, this.world.players[seat.id]!)
     if ('step' in m) seat.inbox.push(m.step)
     else if ('choose' in m) choosePower(this.world, seat.id, m.choose)
-    else if ('again' in m && this.world.stage === 'over') this.again()
+    else if ('again' in m && (this.world.stage === 'over' || this.world.stage === 'won')) this.again()
   }
 
   private again(): void {

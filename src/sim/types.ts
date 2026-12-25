@@ -80,6 +80,8 @@ export interface Foe {
   t: number
   /** The running attack (an id in the foe's list), or ''. */
   attack: string
+  /** How often it was rung since it was last open. */
+  rings: number
   /** How long its present recoil lasts. */
   openFor: number
   /** How many attacks it has started, how often its posture broke, and the last break that was finished. */
@@ -162,6 +164,8 @@ export interface FoeKind {
   broken: number
   /** It is under the water whenever it is not attacking or open. */
   hides?: boolean
+  /** Its skin turns every blow until a deflect opens it. Each one rings it, and after so many it gives this answer. */
+  bronze?: { rings: number; answer: string }
   attacks: Attack[]
   /** What it says when it wakes, when it changes and when it dies. */
   lines?: { wake: string; phase: string; end: string }
@@ -209,6 +213,8 @@ export type Deed =
 export type Event =
   | { type: 'swing'; player: number; strike: string }
   | { type: 'hit'; foe: number; player: number; strike: string; damage: number; open: boolean; x: number; y: number; z: number }
+  /** A blade on closed bronze: nothing but the note. */
+  | { type: 'ring'; foe: number; player: number; count: number; x: number; y: number; z: number }
   | { type: 'deflect'; foe: number; player: number; last: boolean; x: number; y: number; z: number }
   | { type: 'block'; foe: number; player: number }
   | { type: 'guardbreak'; player: number }
@@ -230,8 +236,9 @@ export type Event =
   | { type: 'offer' }
   | { type: 'land'; depth: number }
   | { type: 'over' }
+  | { type: 'won' }
 
-export type Stage = 'play' | 'fallen' | 'falling' | 'over'
+export type Stage = 'play' | 'fallen' | 'falling' | 'over' | 'won'
 
 export interface World {
   tick: number

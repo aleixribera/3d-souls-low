@@ -82,4 +82,40 @@ const cistern: Level = {
   ],
 }
 
-export const LEVELS: Level[] = [belfry, cistern]
+/**
+ * The Foundry, where the bell was cast and where it came back to. A gantry over the works, the casting floor, and the
+ * pit it was poured in.
+ */
+const foundry: Level = {
+  id: 'foundry', name: 'The Foundry',
+  start: { x: -27, z: -9, yaw: Math.PI / 2 },
+  floors: [
+    // The gantry.
+    { points: [[-30.5, -13], [-23, -15.5], [-17, -12.5], [-17, -4.8], [-23.5, -3], [-30, -5.5]], y0: 8 },
+    // Its stair: from x -17.2 (8 m) to x -8.8 (5 m).
+    { points: [[-17.4, -11.4], [-8.8, -11], [-8.8, -6], [-17.4, -5.8]], y0: 8 - 17.2 * (3 / 8.4), sx: -3 / 8.4 },
+    // The casting floor, among the moulds.
+    { points: [[-9.2, -14.6], [5, -16], [13.4, -12.6], [14, -5], [9.6, -2], [-2, -1.2], [-9.2, -3.4]], y0: 5 },
+    // The ramp the ladles went down: from z -2 (5 m) to z 9 (0 m).
+    { points: [[3.4, -2.2], [9.4, -2.8], [9.8, 9.3], [3.6, 9.3]], y0: 5 - 2 * (5 / 11), sz: -5 / 11 },
+    // The casting pit.
+    { points: [[-4.6, 9.4], [2.6, 8.4], [14.6, 8.4], [21.4, 13.6], [22.6, 25.4], [17, 33.8], [5, 36.2], [-6, 32.6], [-10.4, 22.4]], y0: 0 },
+  ],
+  posts: [
+    { x: -21.4, z: -13.2, r: 0.7 }, { x: -25.6, z: -5.6, r: 0.6 },
+    { x: 1.6, z: -13.2, r: 1.1 }, { x: 1.2, z: -3.8, r: 0.9 },
+    { x: -4.4, z: 16.6, r: 1 }, { x: 16.6, z: 28.6, r: 1 },
+    // Where the metal comes up through the floor once it is angry.
+    { x: 16.4, z: 15, r: 1.7, phase: 1 }, { x: -1.4, z: 28.6, r: 1.7, phase: 1 },
+  ],
+  encounters: [
+    { x: -4.6, z: -8.6, wake: 6, back: { x: -20, z: -8.6, yaw: Math.PI / 2 }, foes: [{ kind: 'slagman', x: -2.4, z: -8.8, yaw: -Math.PI / 2 }] },
+    {
+      x: 7.6, z: -8.4, wake: 5.6, back: { x: -6.6, z: -8.6, yaw: Math.PI / 2 },
+      foes: [{ kind: 'raker', x: 10, z: -10.4, yaw: -Math.PI / 2 }, { kind: 'slagman', x: 9.6, z: -5.8, yaw: -Math.PI / 2 }],
+    },
+    { x: 6.4, z: 20.6, wake: 11, back: { x: 6.6, z: 3.4, yaw: 0 }, foes: [{ kind: 'maudlin', x: 6, z: 24.6, yaw: Math.PI }] },
+  ],
+}
+
+export const LEVELS: Level[] = [belfry, cistern, foundry]

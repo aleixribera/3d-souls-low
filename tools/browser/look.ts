@@ -61,6 +61,7 @@ shots.stair = async () => { await hold(); await page.evaluate(() => { const w = 
 const stands: Record<string, [depth: number, encounter: number, x: number, z: number]> = {
   ropehand: [0, 0, -18.2, -8.4], verger: [0, 1, -16.2, 9], sexton: [0, 2, 10.6, 20.4],
   eeler: [1, 0, 21, -4.4], fontbearer: [1, 1, 5.4, -1.2], canon: [1, 2, 0.8, 19],
+  slagman: [2, 0, -5.6, -8.8], raker: [2, 1, 6.6, -9.4], maudlin: [2, 2, 5.6, 18],
 }
 for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
   shots[kind] = async () => {
@@ -107,6 +108,22 @@ shots.cistern = async () => {
   await page.evaluate(() => { const w = window as any, f = w.at(2, 0.8, 19); f.hp = 700; f.t = 1; w.run(2.5); f.x = 2.6; f.z = 23; f.phase = 1; w.attack(f, 'crook', 1.0) }); await snap('canon-dark')
   for (const [name, t] of [['cistern-fall-a', 1.2], ['cistern-fall-b', 2.7], ['cistern-fall-c', 4.6]] as const) {
     await page.evaluate((t) => { const w = window as any, f = w.at(2, 0.8, 19); f.x = 2; f.z = 24; f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.3); f.hp = 0; w.run(t) }, t)
+    await snap(name)
+  }
+}
+shots.foundry = async () => {
+  await hold()
+  await floor(2)
+  await page.evaluate(() => (window as any).run(0.6)); await snap('foundry-start', 700)
+  await page.evaluate(() => (window as any).at(1, -5.6, -8.4, false)); await snap('foundry-floor')
+  await page.evaluate(() => (window as any).at(2, 6.6, 5, false)); await snap('foundry-pit')
+  const boss = (code: string): Promise<void> => page.evaluate((c) => { const w = window as any, f = w.at(2, 5.6, 18); f.x = 6; f.z = 22.6; new Function('f', 'w', c)(f, w) }, code)
+  await boss("f.rest = 9; w.run(0.1, { light: true }); w.run(0.32)"); await snap('maudlin-ring')
+  await boss("f.state = 'recoil'; f.openFor = 9; f.t = 0; w.run(0.9)"); await snap('maudlin-recoil')
+  await boss("f.state = 'broken'; f.breaks = 1; f.t = 0; w.run(1.4)"); await snap('maudlin-broken')
+  await boss("f.hp = 700; f.t = 1; w.run(2.6); f.x = 7; f.z = 23; w.attack(f, 'forge', 0.8)"); await snap('maudlin-rage')
+  for (const [name, t] of [['foundry-end-a', 1.4], ['foundry-end-b', 2.8], ['foundry-end-c', 5]] as const) {
+    await boss(`f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.3); f.hp = 0; w.run(${t})`)
     await snap(name)
   }
 }

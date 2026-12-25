@@ -55,6 +55,18 @@ function one(cast: Cast, world: World, e: Event): void {
       actor?.strike(1, 0.9, 0.75, e.open ? 0.75 : 0.4)
       break
     }
+    case 'ring': {
+      // The harder it has been rung, the lower and longer it answers: the third is the warning.
+      freeze(0.05)
+      sound.rung(e.count, foe !== undefined && FOES[foe.kind]!.boss)
+      const p = world.players[e.player]!
+      away.set(p.x - e.x, 0.3, p.z - e.z).normalize()
+      effects.burst(KIND.star, e, 1, 0, 0.14, 0.5 + 0.3 * e.count, e.count > 2 ? RED : PALE)
+      effects.burst(KIND.spark, e, 6 + 4 * e.count, 8, 0.4, 0.04, PALE, { along: away, fall: 14 })
+      actor?.rung()
+      actor?.strike(1, e.count > 2 ? 0.1 : 0.85, e.count > 2 ? 0.05 : 0.5, 0.18 * e.count)
+      break
+    }
     case 'deflect': {
       freeze(e.last ? 0.13 : 0.07)
       sound.deflect(e.last)

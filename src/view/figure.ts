@@ -15,6 +15,8 @@ export interface Build {
   /** For one that lives in water: how deep it stands, and how deep it goes. */
   wade?: number
   deep?: number
+  /** For one whose front opens: how far its two leaves turn, in degrees. */
+  leaves?: number
   /** For a weapon on a chain: how much bigger its parts are than they were drawn. */
   chain?: number
 }
@@ -47,6 +49,9 @@ export class Figure {
   /** World places the effects and the camera use, fresh after every update. */
   readonly at = { point: new Vector3(), from: new Vector3(), chest: new Vector3(), head: new Vector3(), lamp: new Vector3() }
   phase = Math.random()
+  /** How far its leaves are open, 0 to 1 and a little over. */
+  open = 0
+  private readonly leaves: { bone: ThreeBone; shut: Quaternion; side: number }[] = []
   private readonly clips: Record<string, Clip>
   readonly build: Build
   private readonly bones: ThreeBone[]
@@ -91,6 +96,10 @@ export class Figure {
     // In the figure's space at rest: from the wrist to the middle of the grip.
     this.gripAt = this.loose.get('weapon')!.position.clone().applyQuaternion(this.restTurn[B.handR]!)
     for (let i = 0; this.loose.has(`chain_${i}`); i++) this.links.push(this.loose.get(`chain_${i}`)!)
+    for (const s of LEGS) {
+      const bone = this.loose.get(`leaf_${s}`)
+      if (bone) this.leaves.push({ bone, shut: bone.quaternion.clone(), side: s === 'L' ? 1 : -1 })
+    }
     this.cloth = new Cloth(this.loose, (name) => B[name as Bone], this.unit)
     this.material = inkMaterial({ rim: 1, doubleSided: true })
     model.traverse((o) => {
@@ -113,6 +122,8 @@ export class Figure {
     if (armed > 0.01) this.reach(pose, armed)
     this.plant(pose, armed)
     this.write()
+    // A leaf's bone runs along its hinge.
+    for (const l of this.leaves) l.bone.quaternion.copy(l.shut).multiply(q0.setFromAxisAngle(UP, l.side * this.open * this.build.leaves! * RAD))
     this.swingLoose(dt, pose)
   }
 

@@ -40,6 +40,12 @@ export const THEMES: Record<string, Theme> = {
     pit: new Color(0.02, 0.2, 0.12), fogRange: new Vector4(18, 66, -2, 26), sky: 0, motes: new Color(0.3, 1.0, 0.6),
     lamp: new Color(0.3, 1.0, 0.55), fire: new Color(0.24, 1.0, 0.5), dust: new Color(0.07, 0.19, 0.15), drowns: true,
   },
+  foundry: {
+    models: ['raker', 'slagman', 'maudlin', 'foundry'], music: 'foundry', bossMusic: 'maudlin',
+    moonDir: new Vector3(0.3, 0.84, -0.42).normalize(), moon: new Color(0.6, 0.55, 0.62), shade: new Color(0.034, 0.026, 0.04), fog: new Color(0.009, 0.006, 0.011),
+    pit: new Color(0.95, 0.36, 0.05), fogRange: new Vector4(26, 92, -3, 30), sky: 0, motes: new Color(1.0, 0.62, 0.2),
+    lamp: new Color(1.5, 0.92, 0.34), fire: new Color(1.0, 0.72, 0.3), dust: new Color(0.2, 0.16, 0.15),
+  },
 }
 
 /** Gives the whole picture a floor's light. */

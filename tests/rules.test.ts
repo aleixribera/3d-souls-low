@@ -158,6 +158,41 @@ test('a team with every power falls on without a choice', () => {
   assert.equal(world.depth, 1)
 })
 
+test('a blade on closed bronze only rings it, the third ring is answered, and a deflect opens it', () => {
+  for (const { id, bronze, attacks, hp } of Object.values(FOES)) {
+    if (!bronze) continue
+    const string = attacks[0]!, last = string.blows.length - 1, world = duel(id, string, 2.6), foe = world.foes[3]!, p = world.players[0]!
+    Object.assign(foe, { state: 'stalk', attack: '', rest: 99 })
+    p.hp = 1e6
+    const seen: string[] = []
+    for (let i = 0; i < 60 * 8 && !seen.includes('attack'); i++) {
+      step(world, [{ ...idle(), light: i % 20 === 0 }])
+      seen.push(...world.events.flatMap((e) => (e.type === 'ring' || e.type === 'hit' || e.type === 'attack' ? [e.type] : [])))
+    }
+    assert.deepEqual(seen, [...Array(bronze.rings).fill('ring'), 'attack'], id)
+    assert.deepEqual([foe.attack, foe.hp, foe.posture], [bronze.answer, hp, 0], id)
+    // The last blow of its first string, met on the beat.
+    Object.assign(foe, { attack: string.id, t: string.blows[last]!.t - 0.2, met: string.blows.map((_, i) => (i === last ? 0 : 1)) })
+    Object.assign(p, { state: 'free', t: 0, x: foe.x - 2.6, z: foe.z, yaw: Math.PI / 2, vx: 0, vz: 0, stamina: 100 })
+    foe.yaw = -Math.PI / 2
+    while (foe.state === 'attack') step(world, [{ ...idle(), guard: foe.t > string.blows[last]!.t - 0.08 }])
+    assert.equal(foe.state, 'recoil', id)
+    for (let i = 0; i < 60 && foe.hp === hp; i++) step(world, [{ ...idle(), light: i % 20 === 0 }])
+    assert.ok(foe.hp < hp, id)
+  }
+})
+
+test('the last floor offers nothing: its boss dead, the run is won, and stays won', () => {
+  const world = createWorld(1, 2, LEVELS.length - 1), seen: string[] = []
+  world.encounter = world.level.encounters.length - 1
+  world.awake = true
+  for (const foe of world.foes) foe.state = 'dead'
+  for (let i = 0; i < 60 * 12; i++) { step(world, [idle(), idle()]); seen.push(...world.events.map((e) => e.type)) }
+  assert.equal(world.stage, 'won')
+  assert.equal(seen.filter((e) => e === 'won').length, 1)
+  assert.ok(!seen.includes('offer') && !world.offers.length)
+})
+
 test('the third toll ends the run, and not before', () => {
   const world = createWorld(3), bot = createBot({ mash: true }, 1)
   world.players[0]!.hp = 1

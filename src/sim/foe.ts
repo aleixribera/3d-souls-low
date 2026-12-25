@@ -7,7 +7,7 @@ import { DT, type Attack, type Foe, type FoeKind, type Player, type World } from
 export function createFoe(id: number, kind: string, x: number, y: number, z: number, yaw: number): Foe {
   const { hp, posture } = FOES[kind]!
   return {
-    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', openFor: 0, attacks: 0, breaks: 0, finished: 0, met: [],
+    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', rings: 0, openFor: 0, attacks: 0, breaks: 0, finished: 0, met: [],
     target: -1, rest: 1, last: '', side: 1, phase: 0, sinceHit: 9,
   }
 }
@@ -66,7 +66,9 @@ function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
   const dx = p.x - foe.x, dz = p.z - foe.z, d = Math.hypot(dx, dz) || 1
   foe.yaw = turnTo(foe.yaw, yawOf(dx, dz), 4.5 * DT)
   foe.rest -= DT
-  const next = foe.rest <= 0 && Math.abs(turn(foe.yaw, yawOf(dx, dz))) < 0.6 && mayAttack(world, foe) ? choose(world, foe, kind, d) : undefined
+  const answer = kind.bronze && foe.rings >= kind.bronze.rings ? kind.attacks.find((a) => a.id === kind.bronze!.answer) : undefined
+  if (answer) foe.rings = 0
+  const next = answer ?? (foe.rest <= 0 && Math.abs(turn(foe.yaw, yawOf(dx, dz))) < 0.6 && mayAttack(world, foe) ? choose(world, foe, kind, d) : undefined)
   if (next) {
     foe.state = 'attack'
     foe.t = 0

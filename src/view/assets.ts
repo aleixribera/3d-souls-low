@@ -14,6 +14,9 @@ const BUILDS: Record<string, Build> = {
   verger: { second: 0.5, point: 1.6, from: 1.05 },
   canon: { second: -0.95, point: 3.0, from: 1.9, wade: 1.75, deep: 9 },
   eeler: { second: 0.55, point: 1.75, from: 1.1, wade: 0, deep: 3.4 },
+  maudlin: { second: 0.95, point: 2.9, from: 1.9, leaves: 118 },
+  slagman: { second: 0.5, point: 1.7, from: 1.0, leaves: 80 },
+  raker: { second: 0.6, point: 1.9, from: 1.25 },
   fontbearer: { second: 0.5, point: 1.7, from: 0.95 },
 }
 

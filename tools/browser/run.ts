@@ -1,4 +1,4 @@
-// A bot plays the built game in real time, from the title to the choice of a power (or the third toll):
+// A bot plays the built game in real time, from the title to the choice of a power (or the third toll, or the end of the last floor):
 // tools/browser/run.sh [style] [seed] [floor]. Pictures every few seconds go to out/run.
 import { mkdirSync } from 'node:fs'
 import { openGame } from './page.ts'
@@ -29,7 +29,7 @@ const snap = (name = ''): Promise<unknown> => page.screenshot({ path: `${out}/${
 for (let i = 0; i < 150; i++) {
   await page.waitForTimeout(1900)
   const s = await state()
-  if (s.stage === 'fallen' || s.stage === 'falling' || s.stage === 'over') {
+  if (s.stage === 'fallen' || s.stage === 'falling' || s.stage === 'over' || s.stage === 'won') {
     for (let j = 0; j < 9; j++) { await snap(`-${(await state()).stage}`); await page.waitForTimeout(700) }
     break
   }

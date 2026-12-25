@@ -1,10 +1,11 @@
 import { Color, Vector3, type PerspectiveCamera } from 'three'
 import { attackOf, isOpen, isUnder } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
+import { LEVELS } from '../sim/content/levels.ts'
 import { STRIKES } from '../sim/content/strikes.ts'
 import { maxHp } from '../sim/player.ts'
 import type { Event, Foe, Input, Player, World } from '../sim/types.ts'
-import { createWorld, idle, levelAt, moves } from '../sim/world.ts'
+import { createWorld, idle, moves } from '../sim/world.ts'
 import type { Hud } from '../ui/hud.ts'
 import type { Menu } from '../ui/menu.ts'
 import { NAMES } from '../ui/names.ts'
@@ -39,7 +40,7 @@ export class Game {
   readonly camera = new FollowCamera()
   /** Drives the player instead of the controls (tests and the title). */
   pilot: ((world: World, me: number) => Input) | undefined
-  onOver: (depth: number) => void = () => {}
+  onEnd: (won: boolean) => void = () => {}
   private readonly tower: Tower
   private readonly descent: Descent
   private readonly effects: Effects
@@ -83,8 +84,8 @@ export class Game {
 
   /** Whether this run's floor can be shown yet. Asks for its models, and for the next floor's, which there is time for. */
   private get ready(): boolean {
-    const { assets } = this.parts, { depth, level } = this.world, next = levelAt(depth + 1)
-    const all = [...THEMES[level.id]!.models, ...THEMES[next.id]!.models]
+    const { assets } = this.parts, { depth, level } = this.world, next = LEVELS[depth + 1]
+    const all = [...THEMES[level.id]!.models, ...(next ? THEMES[next.id]!.models : [])]
     if (!assets.has(all)) assets.fetch(all)
     return assets.has(THEMES[level.id]!.models)
   }
@@ -157,7 +158,7 @@ export class Game {
       const input = !fights ? this.still : this.pilot ? this.pilot(world, session.me) : controls.read(dt, this.camera.yaw)
       if (session.advance(dt, input, (events) => this.after(events))) controls.spend()
       if (!this.waiting) this.show(dt)
-    } else this.show(0)
+    } else this.show(world.stage === 'won' ? dt : 0)
     controls.lookX = controls.lookY = 0
   }
 
@@ -219,7 +220,8 @@ export class Game {
         break
       }
       case 'land': menu.close(); this.once(() => this.land()); break
-      case 'over': this.onOver(world.depth); break
+      case 'over': this.onEnd(false); break
+      case 'won': this.onEnd(true); break
       default: break
     }
   }
@@ -264,7 +266,7 @@ export class Game {
   private show(dt: number): void {
     const { world, parts: { stage, hud, controls } } = this
     const between = this.session.between, p = this.me, me = this.body(p), foe = this.rival()
-    if (world.stage === 'falling') return this.fall(dt)
+    if (world.stage === 'falling' || world.stage === 'won') return this.fall(dt)
     const gone = world.stage === 'fallen' ? world.t : -1
     this.falling = gone > 2.1 ? this.falling + dt : 0
     me.figure.root.visible = true
@@ -360,11 +362,11 @@ export class Game {
     }
   }
 
-  /** The boss's own fires: they light the room, sink while he is open, and rage once the floor has broken. */
+  /** The boss's own fires: they light the room, sink while he is open (or pour out, if it is a shell that has opened), and rage once the floor has broken. */
   private burn(actor: FoeActor, foe: Foe, dt: number): void {
     const [weapon, heart] = this.place.carried, t = inkUniforms.uTime.value, rage = this.world.phase
     const beat = Math.max(0, Math.sin(t * (4 + 3 * rage))) ** 6
-    const heat = foe.state === 'dead' ? Math.max(0.12, 0.8 - foe.t * 0.35) : (isOpen(foe) ? 0.6 : 1) * (1 + 0.45 * rage + 0.25 * beat)
+    const heat = foe.state === 'dead' ? Math.max(0.12, 0.8 - foe.t * 0.35) : (isOpen(foe) ? (actor.figure.build.leaves ? 1.7 : 0.6) : 1) * (1 + 0.45 * rage + 0.25 * beat)
     actor.figure.material.uniforms.uGlow!.value = 1.05 * heat
     weapon!.at.copy(actor.figure.at.lamp)
     // Under the water only his light is left, and it shows where he is.

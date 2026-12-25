@@ -48,6 +48,7 @@ export function isUnder(foe: Foe): boolean {
 
 export function isOpen(foe: Foe): boolean {
   if (foe.state === 'recoil' || foe.state === 'broken') return true
+  if (FOES[foe.kind]!.bronze) return false
   const attack = foe.state === 'attack' ? attackOf(foe) : undefined
   return attack !== undefined && foe.t > spentAt(attack)
 }
@@ -66,6 +67,7 @@ function strainFoe(world: World, foe: Foe, amount: number): void {
   foe.t = 0
   foe.attack = ''
   foe.breaks++
+  foe.rings = 0
   world.events.push({ type: 'broken', foe: foe.id })
 }
 
@@ -79,6 +81,7 @@ export function apply(world: World, deed: Deed): void {
     if (!deed.posture) return
     strainFoe(world, foe, deed.posture)
     if (!deed.last || !running || foe.state !== 'attack') return
+    foe.rings = 0
     foe.openFor = attackOf(foe)!.recoil ?? FOES[foe.kind]!.recoil
     foe.state = 'recoil'
     foe.t = 0
@@ -93,6 +96,10 @@ export function apply(world: World, deed: Deed): void {
     foe.t = 0
     foe.attack = ''
     world.events.push({ type: 'finished', foe: foe.id, player: deed.by })
+  }
+  if (FOES[foe.kind]!.bronze && !deed.open && !deed.finish) {
+    foe.rings++
+    return
   }
   foe.hp = Math.max(0, foe.hp - deed.damage)
   foe.sinceHit = 0
@@ -187,17 +194,19 @@ function harm(world: World, p: Player, damage: number): void {
 
 /** A player's blow on one foe. */
 export function strikeFoe(world: World, p: Player, foe: Foe, strike: string, damage: number, posture: number): void {
-  const open = isOpen(foe)
+  const open = isOpen(foe), d = Math.hypot(foe.x - p.x, foe.z - p.z) || 1, skin = Math.max(0, d - FOES[foe.kind]!.radius) / d
+  const at = { x: p.x + (foe.x - p.x) * skin, y: p.y + 1.3, z: p.z + (foe.z - p.z) * skin }
+  const finish = strike === 'finish' ? foe.breaks : 0
+  if (FOES[foe.kind]!.bronze && !open && !finish) {
+    world.events.push({ type: 'ring', foe: foe.id, player: p.id, count: foe.rings + 1, ...at })
+    return enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: 0, posture: 0, open, finish })
+  }
   const whole = damage * (1 + bonus(p.powers, 'damage')) * (open ? 1 : PLAYER.guarded), dealt = Math.min(foe.hp, whole)
   if (p.rally > 0) {
     const back = Math.min(p.rally, dealt * PLAYER.rallyBack)
     p.rally -= back
     p.hp += back
   }
-  const d = Math.hypot(foe.x - p.x, foe.z - p.z) || 1, skin = Math.max(0, d - FOES[foe.kind]!.radius) / d
-  world.events.push({
-    type: 'hit', foe: foe.id, player: p.id, strike, damage: dealt, open,
-    x: p.x + (foe.x - p.x) * skin, y: p.y + 1.3, z: p.z + (foe.z - p.z) * skin,
-  })
-  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture, open, finish: strike === 'finish' ? foe.breaks : 0 })
+  world.events.push({ type: 'hit', foe: foe.id, player: p.id, strike, damage: dealt, open, ...at })
+  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture, open, finish })
 }
