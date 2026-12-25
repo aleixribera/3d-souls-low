@@ -1,4 +1,4 @@
-import { attackOf, isClaimed, momentOf, spentAt } from './blows.ts'
+import { attackOf, isAbsent, isClaimed, momentOf, spentAt } from './blows.ts'
 import { FOES } from './content/foes.ts'
 import { moveOnGround } from './ground.ts'
 import { random, turn, turnTo, yawOf } from './math.ts'
@@ -7,17 +7,26 @@ import { DT, type Attack, type Foe, type FoeKind, type Player, type World } from
 export function createFoe(id: number, kind: string, x: number, y: number, z: number, yaw: number): Foe {
   const { hp, posture } = FOES[kind]!
   return {
-    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', rings: 0, openFor: 0, attacks: 0, breaks: 0, finished: 0, met: [], struck: [],
+    id, kind, of: 0, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', rings: 0, openFor: 0, attacks: 0, breaks: 0, finished: 0, met: [], struck: [],
     target: -1, rest: 1, last: '', side: 1, phase: 0, sinceHit: 9,
   }
 }
+
+/** How long a foe of a later wave takes to come up. */
+export const RISE = 0.9
 
 export function stepFoe(world: World, foe: Foe): void {
   const kind = FOES[foe.kind]!
   foe.t += DT
   foe.sinceHit += DT
   foe.vx = foe.vz = 0
-  if (foe.state === 'dead' || foe.state === 'wait') return
+  if (foe.state === 'rise') {
+    const p = nearest(world, foe)
+    if (p) foe.yaw = yawOf(p.x - foe.x, p.z - foe.z)
+    if (foe.t < RISE) return
+    calm(world, foe, kind, 0.5)
+  }
+  if (isAbsent(foe)) return
   if (foe.sinceHit > 2.5 && foe.state === 'stalk') foe.posture = Math.max(0, foe.posture - foe.postureMax * 0.05 * DT)
   const player = nearest(world, foe)
   switch (foe.state) {
@@ -31,7 +40,7 @@ export function stepFoe(world: World, foe: Foe): void {
     case 'attack': attack(world, foe, kind, player); break
     case 'stalk': if (player) stalk(world, foe, kind, player); break
   }
-  if (foe.vx || foe.vz) moveOnGround(world.level, world.phase, foe, foe.x + foe.vx * DT, foe.z + foe.vz * DT, kind.radius)
+  if (foe.vx || foe.vz) moveOnGround(world, foe, foe.x + foe.vx * DT, foe.z + foe.vz * DT, kind.radius)
   const a = foe.state === 'attack' ? attackOf(foe)! : undefined
   if (a?.echo) {
     let i = 0
@@ -78,7 +87,8 @@ function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
   const dx = p.x - foe.x, dz = p.z - foe.z, d = Math.hypot(dx, dz) || 1
   foe.yaw = turnTo(foe.yaw, yawOf(dx, dz), 4.5 * DT)
   foe.rest -= DT
-  const answer = kind.bronze && foe.rings >= kind.bronze.rings ? kind.attacks.find((a) => a.id === kind.bronze!.answer) : undefined
+  const due = kind.bronze && foe.rings >= kind.bronze.rings ? kind.bronze.answer : kind.parry && foe.rings > kind.parry.after ? kind.parry.answer : ''
+  const answer = due ? kind.attacks.find((a) => a.id === due) : undefined
   if (answer) foe.rings = 0
   const next = answer ?? (foe.rest <= 0 && Math.abs(turn(foe.yaw, yawOf(dx, dz))) < 0.6 && mayAttack(world, foe) ? choose(world, foe, kind, d) : undefined)
   if (next) {
@@ -100,9 +110,9 @@ function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
   foe.vz = ((dz / d) * closing - (dx / d) * foe.side * round) * speed
 }
 
-/** One foe presses for every two players; another may start once a string is spent. */
+/** One foe presses for every two players, or as many as the fight says; another may start once a string is spent. */
 function mayAttack(world: World, foe: Foe): boolean {
-  let room = Math.ceil(world.players.filter((p) => !p.away).length / 2)
+  let room = Math.ceil(world.players.filter((p) => !p.away).length / 2) * (world.level.encounters[foe.of]?.press ?? 1)
   for (const other of world.foes) {
     if (other === foe || other.state !== 'attack') continue
     if (other.t < spentAt(attackOf(other)!) + 0.3 && --room <= 0) return false
@@ -138,6 +148,11 @@ function hunt(foe: Foe, speed: number, p: Player | undefined): void {
 
 function attack(world: World, foe: Foe, kind: FoeKind, p: Player | undefined): void {
   const a = attackOf(foe)!
+  if (a.dies && foe.t > spentAt(a)) { foe.hp = 0; return }
+  if (a.mend && foe.t >= a.mend.t && foe.t - DT < a.mend.t) {
+    for (const f of world.foes) if (f !== foe && f.of === foe.of && !isAbsent(f)) f.hp = Math.min(f.hpMax, f.hp + f.hpMax * a.mend.share)
+    world.events.push({ type: 'mend', foe: foe.id })
+  }
   if (foe.t >= a.end) return calm(world, foe, kind)
   a.call?.forEach((at, index) => { if (foe.t >= at && foe.t - DT < at) world.events.push({ type: 'call', foe: foe.id, index }) })
   if (p) {

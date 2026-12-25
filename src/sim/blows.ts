@@ -1,9 +1,14 @@
 import { PLAYER } from './content/strikes.ts'
-import { bonus } from './content/powers.ts'
+import { ARTS, FILL } from './content/arts.ts'
+import { artOf, bonus } from './content/powers.ts'
 import { FOES } from './content/foes.ts'
 import { turn, yawOf } from './math.ts'
 import { maxHp, maxStamina, spend } from './player.ts'
 import { DT, type Attack, type Blow, type Deed, type Foe, type Player, type Shape, type World } from './types.ts'
+
+/** How far ahead of its thrower a bolt starts. */
+export const MUZZLE = 0.9
+const travels = (shape: Shape): boolean => shape.type === 'wave' || shape.type === 'bolt'
 
 /** Does a blow of this shape, `age` seconds after it landed, touch a body? */
 function touches(shape: Shape, from: { x: number; z: number; yaw: number }, age: number, x: number, z: number, radius: number): boolean {
@@ -24,13 +29,17 @@ function touches(shape: Shape, from: { x: number; z: number; yaw: number }, age:
       const front = age * shape.speed
       return front <= shape.max && Math.abs(Math.hypot(side, ahead - shape.z) - front) < shape.width / 2 + radius
     }
+    case 'bolt': {
+      const front = MUZZLE + age * shape.speed
+      return front <= shape.length && Math.abs(ahead - front) < 0.5 + radius && Math.abs(side) < shape.half + radius
+    }
   }
 }
 
 /** The moment the foe's string is spent: from here to the attack's end it is open. */
 export function spentAt(attack: Attack): number {
   const last = attack.blows[attack.blows.length - 1]!
-  return last.t + (last.shape.type === 'wave' ? 0.15 : last.for)
+  return last.t + (travels(last.shape) ? 0.15 : last.for)
 }
 
 export function attackOf(foe: Foe): Attack | undefined {
@@ -63,6 +72,9 @@ export function isUnder(foe: Foe): boolean {
   return foe.state === 'attack' && (attackOf(foe)!.under?.some((u) => foe.t >= u.from && foe.t < u.to) ?? false)
 }
 
+/** Not in the fight: not yet, or no more. */
+export const isAbsent = ({ state }: Foe): boolean => state === 'wait' || state === 'buried' || state === 'rise' || state === 'dead'
+
 export function isOpen(foe: Foe): boolean {
   if (foe.state === 'recoil' || foe.state === 'broken') return true
   if (FOES[foe.kind]!.bronze) return false
@@ -91,7 +103,7 @@ function strainFoe(world: World, foe: Foe, amount: number): void {
 /** Does a deed to its foe. One that comes too late for its attack or its break only does what still makes sense. */
 export function apply(world: World, deed: Deed): void {
   const foe = world.foes.find((f) => f.id === deed.foe)
-  if (!foe || foe.state === 'dead' || foe.state === 'wait') return
+  if (!foe || isAbsent(foe)) return
   if (deed.type === 'met') {
     const running = foe.state === 'attack' && foe.attacks === deed.attack
     if (running) foe.met[deed.index]! |= 1 << deed.by
@@ -118,6 +130,7 @@ export function apply(world: World, deed: Deed): void {
     foe.rings++
     return
   }
+  if (FOES[foe.kind]!.parry && !deed.finish) foe.rings = deed.open ? 0 : foe.rings + 1
   foe.hp = Math.max(0, foe.hp - deed.damage)
   foe.sinceHit = 0
   // Pressing a foe that is not open only makes it answer sooner.
@@ -150,6 +163,14 @@ export function landFoeBlows(world: World, players: readonly Player[]): void {
   }
 }
 
+/** What a deflected bolt does to who threw it. */
+const RETURNED = 24
+
+/** Fills a player's art, if they have one. */
+export function fill(p: Player, share: number): void {
+  if (artOf(p.powers)) p.art = Math.min(1, p.art + share * (1 + bonus(p.powers, 'fill')))
+}
+
 function meet(world: World, foe: Foe, attack: Attack, number: number, index: number, p: Player): void {
   const { dash } = PLAYER, blow = attack.blows[index]!, last = index === attack.blows.length - 1
   const tell = (posture: number): void => enact(world, { type: 'met', foe: foe.id, by: p.id, attack: number, index, posture, last })
@@ -159,9 +180,14 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
     tell(0)
     return
   }
+  const art = p.state === 'art' ? ARTS[p.strike] : undefined
+  if (art && !art.still && p.t <= art.safe) {
+    world.events.push({ type: 'evade', foe: foe.id, player: p.id })
+    return tell(0)
+  }
   const facing = Math.abs(turn(p.yaw, yawOf(foe.x - p.x, foe.z - p.z))) <= PLAYER.guardHalf
-  if (p.state === 'guard' && facing && !blow.red) {
-    if (p.guardFor <= PLAYER.deflect[Math.min(p.misses, PLAYER.deflect.length - 1)]!) {
+  if (art?.still || (p.state === 'guard' && facing && !blow.red)) {
+    if (art?.still || p.guardFor <= PLAYER.deflect[Math.min(p.misses, PLAYER.deflect.length - 1)]! + bonus(p.powers, 'window')) {
       p.misses = 0
       p.sinceGuard = PLAYER.forgive
       p.edge = PLAYER.edge
@@ -171,7 +197,11 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
         type: 'deflect', foe: foe.id, player: p.id, last,
         x: p.x + Math.sin(p.yaw) * 0.8, y: p.y + 1.3, z: p.z + Math.cos(p.yaw) * 0.8,
       })
-      tell(blow.posture * (1 + bonus(p.powers, 'deflectPosture')))
+      fill(p, art ? 0 : FILL.deflect)
+      const burn = last ? bonus(p.powers, 'burn') : 0, back = blow.shape.type === 'bolt' ? RETURNED : 0
+      tell(Math.max(blow.posture, art ? 12 : 0) * (1 + bonus(p.powers, 'deflectPosture')))
+      // A thrown thing goes back to who threw it.
+      if ((burn || back) && foe.hp > 0) enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: burn + back, posture: back, open: true, finish: 0 })
       return
     }
     tell(0)
@@ -204,7 +234,7 @@ const HARDER = 0.2
 
 function harm(world: World, p: Player, plain: number): void {
   if (!plain) return
-  const damage = plain * (1 + HARDER * world.peal)
+  const damage = plain * (1 + HARDER * world.peal) * (0.5 + 0.5 * (world.level.might ?? 1))
   p.hp = Math.max(0, p.hp - damage)
   p.rally = damage
   p.rallyFor = PLAYER.rally
@@ -222,23 +252,35 @@ function harm(world: World, p: Player, plain: number): void {
   world.events.push({ type: 'down', player: p.id })
 }
 
+/** A shield covers this much to either side of ahead. */
+const SHIELD = 1.15
+
 /** A player's blow on one foe. */
 export function strikeFoe(world: World, p: Player, foe: Foe, strike: string, damage: number, posture: number): void {
   const open = isOpen(foe), d = Math.hypot(foe.x - p.x, foe.z - p.z) || 1, skin = Math.max(0, d - FOES[foe.kind]!.radius) / d
   const at = { x: p.x + (foe.x - p.x) * skin, y: p.y + 1.3, z: p.z + (foe.z - p.z) * skin }
   const finish = strike === 'finish' ? foe.breaks : 0
-  const { bronze } = FOES[foe.kind]!
+  const { bronze, shield, parry } = FOES[foe.kind]!, plain = strike.startsWith('light')
+  // A shield takes it, or the foe does with its own blade: nothing but the sound of it.
+  const front = Math.abs(turn(foe.yaw, yawOf(p.x - foe.x, p.z - foe.z))) < SHIELD, turned = parry !== undefined && foe.state === 'stalk' && foe.rings >= parry.after
+  if (!open && !finish && plain && ((shield && front) || turned)) {
+    world.events.push({ type: 'ring', foe: foe.id, player: p.id, count: 1, ...at })
+    return enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: 0, posture: 0, open, finish })
+  }
   if (bronze && !open && !finish) {
     world.events.push({ type: 'ring', foe: foe.id, player: p.id, count: Math.min(foe.rings + 1, bronze.rings), ...at })
     return enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: 0, posture: 0, open, finish })
   }
-  const whole = damage * (1 + bonus(p.powers, 'damage') + p.streak * bonus(p.powers, 'tempo')) * (open ? 1 : PLAYER.guarded), dealt = Math.min(foe.hp, whole)
+  const whole = damage * (1 + bonus(p.powers, 'damage') + p.streak * bonus(p.powers, 'tempo')) * (open ? 1 : Math.min(1, PLAYER.guarded + bonus(p.powers, 'pierce')))
+    * (p.hp < maxHp(p) * 0.4 ? 1 + bonus(p.powers, 'desperate') : 1), dealt = Math.min(foe.hp, whole)
   if (open) p.hp = Math.min(maxHp(p), p.hp + dealt * bonus(p.powers, 'drink'))
   if (p.rally > 0) {
     const back = Math.min(p.rally, dealt * PLAYER.rallyBack)
     p.rally -= back
     p.hp += back
   }
+  if (strike !== 'art') fill(p, dealt * FILL.damage + (finish ? FILL.finish : 0))
   world.events.push({ type: 'hit', foe: foe.id, player: p.id, strike, damage: dealt, open, ...at })
-  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture, open, finish })
+  // What a shield cannot turn aside still shakes the arm behind it.
+  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture: shield && !open ? posture * 2.4 : posture, open, finish })
 }

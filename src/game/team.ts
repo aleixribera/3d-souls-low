@@ -121,7 +121,8 @@ export class TeamSession implements Runner {
     for (const d of world.deeds) apply(world, d)
     events.length = known
     for (const e of state.events) {
-      if (e.type === 'cleared') mend(world.players[me]!)
+      if (e.type === 'cleared' || e.type === 'rest') mend(world.players[me]!)
+      if (e.type === 'rest') world.players[me]!.vx = world.players[me]!.vz = 0
       // What this player did was shown when they did it.
       if (!('player' in e && e.player === me) && e.type !== 'attack' && e.type !== 'broken') told.push(e)
     }

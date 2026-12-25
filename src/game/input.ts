@@ -1,8 +1,8 @@
-import type { Input } from '../sim/types.ts'
+import type { Action, Input } from '../sim/types.ts'
 
 type Device = 'keys' | 'pad'
 
-const KEYS: Record<string, 'light' | 'heavy' | 'guard' | 'dash'> = { KeyJ: 'light', KeyK: 'heavy', KeyL: 'guard', Space: 'dash', KeyE: 'heavy', KeyQ: 'guard' }
+const KEYS: Record<string, Action> = { KeyJ: 'light', KeyK: 'heavy', KeyL: 'guard', Space: 'dash', KeyE: 'heavy', KeyQ: 'guard', KeyI: 'art', KeyF: 'art' }
 const MOVE: Record<string, [number, number]> = { KeyW: [0, 1], KeyS: [0, -1], KeyA: [1, 0], KeyD: [-1, 0] }
 const LOOK: Record<string, [number, number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const DEAD = 0.18
@@ -26,7 +26,7 @@ export class Controls {
   /** Held since a menu was open: the press that chose there must not also swing. */
   private readonly muted = new Set<string>()
   private readonly menuHeld = new Set<string>()
-  private readonly out: Input = { mx: 0, mz: 0, light: false, heavy: false, guard: false, dash: false }
+  private readonly out: Input = { mx: 0, mz: 0, light: false, heavy: false, guard: false, dash: false, art: false }
 
   constructor(surface: HTMLElement) {
     addEventListener('keydown', (e) => {
@@ -85,6 +85,7 @@ export class Controls {
     out.heavy = this.acts('Mouse0') && this.down.has('ShiftLeft')
     out.guard = this.acts('Mouse2')
     out.dash = false
+    out.art = this.acts('Mouse1')
     for (const code in KEYS) if (this.acts(code)) out[KEYS[code]!] = true
     const pad = this.pad()
     if (pad) {
@@ -96,6 +97,8 @@ export class Controls {
       const [lx = 0, ly = 0, rx = 0, ry = 0] = pad.axes
       if (Math.hypot(lx, ly) > DEAD) { x -= lx; z -= ly; this.use('pad') }
       if (Math.hypot(rx, ry) > DEAD) { this.look(-rx * dt * 3.2, ry * dt * 2); this.use('pad') }
+      // Both shoulders at once, or a stick pressed in.
+      if ((b(4) && b(5)) || b(10) || b(11)) { out.art = true; this.use('pad') }
       if (b(5) || b(2)) { out.light = true; this.use('pad') }
       if (b(7) || b(3)) { out.heavy = true; this.use('pad') }
       if (b(4) || b(6)) { out.guard = true; this.use('pad') }
