@@ -5,15 +5,18 @@ import {
 /** How many lamps (small coloured lights) the picture has. The nearest to the player are used. */
 export const LAMPS = 6
 
-/** Shared by every ink material, so one write changes the whole picture. */
+/** Shared by every ink material, so one write changes the whole picture. Each floor's are in themes.ts. */
 export const inkUniforms = {
-  uMoonDir: { value: new Vector3(0.4, 0.8, -0.3).normalize() },
-  uMoon: { value: new Color(0.62, 0.78, 1.0) },
-  uShade: { value: new Color(0.05, 0.065, 0.11) },
-  uFog: { value: new Color(0.02, 0.03, 0.055) },
-  uPit: { value: new Color(0.5, 0.09, 0.02) },
+  uMoonDir: { value: new Vector3(0, 1, 0) },
+  uMoon: { value: new Color() },
+  uShade: { value: new Color() },
+  uFog: { value: new Color() },
+  uPit: { value: new Color() },
+  /** 1 under the open night, 0 under a roof. */
+  uSky: { value: 1 },
+  uMotes: { value: new Color() },
   /** x, y: where distance fog starts and ends. z: the height where the pit's glow starts. w: its depth. */
-  uFogRange: { value: new Vector4(22, 85, -2, 26) },
+  uFogRange: { value: new Vector4() },
   /** xyz: place, w: reach. */
   uLampAt: { value: Array.from({ length: LAMPS }, () => new Vector4(0, -999, 0, 1)) },
   uLampColor: { value: Array.from({ length: LAMPS }, () => new Color(0, 0, 0)) },
@@ -71,11 +74,11 @@ void main() {
   vec3 toEye = cameraPosition - vWorld;
   float far = length(toEye);
   if (uRim < 0.5) {
-    // Stone between the eye and the player, or right before the eye, thins out in a fine weave.
+    // Stone between the eye and the player, or right before the eye, thins out in a fine weave. What they walk on does not.
     vec3 line = uSubject - cameraPosition;
     float k = clamp(-dot(toEye, line) / dot(line, line), 0.0, 1.0);
     float off = length(cameraPosition + line * k - vWorld);
-    float gone = max(1.0 - smoothstep(2.2, 3.6, far), (1.0 - smoothstep(0.8, 1.5, off)) * step(k, 0.86));
+    float gone = max(1.0 - smoothstep(2.2, 3.6, far), (1.0 - smoothstep(0.8, 1.5, off)) * step(k, 0.86) * step(n.y, 0.7));
     ivec2 p = ivec2(gl_FragCoord.xy) & 3;
     float weave = (float((p.x ^ p.y) * 4 + p.y * 2 + (p.x & 1)) + 0.5) / 20.0;
     if (gone > weave || (gone > 0.0 && !gl_FrontFacing)) discard;

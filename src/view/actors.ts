@@ -1,6 +1,7 @@
 import { Vector4, type Color, type Scene } from 'three'
-import { attackOf } from '../sim/blows.ts'
-import { turn } from '../sim/math.ts'
+import { attackOf, isOpen } from '../sim/blows.ts'
+import { FOES } from '../sim/content/foes.ts'
+import { clamp, turn } from '../sim/math.ts'
 import { DT, type Foe, type Player } from '../sim/types.ts'
 import type { Figure } from './figure.ts'
 import { FOE_POSES } from './poses/foes.ts'
@@ -146,11 +147,15 @@ export class FoeActor extends Actor {
   private readonly kind: string
   private stood = 1
   private rousing = 0
+  /** How far under the water it is, 0 to 1, and how deep it stands in it when it is not. */
+  under = 0
+  private wade = 0
 
   constructor(figure: Figure, scene: Scene, foe: Foe) {
     super(figure, scene)
     this.kind = foe.kind
     this.follow(foe, true)
+    this.wade = figure.build.wade ?? 0
   }
 
   step(foe: Foe): void { this.follow(foe) }
@@ -158,10 +163,30 @@ export class FoeActor extends Actor {
   /** A new phase: he throws his head back before he goes on. */
   rouse(): void { this.rousing = 1.2 }
 
+  /** The leaves of its front: thrown wide with a bounce, pulled shut slower. A blow on them makes them rattle. */
+  private swing(open: boolean, dt: number): void {
+    const { figure } = this, n = Math.ceil(dt / 0.01) || 1, h = dt / n
+    for (let i = 0; i < n; i++) {
+      this.push += ((open ? 260 : 90) * ((open ? 1 : 0) - figure.open) - (open ? 13 : 15) * this.push) * h
+      figure.open += this.push * h
+      if (figure.open < 0) { figure.open = 0; this.push *= -0.3 }
+    }
+  }
+  private push = 0
+  rung(): void { this.push += 2.2 }
+
   show(foe: Foe, dt: number, between: number): void {
     this.settle(between)
     this.fade(dt)
-    const poses = FOE_POSES[this.kind]!, t = foe.t + between * DT
+    const poses = FOE_POSES[this.kind]!, t = foe.t + between * DT, { wade = 0, deep = 0 } = this.figure.build
+    if (deep) {
+      this.under = dive(foe, t)
+      // Opened up, it has lost its footing and lies on the water rather than in it.
+      const stands = foe.state === 'recoil' || foe.state === 'broken' || foe.state === 'dead' ? wade * 0.45 : wade
+      this.wade += (stands - this.wade) * Math.min(1, dt * 5)
+      this.figure.root.position.y -= this.wade + (deep - this.wade) * this.under
+    }
+    if (this.figure.build.leaves) this.swing(isOpen(foe) || foe.state === 'dead', dt)
     const v = Math.hypot(foe.vx, foe.vz)
     this.speed += (v - this.speed) * Math.min(1, dt * 9)
     this.heading = v > 0.3 ? turn(foe.yaw, Math.atan2(foe.vx, foe.vz)) : 0
@@ -172,8 +197,22 @@ export class FoeActor extends Actor {
     else if (foe.state === 'broken' || foe.state === 'dead') this.play(poses.broken, foe.state === 'dead' ? Math.min(t, 2) : t, dt, 0.06)
     else if (this.rousing > 0) this.play(poses.recoil, 1.2 - this.rousing, dt, 0.1)
     else this.play(poses.stance, 0, dt, 0.3)
-    const small = foe.state === 'dead' && this.kind !== 'sexton'
+    const small = foe.state === 'dead' && !FOES[this.kind]!.boss
     this.stood = small ? Math.max(0, this.stood - dt * 5) : 1
     this.figure.update(dt, this.pose, this.speed, this.heading, this.stood, small ? { clip: 'death', t } : undefined)
   }
 }
+
+/** 0 out of the water, 1 all the way under: it comes up as fast as its blow needs. */
+function dive(foe: Foe, t: number): number {
+  const hides = FOES[foe.kind]!.hides === true
+  if (foe.state === 'wait') return hides ? 1 : 0
+  if (foe.state === 'stalk') return hides ? smooth((t - 0.05) / 0.5) : 0
+  for (const u of attackOf(foe)?.under ?? []) {
+    if (t < u.from || t > u.to + 0.08) continue
+    return Math.min(u.from ? smooth((t - u.from) / 0.4) : 1, smooth((u.to + 0.08 - t) / 0.34))
+  }
+  return 0
+}
+
+const smooth = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k) }

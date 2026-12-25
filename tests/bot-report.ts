@@ -1,22 +1,29 @@
 import { attackOf } from '../src/sim/blows.ts'
-import { createWorld, step } from '../src/sim/world.ts'
+import { LEVELS } from '../src/sim/content/levels.ts'
+import { createWorld, mend, step, threeFor } from '../src/sim/world.ts'
 import { createBot, STYLES } from '../src/dev/bot.ts'
 
-/** How each kind of player does over many runs of the first floor. Run it after any change to a number. */
+/** How each kind of player does over many runs of each floor, with a power for every floor before it. Run it after any change to a number. */
 const RUNS = 60
 const started = performance.now()
 let steps = 0
 const wrong: string[] = []
 /** What the duel promises, by style: the share of runs won, at least and at most. */
-const WINS: Record<string, [least: number, most: number]> = { 'only attacks': [0, 0], 'only dashes': [0, 0.05], 'new player': [0, 0.3], learning: [0.7, 1], '2 learning': [0.7, 1], '4 learning': [0.7, 1], skilled: [0.95, 1], perfect: [1, 1] }
+const WINS: Record<string, [least: number, most: number]> = { 'only attacks': [0, 0], 'only dashes': [0, 0.05], learning: [0.7, 1], '2 learning': [0.7, 1], '4 learning': [0.7, 1], skilled: [0.95, 1], perfect: [1, 1] }
+/** By floor: who it is made for, and how often someone new to the game gets through it. The first one lets most of them down the stairs. */
+const FLOORS: { made: string; fresh: [least: number, most: number] }[] = [{ made: 'new player', fresh: [0.45, 0.8] }, { made: 'learning', fresh: [0.05, 0.4] }, { made: 'learning', fresh: [0, 0.3] }]
 const TEAMS = [...Object.entries(STYLES).map(([name, style]) => ({ name, style, size: 1 })), ...[2, 4].map((size) => ({ name: `${size} learning`, style: STYLES.learning!, size }))]
-for (const { name, style, size } of TEAMS) {
+const only = process.argv[2]
+for (const [depth, floor] of LEVELS.entries()) for (const { name, style, size } of TEAMS) {
+  if (only && only !== floor.id) continue
+  if (name === 'only attacks') console.log(`\n${floor.name}`)
   let won = 0, tolls = 0, stuck = 0
   const boss: number[] = [], level: number[] = [], hurt: Record<string, number> = {}
   for (let run = 0; run < RUNS; run++) {
-    const world = createWorld(run + 1, size), bots = world.players.map((_, i) => createBot(style, run * 7 + 3 + i))
+    const world = createWorld(run + 1, size, depth), bots = world.players.map((_, i) => createBot(style, run * 7 + 3 + i))
+    for (const p of world.players) { for (let i = 0; i < depth; i++) p.powers.push(threeFor(world, p)[0]!); mend(p) }
     let bossFrom = 0
-    for (; world.tick < 60 * 900 && world.stage !== 'over' && world.stage !== 'falling'; steps++) {
+    for (; world.tick < 60 * 900 && world.stage !== 'over' && world.stage !== 'falling' && world.stage !== 'won'; steps++) {
       step(world, bots.map((bot, i) => bot(world, i)))
       for (const e of world.events) {
         if (e.type === 'wake' && e.encounter === world.level.encounters.length - 1) { bossFrom = world.tick; if (!level[run]) level[run] = world.tick / 60 }
@@ -25,16 +32,16 @@ for (const { name, style, size } of TEAMS) {
       for (const f of world.foes) if (f.state === 'attack' && !attackOf(f)) throw new Error('attack without data')
     }
     tolls += world.tolls
-    if (world.stage === 'falling') {
+    if (world.stage === 'falling' || world.stage === 'won') {
       won++
       boss.push((world.tick - bossFrom) / 60 - 3.4)
     } else if (world.stage !== 'over') stuck++
   }
   boss.sort((a, b) => a - b)
-  const [least, most] = WINS[name]!, middle = boss[boss.length >> 1]
-  if (won / RUNS < least || won / RUNS > most) wrong.push(`${name} wins ${won} of ${RUNS}`)
-  if (stuck) wrong.push(`${name} gets stuck ${stuck} times`)
-  if (least > 0.5 && middle && (middle < 60 || middle > 120)) wrong.push(`${name} needs ${middle.toFixed(0)} s for the boss`)
+  const [least, most] = WINS[name] ?? FLOORS[depth]!.fresh, middle = boss[boss.length >> 1]
+  if (won / RUNS < least || won / RUNS > most) wrong.push(`${floor.name}: ${name} wins ${won} of ${RUNS}`)
+  if (stuck) wrong.push(`${floor.name}: ${name} gets stuck ${stuck} times`)
+  if (name === FLOORS[depth]!.made && !(middle! >= 60 && middle! <= 120)) wrong.push(`${floor.name}: ${name} needs ${middle?.toFixed(0)} s for the boss`)
   const mid = (xs: number[]): string => (xs.length ? xs[xs.length >> 1]!.toFixed(0) : '-')
   console.log(`${name.padEnd(13)} wins ${((won / RUNS) * 100).toFixed(0).padStart(3)}%  tolls ${(tolls / RUNS).toFixed(2)}  boss ${mid(boss)} s  to boss ${mid(level.filter(Boolean).sort((a, b) => a - b))} s  stuck ${stuck}  hurt by ${JSON.stringify(hurt)}`)
 }

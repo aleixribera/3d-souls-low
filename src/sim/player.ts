@@ -1,4 +1,4 @@
-import { isClaimed, strikeFoe } from './blows.ts'
+import { isClaimed, isUnder, strikeFoe } from './blows.ts'
 import { FOES } from './content/foes.ts'
 import { bonus } from './content/powers.ts'
 import { PLAYER, STRIKES, STRING } from './content/strikes.ts'
@@ -153,7 +153,7 @@ function strike(world: World, p: Player, input: Input, foe: Foe | undefined): vo
     const wanted = foe ? yawOf(foe.x - p.x, foe.z - p.z) : input.mx || input.mz ? yawOf(input.mx, input.mz) : p.yaw
     p.yaw = turnTo(p.yaw, wanted, PLAYER.turn * DT)
     // Carry the player just far enough to land it, never through the foe.
-    const gap = foe ? Math.hypot(foe.x - p.x, foe.z - p.z) - FOES[foe.kind]!.radius - s.reach * 0.7 : s.lunge * 0.3
+    const gap = foe && !isUnder(foe) ? Math.hypot(foe.x - p.x, foe.z - p.z) - FOES[foe.kind]!.radius - s.reach * 0.7 : s.lunge * 0.3
     const speed = clamp(gap, 0, s.lunge) / Math.max(DT, s.hit - p.t + DT)
     const cap = Math.min(speed, s.lunge / s.hit)
     p.vx = Math.sin(p.yaw) * cap
@@ -173,7 +173,7 @@ function land(world: World, p: Player, id: string): void {
   const s = STRIKES[id]!, wave = id === 'heavy' ? bonus(p.powers, 'wave') : 0
   const deeper = id === 'riposte' ? 1 + bonus(p.powers, 'edge') : 1
   for (const foe of world.foes) {
-    if (foe.state === 'dead' || foe.state === 'wait' || foe.hp <= 0) continue
+    if (foe.state === 'dead' || foe.state === 'wait' || foe.hp <= 0 || isUnder(foe)) continue
     const dx = foe.x - p.x, dz = foe.z - p.z, d = Math.hypot(dx, dz) - FOES[foe.kind]!.radius
     if (d <= s.reach && Math.abs(turn(p.yaw, yawOf(dx, dz))) <= s.half) strikeFoe(world, p, foe, id, s.damage * deeper, s.posture)
     if (wave && d <= 4.5 && foe.hp > 0) strikeFoe(world, p, foe, 'wave', wave, 8)

@@ -2,7 +2,10 @@
 
 Order of work under `VISION.md`. An item is done when its check has been watched in the running game.
 
-1. **The duel.** Done. `npm run bot`: who only attacks loses, a skilled player wins, the boss takes 60 to 120 s.
+1. **The duel.** Done. `npm run bot`: who only attacks loses, a skilled player wins, and the player a
+   floor is made for (new to the game on the first, learning after that) needs 60 to 120 s for its boss. Aleix found the
+   first Sexton too long and too hard, and wants it more arcade: about six in ten newcomers now get past him, and a
+   good player is done in 45 s. Keep that climb: easy to enter, hard at the bottom.
 2. **Level one, The Belfry.** Done. `tools/browser/run.sh skilled 3` plays it from the title to the choice of a power;
    `tools/browser/run.sh "'only attacks'" 5` hears the third toll.
 3. **Its art.** Done. `tools/browser/look.sh` photographs every moment, foe and boss attack.
@@ -10,12 +13,12 @@ Order of work under `VISION.md`. An item is done when its check has been watched
 5. **The code.** Done. Reviewed, and what the review found is fixed; `tools/browser/keys.sh` presses real keys.
 6. **Live** at `/souls`. Done, v8.0.0. Merge to main, CI publishes the container, then on the server, from any folder:
    `/opt/homelab/bin/hl update combat-arena`. `GAME=https://aleix.tailfef0f7.ts.net/souls/ tools/browser/run.sh` plays it.
-7. **Co-op for up to four.** Built, v8.1.0. The server (`server/room.ts`) moves the foes and the run; each player's machine
+7. **Co-op for up to four.** Done, v8.1.0. The server (`server/room.ts`) moves the foes and the run; each player's machine
    moves its own player and judges every blow on it (`src/game/team.ts`), and tells the server what it did as deeds, each
    counted once. What must never happen is written at the top of `room.ts` and tested in `tests/team.test.ts`.
    `tools/browser/team.sh 3 100`: three browsers, 100 ms of lag, one line cut, one page reloaded.
-8. **Levels two and three**, each with its own place, colour, foes and a boss that fights by different rules. Each one
-   passes checks 1 to 4. The live game gets each as soon as it is ready.
+8. **Levels two and three.** Built, v8.2.0. The Cistern and the Foundry pass checks 1 to 4. `FLOORS=3 tools/browser/team.sh 4 100`
+   plays the whole tower. Killing Maudlin wins the run: stage `won`, no powers, and the fall ends in "The bell is still".
 
 ## The floors
 
@@ -34,5 +37,5 @@ behind a rising gaff), Fontbearer (swings a stone font, drags red along the floo
 **3. The Foundry**, where the bell was cast and where it fell back: white-gold metal in black iron. *Maudlin* is the
 bell itself, worn by the founder who made it: two huge arms through its torn sides, a sledge, and no face. **Its rule:
 never strike the bell.** A blow on its bronze does nothing but ring it, and the third ring is answered with a red wave.
-Only deflects open it: then it tips back, and the founder is inside. Foes: Raker (long, fast strings), Slagman (a cold
+Only deflects open it: then its torn front swings wide, and the founder is inside. Foes: Raker (long, fast strings), Slagman (a cold
 crust that must be cracked by a deflect: the bell's rule, small).

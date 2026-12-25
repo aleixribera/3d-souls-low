@@ -1,5 +1,5 @@
 import { Color, Vector3, type PerspectiveCamera } from 'three'
-import { attackOf, isOpen } from '../sim/blows.ts'
+import { attackOf, isOpen, isUnder } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
 import { LEVELS } from '../sim/content/levels.ts'
 import { STRIKES } from '../sim/content/strikes.ts'
@@ -15,7 +15,8 @@ import { FollowCamera } from '../view/camera.ts'
 import { Descent } from '../view/descent.ts'
 import { Effects, KIND, type Trail } from '../view/effects.ts'
 import { inkUniforms } from '../view/ink.ts'
-import { Place } from '../view/place.ts'
+import { Tower, type Place } from '../view/place.ts'
+import { THEMES, type Theme } from '../view/themes.ts'
 import type { Stage } from '../view/stage.ts'
 import { react, type Cast } from './feedback.ts'
 import type { Controls } from './input.ts'
@@ -23,13 +24,13 @@ import { Lessons } from './lessons.ts'
 import { Session, type Runner } from './session.ts'
 import type { Sound } from './sound.ts'
 
-const EMBER = new Color(1.0, 0.36, 0.08), WAVE = new Color(1.0, 0.16, 0.04), PALE = new Color(0.86, 0.93, 1.0), STREAK = new Color(1.0, 0.4, 0.12)
+const WAVE = new Color(1.0, 0.16, 0.04), PALE = new Color(0.86, 0.93, 1.0)
 
 /** Whose cloth is whose: the first player's red is the model's own. */
 const COLORS = ['#e0402c', '#4fa8dc', '#e6b830', '#b77be6']
 const DYES = COLORS.map((c) => new Color(c))
 
-const ahead = new Vector3()
+const ahead = new Vector3(), veil = document.getElementById('veil')!
 
 interface Parts { stage: Stage; assets: Assets; controls: Controls; hud: Hud; menu: Menu; sound: Sound }
 
@@ -39,8 +40,7 @@ export class Game {
   readonly camera = new FollowCamera()
   /** Drives the player instead of the controls (tests and the title). */
   pilot: ((world: World, me: number) => Input) | undefined
-  onOver: (depth: number) => void = () => {}
-  private readonly place: Place
+  private readonly tower: Tower
   private readonly descent: Descent
   private readonly effects: Effects
   private readonly cast: Cast
@@ -57,15 +57,37 @@ export class Game {
   constructor(parts: Parts) {
     this.parts = parts
     const { stage, assets, hud, sound } = parts
-    this.place = new Place(stage.scene, assets.scene('belfry'), LEVELS[0]!)
+    this.tower = new Tower(stage.scene, (name) => assets.scene(name))
     this.descent = new Descent(stage.scene, assets.scene('shaft'))
     this.effects = new Effects(stage.scene)
     this.lessons = new Lessons(hud, () => NAMES[parts.controls.device])
-    this.cast = { session: undefined!, effects: this.effects, sound, hud, players: this.players, foes: this.foes }
+    this.cast = { session: undefined!, theme: this.theme, effects: this.effects, sound, hud, players: this.players, foes: this.foes }
     this.restart()
   }
 
   get world(): World { return this.session.world }
+  /** The song of the way down on this floor. */
+  get music(): string { return THEMES[this.world.level.id]!.music }
+  private get place(): Place { return this.tower.place }
+  private get theme(): Theme { return this.place.theme }
+
+  /** What waits for the models of a floor that is reached before they are here. */
+  private waiting: (() => void) | undefined
+  private once(then: () => void): void {
+    this.waiting = undefined
+    if (this.ready) return then()
+    this.waiting = () => { then(); this.unveil() }
+    veil.classList.add('shut')
+    veil.classList.remove('off')
+  }
+
+  /** Whether this run's floor can be shown yet. Asks for its models, and for the next floor's, which there is time for. */
+  private get ready(): boolean {
+    const { assets } = this.parts, { depth, level } = this.world, next = LEVELS[depth + 1]
+    const all = [...THEMES[level.id]!.models, ...(next ? THEMES[next.id]!.models : [])]
+    if (!assets.has(all)) assets.fetch(all)
+    return assets.has(THEMES[level.id]!.models)
+  }
   private get eye(): PerspectiveCamera { return this.parts.stage.camera }
 
   /** Starts a new run, from the top unless told otherwise. */
@@ -83,7 +105,7 @@ export class Game {
   renew(): void {
     for (const [id, actor] of this.foes) this.dismiss(this.foes, id, actor)
     for (const [id, actor] of this.players) this.dismiss(this.players, id, actor)
-    this.enter()
+    this.once(() => this.enter())
   }
 
   private dismiss<A extends FoeActor | PlayerActor>(from: Map<number, A>, id: number, actor: A): void {
@@ -113,6 +135,9 @@ export class Game {
     const p = this.me
     this.falling = 0
     this.descent.end()
+    this.tower.go(this.world.level)
+    this.place.relight()
+    this.cast.theme = this.theme
     this.parts.hud.say('')
     this.session.speed = 1
     this.body(p).step(p)
@@ -123,12 +148,16 @@ export class Game {
   frame(dt: number, live: boolean): void {
     const { world, session, parts } = this, { controls } = parts
     inkUniforms.uTime.value += dt
+    if (this.waiting) {
+      if (session.shared) session.advance(dt, this.still, () => {})
+      return this.ready ? this.once(this.waiting) : undefined
+    }
     if (live || session.shared) {
       const fights = live && moves(world) && !(session.shared && this.me.state === 'down')
       const input = !fights ? this.still : this.pilot ? this.pilot(world, session.me) : controls.read(dt, this.camera.yaw)
       if (session.advance(dt, input, (events) => this.after(events))) controls.spend()
-      this.show(dt)
-    } else this.show(0)
+      if (!this.waiting) this.show(dt)
+    } else this.show(world.stage === 'won' ? dt : 0)
     controls.lookX = controls.lookY = 0
   }
 
@@ -162,7 +191,7 @@ export class Game {
       case 'wake': {
         const boss = this.boss()
         if (e.encounter < world.level.encounters.length - 1 || !boss) break
-        sound.play('sexton')
+        sound.play(this.theme.bossMusic)
         const kind = FOES[boss.kind]!
         hud.herald(kind.name)
         if (kind.lines) hud.say(kind.lines.wake, 4)
@@ -173,7 +202,7 @@ export class Game {
         sound.play('', 1)
         hud.herald(['The first toll', 'The second toll', 'The third toll'][e.count - 1]!, 2.8, 'toll')
         break
-      case 'stand': sound.play('belfry'); this.enter(); break
+      case 'stand': sound.play(this.theme.music); this.enter(); break
       case 'dead':
         if (this.boss()?.id === e.foe) {
           sound.play('', 0.6)
@@ -189,8 +218,7 @@ export class Game {
         if (three?.length) menu.powers(three, (id) => this.take(id))
         break
       }
-      case 'land': this.land(); break
-      case 'over': this.onOver(world.depth); break
+      case 'land': menu.close(); this.once(() => this.land()); break
       default: break
     }
   }
@@ -203,18 +231,20 @@ export class Game {
     if (this.session.shared) hud.say('Waiting for the others', 30)
   }
 
+  private unveil(): void {
+    veil.classList.remove('shut')
+    veil.classList.add('off')
+  }
+
   /** Out of the dark onto the next floor. */
   private land(): void {
-    const veil = document.getElementById('veil')!
-    this.parts.menu.close()
     this.enter()
     veil.classList.add('shut')
     veil.classList.remove('off')
     veil.getBoundingClientRect()
-    veil.classList.remove('shut')
-    veil.classList.add('off')
-    this.parts.sound.play('belfry')
-    this.parts.hud.herald(`Floor ${this.world.depth + 1}`)
+    this.unveil()
+    this.parts.sound.play(this.theme.music)
+    this.parts.hud.herald(this.world.level.name)
   }
 
   /** The awake boss, if the team is on it. */
@@ -233,7 +263,7 @@ export class Game {
   private show(dt: number): void {
     const { world, parts: { stage, hud, controls } } = this
     const between = this.session.between, p = this.me, me = this.body(p), foe = this.rival()
-    if (world.stage === 'falling') return this.fall(dt)
+    if (world.stage === 'falling' || world.stage === 'won') return this.fall(dt)
     const gone = world.stage === 'fallen' ? world.t : -1
     this.falling = gone > 2.1 ? this.falling + dt : 0
     me.figure.root.visible = true
@@ -243,7 +273,7 @@ export class Game {
     this.showFoes(dt, between, drop)
     this.cutTrail(me, dt, this.cutting(p), PALE, 0.13)
     this.others(dt, between, drop)
-    this.waves()
+    this.waves(dt)
     this.steps(dt, p.state, me)
     this.place.update(dt, me.x, me.z, world.phase, gone)
     const rival = foe && !this.falling ? { x: foe.x, y: foe.y, z: foe.z, height: FOES[foe.kind]!.height } : undefined
@@ -254,7 +284,7 @@ export class Game {
     stage.wash.strength = p.state === 'down' ? Math.min(0.55, p.t * 0.22) : 0
     // The last of the drop goes into the glow, and the shaft comes out of it.
     if (gone > 3.1) {
-      stage.wash.color.setRGB(0.5, 0.09, 0.02)
+      stage.wash.color.copy(this.theme.pit)
       stage.wash.strength = Math.min(1, (gone - 3.1) / 0.28)
     }
     hud.update(p, foe, world.tolls)
@@ -273,10 +303,10 @@ export class Game {
     descent.update(dt, this.eye, [me, ...mates], boss)
     const at = descent.place, [below] = this.place.carried
     below!.at.set(at.x + 1, at.y - 7, at.z + 3)
-    below!.color.copy(EMBER)
+    below!.color.copy(this.theme.fire)
     below!.reach = 17
     this.streaks(dt, at.x, at.y, at.z)
-    this.waves()
+    this.waves(dt)
     this.place.update(dt, at.x, at.z, world.phase, 99)
     stage.aimMoon(at.x, at.y, at.z)
     inkUniforms.uSubject.value.set(at.x, at.y, at.z)
@@ -324,25 +354,27 @@ export class Game {
       if (foe.state === 'dead') actor.figure.root.position.y -= drop
       const attack = attackOf(foe), boss = FOES[foe.kind]!.boss
       const cutting = attack?.blows.some((b) => foe.t > b.t - 0.15 && foe.t < b.t + 0.13) ?? false
-      this.cutTrail(actor, dt, cutting, EMBER, boss ? 0.2 : 0.14)
+      this.cutTrail(actor, dt, cutting, this.theme.fire, boss ? 0.2 : 0.14)
       if (boss) this.burn(actor, foe, dt)
     }
   }
 
-  /** The boss's own fires: they light the room, sink while he is open, and rage once the floor has broken. */
+  /** The boss's own fires: they light the room, sink while he is open (or pour out, if it is a shell that has opened), and rage once the floor has broken. */
   private burn(actor: FoeActor, foe: Foe, dt: number): void {
     const [weapon, heart] = this.place.carried, t = inkUniforms.uTime.value, rage = this.world.phase
     const beat = Math.max(0, Math.sin(t * (4 + 3 * rage))) ** 6
-    const heat = foe.state === 'dead' ? Math.max(0.12, 0.8 - foe.t * 0.35) : (isOpen(foe) ? 0.6 : 1) * (1 + 0.45 * rage + 0.25 * beat)
+    const heat = foe.state === 'dead' ? Math.max(0.12, 0.8 - foe.t * 0.35) : (isOpen(foe) ? (actor.figure.build.leaves ? 1.7 : 0.6) : 1) * (1 + 0.45 * rage + 0.25 * beat)
     actor.figure.material.uniforms.uGlow!.value = 1.05 * heat
-    weapon!.at.copy(actor.figure.at.clapper)
-    weapon!.color.copy(EMBER).multiplyScalar(1.15 * heat)
+    weapon!.at.copy(actor.figure.at.lamp)
+    // Under the water only his light is left, and it shows where he is.
+    if (actor.under > 0) weapon!.at.lerp(ahead.set(foe.x, foe.y + 0.9, foe.z), actor.under)
+    weapon!.color.copy(this.theme.fire).multiplyScalar(1.15 * heat)
     weapon!.reach = 8.5
     heart!.at.copy(actor.figure.at.chest).addScaledVector(ahead.set(Math.sin(foe.yaw), 0, Math.cos(foe.yaw)), 0.9)
-    heart!.color.copy(EMBER).multiplyScalar(0.42 * heat)
-    heart!.reach = 5
-    if (!rage || foe.state === 'dead') return
-    for (this.emberIn -= dt; this.emberIn < 0; this.emberIn += 0.05) this.effects.burst(KIND.ember, actor.figure.at.chest, 1, 1.6, 1.8, 0.05, EMBER, { up: 1.6, fall: -0.7 })
+    heart!.color.copy(this.theme.fire).multiplyScalar(0.42 * heat)
+    heart!.reach = actor.under > 0.5 ? 0 : 5
+    if (!rage || foe.state === 'dead' || actor.under > 0.5) return
+    for (this.emberIn -= dt; this.emberIn < 0; this.emberIn += 0.05) this.effects.burst(KIND.ember, actor.figure.at.chest, 1, 1.6, 1.8, 0.05, this.theme.fire, { up: 1.6, fall: -0.7 })
   }
   private emberIn = 0
 
@@ -357,8 +389,9 @@ export class Game {
   }
 
   /** The waves on the ground, drawn from the very numbers that decide who they touch. */
-  private waves(): void {
+  private waves(dt: number): void {
     this.effects.beginRings()
+    this.ripples(dt)
     for (const foe of this.world.foes) {
       for (const b of attackOf(foe)?.blows ?? []) {
         const age = foe.t - b.t
@@ -369,6 +402,29 @@ export class Game {
     }
     this.effects.endRings()
   }
+
+  /** Rings where something moves under the water; they quicken once it has chosen its place. A splash when it breaks through. */
+  private ripples(dt: number): void {
+    const { effects, theme } = this, t = inkUniforms.uTime.value
+    for (const foe of this.world.foes) {
+      const actor = this.foes.get(foe.id), was = this.sunk.get(foe.id) ?? 0
+      if (!actor?.figure.build.deep || foe.state === 'dead') continue
+      this.sunk.set(foe.id, actor.under)
+      const size = FOES[foe.kind]!.radius + 0.6, at = { x: foe.x, y: foe.y + 0.15, z: foe.z }
+      if (dt > 0 && (was > 0.55) !== (actor.under > 0.55)) {
+        this.parts.sound.splash(size > 1.5)
+        effects.burst(KIND.puff, at, size > 1.5 ? 18 : 8, size * 3, 0.7, size * 0.36, theme.dust, { flat: 0.4, up: size * 2.4, fall: 9 })
+        effects.burst(KIND.spark, at, size > 1.5 ? 30 : 12, size * 4, 0.8, 0.05, PALE, { up: size * 3.4, fall: 16 })
+      }
+      if (!isUnder(foe) || foe.state === 'wait') continue
+      const still = foe.state === 'attack' && !foe.vx && !foe.vz, pace = still ? 3.2 : 1.1
+      for (let i = 0; i < 3; i++) {
+        const k = (t * pace + i / 3) % 1
+        effects.ring(at.x, foe.y + 0.08, at.z, size * (still ? 0.5 + 1.6 * k : 0.7 + 1.1 * k), 0.12, theme.fire, (1 - k) * (still ? 0.9 : 0.4))
+      }
+    }
+  }
+  private readonly sunk = new Map<number, number>()
 
   /** Feet on stone: the Sexton's are heard through the floor. */
   private steps(dt: number, state: string, me: PlayerActor): void {
@@ -386,7 +442,7 @@ export class Game {
   private streaks(dt: number, x: number, y: number, z: number): void {
     for (this.streakIn -= dt; this.streakIn < 0; this.streakIn += 0.012) {
       const a = Math.random() * 6.283, d = 2 + Math.random() * 11
-      this.effects.born(KIND.streak, x + Math.sin(a) * d, y - 16, z + Math.cos(a) * d, 0, 34, 0, 1, 0.03 + Math.random() * 0.03, STREAK)
+      this.effects.born(KIND.streak, x + Math.sin(a) * d, y - 16, z + Math.cos(a) * d, 0, 34, 0, 1, 0.03 + Math.random() * 0.03, this.theme.fire)
     }
   }
 }

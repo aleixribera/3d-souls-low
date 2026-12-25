@@ -1,15 +1,15 @@
-// A bot plays the built game in real time, from the title to the choice of a power (or the third toll):
-// tools/browser/run.sh [style] [seed]. Pictures every few seconds go to out/run.
+// A bot plays the built game in real time, from the title to the choice of a power (or the third toll, or the end of the last floor):
+// tools/browser/run.sh [style] [seed] [floor]. Pictures every few seconds go to out/run.
 import { mkdirSync } from 'node:fs'
 import { openGame } from './page.ts'
 
-const [style = 'skilled', seed = '3'] = process.argv.slice(2), out = 'out/run'
+const [style = 'skilled', seed = '3', floor = '1'] = process.argv.slice(2), out = 'out/run'
 mkdirSync(out, { recursive: true })
 const { page, errors, close } = await openGame()
 await page.keyboard.press('Enter')
-await page.evaluate(([name, n]) => {
+await page.evaluate(([name, n, floor]) => {
   const w = window as any, t = w.tolls
-  t.game.restart(Number(n))
+  t.game.restart(Number(n), Number(floor) - 1)
   t.game.pilot = t.bot(name, Number(n))
   w.log = []
   w.frames = []
@@ -18,18 +18,18 @@ await page.evaluate(([name, n]) => {
     w.frames.push(now - last)
     last = now
     const world = t.game.world, boss = world.foes.at(-1), next = `${world.stage} floor ${world.depth + 1} encounter ${world.encounter} tolls ${world.tolls} phase ${world.phase} ${world.awake ? 'awake' : ''}`
-    if (next !== key) { key = next; w.log.push(`${(world.tick / 60).toFixed(1)} s  ${next}  hp ${Math.round(world.players[0].hp)}  sexton ${Math.round(boss?.hp ?? 0)}`) }
+    if (next !== key) { key = next; w.log.push(`${(world.tick / 60).toFixed(1)} s  ${next}  hp ${Math.round(world.players[0].hp)}  last foe ${Math.round(boss?.hp ?? 0)}`) }
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
-}, [style, seed] as const)
+}, [style, seed, floor] as const)
 const state = (): Promise<{ stage: string; menu: boolean; depth: number; mode: string }> => page.evaluate(() => { const t = (window as any).tolls; return { stage: t.game.world.stage, menu: t.menu.open, depth: t.game.world.depth, mode: t.mode() } })
 let shot = 0
 const snap = (name = ''): Promise<unknown> => page.screenshot({ path: `${out}/${String(shot++).padStart(3, '0')}${name}.jpg`, type: 'jpeg', quality: 80 })
 for (let i = 0; i < 150; i++) {
   await page.waitForTimeout(1900)
   const s = await state()
-  if (s.stage === 'fallen' || s.stage === 'falling' || s.stage === 'over') {
+  if (s.stage === 'fallen' || s.stage === 'falling' || s.stage === 'over' || s.stage === 'won') {
     for (let j = 0; j < 9; j++) { await snap(`-${(await state()).stage}`); await page.waitForTimeout(700) }
     break
   }

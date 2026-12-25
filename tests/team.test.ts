@@ -210,7 +210,9 @@ test('every screen ends up with what the server has', () => {
   assert.equal(net.clients[1]!.token, net.room.seats[1]!.token)
   for (const c of net.clients) {
     const { world: seen } = c.team
-    assert.deepEqual([seen.encounter, seen.tolls, seen.foes.map((f) => [f.id, Math.round(f.hp)])], [world.encounter, world.tolls, world.foes.map((f) => [f.id, Math.round(f.hp)])])
+    assert.deepEqual([seen.encounter, seen.tolls, seen.foes.map((f) => f.id)], [world.encounter, world.tolls, world.foes.map((f) => f.id)])
+    // The line carries hundredths.
+    seen.foes.forEach((f, i) => assert.ok(Math.abs(f.hp - world.foes[i]!.hp) < 0.1, `${f.hp}, not ${world.foes[i]!.hp}`))
     const me = seen.players[c.team.me]!, there = world.players[c.team.me]!
     assert.ok(Math.hypot(me.x - there.x, me.z - there.z) < 2.5, 'the server knows where they stand')
   }
@@ -232,6 +234,21 @@ test('a team that lost can go down again, and nothing of the old run counts', ()
   net.room.tick()
   assert.deepEqual(net.room.world.foes.map((f) => f.hp), hp)
   for (const c of net.clients) assert.ok(c.team.run === 2 && c.team.world.players[c.team.me]!.hp > 0 && c.team.world.stage === 'play')
+})
+
+test('a team that won can go down again, once', () => {
+  const net = new Net(3, lag)
+  for (let i = 0; i < 2; i++) net.add('perfect', i).connect()
+  for (let i = 0; i < 40; i++) net.tick()
+  net.clients[0]!.team.again()
+  for (let i = 0; i < 40; i++) net.tick()
+  assert.equal(net.clients[0]!.team.run, 1, 'not while it is being played')
+  net.room.world.stage = 'won'
+  for (let i = 0; i < 20; i++) net.tick()
+  for (const c of net.clients) { assert.equal(c.team.world.stage, 'won'); c.team.again() }
+  for (let i = 0; i < 40; i++) net.tick()
+  for (const c of net.clients) assert.equal(c.team.run, 2)
+  assert.deepEqual([net.room.world.stage, net.room.world.depth, net.room.world.tolls], ['play', 0, 0])
 })
 
 test('nonsense from the line changes nothing', () => {

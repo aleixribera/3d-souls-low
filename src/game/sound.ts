@@ -132,10 +132,13 @@ export class Sound {
     if (last) this.thud(62, 0.34, 0.9)
   }
   block(): void { this.ring(BLADE, 520, 0.5, 0.16, 0.15); this.thud(95, 0.16, 0.6, 0.1) }
+  /** A blade on closed bronze. */
+  rung(count: number, big: boolean): void { this.ring(BELL, (big ? 294 : 440) / 1.19 ** count, 0.5 + 0.35 * count, 1 + 0.9 * count, 0.5 + 0.15 * count); this.ring(BLADE, 760, 0.25, 0.1, 0.1) }
   hurt(): void { this.hiss('lowpass', 1500, 160, 0.24, 1, 0.8, 0.15); this.thud(58, 0.3, 1, 0.2) }
   broken(): void { this.ring(BELL, 196, 1.2, 2.6, 0.9); this.hiss('lowpass', 5000, 200, 0.5, 0.8, 0.6, 0.5) }
   finish(): void { this.hiss('lowpass', 2600, 120, 0.5, 1.3, 0.8, 0.5); this.thud(44, 0.7, 1.5, 0.6); this.ring(BLADE, 640, 0.6, 0.9, 0.7) }
   slam(): void { this.thud(38, 0.8, 1.6, 0.7); this.hiss('lowpass', 1800, 90, 0.7, 1.2, 0.7, 0.6) }
+  splash(big: boolean): void { this.hiss('lowpass', big ? 2600 : 3400, 240, big ? 0.9 : 0.45, big ? 1.3 : 0.6, 0.6, 0.5, 0.02); if (big) this.thud(46, 0.5, 0.8, 0.5) }
   /** Red: cannot be guarded. */
   omen(): void { this.ring(BLADE, 210, 0.9, 0.7, 0.7); this.hiss('bandpass', 2400, 500, 0.4, 0.35, 4, 0.5, 0.02) }
   step(heavy: boolean): void { if (heavy) this.thud(42, 0.2, 0.55, 0.25); this.hiss('lowpass', heavy ? 500 : 900, 160, heavy ? 0.16 : 0.07, heavy ? 0.4 : 0.09, 0.7, 0.08) }

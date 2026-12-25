@@ -16,7 +16,6 @@ export class Descent {
   private readonly rings: Group[] = []
   private went = 0
   private t = 0
-  private readonly pitWas = inkUniforms.uFogRange.value.clone()
 
   constructor(scene: Group['parent'] & object, ring: Group) {
     const material = inkMaterial({ doubleSided: true })
@@ -39,11 +38,8 @@ export class Descent {
     inkUniforms.uFogRange.value.set(24, 90, AT.y - 9, 44)
   }
 
-  end(): void {
-    if (!this.on) return
-    for (const r of this.rings) r.visible = false
-    inkUniforms.uFogRange.value.copy(this.pitWas)
-  }
+  /** Whoever ends it gives the picture its floor's light back. */
+  end(): void { for (const r of this.rings) r.visible = false }
 
   /** Where the player falls, for the effects. */
   get place(): { x: number; y: number; z: number } { return AT }

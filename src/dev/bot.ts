@@ -1,6 +1,6 @@
 import { FOES } from '../sim/content/foes.ts'
 import { PLAYER } from '../sim/content/strikes.ts'
-import { attackOf, isOpen } from '../sim/blows.ts'
+import { attackOf, isOpen, isUnder } from '../sim/blows.ts'
 import { groundAt } from '../sim/ground.ts'
 import { random } from '../sim/math.ts'
 import { idle } from '../sim/world.ts'
@@ -29,7 +29,7 @@ export const STYLES: Record<string, Style> = {
 /** A scripted player. It sees only what a person can: where foes are and how far along their swing is. */
 export function createBot(style: Style, seed: number): (world: World, me?: number) => Input {
   const rng = { seed }
-  let planned = '', at = 0, react = true, pressed = 0
+  let planned = '', at = 0, react = true, pressed = 0, stairs = ''
   return (world, me = 0) => {
     const input = idle(), p = world.players[me]!
     const foe = world.foes.find((f) => f.id === p.target)
@@ -37,10 +37,10 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
     // Left behind on a floor above the fight: walk the level to it, not straight through the wall.
     const above = goal ? p.y - goal.y > 2 : false
     if (!goal || above) {
-      const e = above ? next(world, p) : world.level.encounters[world.encounter]!
-      // The way back point first, then the fight itself.
-      const near = Math.hypot(e.back.x - p.x, e.back.z - p.z) < 1.5 || p.z > e.back.z || (e.back.yaw > 1 && p.x > e.back.x)
-      steer(input, p, near ? e : e.back, 1)
+      const e = above ? next(world, p) : world.level.encounters[world.encounter]!, way = `${world.depth} ${e.x} ${e.z}`
+      // The head of its stairs first, then the fight itself.
+      if (Math.hypot(e.back.x - p.x, e.back.z - p.z) < 1.5) stairs = way
+      steer(input, p, stairs === way ? e : e.back, 1)
       return input
     }
     pressed++
@@ -72,7 +72,8 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
     const d = Math.hypot(goal.x - p.x, goal.z - p.z) - FOES[goal.kind]!.radius
     const reach = goal.state === 'broken' ? PLAYER.finish.reach - 0.3 : 3.2
     if (d > reach) steer(input, p, goal, 1)
-    else if (style.mash || isOpen(goal) || p.edge > 0 || (goal.state === 'stalk' && goal.rest > 0.45)) input.light = pressed % 8 < 4 && (style.mash || p.stamina > 25)
+    else if (!style.mash && FOES[goal.kind]!.bronze && !isOpen(goal)) return input
+    else if (style.mash || isOpen(goal) || p.edge > 0 || (goal.state === 'stalk' && !isUnder(goal) && goal.rest > 0.45)) input.light = pressed % 8 < 4 && (style.mash || p.stamina > 25)
     return input
   }
 }

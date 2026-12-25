@@ -1,4 +1,6 @@
 import { Track, still, type Key, type Pose, type PoseData } from '../pose.ts'
+import { CANON, EELER, FONTBEARER } from './cistern.ts'
+import { MAUDLIN, RAKER, SLAGMAN } from './foundry.ts'
 import { SEXTON } from './sexton.ts'
 
 /** How a kind of foe moves. A track's times are the attack's own: each blow lands on a key written for it. */
@@ -97,4 +99,4 @@ const VERGER: FoePoses = {
   ]),
 }
 
-export const FOE_POSES: Record<string, FoePoses> = { sexton: SEXTON, ropehand: ROPEHAND, verger: VERGER }
+export const FOE_POSES: Record<string, FoePoses> = { sexton: SEXTON, ropehand: ROPEHAND, verger: VERGER, canon: CANON, eeler: EELER, fontbearer: FONTBEARER, maudlin: MAUDLIN, raker: RAKER, slagman: SLAGMAN }

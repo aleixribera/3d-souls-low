@@ -42,7 +42,7 @@ export const PLAYER = {
   /** How long a press waits for its chance. */
   queue: 0.28,
   /** Seconds after a guard press in which a blow is deflected; each miss in a row uses the next, shorter one. */
-  deflect: [0.22, 0.14, 0.08],
+  deflect: [0.27, 0.17, 0.09],
   forgive: 0.6,
   guardHalf: 1.9,
   /** Share of a blow's damage that a held guard lets through. */
@@ -55,8 +55,8 @@ export const PLAYER = {
   rally: 4,
   /** Share of damage dealt that comes back as health while there is a rally. */
   rallyBack: 0.45,
-  finish: { reach: 4.2, hit: 0.95, end: 1.5, damage: 110, heal: 30 },
+  finish: { reach: 4.2, hit: 0.95, end: 1.5, damage: 160, heal: 30 },
   /** Blows on a foe that is not open only do this share. */
-  guarded: 0.55,
+  guarded: 0.7,
   aimRange: 10,
 }

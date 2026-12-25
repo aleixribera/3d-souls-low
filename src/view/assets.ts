@@ -12,12 +12,30 @@ const BUILDS: Record<string, Build> = {
   sexton: { second: -0.28, point: 0.5, from: 0.2, chain: 1.22 },
   ropehand: { second: 0.55, point: 1.75, from: 1.1 },
   verger: { second: 0.5, point: 1.6, from: 1.05 },
+  canon: { second: -0.95, point: 3.0, from: 1.9, wade: 1.75, deep: 9 },
+  eeler: { second: 0.55, point: 1.75, from: 1.1, wade: 0, deep: 3.4 },
+  maudlin: { second: 0.95, point: 2.9, from: 1.9, leaves: 118 },
+  slagman: { second: 0.5, point: 1.7, from: 1.0, leaves: 80 },
+  raker: { second: 0.6, point: 1.9, from: 1.25 },
+  fontbearer: { second: 0.5, point: 1.7, from: 0.95 },
 }
 
-/** Everything the first floor needs, loaded before the title shows. */
+/** The models: the first floor's are loaded before the title shows, the others while it is played. */
 export class Assets {
   private readonly models = new Map<string, Group>()
   private clips: Record<string, Clip> = {}
+
+  private readonly coming = new Map<string, Promise<void>>()
+
+  has(names: string[]): boolean { return names.every((n) => this.models.has(n)) }
+
+  /** Asks for models, once; one that failed is asked for again the next time. */
+  fetch(names: string[]): void {
+    for (const n of names) {
+      if (this.models.has(n) || this.coming.has(n)) continue
+      this.coming.set(n, load(n).then((m) => { this.models.set(n, m) }, () => new Promise<void>((r) => setTimeout(r, 3000))).finally(() => this.coming.delete(n)))
+    }
+  }
 
   async load(names: string[], progress: (share: number) => void): Promise<void> {
     let done = 0

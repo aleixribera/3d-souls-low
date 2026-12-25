@@ -19,6 +19,8 @@ const store = {
   set(key: string, value: string): void { try { localStorage.setItem(`three-tolls:${key}`, value) } catch { /* Storage may be off. */ } },
 }
 
+/** How often the bell can have rung for a team that stilled it. */
+const TIMES = ['never tolled', 'tolled once', 'tolled twice']
 type Mode = 'title' | 'joining' | 'play' | 'pause' | 'over'
 
 async function start(): Promise<void> {
@@ -53,7 +55,7 @@ async function start(): Promise<void> {
     mode = 'play'
     menu.close()
     sound.wake()
-    sound.play('belfry')
+    sound.play(game.music)
     hud.show(true)
     hud.herald(game.world.level.name)
     grab()
@@ -112,8 +114,8 @@ async function start(): Promise<void> {
     hud.warn('')
     hud.show(false)
     document.exitPointerLock?.()
-    const best = Number(store.get('best') ?? 0)
-    menu.sheet('Three<br>Tolls', best > 0 ? `<p>Deepest floor: ${best}</p>` : '', [
+    const best = Number(store.get('best') ?? 0), stilled = store.get('stilled')
+    menu.sheet('Three<br>Tolls', stilled ? `<p>You stilled the bell. It ${TIMES[Number(stilled)]}.</p>` : best > 0 ? `<p>Deepest floor: ${best}</p>` : '', [
       { label: 'Go down', run: play },
       { label: 'Go down together', run: () => void together() },
       { label: 'Controls', run: () => menu.controls(title) },
@@ -135,13 +137,17 @@ async function start(): Promise<void> {
       { label: 'Leave the tower', run: leave },
     ], { back: resume })
   }
-  game.onOver = (depth) => {
+  /** The run is over, one way or the other. Seen from the run itself, so that someone who comes back late sees it too. */
+  function end(): void {
+    const { depth, tolls, stage: at } = game.world, won = at === 'won'
     mode = 'over'
     hud.show(false)
     const best = Math.max(depth + 1, Number(store.get('best') ?? 0))
     store.set('best', String(best))
     document.exitPointerLock?.()
-    menu.sheet('The bell<br>has rung', `<p>${link ? 'All of you' : 'You'} fell on floor ${depth + 1}.${best > depth + 1 ? ` Your deepest is ${best}.` : ''}</p>`, [
+    if (won) store.set('stilled', String(Math.min(tolls, Number(store.get('stilled') ?? tolls))))
+    const heading = won ? 'The bell<br>is still' : 'The bell<br>has rung'
+    menu.sheet(heading, `<p>${won ? `It ${TIMES[tolls]} on your way down.` : `${link ? 'All of you' : 'You'} fell on floor ${depth + 1}.${best > depth + 1 ? ` Your deepest is ${best}.` : ''}`}</p>`, [
       { label: 'Go down again', run: link ? () => link?.session.again() : play },
       { label: 'Leave the tower', run: leave },
     ])
@@ -173,6 +179,7 @@ async function start(): Promise<void> {
       game.titleFrame(dt)
     }
     else game.frame(dt, mode === 'play')
+    if ((mode === 'play' || mode === 'pause') && (game.world.stage === 'over' || game.world.stage === 'won')) end()
     follow()
     stage.render()
     stage.pace(real)

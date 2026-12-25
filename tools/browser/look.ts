@@ -14,21 +14,24 @@ await page.evaluate(() => {
     for (let n = Math.round(seconds * 60); n > 0; n--) g.frame(1 / 60, true)
   }
   /** A fresh run at an encounter, the player where the picture needs them, facing its first foe. */
+  w.depth = 0
   w.at = (encounter: number, px: number, pz: number, awake = true) => {
-    g.restart(7)
+    g.restart(7, w.depth)
     const world = g.world, p = world.players[0]
     const from = world.level.encounters.slice(0, encounter).reduce((n: number, e: any) => n + e.foes.length, 0)
     world.foes.splice(0, from)
     for (let i = 0; i < from; i++) world.foes.unshift({ ...world.foes[0], id: -1 - i, state: 'dead', t: 99, hp: 0, x: 0, z: 0, y: -50 })
     world.encounter = encounter
     p.x = px; p.z = pz
-    p.y = [7, 4.4, 0][encounter]
     p.hp = 9999
     const f = world.foes[from]
+    p.y = f.y
     p.yaw = Math.atan2(f.x - px, f.z - pz)
     if (awake) w.run(0.1)
+    // The picture is of this one.
+    for (const o of world.foes) if (o !== f && o.state === 'stalk') o.state = 'wait'
     g.camera.reset(p.yaw)
-    w.run(1 / 60)
+    w.run(0.05)
     return f
   }
   /** Puts a foe in the middle of one of its attacks. */
@@ -40,6 +43,11 @@ await page.evaluate(() => {
   }
 })
 type Run = () => Promise<void>
+/** Goes to a floor, and waits until its models are here. */
+const floor = async (depth: number): Promise<void> => {
+  await page.evaluate((d) => { const w = window as any; w.depth = d; w.tolls.game.restart(7, d) }, depth)
+  await page.waitForFunction(() => { const g = (window as any).tolls.game; g.frame(0, true); return !g.waiting }, undefined, { timeout: 30000 })
+}
 const shots: Record<string, Run> = {}
 const snap = async (name: string, wait = 60): Promise<void> => { await page.waitForTimeout(wait); await page.screenshot({ path: `${out}/${name}.png` }) }
 const hold = (): Promise<void> => page.evaluate(() => { const t = (window as any).tolls; t.menu.close(); if (t.mode() !== 'play') t.play(); t.held = true; document.getElementById('place')!.style.visibility = 'hidden' })
@@ -49,22 +57,29 @@ shots.title = () => snap('title', 900)
 shots.card = async () => { await page.evaluate(() => { document.getElementById('menu')!.style.visibility = 'hidden' }); await snap('card', 900); await page.evaluate(() => { document.getElementById('menu')!.style.visibility = '' }) }
 shots.start = async () => { await hold(); await page.evaluate(() => (window as any).run(0.6)); await snap('start', 700) }
 shots.stair = async () => { await hold(); await page.evaluate(() => { const w = window as any; w.at(0, -18.3, -16, false) }); await snap('stair') }
-const stands: Record<string, [encounter: number, x: number, z: number]> = { ropehand: [0, -18.2, -8.4], verger: [1, -16.2, 9], sexton: [2, 10.6, 20.4] }
-for (const [kind, [encounter, x, z]] of Object.entries(stands)) {
+/** Where the player stands for each foe's pictures, by floor. */
+const stands: Record<string, [depth: number, encounter: number, x: number, z: number]> = {
+  ropehand: [0, 0, -18.2, -8.4], verger: [0, 1, -16.2, 9], sexton: [0, 2, 10.6, 20.4],
+  eeler: [1, 0, 21, -4.4], fontbearer: [1, 1, 5.4, -1.2], canon: [1, 2, 0.8, 19],
+  slagman: [2, 0, -5.6, -8.8], raker: [2, 1, 6.6, -9.4], maudlin: [2, 2, 5.6, 18],
+}
+for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
   shots[kind] = async () => {
     await hold()
-    await page.evaluate(([e, px, pz]) => { const w = window as any; const f = w.at(e, px, pz); f.x = px + (e === 2 ? 4.4 : 1.4); f.z = pz - 1.6; f.y = w.tolls.game.world.players[0].y; w.run(0.25) }, [encounter, x, z] as const)
+    await floor(depth)
+    await page.evaluate(([e, px, pz]) => { const w = window as any; const f = w.at(e, px, pz); f.x = px + (e === 2 ? 4.4 : 1.4); f.z = pz + (w.depth ? 2.4 : -1.6); f.y = w.tolls.game.world.players[0].y; w.run(0.25) }, [encounter, x, z] as const)
     await snap(kind)
   }
   for (const a of FOES[kind]!.attacks) {
     shots[`${kind}-${a.id}`] = async () => {
       await hold()
-      for (const [part, at] of [['a', a.blows[0]!.t * 0.8], ['b', a.blows[a.blows.length - 1]!.t + (a.blows[0]!.shape.type === 'wave' ? 0.5 : 0.02)]] as const) {
+      await floor(depth)
+      for (const [part, at] of [['a', a.blows[0]!.t * (a.under ? 0.93 : 0.8)], ['b', a.blows[a.blows.length - 1]!.t + (a.blows[0]!.shape.type === 'wave' ? 0.5 : 0.02)]] as const) {
         await page.evaluate(([e, px, pz, id, until, far]) => {
           const w = window as any, f = w.at(e, px, pz)
-          f.x = px + far; f.z = pz - 1; f.y = w.tolls.game.world.players[0].y
+          f.x = px + far; f.z = pz + (w.depth ? 2.6 : -1); f.y = w.tolls.game.world.players[0].y
           w.attack(f, id, until)
-        }, [encounter, x, z, a.id, at, kind === 'sexton' ? 4.6 : 2] as const)
+        }, [encounter, x, z, a.id, at, FOES[kind]!.boss ? (depth ? 3.4 : 4.6) : 2] as const)
         await snap(`${kind}-${a.id}-${part}`)
       }
     }
@@ -81,6 +96,36 @@ shots.rage = async () => {
   await hold()
   await page.evaluate(() => { const w = window as any, f = w.at(2, 10.6, 20.4); f.x = 15.4; f.z = 19; f.hp = 700; w.run(1.1) })
   await snap('rage')
+}
+shots.cistern = async () => {
+  await hold()
+  await floor(1)
+  await page.evaluate(() => (window as any).run(0.6)); await snap('cistern-start', 700)
+  await page.evaluate(() => (window as any).at(1, 12, -2.4, false)); await snap('cistern-basin')
+  await page.evaluate(() => (window as any).at(2, 1.4, 6, false)); await snap('cistern-nave')
+  await page.evaluate(() => { const w = window as any, f = w.at(2, 0.8, 19); f.x = 1.4; f.z = 25; f.t = 1; f.rest = 9; w.run(0.6) }); await snap('canon-under')
+  await page.evaluate(() => { const w = window as any, f = w.at(2, 0.8, 19); f.x = 1.4; f.z = 24; f.state = 'broken'; f.t = 1; f.breaks = 1; w.run(0.2) }); await snap('canon-broken')
+  await page.evaluate(() => { const w = window as any, f = w.at(2, 0.8, 19); f.hp = 700; f.t = 1; w.run(2.5); f.x = 2.6; f.z = 23; f.phase = 1; w.attack(f, 'crook', 1.0) }); await snap('canon-dark')
+  for (const [name, t] of [['cistern-fall-a', 1.2], ['cistern-fall-b', 2.7], ['cistern-fall-c', 4.6]] as const) {
+    await page.evaluate((t) => { const w = window as any, f = w.at(2, 0.8, 19); f.x = 2; f.z = 24; f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.3); f.hp = 0; w.run(t) }, t)
+    await snap(name)
+  }
+}
+shots.foundry = async () => {
+  await hold()
+  await floor(2)
+  await page.evaluate(() => (window as any).run(0.6)); await snap('foundry-start', 700)
+  await page.evaluate(() => (window as any).at(1, -5.6, -8.4, false)); await snap('foundry-floor')
+  await page.evaluate(() => (window as any).at(2, 6.6, 5, false)); await snap('foundry-pit')
+  const boss = (code: string): Promise<void> => page.evaluate((c) => { const w = window as any, f = w.at(2, 5.6, 18); f.x = 6; f.z = 22.6; new Function('f', 'w', c)(f, w) }, code)
+  await boss("f.rest = 9; w.run(0.1, { light: true }); w.run(0.32)"); await snap('maudlin-ring')
+  await boss("f.state = 'recoil'; f.openFor = 9; f.t = 0; w.run(0.9)"); await snap('maudlin-recoil')
+  await boss("f.state = 'broken'; f.breaks = 1; f.t = 0; w.run(1.4)"); await snap('maudlin-broken')
+  await boss("f.hp = 700; f.t = 1; w.run(2.6); f.x = 7; f.z = 23; w.attack(f, 'forge', 0.8)"); await snap('maudlin-rage')
+  for (const [name, t] of [['foundry-end-a', 1.4], ['foundry-end-b', 2.8], ['foundry-end-c', 5]] as const) {
+    await boss(`f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.3); f.hp = 0; w.run(${t})`)
+    await snap(name)
+  }
 }
 shots.fall = async () => { await hold(); for (const [name, t] of [['fall-a', 1.4], ['fall-b', 2.8]] as const) { await die(t); await snap(name) } }
 shots.powers = async () => { await hold(); await die(5.2); await snap('powers-a'); await page.evaluate(() => (window as any).run(2.5)); await snap('powers-b') }

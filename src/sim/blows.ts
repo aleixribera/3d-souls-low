@@ -37,8 +37,18 @@ export function attackOf(foe: Foe): Attack | undefined {
   return foe.attack ? FOES[foe.kind]!.attacks.find((a) => a.id === foe.attack) : undefined
 }
 
+/** How long a foe that hides takes to sink once it is done. */
+const SINK = 0.5
+
+/** Under the water: nothing reaches it and it touches nothing. */
+export function isUnder(foe: Foe): boolean {
+  if (foe.state === 'stalk') return FOES[foe.kind]!.hides === true && foe.t > SINK
+  return foe.state === 'attack' && (attackOf(foe)!.under?.some((u) => foe.t >= u.from && foe.t < u.to) ?? false)
+}
+
 export function isOpen(foe: Foe): boolean {
   if (foe.state === 'recoil' || foe.state === 'broken') return true
+  if (FOES[foe.kind]!.bronze) return false
   const attack = foe.state === 'attack' ? attackOf(foe) : undefined
   return attack !== undefined && foe.t > spentAt(attack)
 }
@@ -57,6 +67,7 @@ function strainFoe(world: World, foe: Foe, amount: number): void {
   foe.t = 0
   foe.attack = ''
   foe.breaks++
+  foe.rings = 0
   world.events.push({ type: 'broken', foe: foe.id })
 }
 
@@ -70,6 +81,8 @@ export function apply(world: World, deed: Deed): void {
     if (!deed.posture) return
     strainFoe(world, foe, deed.posture)
     if (!deed.last || !running || foe.state !== 'attack') return
+    foe.rings = 0
+    foe.openFor = attackOf(foe)!.recoil ?? FOES[foe.kind]!.recoil
     foe.state = 'recoil'
     foe.t = 0
     foe.attack = ''
@@ -78,10 +91,15 @@ export function apply(world: World, deed: Deed): void {
   if (deed.finish) {
     if (foe.finished >= deed.finish) return
     foe.finished = deed.finish
+    foe.openFor = FOES[foe.kind]!.recoil
     foe.state = 'recoil'
     foe.t = 0
     foe.attack = ''
     world.events.push({ type: 'finished', foe: foe.id, player: deed.by })
+  }
+  if (FOES[foe.kind]!.bronze && !deed.open && !deed.finish) {
+    foe.rings++
+    return
   }
   foe.hp = Math.max(0, foe.hp - deed.damage)
   foe.sinceHit = 0
@@ -118,7 +136,7 @@ export function landFoeBlows(world: World, players: readonly Player[]): void {
 function meet(world: World, foe: Foe, attack: Attack, number: number, index: number, p: Player): void {
   const { dash } = PLAYER, blow = attack.blows[index]!, last = index === attack.blows.length - 1
   const tell = (posture: number): void => enact(world, { type: 'met', foe: foe.id, by: p.id, attack: number, index, posture, last })
-  if (p.state === 'dash' && p.t >= dash.safeFrom && p.t <= dash.safeTo) {
+  if (p.state === 'dash' && p.t >= dash.safeFrom && p.t <= dash.safeTo + bonus(p.powers, 'dash')) {
     world.events.push({ type: 'evade', foe: foe.id, player: p.id })
     tell(0)
     return
@@ -176,17 +194,19 @@ function harm(world: World, p: Player, damage: number): void {
 
 /** A player's blow on one foe. */
 export function strikeFoe(world: World, p: Player, foe: Foe, strike: string, damage: number, posture: number): void {
-  const open = isOpen(foe)
+  const open = isOpen(foe), d = Math.hypot(foe.x - p.x, foe.z - p.z) || 1, skin = Math.max(0, d - FOES[foe.kind]!.radius) / d
+  const at = { x: p.x + (foe.x - p.x) * skin, y: p.y + 1.3, z: p.z + (foe.z - p.z) * skin }
+  const finish = strike === 'finish' ? foe.breaks : 0
+  if (FOES[foe.kind]!.bronze && !open && !finish) {
+    world.events.push({ type: 'ring', foe: foe.id, player: p.id, count: foe.rings + 1, ...at })
+    return enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: 0, posture: 0, open, finish })
+  }
   const whole = damage * (1 + bonus(p.powers, 'damage')) * (open ? 1 : PLAYER.guarded), dealt = Math.min(foe.hp, whole)
   if (p.rally > 0) {
     const back = Math.min(p.rally, dealt * PLAYER.rallyBack)
     p.rally -= back
     p.hp += back
   }
-  const d = Math.hypot(foe.x - p.x, foe.z - p.z) || 1, skin = Math.max(0, d - FOES[foe.kind]!.radius) / d
-  world.events.push({
-    type: 'hit', foe: foe.id, player: p.id, strike, damage: dealt, open,
-    x: p.x + (foe.x - p.x) * skin, y: p.y + 1.3, z: p.z + (foe.z - p.z) * skin,
-  })
-  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture, open, finish: strike === 'finish' ? foe.breaks : 0 })
+  world.events.push({ type: 'hit', foe: foe.id, player: p.id, strike, damage: dealt, open, ...at })
+  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture, open, finish })
 }

@@ -5,7 +5,7 @@ import random
 from mathutils import Vector
 
 from kit import TAU, hexa, mix, noise, save_scene
-from stone import Model, Point, Polygon, affinity, arch, at, banner, bell, beam, candles, column, height, load, parts, paved, ragged, rubble, stairs, unary_union
+from stone import Model, Point, Polygon, arch, at, banner, bell, beam, candles, column, edges, height, load, parts, paved, ragged, rubble, stairs, wedges
 
 STONE, PALE, ROCK = hexa('#5a6270'), hexa('#858c97'), hexa('#363c48')
 WALL = hexa('#4a5261')
@@ -64,24 +64,9 @@ def build(look=False):
     for i, (x, z) in enumerate(((1.4, 12.6), (1.6, 22.6), (10.2, 5.4), (23.4, 9.8), (24.8, 22.6), (17.6, 29.6), (8.0, 28.6))):
         lamp(x, 0, z, 10, 20 + i, spread=0.5)
         rubble(still, x, 0, z, 0.7, 3, STONE, 80 + i, 0.24)
-    edges(still, level, floors)
+    edges(still, level, floors, WALL, PALE)
     # Under everything: one still water of light, where the bell went.
     save_scene('belfry', [still] + pieces, marks, reach=2.0)
-
-
-def wedges(poly, c, count=11):
-    """Cuts a floor into cracked wedges about a point."""
-    rnd = random.Random(9)
-    cuts = sorted(TAU * i / count + rnd.uniform(-0.18, 0.18) for i in range(count))
-    out = []
-    for i, a in enumerate(cuts):
-        b = cuts[(i + 1) % count] + (TAU if i == count - 1 else 0)
-        mid = (a + b) / 2
-        fan = Polygon([c, (c[0] + math.cos(a) * 40, c[1] + math.sin(a) * 40), (c[0] + math.cos(mid) * 60, c[1] + math.sin(mid) * 60), (c[0] + math.cos(b) * 40, c[1] + math.sin(b) * 40)])
-        cut = poly.intersection(fan)
-        ring = Point(c).buffer(rnd.uniform(5.2, 7.4))
-        out += [cut.intersection(ring), cut.difference(ring)] if i % 2 else [cut]
-    return [w for w in out if w.area > 0.2]
 
 
 def shaft(m):
@@ -136,28 +121,3 @@ def frame(m, marks):
         m.rope([at(x + 0.12 * noise(j + i, 3), y + 3.5 - long * j / 6, z + 0.12 * noise(j + i, 5)) for j in range(7)], 0.055, {}, ROPE, seg=5)
     beam(m, (2.5, y + 3.3, 13.5), (24.5, y + 3.9, 13.0), 0.8, WOOD, 21, bands=(0.4, 0.6))
     beam(m, (2.5, y + 3.3, 21.4), (24.5, y + 3.6, 21.8), 0.8, WOOD, 22, bands=(0.4, 0.6))
-
-
-def edges(m, level, floors):
-    """Broken parapet along the outer rims: it marks where the ground stops without a wall anywhere."""
-    whole = unary_union([f.buffer(0.02) for f in floors])
-    rnd = random.Random(4)
-    for floor, poly in zip(level['floors'], floors):
-        line = poly.exterior
-        d = 0.0
-        while d < line.length:
-            long = rnd.uniform(0.7, 1.5)
-            p, q = line.interpolate(d), line.interpolate(min(line.length, d + long))
-            d += long + 0.05
-            mid = line.interpolate(d - long / 2)
-            n = Vector((q.y - p.y, -(q.x - p.x)))
-            n = Vector((n[0], n[1])).normalized()
-            out = 1 if not poly.contains(Point(mid.x + n[0] * 0.3, mid.y + n[1] * 0.3)) else -1
-            # Only where nothing lies beyond, and not everywhere.
-            if whole.contains(Point(mid.x + n[0] * 0.5 * out, mid.y + n[1] * 0.5 * out)) or noise(mid.x * 0.45 + mid.y * 0.3, 7) < -0.12:
-                continue
-            y = height(floor, mid.x, mid.y)
-            tall = 0.55 + 0.4 * noise(d * 0.6, 3)
-            t = math.atan2(-(q.y - p.y), q.x - p.x)
-            m.box(at(mid.x + n[0] * 0.18 * out, y + tall / 2 - 0.25, mid.y + n[1] * 0.18 * out), (long, 0.4, tall + 0.5), {}, mix(WALL, PALE, rnd.uniform(0, 0.35)),
-                  axes=((math.cos(t), math.sin(t), 0), (-math.sin(t), math.cos(t), 0), (0, 0, 1)), taper=rnd.uniform(0.88, 0.98))

@@ -12,6 +12,11 @@ export interface Build {
   /** The weapon's point and the start of its cutting part, in metres from the first hand: the trail runs between them. */
   point: number
   from: number
+  /** For one that lives in water: how deep it stands, and how deep it goes. */
+  wade?: number
+  deep?: number
+  /** For one whose front opens: how far its two leaves turn, in degrees. */
+  leaves?: number
   /** For a weapon on a chain: how much bigger its parts are than they were drawn. */
   chain?: number
 }
@@ -42,10 +47,13 @@ export class Figure {
   /** Hip height: the unit poses are written in. */
   readonly unit: number
   /** World places the effects and the camera use, fresh after every update. */
-  readonly at = { point: new Vector3(), from: new Vector3(), chest: new Vector3(), head: new Vector3(), clapper: new Vector3() }
+  readonly at = { point: new Vector3(), from: new Vector3(), chest: new Vector3(), head: new Vector3(), lamp: new Vector3() }
   phase = Math.random()
+  /** How far its leaves are open, 0 to 1 and a little over. */
+  open = 0
+  private readonly leaves: { bone: ThreeBone; shut: Quaternion; side: number }[] = []
   private readonly clips: Record<string, Clip>
-  private readonly build: Build
+  readonly build: Build
   private readonly bones: ThreeBone[]
   private readonly loose = new Map<string, ThreeBone>()
   private readonly offsets: Vector3[]
@@ -88,6 +96,10 @@ export class Figure {
     // In the figure's space at rest: from the wrist to the middle of the grip.
     this.gripAt = this.loose.get('weapon')!.position.clone().applyQuaternion(this.restTurn[B.handR]!)
     for (let i = 0; this.loose.has(`chain_${i}`); i++) this.links.push(this.loose.get(`chain_${i}`)!)
+    for (const s of LEGS) {
+      const bone = this.loose.get(`leaf_${s}`)
+      if (bone) this.leaves.push({ bone, shut: bone.quaternion.clone(), side: s === 'L' ? 1 : -1 })
+    }
     this.cloth = new Cloth(this.loose, (name) => B[name as Bone], this.unit)
     this.material = inkMaterial({ rim: 1, doubleSided: true })
     model.traverse((o) => {
@@ -110,6 +122,8 @@ export class Figure {
     if (armed > 0.01) this.reach(pose, armed)
     this.plant(pose, armed)
     this.write()
+    // A leaf's bone runs along its hinge.
+    for (const l of this.leaves) l.bone.quaternion.copy(l.shut).multiply(q0.setFromAxisAngle(UP, l.side * this.open * this.build.leaves! * RAD))
     this.swingLoose(dt, pose)
   }
 
@@ -265,6 +279,7 @@ export class Figure {
     this.toWorld(at.chest.copy(places[B.chest]!))
     this.toWorld(at.head.copy(places[B.head]!))
     if (this.links.length) this.stringUp(pose)
+    else at.lamp.copy(at.point).lerp(at.from, 0.45)
   }
 
   /** The clapper goes where the pose says, and the chain hangs between it and the haft. */
@@ -292,8 +307,8 @@ export class Figure {
     dirV.subVectors(tip, dirV).normalize()
     clapper.quaternion.copy(hips).multiply(q0.setFromUnitVectors(Z, dirV)).multiply(LINK)
     clapper.position.copy(tip).addScaledVector(dirV, -0.42 * big).sub(this.places[0]!).applyQuaternion(hips)
-    this.toWorld(this.at.clapper.copy(tip))
-    this.at.point.copy(this.at.clapper)
+    this.toWorld(this.at.lamp.copy(tip))
+    this.at.point.copy(this.at.lamp)
     this.at.from.copy(pole.copy(from).lerp(tip, 0.72))
     this.toWorld(this.at.from)
   }
