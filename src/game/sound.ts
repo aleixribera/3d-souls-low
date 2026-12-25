@@ -16,6 +16,8 @@ export class Sound {
   private readonly songs = new Map<string, { el: HTMLAudioElement; gain: GainNode }>()
   private song = ''
   private volume = 0.8
+  /** How loud the next sounds are, 0 to 1. */
+  near = 1
 
   constructor() {
     const { ctx } = this
@@ -62,11 +64,13 @@ export class Sound {
     const g = this.ctx.createGain(), p = this.ctx.createStereoPanner()
     g.gain.value = gain
     p.pan.value = pan
-    g.connect(p).connect(this.effects)
+    const from = this.ctx.createGain()
+    from.gain.value = this.near
+    g.connect(p).connect(from).connect(this.effects)
     if (wet > 0) {
       const w = this.ctx.createGain()
       w.gain.value = wet
-      p.connect(w).connect(this.hall)
+      from.connect(w).connect(this.hall)
     }
     return g
   }

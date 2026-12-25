@@ -33,8 +33,11 @@ export class Hud {
   private readonly foe = $('foe')
   private readonly tolls = $('tolls')
   private readonly line = $('line')
+  private readonly warning = $('warning')
   private readonly hint = $('hint')
   private readonly place = $('place')
+  private readonly team = $('team')
+  private matesNow = ''
   private rung = -1
   private lineTimer: ReturnType<typeof setTimeout> | undefined
   private placeTimer: ReturnType<typeof setTimeout> | undefined
@@ -61,6 +64,14 @@ export class Hud {
     this.foePosture.el.classList.toggle('near', posture > 0.75 || foe.state === 'broken')
   }
 
+  /** The others of the team: how each is, in their own colour. */
+  mates(team: { color: string; health: number; away: boolean }[]): void {
+    const now = team.map((m) => `${m.color}${Math.round(m.health * 60)}${m.away}`).join()
+    if (now === this.matesNow) return
+    this.matesNow = now
+    this.team.innerHTML = team.map((m) => `<div class="bar${m.away ? ' away' : ''}"><b style="background:${m.color};transform:scaleX(${m.health})"></b></div>`).join('')
+  }
+
   /** Something said aloud; '' ends it at once. */
   say(text: string, seconds = 3.4): void {
     clearTimeout(this.lineTimer)
@@ -68,6 +79,11 @@ export class Hud {
     if (!text) return
     this.line.textContent = text
     this.lineTimer = setTimeout(() => this.line.classList.remove('on'), seconds * 1000)
+  }
+
+  /** Something wrong with the game itself, for as long as it is. */
+  warn(text: string): void {
+    if (this.warning.textContent !== text) this.warning.textContent = text
   }
 
   /** A control the player needs now; '' takes it away. `html` is the game's own text only. */

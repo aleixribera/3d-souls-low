@@ -4,11 +4,13 @@ import '@fontsource/grenze/600.css'
 import './ui/style.css'
 import { Controls } from './game/input.ts'
 import { Game } from './game/game.ts'
+import { lastSeat, Link, openTowers, type Tower } from './game/link.ts'
 import { Sound } from './game/sound.ts'
 import { Hud } from './ui/hud.ts'
 import { Menu } from './ui/menu.ts'
 import { Assets } from './view/assets.ts'
 import { Stage } from './view/stage.ts'
+import { idle } from './sim/world.ts'
 
 const canvas = document.getElementById('view') as HTMLCanvasElement
 const veil = document.getElementById('veil')!
@@ -17,7 +19,7 @@ const store = {
   set(key: string, value: string): void { try { localStorage.setItem(`three-tolls:${key}`, value) } catch { /* Storage may be off. */ } },
 }
 
-type Mode = 'title' | 'play' | 'pause' | 'over'
+type Mode = 'title' | 'joining' | 'play' | 'pause' | 'over'
 
 async function start(): Promise<void> {
   veil.innerHTML = '<div class="load"><b></b></div>'
@@ -27,6 +29,8 @@ async function start(): Promise<void> {
   await Promise.all([assets.load(['player', 'ropehand', 'verger', 'sexton', 'belfry', 'shaft'], (k) => { bar.style.transform = `scaleX(${k})` }), document.fonts.load('600 40px "Grenze Gotisch Variable"'), document.fonts.load('500 20px Grenze')])
   const controls = new Controls(canvas), hud = new Hud(), menu = new Menu(), sound = new Sound()
   const game = new Game({ stage, assets, controls, hud, menu, sound })
+  /** The line to a shared run, and which of its runs is on the screen. */
+  let link: Link | undefined, run = 0
   let mode: Mode = 'title', volume = Number(store.get('volume') ?? 8)
   sound.setVolume(volume / 10)
   menu.onMove = () => sound.move()
@@ -42,22 +46,76 @@ async function start(): Promise<void> {
   }
 
   function play(): void {
+    game.restart()
+    begin()
+  }
+  function begin(): void {
     mode = 'play'
     menu.close()
     sound.wake()
-    game.restart()
     sound.play('belfry')
     hud.show(true)
     hud.herald(game.world.level.name)
     grab()
   }
+  /** The towers others are in, or a new one. */
+  async function together(): Promise<void> {
+    menu.sheet('Go down together', '<p>Looking for open towers.</p>', [{ label: 'Back', run: title }], { back: title })
+    const here = menu.shown
+    let towers: Tower[]
+    try { towers = await openTowers() } catch { towers = []; if (menu.shown === here) return gone('The towers do not answer') }
+    if (menu.shown !== here) return
+    const seat = lastSeat()
+    menu.sheet('Go down together', '<p>Up to four in one tower. The three tolls are for all of you.</p>', [
+      ...(seat ? [{ label: 'Back to your team', run: () => join(seat.tower, seat) }] : []),
+      ...towers.filter((t) => t.tower !== seat?.tower && t.players < t.seats).map((t) => ({ label: `Join ${['', 'one player', 'two players', 'three players'][t.players]} on floor ${t.floor}`, run: () => join(t.tower) })),
+      { label: 'Open a new tower', run: () => join('') },
+      { label: 'Back', run: title },
+    ], { back: title })
+  }
+  function join(tower: string, seat?: { tower: string; token: string }): void {
+    mode = 'joining'
+    run = 0
+    sound.wake()
+    link = new Link(tower, seat, (why) => { link = undefined; gone(why) })
+    menu.sheet('Go down together', '<p>Going in.</p>', [{ label: 'Back', run: title }], { back: title })
+  }
+  /** There is no way (back) into the shared run. */
+  function gone(why: string): void {
+    if (mode !== 'title' && mode !== 'joining') { game.restart(); sound.play('belfry') }
+    title()
+    menu.sheet(why, '', [{ label: 'Other towers', run: () => void together() }, { label: 'Back', run: title }], { back: title })
+  }
+  function leave(): void {
+    title()
+    game.restart()
+    sound.play('belfry')
+  }
+  /** Follows the shared run: its first state, a new run, a line that breaks and comes back. */
+  function follow(): void {
+    if (!link?.session.ready || (mode === 'title')) return
+    const { session } = link
+    if (run !== session.run && session.world.players[session.me]) {
+      const first = run === 0
+      run = session.run
+      if (first) game.play(session)
+      else game.renew()
+      begin()
+    }
+    hud.warn(session.lost ? 'The line broke. Finding the way back.' : '')
+  }
+
   function title(): void {
     mode = 'title'
+    link?.close()
+    link = undefined
+    hud.warn('')
     hud.show(false)
     document.exitPointerLock?.()
     const best = Number(store.get('best') ?? 0)
     menu.sheet('Three<br>Tolls', best > 0 ? `<p>Deepest floor: ${best}</p>` : '', [
       { label: 'Go down', run: play },
+      { label: 'Go down together', run: () => void together() },
       { label: 'Controls', run: () => menu.controls(title) },
       { label: soundLabel(), run: louder(title) },
     ], { title: true })
@@ -70,11 +128,11 @@ async function start(): Promise<void> {
   function pause(): void {
     mode = 'pause'
     document.exitPointerLock?.()
-    menu.sheet('Paused', '', [
-      { label: 'Go on', run: resume },
+    menu.sheet(link ? 'The others go on' : 'Paused', '', [
+      { label: link ? 'Back to them' : 'Go on', run: resume },
       { label: 'Controls', run: () => menu.controls(pause) },
       { label: soundLabel(), run: louder(pause) },
-      { label: 'Leave the tower', run: () => { game.restart(); sound.play('belfry'); title() } },
+      { label: 'Leave the tower', run: leave },
     ], { back: resume })
   }
   game.onOver = (depth) => {
@@ -83,9 +141,9 @@ async function start(): Promise<void> {
     const best = Math.max(depth + 1, Number(store.get('best') ?? 0))
     store.set('best', String(best))
     document.exitPointerLock?.()
-    menu.sheet('The bell<br>has rung', `<p>You fell on floor ${depth + 1}.${best > depth + 1 ? ` Your deepest is ${best}.` : ''}</p>`, [
-      { label: 'Go down again', run: play },
-      { label: 'Leave the tower', run: () => { game.restart(); title() } },
+    menu.sheet('The bell<br>has rung', `<p>${link ? 'All of you' : 'You'} fell on floor ${depth + 1}.${best > depth + 1 ? ` Your deepest is ${best}.` : ''}</p>`, [
+      { label: 'Go down again', run: link ? () => link?.session.again() : play },
+      { label: 'Leave the tower', run: leave },
     ])
   }
 
@@ -94,7 +152,7 @@ async function start(): Promise<void> {
   addEventListener('blur', () => { if (mode === 'play' && !menu.open && !game.pilot) pause() })
 
   // `#dev` hands the running game to the scripts in tools/browser; `held` lets them move time themselves.
-  const dev = { game, stage, hud, sound, menu, play, held: false, mode: () => mode }
+  const dev = { game, link: () => link, stage, hud, sound, menu, play, held: false, mode: () => mode }
   if (location.hash.includes('dev')) {
     const { createBot, STYLES } = await import('./dev/bot.ts')
     Object.assign(window, { tolls: Object.assign(dev, { bot: (style: string, seed: number) => createBot(STYLES[style]!, seed) }) })
@@ -109,8 +167,13 @@ async function start(): Promise<void> {
     const input = controls.menu(menu.open)
     if (menu.open) menu.update(input)
     else if (input.pause && mode === 'play') pause()
-    if (mode === 'title') game.titleFrame(dt)
+    if (mode === 'title' || (mode === 'joining' && run === 0)) {
+      // The line is listened to before there is anything of it to show.
+      if (mode === 'joining') link?.session.advance(dt, idle(), () => {})
+      game.titleFrame(dt)
+    }
     else game.frame(dt, mode === 'play')
+    follow()
     stage.render()
     stage.pace(real)
   })

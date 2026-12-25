@@ -1,9 +1,11 @@
 import { Color, Vector3, type PerspectiveCamera } from 'three'
 import { attackOf, isOpen } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
+import { LEVELS } from '../sim/content/levels.ts'
 import { STRIKES } from '../sim/content/strikes.ts'
-import type { Event, Foe, Input, World } from '../sim/types.ts'
-import { choosePower, createWorld, idle } from '../sim/world.ts'
+import { maxHp } from '../sim/player.ts'
+import type { Event, Foe, Input, Player, World } from '../sim/types.ts'
+import { createWorld, idle, moves } from '../sim/world.ts'
 import type { Hud } from '../ui/hud.ts'
 import type { Menu } from '../ui/menu.ts'
 import { NAMES } from '../ui/names.ts'
@@ -18,10 +20,14 @@ import type { Stage } from '../view/stage.ts'
 import { react, type Cast } from './feedback.ts'
 import type { Controls } from './input.ts'
 import { Lessons } from './lessons.ts'
-import { Session } from './session.ts'
+import { Session, type Runner } from './session.ts'
 import type { Sound } from './sound.ts'
 
 const EMBER = new Color(1.0, 0.36, 0.08), WAVE = new Color(1.0, 0.16, 0.04), PALE = new Color(0.86, 0.93, 1.0), STREAK = new Color(1.0, 0.4, 0.12)
+
+/** Whose cloth is whose: the first player's red is the model's own. */
+const COLORS = ['#e0402c', '#4fa8dc', '#e6b830', '#b77be6']
+const DYES = COLORS.map((c) => new Color(c))
 
 const ahead = new Vector3()
 
@@ -29,16 +35,17 @@ interface Parts { stage: Stage; assets: Assets; controls: Controls; hud: Hud; me
 
 /** One run, from the first step to the third toll: moves the session on and shows it. */
 export class Game {
-  readonly session: Session
+  session!: Runner
   readonly camera = new FollowCamera()
   /** Drives the player instead of the controls (tests and the title). */
-  pilot: ((world: World) => Input) | undefined
+  pilot: ((world: World, me: number) => Input) | undefined
   onOver: (depth: number) => void = () => {}
   private readonly place: Place
   private readonly descent: Descent
   private readonly effects: Effects
   private readonly cast: Cast
   private readonly foes = new Map<number, FoeActor>()
+  private readonly players = new Map<number, PlayerActor>()
   private readonly trails = new Map<object, Trail>()
   private readonly lessons: Lessons
   private readonly parts: Parts
@@ -46,18 +53,16 @@ export class Game {
   private still = idle()
   private stepIn = 0
   private streakIn = 0
-  private landing: ReturnType<typeof setTimeout> | undefined
 
   constructor(parts: Parts) {
     this.parts = parts
     const { stage, assets, hud, sound } = parts
-    this.session = new Session(createWorld((Math.random() * 2 ** 31) | 0))
-    this.place = new Place(stage.scene, assets.scene('belfry'), this.world.level)
+    this.place = new Place(stage.scene, assets.scene('belfry'), LEVELS[0]!)
     this.descent = new Descent(stage.scene, assets.scene('shaft'))
     this.effects = new Effects(stage.scene)
     this.lessons = new Lessons(hud, () => NAMES[parts.controls.device])
-    this.cast = { session: this.session, effects: this.effects, sound, hud, players: [new PlayerActor(assets.figure('player'), stage.scene)], foes: this.foes }
-    this.enter()
+    this.cast = { session: undefined!, effects: this.effects, sound, hud, players: this.players, foes: this.foes }
+    this.restart()
   }
 
   get world(): World { return this.session.world }
@@ -65,32 +70,65 @@ export class Game {
 
   /** Starts a new run, from the top unless told otherwise. */
   restart(seed = (Math.random() * 2 ** 31) | 0, depth = 0): void {
-    clearTimeout(this.landing)
-    document.getElementById('veil')!.classList.add('off')
-    this.session.world = createWorld(seed, 1, depth)
+    this.play(new Session(createWorld(seed, 1, depth)))
+  }
+
+  /** Shows this run from now on. */
+  play(session: Runner): void {
+    this.session = this.cast.session = session
+    this.renew()
+  }
+
+  /** Forgets everyone on the screen: the run they were in is over. */
+  renew(): void {
+    for (const [id, actor] of this.foes) this.dismiss(this.foes, id, actor)
+    for (const [id, actor] of this.players) this.dismiss(this.players, id, actor)
     this.enter()
+  }
+
+  private dismiss<A extends FoeActor | PlayerActor>(from: Map<number, A>, id: number, actor: A): void {
+    actor.leave()
+    from.delete(id)
+    this.trails.get(actor)?.leave()
+    this.trails.delete(actor)
+  }
+
+  private get me(): Player { return this.world.players[this.session.me]! }
+
+  /** A player's body on the screen, made the first time it is asked for. */
+  private body(p: Player): PlayerActor {
+    let actor = this.players.get(p.id)
+    if (!actor) {
+      const { assets, stage } = this.parts
+      actor = new PlayerActor(assets.figure('player'), stage.scene)
+      if (p.id) actor.dye(DYES[p.id]!)
+      this.players.set(p.id, actor)
+      actor.step(p)
+    }
+    return actor
   }
 
   /** Puts the view where the world is, after it jumped: a new run, a new floor, a new try. */
   private enter(): void {
-    const p = this.world.players[0]!
+    const p = this.me
     this.falling = 0
     this.descent.end()
     this.parts.hud.say('')
     this.session.speed = 1
-    this.cast.players[0]!.step(p, true)
+    this.body(p).step(p)
     this.camera.reset(p.yaw)
   }
 
-  /** `live` is false while a menu holds the game still. */
+  /** `live` is false while a menu holds the game; a shared one goes on without its player. */
   frame(dt: number, live: boolean): void {
     const { world, session, parts } = this, { controls } = parts
     inkUniforms.uTime.value += dt
-    if (live) {
-      const input = this.pilot ? this.pilot(world) : world.stage === 'play' || world.stage === 'fallen' ? controls.read(dt, this.camera.yaw) : this.still
+    if (live || session.shared) {
+      const fights = live && moves(world) && !(session.shared && this.me.state === 'down')
+      const input = !fights ? this.still : this.pilot ? this.pilot(world, session.me) : controls.read(dt, this.camera.yaw)
       if (session.advance(dt, input, (events) => this.after(events))) controls.spend()
-    }
-    this.show(live ? dt : 0)
+      this.show(dt)
+    } else this.show(0)
     controls.lookX = controls.lookY = 0
   }
 
@@ -98,7 +136,7 @@ export class Game {
   titleFrame(dt: number): void {
     const { stage } = this.parts, eye = this.eye, t = inkUniforms.uTime.value += dt
     this.showFoes(dt, 0, 0)
-    this.cast.players[0]!.figure.root.visible = false
+    for (const actor of this.players.values()) actor.figure.root.visible = false
     this.place.update(dt, 14, 17, 0, -1)
     this.effects.beginRings()
     this.effects.endRings()
@@ -110,10 +148,10 @@ export class Game {
 
   private after(events: readonly Event[]): void {
     const { world, cast } = this
-    cast.players[0]!.step(world.players[0]!, false)
+    for (const p of world.players) this.body(p).step(p)
     for (const foe of world.foes) this.foes.get(foe.id)?.step(foe)
     react(cast, world, events)
-    this.lessons.after(world, events)
+    this.lessons.after(world, events.filter((e) => !('player' in e) || e.player === this.session.me))
     for (const e of events) this.story(e)
   }
 
@@ -139,13 +177,18 @@ export class Game {
       case 'dead':
         if (this.boss()?.id === e.foe) {
           sound.play('', 0.6)
-          this.session.speed = 0.3
-          setTimeout(() => { this.session.speed = 1 }, 1300)
+          const { session } = this
+          session.speed = 0.3
+          setTimeout(() => { session.speed = 1 }, 1300)
           const line = FOES[this.boss()!.kind]!.lines?.end
           if (line) hud.say(line, 3)
         }
         break
-      case 'offer': if (world.offers[0]!.length) menu.powers(world.offers[0]!, (id) => this.take(id)); break
+      case 'offer': {
+        const three = world.offers[this.session.me]
+        if (three?.length) menu.powers(three, (id) => this.take(id))
+        break
+      }
       case 'land': this.land(); break
       case 'over': this.onOver(world.depth); break
       default: break
@@ -153,19 +196,23 @@ export class Game {
   }
 
   private take(id: string): void {
-    const { menu, sound } = this.parts, veil = document.getElementById('veil')!
+    const { menu, sound, hud } = this.parts
     menu.close()
     sound.choose()
-    veil.classList.remove('off')
-    this.landing = setTimeout(() => {
-      choosePower(this.world, 0, id)
-      this.land()
-      veil.classList.add('off')
-    }, 700)
+    this.session.choose(id)
+    if (this.session.shared) hud.say('Waiting for the others', 30)
   }
 
+  /** Out of the dark onto the next floor. */
   private land(): void {
+    const veil = document.getElementById('veil')!
+    this.parts.menu.close()
     this.enter()
+    veil.classList.add('shut')
+    veil.classList.remove('off')
+    veil.getBoundingClientRect()
+    veil.classList.remove('shut')
+    veil.classList.add('off')
     this.parts.sound.play('belfry')
     this.parts.hud.herald(`Floor ${this.world.depth + 1}`)
   }
@@ -179,13 +226,13 @@ export class Game {
   private rival(): Foe | undefined {
     const { world } = this
     if (!world.awake && world.stage === 'play') return undefined
-    const p = world.players[0]!
+    const p = this.me
     return world.foes.find((f) => f.id === p.target && f.state !== 'dead' && f.state !== 'wait')
   }
 
   private show(dt: number): void {
     const { world, parts: { stage, hud, controls } } = this
-    const between = this.session.between, p = world.players[0]!, me = this.cast.players[0]!, foe = this.rival()
+    const between = this.session.between, p = this.me, me = this.body(p), foe = this.rival()
     if (world.stage === 'falling') return this.fall(dt)
     const gone = world.stage === 'fallen' ? world.t : -1
     this.falling = gone > 2.1 ? this.falling + dt : 0
@@ -194,9 +241,10 @@ export class Game {
     const drop = Math.min(6.5 * this.falling ** 2, 40)
     me.figure.root.position.y -= drop
     this.showFoes(dt, between, drop)
-    this.cutTrail(me, dt, p.state === 'strike' && this.cutting(p.strike, p.t) || p.state === 'finish' && p.t > 0.86 && p.t < 1.05, PALE, 0.13)
+    this.cutTrail(me, dt, this.cutting(p), PALE, 0.13)
+    this.others(dt, between, drop)
     this.waves()
-    this.steps(dt, p.state)
+    this.steps(dt, p.state, me)
     this.place.update(dt, me.x, me.z, world.phase, gone)
     const rival = foe && !this.falling ? { x: foe.x, y: foe.y, z: foe.z, height: FOES[foe.kind]!.height } : undefined
     this.camera.update(this.eye, dt, { x: me.x, y: me.y - drop, z: me.z, yaw: me.yaw, moving: me.speed > 1 }, rival, controls.lookX, controls.lookY)
@@ -214,13 +262,15 @@ export class Game {
 
   /** Between floors, for as long as the choice takes. */
   private fall(dt: number): void {
-    const { world, descent, parts: { stage, hud } } = this, p = world.players[0]!, me = this.cast.players[0]!
+    const { world, descent, parts: { stage, hud } } = this, p = this.me, me = this.body(p)
     if (!descent.on) { descent.begin(); this.falling = 0 }
     this.falling += dt
     this.showFoes(dt, 0, 0)
     const dead = world.foes.find((f) => FOES[f.kind]!.boss), boss = dead && this.foes.get(dead.id)
+    this.others(dt, 0, 0)
     me.show(p, dt, 0, undefined, this.falling)
-    descent.update(dt, this.eye, me, boss)
+    const mates = world.players.filter((x) => x !== p && !x.away).map((x) => this.body(x))
+    descent.update(dt, this.eye, [me, ...mates], boss)
     const at = descent.place, [below] = this.place.carried
     below!.at.set(at.x + 1, at.y - 7, at.z + 3)
     below!.color.copy(EMBER)
@@ -234,9 +284,24 @@ export class Game {
     hud.update(p, undefined, world.tolls)
   }
 
-  private cutting(strike: string, t: number): boolean {
-    const s = STRIKES[strike]!
-    return t > s.hit - 0.09 && t < s.hit + 0.12
+  private cutting({ state, strike, t }: Player): boolean {
+    if (state === 'finish') return t > 0.86 && t < 1.05
+    const s = STRIKES[strike]
+    return state === 'strike' && s !== undefined && t > s.hit - 0.09 && t < s.hit + 0.12
+  }
+
+  /** The rest of the team, and their bars. */
+  private others(dt: number, between: number, drop: number): void {
+    const { world, session } = this, rest = world.players.filter((p) => p.id !== session.me)
+    for (const p of rest) {
+      const actor = this.body(p)
+      actor.figure.root.visible = !p.away
+      if (p.away) continue
+      actor.show(p, dt, between, world.foes.find((f) => f.id === p.target && f.state !== 'dead'), this.falling)
+      actor.figure.root.position.y -= drop
+      this.cutTrail(actor, dt, this.cutting(p), PALE, 0.13)
+    }
+    this.parts.hud.mates(rest.map((p) => ({ color: COLORS[p.id]!, health: p.hp / maxHp(p), away: p.away })))
   }
 
   private showFoes(dt: number, between: number, drop: number): void {
@@ -244,10 +309,7 @@ export class Game {
     for (const c of place.carried) c.reach = 0
     for (const [id, actor] of this.foes) {
       if (world.foes.some((f) => f.id === id)) continue
-      actor.leave()
-      this.foes.delete(id)
-      this.trails.get(actor)?.leave()
-      this.trails.delete(actor)
+      this.dismiss(this.foes, id, actor)
     }
     for (const foe of world.foes) {
       let actor = this.foes.get(foe.id)
@@ -309,8 +371,8 @@ export class Game {
   }
 
   /** Feet on stone: the Sexton's are heard through the floor. */
-  private steps(dt: number, state: string): void {
-    const boss = this.boss(), me = this.cast.players[0]!
+  private steps(dt: number, state: string, me: PlayerActor): void {
+    const boss = this.boss()
     this.stepIn -= dt * (me.speed > 1 && state !== 'dash' ? me.speed : 0)
     if (this.stepIn < 0) { this.stepIn = 2.1; this.parts.sound.step(false) }
     if (boss && boss.state === 'stalk' && Math.hypot(boss.vx, boss.vz) > 1) {

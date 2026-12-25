@@ -4,17 +4,17 @@ import type { Event, Foe, World } from '../sim/types.ts'
 import type { Hud } from '../ui/hud.ts'
 import type { FoeActor, PlayerActor } from '../view/actors.ts'
 import { KIND, type Effects } from '../view/effects.ts'
-import type { Session } from './session.ts'
+import type { Runner } from './session.ts'
 import type { Sound } from './sound.ts'
 
 const PALE = new Color(1.0, 0.93, 0.78), HOT = new Color(1.0, 0.45, 0.1), RED = new Color(1.0, 0.07, 0.03), DUST = new Color(0.16, 0.18, 0.23), BLOOD = new Color(0.55, 0.04, 0.02), INK = new Color(0.012, 0.016, 0.026)
 
 export interface Cast {
-  session: Session
+  session: Runner
   effects: Effects
   sound: Sound
   hud: Hud
-  players: PlayerActor[]
+  players: Map<number, PlayerActor>
   foes: Map<number, FoeActor>
 }
 
@@ -23,10 +23,14 @@ const away = new Vector3()
 /** Turns what happened in the rules into light, dust, sound and weight. It only reads the world. */
 export function react(cast: Cast, world: World, events: readonly Event[]): void {
   for (const e of events) one(cast, world, e)
+  cast.sound.near = 1
 }
 
 function one(cast: Cast, world: World, e: Event): void {
   const { session, effects, sound, hud, foes } = cast
+  // What a teammate does is heard from further off, and stops nobody's time but theirs.
+  const mine = !('player' in e) || e.player === session.me, freeze = (seconds: number): void => { if (mine) session.freeze(seconds) }
+  sound.near = mine ? 1 : 0.4
   const foe = 'foe' in e ? world.foes.find((f) => f.id === e.foe) : undefined, actor = foe && foes.get(foe.id)
   switch (e.type) {
     case 'swing': sound.swing(e.strike === 'heavy' || e.strike === 'light4'); break
@@ -38,7 +42,7 @@ function one(cast: Cast, world: World, e: Event): void {
     }
     case 'hit': {
       const weight = e.damage > 60 ? 0.16 : e.damage > 18 ? 0.075 : e.open ? 0.05 : 0.028
-      session.freeze(weight)
+      freeze(weight)
       if (e.strike === 'finish') sound.finish()
       else sound.hit(e.open)
       const p = world.players[e.player]!
@@ -50,34 +54,34 @@ function one(cast: Cast, world: World, e: Event): void {
       break
     }
     case 'deflect': {
-      session.freeze(e.last ? 0.13 : 0.07)
+      freeze(e.last ? 0.13 : 0.07)
       sound.deflect(e.last)
-      cast.players[e.player]!.deflected()
+      cast.players.get(e.player)?.deflected()
       effects.burst(KIND.star, e, 1, 0, e.last ? 0.24 : 0.15, e.last ? 1.9 : 1.15, PALE)
       effects.burst(KIND.spark, e, e.last ? 34 : 18, e.last ? 13 : 10, 0.55, 0.045, HOT, { fall: 16, up: 1.5 })
       effects.burst(KIND.spark, e, 8, 7, 0.4, 0.04, PALE, { fall: 14, up: 1 })
       break
     }
     case 'block': {
-      session.freeze(0.05)
+      freeze(0.05)
       sound.block()
       const p = world.players[e.player]!
       effects.burst(KIND.spark, { x: p.x + Math.sin(p.yaw) * 0.7, y: p.y + 1.2, z: p.z + Math.cos(p.yaw) * 0.7 }, 6, 5, 0.3, 0.035, PALE, { fall: 14 })
       break
     }
-    case 'guardbreak': sound.broken(); cast.players[e.player]!.strike(1, 0.9, 0.7, 0.7); break
+    case 'guardbreak': sound.broken(); cast.players.get(e.player)?.strike(1, 0.9, 0.7, 0.7); break
     case 'hurt': {
-      session.freeze(0.08)
+      freeze(0.08)
       sound.hurt()
       const p = world.players[e.player]!
-      cast.players[e.player]!.strike(0.9, 0.05, 0.02, 0.85)
+      cast.players.get(e.player)?.strike(0.9, 0.05, 0.02, 0.85)
       effects.burst(KIND.puff, { x: p.x, y: p.y + 1.1, z: p.z }, 7, 4, 0.45, 0.22, BLOOD, { fall: 5 })
       break
     }
     case 'attack': if (foe) omen(cast, foe, actor); break
     case 'blow': if (foe) blow(cast, foe, e.attack, e.index); break
     case 'broken':
-      session.freeze(0.12)
+      freeze(0.12)
       sound.broken()
       if (actor) {
         effects.burst(KIND.star, actor.figure.at.chest, 1, 0, 0.35, 2.6, PALE)
@@ -95,7 +99,7 @@ function one(cast: Cast, world: World, e: Event): void {
         effects.burst(KIND.puff, actor.figure.at.chest, 16, 3.5, 0.9, 0.5, INK, { up: 0.8 })
         effects.burst(KIND.ember, actor.figure.at.chest, 26, 2.5, 2.2, 0.05, HOT, { up: 1.4, fall: -0.6 })
       }
-      if (foe && FOES[foe.kind]!.boss) { session.freeze(0.35); sound.crumble() }
+      if (foe && FOES[foe.kind]!.boss) { freeze(0.35); sound.crumble() }
       break
     case 'down': sound.hurt(); break
     default: break

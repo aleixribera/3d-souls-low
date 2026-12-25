@@ -14,6 +14,8 @@ export const TOLLS = 3
 /** How long the team lies there before it stands up again, and how long a dead boss's floor holds. */
 const LIE = 3.2
 const HOLD = 3.4
+/** Teammates nearer than this drift apart, at this speed. */
+const APART = 1.1, DRIFT = 2.2
 /** How much more a foe has for each player after the first. */
 const MORE = { hp: 0.7, posture: 0.6 }
 
@@ -105,7 +107,8 @@ export function stepOwn(world: World, p: Player, input: Input): void {
   if (moves(world)) stepPlayer(world, p, input)
 }
 
-const moves = (world: World): boolean => world.stage === 'play' || world.stage === 'fallen'
+/** Whether bodies move: not during the fall, nor after the end. */
+export const moves = (world: World): boolean => world.stage === 'play' || world.stage === 'fallen'
 
 function settle(world: World, players: readonly Player[]): void {
   // Everyone has chosen, or there was nothing left to choose.
@@ -128,9 +131,18 @@ function bury(world: World): void {
   }
 }
 
-/** A player gives way to a foe and two foes share it. Players pass through each other, so nobody is shoved out of a deflect. */
+/** A player gives way to a foe and two foes share it. Teammates drift apart only while they stand still, so nobody is shoved out of a deflect or held back. */
 export function separate(world: World, players: readonly Player[]): void {
   const { foes, level, phase } = world
+  for (const p of players) {
+    if (p.state !== 'free' || Math.hypot(p.vx, p.vz) > 0.5) continue
+    const q = world.players.find((q) => q !== p && !q.away && q.state !== 'down' && Math.hypot(p.x - q.x, p.z - q.z) < APART)
+    if (!q) continue
+    const dx = p.x - q.x, dz = p.z - q.z
+    // Two in the very same place still part, each its own way.
+    const yaw = Math.hypot(dx, dz) > 0.01 ? Math.atan2(dx, dz) : p.id * 1.6
+    moveOnGround(level, phase, p, p.x + Math.sin(yaw) * DRIFT * DT, p.z + Math.cos(yaw) * DRIFT * DT, PLAYER.radius)
+  }
   for (let i = 0; i < foes.length; i++) {
     const a = foes[i]!
     if (a.state === 'dead') continue

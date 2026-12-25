@@ -8,8 +8,10 @@ const RINGS = 5
 /** Far from any floor, so neither is ever seen from the other. */
 const AT = { x: 400, y: 60, z: 400 }
 const FASTEST = 34
+/** Where the player and up to three others fall. */
+const BESIDE = [[0, 0, 0], [-2.3, -1.6, 1.4], [2.5, -2.4, 1.0], [-0.8, -4, 3.2]] as const
 
-/** The fall between floors: the tower's throat goes up past the player, and the dead boss goes down with them. */
+/** The fall between floors: the tower's throat goes up past the players, and the dead boss goes down with them. */
 export class Descent {
   private readonly rings: Group[] = []
   private went = 0
@@ -46,7 +48,7 @@ export class Descent {
   /** Where the player falls, for the effects. */
   get place(): { x: number; y: number; z: number } { return AT }
 
-  update(dt: number, camera: PerspectiveCamera, player: PlayerActor, boss: FoeActor | undefined): void {
+  update(dt: number, camera: PerspectiveCamera, players: PlayerActor[], boss: FoeActor | undefined): void {
     this.t += dt
     const t = this.t
     this.went += FASTEST * Math.min(1, 0.6 + t * 0.4) * dt
@@ -54,9 +56,11 @@ export class Descent {
       const up = ((this.went + i * RING) % (RING * RINGS)) - RING * (RINGS - 1.6)
       this.rings[i]!.position.set(AT.x, AT.y + up, AT.z)
     }
-    const me = player.figure.root
-    me.position.set(AT.x + Math.sin(t * 0.7) * 0.5, AT.y + Math.sin(t * 1.1) * 0.35, AT.z + Math.cos(t * 0.6) * 0.4)
-    me.rotation.set(0.35 + Math.sin(t * 0.8) * 0.14, Math.PI + 0.5 + Math.sin(t * 0.5) * 0.3, Math.sin(t * 0.9) * 0.16)
+    players.forEach((player, i) => {
+      const { position, rotation } = player.figure.root, [x, y, z] = BESIDE[i]!, s = t + i * 2.3
+      position.set(AT.x + x + Math.sin(s * 0.7) * 0.5, AT.y + y + Math.sin(s * 1.1) * 0.35, AT.z + z + Math.cos(s * 0.6) * 0.4)
+      rotation.set(0.35 + Math.sin(s * 0.8) * 0.14, Math.PI + 0.5 + i * 1.7 + Math.sin(s * 0.5) * 0.3, Math.sin(s * 0.9) * 0.16)
+    })
     if (boss) {
       const far = 9 + 3.2 * Math.min(t, 40) ** 0.8
       boss.figure.root.position.set(AT.x + 3.4 + Math.sin(t * 0.4), AT.y - far, AT.z + 4.5)

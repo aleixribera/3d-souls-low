@@ -1,9 +1,10 @@
 import { FOES } from '../sim/content/foes.ts'
 import { PLAYER } from '../sim/content/strikes.ts'
 import { attackOf, isOpen } from '../sim/blows.ts'
+import { groundAt } from '../sim/ground.ts'
 import { random } from '../sim/math.ts'
 import { idle } from '../sim/world.ts'
-import type { Blow, Input, World } from '../sim/types.ts'
+import type { Blow, Encounter, Input, World } from '../sim/types.ts'
 
 interface Style {
   /** Attacks whether or not the foe is open. */
@@ -31,11 +32,13 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
   let planned = '', at = 0, react = true, pressed = 0
   return (world, me = 0) => {
     const input = idle(), p = world.players[me]!
-    const e = world.level.encounters[world.encounter]!
     const foe = world.foes.find((f) => f.id === p.target)
     const goal = foe ?? (world.awake ? world.foes.find((f) => f.state !== 'dead' && f.state !== 'wait') : undefined)
-    if (!goal) {
-      // Walk the level: the way back point first, then the fight itself.
+    // Left behind on a floor above the fight: walk the level to it, not straight through the wall.
+    const above = goal ? p.y - goal.y > 2 : false
+    if (!goal || above) {
+      const e = above ? next(world, p) : world.level.encounters[world.encounter]!
+      // The way back point first, then the fight itself.
       const near = Math.hypot(e.back.x - p.x, e.back.z - p.z) < 1.5 || p.z > e.back.z || (e.back.yaw > 1 && p.x > e.back.x)
       steer(input, p, near ? e : e.back, 1)
       return input
@@ -72,6 +75,12 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
     else if (style.mash || isOpen(goal) || p.edge > 0 || (goal.state === 'stalk' && goal.rest > 0.45)) input.light = pressed % 8 < 4 && (style.mash || p.stamina > 25)
     return input
   }
+}
+
+/** The first fight on the way down that is still below this player. */
+function next(world: World, p: { y: number }): Encounter {
+  const { encounters } = world.level
+  return encounters.slice(0, world.encounter).find((e) => groundAt(world.level, e.x, e.z) < p.y - 0.5) ?? encounters[world.encounter]!
 }
 
 /** How long after it lands a blow gets to the player: only a wave has to travel. */

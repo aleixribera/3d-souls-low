@@ -30,6 +30,8 @@ export class TeamSession implements Runner {
   private quiet = 0
   /** The line is up and the server has said which seat is this one's. */
   private seated = false
+  /** The next state is the first of this line, and says all there is. */
+  private fresh = false
   private readonly spare = { least: Infinity, steps: 0 }
   /** Per foe, the last attack, blow and break that were shown. */
   private readonly shown = new Map<number, { attacks: number; breaks: number; blows: Set<number> }>()
@@ -46,9 +48,10 @@ export class TeamSession implements Runner {
 
   receive(message: FromServer): void {
     if ('hello' in message) {
-      // A seat, or the same one again: nothing from the old line counts.
+      // A seat, or the same one again: nothing from the old line counts. What is on the screen stays until there is more.
       this.me = message.hello.seat
-      this.waiting.length = this.pending.length = this.world.players.length = 0
+      this.waiting.length = this.pending.length = 0
+      this.fresh = true
       this.n = this.quiet = 0
       this.seated = true
     } else if ('state' in message) this.waiting.push(message)
@@ -76,11 +79,11 @@ export class TeamSession implements Runner {
     this.quiet = due ? 0 : this.quiet + 1
     if (this.lost) return
     world.events.length = world.deeds.length = 0
-    const mine = this.run ? world.players[this.me] : undefined
+    const mine = this.run && !this.fresh ? world.players[this.me] : undefined
     if (mine) stepOwn(world, mine, mine.state === 'down' ? idle() : input)
     for (let i = 0; i < due; i++) this.enter(this.waiting.shift()!, told)
     const me = world.players[this.me]
-    if (!me) return
+    if (!me || this.fresh) return
     if (world.stage === 'play' || world.stage === 'fallen') separate(world, [me])
     const own = world.events.filter((e) => e.type !== 'broken' && e.type !== 'blow')
     this.send({ step: { n: ++this.n, r: this.run, p: packPlayer(me), d: [...world.deeds], e: own.filter((e) => e.type !== 'finished') } })
@@ -106,9 +109,11 @@ export class TeamSession implements Runner {
     const { world, me } = this, events = world.events
     if (state.r !== this.run) {
       this.run = state.r
-      this.pending.length = world.deeds.length = world.players.length = 0
       this.shown.clear()
+      this.fresh = true
     }
+    if (this.fresh) this.pending.length = world.deeds.length = world.players.length = 0
+    this.fresh = false
     install(world, state, me)
     this.pending = this.pending.filter((x) => x.n > ack)
     const known = events.length

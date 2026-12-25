@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { chromium, type Browser, type Page } from 'playwright'
 
-const SIZE = process.env.PHONE ? { width: 844, height: 390 } : { width: 1600, height: 900 }
+export const SIZE = process.env.PHONE ? { width: 844, height: 390 } : { width: 1600, height: 900 }
 
 /** Serves the built game and opens it in a Chromium that draws on the real GPU. PHONE=1 is a phone held sideways; GAME=url plays that one instead, the public page for example. */
 export async function openGame(port = 4180): Promise<{ page: Page; browser: Browser; errors: string[]; close: () => Promise<void> }> {

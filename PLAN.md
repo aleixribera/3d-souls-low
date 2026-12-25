@@ -10,9 +10,10 @@ Order of work under `VISION.md`. An item is done when its check has been watched
 5. **The code.** Done. Reviewed, and what the review found is fixed; `tools/browser/keys.sh` presses real keys.
 6. **Live** at `/souls`. Done, v8.0.0. Merge to main, CI publishes the container, then on the server, from any folder:
    `/opt/homelab/bin/hl update combat-arena`. `GAME=https://aleix.tailfef0f7.ts.net/souls/ tools/browser/run.sh` plays it.
-7. **Co-op for up to four.** The rules run apart from the screen, so the server runs the same code; each player's own
-   machine judges that player's deflects, so lag never eats one. Check: several browsers finish a level with 100 ms of
-   lag, and one drops out and comes back.
+7. **Co-op for up to four.** Built, v8.1.0. The server (`server/room.ts`) moves the foes and the run; each player's machine
+   moves its own player and judges every blow on it (`src/game/team.ts`), and tells the server what it did as deeds, each
+   counted once. What must never happen is written at the top of `room.ts` and tested in `tests/team.test.ts`.
+   `tools/browser/team.sh 3 100`: three browsers, 100 ms of lag, one line cut, one page reloaded.
 8. **Levels two and three**, each with its own place, colour, foes and a boss that fights by different rules. Each one
    passes checks 1 to 4. The live game gets each as soon as it is ready.
 
