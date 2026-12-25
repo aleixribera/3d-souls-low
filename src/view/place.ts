@@ -7,7 +7,7 @@ import { inkMaterial, inkUniforms, LAMPS } from './ink.ts'
 import { light, THEMES, type Theme } from './themes.ts'
 import { waterMaterial } from './water.ts'
 
-interface Piece { mesh: Object3D; delay: number; spin: Vector3; home: Vector3; phase: number; fell: number }
+interface Piece { mesh: Object3D; delay: number; spin: Vector3; home: Vector3; phase: number; fell: number; rises: boolean }
 
 /** One floor of the tower on screen: its stone, its lamps, its sky, and how it comes apart. */
 export class Place {
@@ -35,15 +35,15 @@ export class Place {
       mesh.material = this.material
       mesh.receiveShadow = true
       mesh.castShadow = o.name === 'still'
-      if (o.name === 'still') return
+      if (o.name === 'still' || o.name === 'far') return
       mesh.geometry.computeBoundingSphere()
       const c = mesh.geometry.boundingSphere!.center.clone()
       // Turn about its own middle, not the world's.
       mesh.geometry.translate(-c.x, -c.y, -c.z)
       mesh.position.copy(c)
-      const phase = o.name.startsWith('break_') ? Number(o.name.split('_')[1]) : 0
+      const rises = o.name.startsWith('rise_'), phase = rises || o.name.startsWith('break_') ? Number(o.name.split('_')[1]) : 0
       const d = Math.hypot(c.x - last.x, c.z - last.z)
-      this.pieces.push({ mesh, delay: phase ? 0 : 0.5 + d * 0.11 + Math.random() * 0.25, spin: new Vector3(Math.random() - 0.5, (Math.random() - 0.5) * 0.4, Math.random() - 0.5), home: c, phase, fell: -1 })
+      this.pieces.push({ mesh, delay: phase && !rises ? 0 : 0.5 + d * 0.11 + Math.random() * 0.25, spin: new Vector3(Math.random() - 0.5, (Math.random() - 0.5) * 0.4, Math.random() - 0.5), home: c, phase, fell: -1, rises })
     })
     this.near = this.lamps.map((at) => ({ at, d: 0 }))
     scene.add(model)
@@ -60,7 +60,8 @@ export class Place {
   /** `phase` is how far the boss has broken the floor; `gone` the seconds since he died, or -1. */
   update(dt: number, x: number, z: number, phase: number, gone: number): void {
     for (const p of this.pieces) {
-      const falls = p.phase ? phase >= p.phase : gone > p.delay
+      if (p.rises && gone <= p.delay) { this.rise(p, dt, phase >= p.phase); continue }
+      const falls = p.phase && !p.rises ? phase >= p.phase : gone > p.delay
       if (!falls) {
         if (p.fell >= 0) { p.fell = -1; p.mesh.position.copy(p.home); p.mesh.rotation.set(0, 0, 0); p.mesh.visible = true }
         // The floor shivers before it goes.
@@ -79,6 +80,15 @@ export class Place {
     this.material.uniforms.uGlow!.value = 1.6 * (0.02 + 0.98 * this.lit)
     if (this.theme.drowns) inkUniforms.uMoon.value.copy(this.theme.moon).multiplyScalar(0.42 + 0.58 * this.lit)
     this.light(x, z)
+  }
+
+  /** Comes up through the floor in a third of a second, and a little too far. */
+  private rise(p: Piece, dt: number, up: boolean): void {
+    p.fell = up ? Math.max(0, p.fell) + dt : -1
+    p.mesh.visible = up
+    const t = Math.min(1, p.fell / 0.34)
+    p.mesh.position.y = p.home.y - 6 * (1 - t) ** 3 + 0.35 * Math.sin(t * Math.PI)
+    p.mesh.rotation.set(0, 0, 0)
   }
 
   /** Gives the picture its lamps: the carried ones first, then the nearest. */

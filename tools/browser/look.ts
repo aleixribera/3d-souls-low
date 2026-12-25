@@ -62,6 +62,7 @@ const stands: Record<string, [depth: number, encounter: number, x: number, z: nu
   ropehand: [0, 0, -18.2, -8.4], verger: [0, 1, -16.2, 9], sexton: [0, 2, 10.6, 20.4],
   eeler: [1, 0, 21, -4.4], fontbearer: [1, 1, 5.4, -1.2], canon: [1, 2, 0.8, 19],
   slagman: [2, 0, -5.6, -8.8], raker: [2, 1, 6.6, -9.4], maudlin: [2, 2, 5.6, 18],
+  delver: [3, 0, 7.6, -9.4], canary: [3, 1, -4.2, -10.4],
 }
 for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
   shots[kind] = async () => {
@@ -124,6 +125,28 @@ shots.foundry = async () => {
   await boss("f.hp = 700; f.t = 1; w.run(2.6); f.x = 7; f.z = 23; w.attack(f, 'forge', 0.8)"); await snap('maudlin-rage')
   for (const [name, t] of [['foundry-end-a', 1.4], ['foundry-end-b', 2.8], ['foundry-end-c', 5]] as const) {
     await boss(`f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.3); f.hp = 0; w.run(${t})`)
+    await snap(name)
+  }
+}
+shots.lode = async () => {
+  await hold()
+  await floor(3)
+  await page.evaluate(() => (window as any).run(0.6)); await snap('lode-start', 700)
+  /** The view from a place on the floor; the camera cuts there only once the player has arrived. */
+  const view = (name: string, e: number, x: number, z: number, yaw: number): Promise<void> => page.evaluate(([e, x, z, yaw]) => { const w = window as any, g = w.tolls.game; w.at(e, x, z, false); for (const f of g.world.foes) f.state = f.t > 50 ? 'dead' : 'wait'; g.world.awake = true; w.run(0.1); g.camera.reset(yaw); w.run(0.1) }, [e, x, z, yaw] as const).then(() => snap(name))
+  await view('lode-steps', 0, 17, -8.6, -1.57)
+  await view('lode-gallery', 1, 8.8, -8.6, -1.57)
+  await view('lode-slide', 1, -3.5, -3.4, 0)
+  await view('lode-hollow', 2, -3, 11, 0)
+  await view('lode-back', 2, 6, 29, 3.5)
+  const boss = (code: string): Promise<void> => page.evaluate((c) => { const w = window as any, f = w.at(2, -3, 17); f.x = -2.6; f.z = 21.6; new Function('f', 'w', c)(f, w) }, code)
+  for (const [name, t] of [['lode-rise', 0.2], ['lode-broken', 2.6]] as const) {
+    await boss(`f.hp = 700; f.t = 1; f.rest = 9; w.run(0.1); w.run(${t})`)
+    await snap(name)
+  }
+  await boss("f.hp = 700; f.t = 1; f.rest = 9; w.run(1); const p = w.tolls.game.world.players[0]; p.x = 2; p.z = 24; f.x = 5; f.z = 18.6; w.tolls.game.camera.reset(2.6); w.run(0.4)"); await snap('lode-broken-b')
+  for (const [name, t] of [['lode-end-a', 1.4], ['lode-end-b', 2.8]] as const) {
+    await boss(`f.phase = 1; w.tolls.game.world.phase = 1; f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.8); f.hp = 0; w.run(${t})`)
     await snap(name)
   }
 }
