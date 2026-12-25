@@ -3,8 +3,8 @@ import { chromium, type Browser, type Page } from 'playwright'
 
 export const SIZE = process.env.PHONE ? { width: 844, height: 390 } : { width: 1600, height: 900 }
 
-/** Serves the built game and opens it in a Chromium that draws on the real GPU. PHONE=1 is a phone held sideways; GAME=url plays that one instead, the public page for example. */
-export async function openGame(port = 4180): Promise<{ page: Page; browser: Browser; errors: string[]; close: () => Promise<void> }> {
+/** Serves the built game, on a port of its own so that no other checkout's is taken for it, and opens it in a Chromium that draws on the real GPU. PHONE=1 is a phone held sideways; GAME=url plays that one instead, the public page for example. */
+export async function openGame(port = 4300 + (process.pid % 700)): Promise<{ page: Page; browser: Browser; errors: string[]; close: () => Promise<void> }> {
   const live = process.env.GAME || undefined
   const server = live ? undefined : spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' })
   const url = `${live ?? `http://localhost:${port}/`}#dev`

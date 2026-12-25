@@ -7,7 +7,7 @@ from mathutils import Vector
 from kit import TAU, Model, Ring, hexa, mix, noise
 from rig import Proportions
 
-ORE, ORE_DARK, ORE_PALE, PIT = hexa('#40384f'), hexa('#1a1624'), hexa('#6d6288'), hexa('#08070c')
+ORE, ORE_DARK, ORE_PALE, PIT = hexa('#322b40'), hexa('#15111d'), hexa('#6d6288'), hexa('#08070c')
 SHROUD, SHROUD_DARK = hexa('#857d9c'), hexa('#3b3549')
 VEIN, PALE, CORE, HAFT = hexa('#8a5cff'), hexa('#cbb8ff'), hexa('#f4eeff'), hexa('#574c70')
 SIZE, GROWN = 2.1, 1.24
@@ -229,7 +229,7 @@ def ring(m):
     """What is left of a lip of a bell, set behind her head and gone to crystal."""
     c = m.head('head') + Vector((0, 0.24, 0.12))
     at = lambda a, r: c + Vector((math.sin(a) * r, 0, math.cos(a) * r))
-    B = {'head': 0.5, 'chest': 0.5}
+    B = {'neck': 1}
     arc = [-2.25 + 4.1 * i / 18 for i in range(19)]
     m.rope([at(a, 0.42) for a in arc], 0.034, B, ORE_PALE, seg=6)
     lit = len(m.v)

@@ -35,8 +35,8 @@ export class Path {
   }
 }
 
-/** Beside its foe, when it strikes first and there is no path to follow yet. */
-const BESIDE = 1.9
+/** In hip heights: it keeps this far from its foe, to one side where they would stand in each other, and turns in to strike the same spot. */
+const BESIDE = 0.8, AHEAD = 1.7
 const here: Place = { x: 0, y: 0, z: 0, yaw: 0 }
 
 /** A foe's attack once more, a beat away from the foe's own: a thin bright copy of it that winds up, strikes and is gone. */
@@ -47,9 +47,11 @@ export class Echo {
   private readonly pose = new Float32Array(P.size)
   private readonly ghost: Vector4
   private strength = 0
+  private readonly side: 1 | -1
 
-  constructor(figure: Figure, scene: Scene, color: Color) {
+  constructor(figure: Figure, scene: Scene, color: Color, side: 1 | -1) {
     this.figure = figure
+    this.side = side
     this.ghost = figure.material.uniforms.uGhost!.value as Vector4
     this.ghost.set(color.r, color.g, color.b, 0)
     figure.root.visible = false
@@ -58,24 +60,26 @@ export class Echo {
   }
 
   /** `t` is the foe's time in `attack`, `delay` how long after it this one strikes. Without either it fades. */
-  show(dt: number, attack: Attack | undefined, delay: number | undefined, poses: FoePoses, t: number, path: Path): void {
-    const { root } = this.figure
+  show(dt: number, attack: Attack | undefined, delay: number | undefined, poses: FoePoses, t: number, path: Path, foe: Place): void {
+    const { root, unit } = this.figure
     this.cutting = false
     if (!attack || delay === undefined) this.strength = Math.max(0, this.strength - dt * 6)
     else {
       const own = t - delay
-      let last = 0
+      let last = 0, lead = 0
       for (const b of attack.blows) {
         if (b.echo) continue
         last = b.t + b.for
         this.cutting ||= own > b.t - 0.15 && own < b.t + 0.13
       }
+      // What a charge still runs once it strikes, its echo has run before: its blow is where the foe ended up.
+      for (const d of attack.drive ?? []) if (d.speed > 0) lead = Math.max(0, d.to - attack.blows[0]!.t)
       this.strength = clamp(Math.min(own, t) / 0.22, 0, 1) * (1 - clamp((own - last - 0.12) / 0.3, 0, 1))
       if (this.strength > 0) {
-        path.read(Math.min(own, t), here)
-        const aside = delay < 0 ? BESIDE : 0
+        path.read(Math.min(own + lead, t), here)
+        const aside = Math.max(0, BESIDE * unit - Math.hypot(foe.x - here.x, foe.z - here.z)) * this.side, yaw = here.yaw - Math.atan2(aside, AHEAD * unit)
         root.position.set(here.x + Math.cos(here.yaw) * aside, here.y, here.z - Math.sin(here.yaw) * aside)
-        root.quaternion.set(0, Math.sin(here.yaw / 2), 0, Math.cos(here.yaw / 2))
+        root.quaternion.set(0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2))
         poses.attacks[attack.id]!.sample(own, this.pose)
         this.figure.update(dt, this.pose, 0, 0, 1)
       }
@@ -93,5 +97,5 @@ export class Echo {
 /** As many echoes as this kind of foe ever has at once. */
 export function echoesOf(kind: string, figure: () => Figure, scene: Scene, color: Color): Echo[] {
   const count = Math.max(...FOES[kind]!.attacks.map((a) => a.echo?.length ?? 0))
-  return Array.from({ length: count }, () => new Echo(figure(), scene, color))
+  return Array.from({ length: count }, (_, i) => new Echo(figure(), scene, color, i % 2 ? -1 : 1))
 }

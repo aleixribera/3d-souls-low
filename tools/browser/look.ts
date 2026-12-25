@@ -39,7 +39,8 @@ await page.evaluate(() => {
     const p = g.world.players[0]
     f.yaw = Math.atan2(p.x - f.x, p.z - f.z)
     f.state = 'attack'; f.attack = id; f.t = 0
-    w.run(until)
+    // A blow that lands holds everything still for a moment, so it is the foe's own time that counts.
+    for (let n = 0; n < 400 && f.state === 'attack' && f.t < until; n++) w.run(1 / 60)
   }
 })
 type Run = () => Promise<void>
@@ -62,7 +63,7 @@ const stands: Record<string, [depth: number, encounter: number, x: number, z: nu
   ropehand: [0, 0, -18.2, -8.4], verger: [0, 1, -16.2, 9], sexton: [0, 2, 10.6, 20.4],
   eeler: [1, 0, 21, -4.4], fontbearer: [1, 1, 5.4, -1.2], canon: [1, 2, 0.8, 19],
   slagman: [2, 0, -5.6, -8.8], raker: [2, 1, 6.6, -9.4], maudlin: [2, 2, 5.6, 18],
-  hush: [3, 2, -3, 17],
+  hush: [3, 2, -3, 17], delver: [3, 0, 8.2, -8.8],
 }
 for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
   shots[kind] = async () => {
@@ -75,7 +76,11 @@ for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
     shots[`${kind}-${a.id}`] = async () => {
       await hold()
       await floor(depth)
-      for (const [part, at] of [['a', a.blows[0]!.t * (a.under ? 0.93 : 0.8)], ['b', a.blows[a.blows.length - 1]!.t + (a.blows[0]!.shape.type === 'wave' ? 0.5 : 0.02)]] as const) {
+      for (const [part, at] of [
+        ['a', a.blows[0]!.t * (a.under ? 0.93 : 0.8)], ['b', a.blows[a.blows.length - 1]!.t + (a.blows[0]!.shape.type === 'wave' ? 0.5 : 0.02)],
+        // One with an echo: its own first blow too, and the echo winding up.
+        ...(a.echo ? [['c', a.blows[0]!.t + 0.03], ['d', a.blows.find((b, i) => b.echo !== a.blows[0]!.echo && i)!.t - 0.17]] as const : []),
+      ] as const) {
         await page.evaluate(([e, px, pz, id, until, far]) => {
           const w = window as any, f = w.at(e, px, pz)
           f.x = px + far; f.z = pz + (w.depth ? 2.6 : -1); f.y = w.tolls.game.world.players[0].y

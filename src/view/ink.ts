@@ -87,8 +87,8 @@ void main() {
     // An echo: one colour, solid at its outline and in what glows, thin in between.
     float rim = 1.0 - abs(dot(n, toEye / far)), lit = step(0.97, vPaint.a);
     ivec2 q = ivec2(gl_FragCoord.xy) & 3;
-    if ((float((q.x ^ q.y) * 4 + q.y * 2 + (q.x & 1)) + 0.5) / 20.0 > uGhost.a * max(lit, 0.22 + 0.9 * smoothstep(0.35, 0.8, rim))) discard;
-    outColor = vec4(sqrt(uGhost.rgb * (0.4 + 0.6 * smoothstep(0.4, 0.8, rim) + 1.4 * lit)), 1.0);
+    if ((float((q.x ^ q.y) * 4 + q.y * 2 + (q.x & 1)) + 0.5) / 20.0 > uGhost.a * max(lit, 0.36 + 0.8 * smoothstep(0.3, 0.75, rim))) discard;
+    outColor = vec4(sqrt(uGhost.rgb * max(lit, 0.3 + 0.7 * smoothstep(0.4, 0.8, rim))), 1.0);
     gInfo = vec4(nv * 0.5 + 0.5, uId);
     return;
   }

@@ -212,7 +212,7 @@ export class FoeActor extends Actor {
     this.figure.update(dt, this.pose, this.speed, this.heading, this.stood, small ? { clip: 'death', t } : undefined)
     if (!this.echoes.length) return
     this.path.note(foe.attacks, t, this)
-    for (let i = 0; i < this.echoes.length; i++) this.echoes[i]!.show(dt, attack, attack?.echo?.[i], poses, t, this.path)
+    for (let i = 0; i < this.echoes.length; i++) this.echoes[i]!.show(dt, attack, attack?.echo?.[i], poses, t, this.path, this)
   }
 }
 

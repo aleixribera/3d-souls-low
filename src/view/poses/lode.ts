@@ -31,7 +31,7 @@ export const HUSH: FoePoses = {
     round: H.track([...cut(hush, 1, 0.55, 0.85), ...cut(hush, -1, 1.05, 1.25).slice(1), wait(1.75), H.home(3.15)]),
     shiver: H.track([...strike(0.7, 1.1), wait(1.9), H.home(3.15)]),
     glide: H.track([...cut(hush, 1, 0.6, 1.15), wait(1.65), H.home(2.55)]),
-    answer: H.track([...cut(hush, -1, 1.05, 1.55), H.home(2.75)]),
+    answer: H.track([...cut(hush, 1, 1.05, 1.55), H.home(2.75)]),
     canon: H.track([...fell(hush, 0.65, 1.05).slice(0, 3), wait(1.55), H.home(3.95)]),
     keen: H.track([
       { t: 0.65, ease: 'out', pose: { hips: [0, 0.08, -0.2], turn: 0, lean: [-26, 0, 0], head: [-26, 0], hand: [-100, 0.76, 1.4], blade: [-164, 10], off: [100, 0.76, 1.4], feet: under } },
