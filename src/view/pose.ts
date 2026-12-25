@@ -26,7 +26,7 @@ export interface Pose {
   tip?: [number, number, number]
 }
 
-export type Ease = 'smooth' | 'in' | 'out' | 'line'
+type Ease = 'smooth' | 'in' | 'out' | 'line'
 export interface Key { t: number; pose: Pose; ease?: Ease }
 
 export const P = {

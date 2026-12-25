@@ -1,4 +1,4 @@
-import { attackOf, isClaimed, spentAt } from './blows.ts'
+import { attackOf, isClaimed, momentOf, spentAt } from './blows.ts'
 import { FOES } from './content/foes.ts'
 import { moveOnGround } from './ground.ts'
 import { random, turn, turnTo, yawOf } from './math.ts'
@@ -7,7 +7,7 @@ import { DT, type Attack, type Foe, type FoeKind, type Player, type World } from
 export function createFoe(id: number, kind: string, x: number, y: number, z: number, yaw: number): Foe {
   const { hp, posture } = FOES[kind]!
   return {
-    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', rings: 0, openFor: 0, attacks: 0, breaks: 0, finished: 0, met: [],
+    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', rings: 0, openFor: 0, attacks: 0, breaks: 0, finished: 0, met: [], struck: [],
     target: -1, rest: 1, last: '', side: 1, phase: 0, sinceHit: 9,
   }
 }
@@ -32,6 +32,15 @@ export function stepFoe(world: World, foe: Foe): void {
     case 'stalk': if (player) stalk(world, foe, kind, player); break
   }
   if (foe.vx || foe.vz) moveOnGround(world.level, world.phase, foe, foe.x + foe.vx * DT, foe.z + foe.vz * DT, kind.radius)
+  const a = foe.state === 'attack' ? attackOf(foe)! : undefined
+  if (a?.echo) {
+    let i = 0
+    for (const b of a.blows) {
+      if (b.echo) continue
+      if (foe.t < momentOf(a, b) + DT / 2) { foe.struck[i] = foe.x; foe.struck[i + 1] = foe.z; foe.struck[i + 2] = foe.yaw }
+      i += 3
+    }
+  }
 }
 
 /** Back to stalking. `share` scales the wait before the next attack. */
@@ -75,6 +84,7 @@ function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
     foe.attack = foe.last = next.id
     foe.attacks++
     foe.met = next.blows.map(() => 0)
+    foe.struck = []
     world.events.push({ type: 'attack', foe: foe.id, attack: next.id })
     return
   }

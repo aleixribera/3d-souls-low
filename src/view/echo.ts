@@ -1,4 +1,5 @@
 import type { Color, Scene, Vector4 } from 'three'
+import { momentOf, nextBlow } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
 import { clamp, lerp, turn } from '../sim/math.ts'
 import type { Attack } from '../sim/types.ts'
@@ -6,7 +7,7 @@ import type { Figure } from './figure.ts'
 import { P } from './pose.ts'
 import type { FoePoses } from './poses/foes.ts'
 
-export interface Place { x: number; y: number; z: number; yaw: number }
+interface Place { x: number; y: number; z: number; yaw: number }
 
 /** Where a foe was at each moment of its running attack: its echo goes the same way. */
 export class Path {
@@ -33,6 +34,14 @@ export class Path {
     out.x = lerp(at[a]!, at[b]!, k); out.y = lerp(at[a + 1]!, at[b + 1]!, k); out.z = lerp(at[a + 2]!, at[b + 2]!, k)
     out.yaw = at[a + 3]! + turn(at[a + 3]!, at[b + 3]!) * k
   }
+}
+
+/** The moment of the foe's own way that its echo is at when the foe is at `t`. It strikes where the foe struck, and stays there. */
+export function placedAt(attack: Attack, delay: number, t: number): number {
+  let last = attack.blows[0]!
+  for (const b of attack.blows) if (!b.echo) last = b
+  const lead = momentOf(attack, last) - last.t
+  return Math.min(t, Math.min(t - delay, last.t) + lead, last.t + lead + Math.min(delay, 0))
 }
 
 /** In hip heights: it keeps this far from its foe, to one side where they would stand in each other, and turns in to strike the same spot. */
@@ -66,17 +75,15 @@ export class Echo {
     if (!attack || delay === undefined) this.strength = Math.max(0, this.strength - dt * 6)
     else {
       const own = t - delay
-      let last = 0, lead = 0
+      let last = 0
       for (const b of attack.blows) {
         if (b.echo) continue
         last = b.t + b.for
         this.cutting ||= own > b.t - 0.15 && own < b.t + 0.13
       }
-      // What a charge still runs once it strikes, its echo has run before: its blow is where the foe ended up.
-      for (const d of attack.drive ?? []) if (d.speed > 0) lead = Math.max(0, d.to - attack.blows[0]!.t)
       this.strength = clamp(Math.min(own, t) / 0.22, 0, 1) * (1 - clamp((own - last - 0.12) / 0.3, 0, 1))
       if (this.strength > 0) {
-        path.read(Math.min(own + lead, t), here)
+        path.read(placedAt(attack, delay, t), here)
         const aside = Math.max(0, BESIDE * unit - Math.hypot(foe.x - here.x, foe.z - here.z)) * this.side, yaw = here.yaw - Math.atan2(aside, AHEAD * unit)
         root.position.set(here.x + Math.cos(here.yaw) * aside, here.y, here.z - Math.sin(here.yaw) * aside)
         root.quaternion.set(0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2))
@@ -85,7 +92,8 @@ export class Echo {
       }
     }
     root.visible = this.strength > 0
-    if (attack) this.figure.material.uniforms.uOmen!.value = attack.blows[0]!.red ? 1 : 0
+    const next = attack && delay !== undefined ? nextBlow(attack, t - delay, true) : undefined
+    if (next) this.figure.material.uniforms.uOmen!.value = next.red ? 1 : 0
     this.ghost.w = this.strength
   }
 

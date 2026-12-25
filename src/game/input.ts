@@ -1,6 +1,6 @@
 import type { Input } from '../sim/types.ts'
 
-export type Device = 'keys' | 'pad'
+type Device = 'keys' | 'pad'
 
 const KEYS: Record<string, 'light' | 'heavy' | 'guard' | 'dash'> = { KeyJ: 'light', KeyK: 'heavy', KeyL: 'guard', Space: 'dash', KeyE: 'heavy', KeyQ: 'guard' }
 const MOVE: Record<string, [number, number]> = { KeyW: [0, 1], KeyS: [0, -1], KeyA: [1, 0], KeyD: [-1, 0] }

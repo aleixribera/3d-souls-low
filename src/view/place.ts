@@ -69,7 +69,7 @@ export class Place {
         continue
       }
       p.fell = Math.max(0, p.fell) + dt
-      const t = p.fell
+      const t = p.fell - (p.rises ? 0.34 : 0)
       p.mesh.visible = t < 5
       p.mesh.position.y = p.home.y - 6.5 * t * t
       p.mesh.rotation.set(p.spin.x * t, p.spin.y * t, p.spin.z * t)
@@ -84,7 +84,7 @@ export class Place {
 
   /** Comes up through the floor in a third of a second, and a little too far. */
   private rise(p: Piece, dt: number, up: boolean): void {
-    p.fell = up ? Math.max(0, p.fell) + dt : -1
+    p.fell = up ? Math.min(0.34, Math.max(0, p.fell) + dt) : -1
     p.mesh.visible = up
     const t = Math.min(1, p.fell / 0.34)
     p.mesh.position.y = p.home.y - 6 * (1 - t) ** 3 + 0.35 * Math.sin(t * Math.PI)
