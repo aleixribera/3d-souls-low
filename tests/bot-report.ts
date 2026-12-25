@@ -12,6 +12,8 @@ const wrong: string[] = []
 const WINS: Record<string, [least: number, most: number]> = { 'only attacks': [0, 0], 'only dashes': [0, 0.05], learning: [0.7, 1], '2 learning': [0.7, 1], '4 learning': [0.7, 1], skilled: [0.95, 1], perfect: [1, 1] }
 /** By floor: who it is made for, and how often someone new to the game gets through it. The first one lets most of them down the stairs. */
 const FLOORS: { made: string; fresh: [least: number, most: number] }[] = [{ made: 'new player', fresh: [0.45, 0.8] }, { made: 'learning', fresh: [0.05, 0.4] }, { made: 'learning', fresh: [0, 0.3] }]
+/** Every boss fight that was won, by floor, whoever won it. */
+const fights: number[][] = LEVELS.map(() => [])
 const TEAMS = [...Object.entries(STYLES).map(([name, style]) => ({ name, style, size: 1 })), ...[2, 4].map((size) => ({ name: `${size} learning`, style: STYLES.learning!, size }))]
 const only = process.argv[2]
 for (const [depth, floor] of LEVELS.entries()) for (const { name, style, size } of TEAMS) {
@@ -38,12 +40,19 @@ for (const [depth, floor] of LEVELS.entries()) for (const { name, style, size } 
     } else if (world.stage !== 'over') stuck++
   }
   boss.sort((a, b) => a - b)
+  fights[depth]!.push(...boss)
   const [least, most] = WINS[name] ?? FLOORS[depth]!.fresh, middle = boss[boss.length >> 1]
   if (won / RUNS < least || won / RUNS > most) wrong.push(`${floor.name}: ${name} wins ${won} of ${RUNS}`)
   if (stuck) wrong.push(`${floor.name}: ${name} gets stuck ${stuck} times`)
   if (name === FLOORS[depth]!.made && !(middle! >= 60 && middle! <= 120)) wrong.push(`${floor.name}: ${name} needs ${middle?.toFixed(0)} s for the boss`)
   const mid = (xs: number[]): string => (xs.length ? xs[xs.length >> 1]!.toFixed(0) : '-')
   console.log(`${name.padEnd(13)} wins ${((won / RUNS) * 100).toFixed(0).padStart(3)}%  tolls ${(tolls / RUNS).toFixed(2)}  boss ${mid(boss)} s  to boss ${mid(level.filter(Boolean).sort((a, b) => a - b))} s  stuck ${stuck}  hurt by ${JSON.stringify(hurt)}`)
+}
+for (const [depth, all] of fights.entries()) {
+  if (!all.length) continue
+  const middle = all.sort((a, b) => a - b)[all.length >> 1]!
+  console.log(`${LEVELS[depth]!.name}: the median of all ${all.length} boss fights won is ${middle.toFixed(1)} s`)
+  if (middle < 60 || middle > 120) wrong.push(`${LEVELS[depth]!.name}: the median boss fight takes ${middle.toFixed(1)} s`)
 }
 const ms = performance.now() - started
 console.log(`${steps} steps in ${(ms / 1000).toFixed(1)} s: ${((ms * 1000) / steps).toFixed(2)} us a step`)

@@ -262,7 +262,7 @@ def founder(m):
 
 
 def sledge(m):
-    """An anvil on a beam of iron. Its face is white from the last blow."""
+    """An anvil on a beam of iron, white-hot at both faces and along its sides, so that it is seen however it is held."""
     g = m.head('handR') + Vector((-0.14, 0, -0.07))
     m.extra['weapon'] = ('handR', g, g + Vector((0, -0.4, 0)))
     W = {'weapon': 1}
@@ -280,6 +280,9 @@ def sledge(m):
     part(-0.25, (0.36, 0.78, 0.24), IRON, 0.8)
     part(-0.41, (0.4, 0.84, 0.1), IRON_PALE)
     part(-0.475, (0.33, 0.76, 0.035), CORE, glow=1)
+    part(0.475, (0.36, 0.44, 0.035), CORE, glow=1)
+    part(-0.24, (0.375, 0.66, 0.075), GOLD, glow=1)
+    part(-0.02, (0.265, 0.345, 0.07), GOLD, glow=1)
     m.limb(c + Vector((0, -0.38, -0.32)), c + Vector((0, -0.95, -0.27)), [0.17, 0.13, 0.075, 0.012], W, IRON_PALE, seg=8)
     m.box(c + Vector((0, 0.5, -0.33)), (0.26, 0.26, 0.17), W, IRON, taper=0.9)
     m.limb(c + Vector((0, 0.1, 0)), c + Vector((0, -0.24, 0)), [0.13, 0.13], W, BRONZE, seg=8)

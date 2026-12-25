@@ -214,6 +214,7 @@ export class Game {
         }
         break
       case 'offer': {
+        hud.say('')
         const three = world.offers[this.session.me]
         if (three?.length) menu.powers(three, (id) => this.take(id))
         break
