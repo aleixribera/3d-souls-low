@@ -76,7 +76,9 @@ function summon(world: World, of: number): void {
     const foe = createFoe(world.nextId++, f.kind, f.x, groundAt(level, f.x, f.z), f.z, f.yaw)
     foe.of = of
     if (f.wave) foe.state = 'buried'
+    // The deeper, the more it takes, and the surer it stands: the players have grown as well.
     foe.hp = foe.hpMax *= level.might ?? 1
+    foe.postureMax *= 0.5 + 0.5 * (level.might ?? 1)
     world.foes.push(foe)
   }
 }

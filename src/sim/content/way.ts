@@ -168,9 +168,11 @@ function people(l: Laid, posts: Level['posts'], rng: { seed: number }): Encounte
 /** Bells swing across the way through, one behind the other; the places where the floor bursts lie round the middle, and take turns. */
 function trapsIn(l: Laid, encounter: number, rng: { seed: number }): Trap[] {
   const { swing = 0, burst = 0 } = l.room, y = cm(l.y), out: Trap[] = []
+  // Over a wider floor it needs longer, or nobody would see it come.
+  const long = cm(reach(l.form, l.r, Math.PI / 2) * 0.86), beat = Math.max(5, cm(long * 0.62))
   for (let i = 0; i < swing; i++) {
     const at = along(l, l.into, ((i + 1) / (swing + 1) - 0.5) * 2 * SHAPES[l.form].long * l.r * 0.72)
-    out.push({ kind: 'swing', encounter, x: cm(at.x), y, z: cm(at.z), yaw: cm(l.into + Math.PI / 2), r: 1, reach: cm(reach(l.form, l.r, Math.PI / 2) * 0.86), period: 5, at: cm((i * 5) / Math.max(1, swing) / 1.5) })
+    out.push({ kind: 'swing', encounter, x: cm(at.x), y, z: cm(at.z), yaw: cm(l.into + Math.PI / 2), r: 1, reach: long, period: beat, at: cm((i * beat) / Math.max(1, swing) / 1.5) })
   }
   const start = random(rng) * Math.PI * 2, period = 1.1 * burst + 1
   for (let i = 0; i < burst; i++) {

@@ -94,6 +94,30 @@ for (const [kind, [id, encounter, x, z]] of Object.entries(stands)) {
     }
   }
 }
+/** `act-<kind>`: any foe at each of its blows, where it is first met. */
+for (const kind of Object.keys(FOES)) {
+  const depth = LEVELS.findIndex((l) => l.encounters.some((e) => e.foes.some((f) => f.kind === kind)))
+  if (depth < 0) continue
+  const encounter = LEVELS[depth]!.encounters.findIndex((e) => e.foes.some((f) => f.kind === kind))
+  shots[`act-${kind}`] = async () => {
+    await hold()
+    await floor(LEVELS[depth]!.id)
+    for (const a of FOES[kind]!.attacks) {
+      await page.evaluate(([e, kind, id, until, far]) => {
+        const w = window as any, g = w.tolls.game
+        w.at(e, 0, 0, false)
+        const p = g.world.players[0], f = g.world.foes.find((o: any) => o.of === e && o.kind === kind)
+        for (const o of g.world.foes) if (o !== f) { o.state = 'wait'; o.x += o.of === e ? 60 : 0 }
+        p.x = f.x; p.z = f.z - far * 0.8; f.x += far * 0.6; p.y = f.y
+        p.yaw = Math.atan2(f.x - p.x, f.z - p.z)
+        g.camera.reset(p.yaw)
+        w.run(0.1)
+        w.attack(f, id, until)
+      }, [encounter, kind, a.id, a.blows[0]!.t + 0.02, FOES[kind]!.boss ? 3.6 : 2.4] as const)
+      await snap(`act-${kind}-${a.id}`)
+    }
+  }
+}
 const die = (until: number): Promise<void> => page.evaluate((t) => {
   const w = window as any, f = w.at(2, 10.6, 20.4)
   f.x = 15; f.hp = 1
@@ -265,7 +289,7 @@ shots.settings = async () => {
   await snap('controls', 300)
 }
 shots.menus = async () => {
-  await page.evaluate(() => { localStorage.setItem('three-tolls:peals', '1'); localStorage.setItem('three-tolls:run', JSON.stringify({ v: 2, seed: 7, peal: 1, depth: 2, encounter: 0, powers: ['marrow', 'obol', 'edge', 'edge', 'edge', 'blood', 'blood', 'blood'], tolls: 1, rung: 1, tally: { ticks: 22000, deflects: 112, hurts: 13 } })); localStorage.setItem('three-tolls:bests-1', JSON.stringify({ ticks: 52000, deflects: 312, hurts: 53, tolls: 1 })) })
+  await page.evaluate(() => { localStorage.setItem('three-tolls:peals', '1'); localStorage.setItem('three-tolls:run', JSON.stringify({ v: 3, seed: 7, peal: 1, depth: 2, encounter: 0, powers: ['marrow', 'obol', 'edge', 'edge', 'edge', 'blood', 'blood', 'blood'], tolls: 1, rung: 1, tally: { ticks: 22000, deflects: 112, hurts: 13 } })); localStorage.setItem('three-tolls:bests-1', JSON.stringify({ ticks: 52000, deflects: 312, hurts: 53, tolls: 1 })) })
   await page.reload()
   await page.waitForFunction(() => (window as any).tolls?.mode?.() === 'title')
   await snap('title-saved', 1200)

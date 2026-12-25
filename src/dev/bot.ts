@@ -18,6 +18,10 @@ interface Style {
   nerve?: number
   /** Deflects, or only dashes. */
   dashOnly?: boolean
+  /** What it adds to its misses, and takes from its nerve, at a blow it has never seen; both halve with every `sights` times it does. */
+  fresh?: { error: number; nerve: number; sights: number }
+  /** Seconds before it makes use of an opening. */
+  slow?: number
 }
 
 /** The players the reports and the browser scripts use. */
@@ -27,12 +31,15 @@ export const STYLES: Record<string, Style> = {
   'learning': { error: 0.11, nerve: 0.9 },
   'skilled': { error: 0.06, nerve: 0.97 },
   'perfect': { error: 0 },
+  // Good with games, and here for the first time. What it learns of a blow it keeps for the whole tower.
+  'first time': { error: 0.1, nerve: 0.92, fresh: { error: 0.15, nerve: 0.3, sights: 4 }, slow: 0.25 },
   'only dashes': { error: 0.08, nerve: 0.95, dashOnly: true },
 }
 
 /** A scripted player. It sees only what a person can: where foes are and how far along their swing is. */
 export function createBot(style: Style, seed: number): (world: World, me?: number) => Input {
-  const rng = { seed }
+  const rng = { seed }, seen: Record<string, number> = {}
+  let open = 0
   let planned = '', at = 0, react = true, pressed = 0, stairs = ''
   return (world, me = 0) => {
     const input = idle(), p = world.players[me]!
@@ -55,6 +62,7 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
       return input
     }
     pressed++
+    open = isOpen(goal) || p.edge > 0 ? open + 1 : 0
     if (!style.mash && dodge(world, p, input, 0.14 - (style.error ?? 0) * 0.5)) return input
     if (!style.mash && wantsArt(world, p, goal)) { input.art = pressed % 4 < 2; return input }
     // Of several, the one whose blow comes first.
@@ -67,8 +75,11 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
         const reach = delay(blow, attacker, p)
         if (key !== planned) {
           planned = key
-          at = blow.t + reach - 0.09 + (random(rng) * 2 - 1) * (style.error ?? 0)
-          react = random(rng) < (style.nerve ?? 1)
+          const known = `${attacker.kind} ${a.id} ${i}`, { fresh } = style
+          const strange = fresh ? 0.5 ** ((seen[known] ?? 0) / fresh.sights) : 0
+          seen[known] = (seen[known] ?? 0) + 1
+          at = blow.t + reach - 0.09 + (random(rng) * 2 - 1) * ((style.error ?? 0) + strange * (fresh?.error ?? 0))
+          react = random(rng) < (style.nerve ?? 1) - strange * (fresh?.nerve ?? 0)
         }
         if (react && attacker.t >= at && attacker.t < at + 0.12) {
           if (blow.red || style.dashOnly) {
@@ -89,7 +100,7 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
     // A door is not cut through: round it, or a heavy blow.
     else if (FOES[goal.kind]!.shield && !isOpen(goal) && Math.abs(turn(goal.yaw, yawOf(p.x - goal.x, p.z - goal.z))) < 1) input.heavy = pressed % 60 < 4 && p.stamina > 45 && !attacker
     else if (!style.mash && FOES[goal.kind]!.bronze && !isOpen(goal)) return input
-    else if (style.mash || isOpen(goal) || p.edge > 0 || (goal.state === 'stalk' && !isUnder(goal) && goal.rest > 0.45)) input.light = pressed % 8 < 4 && (style.mash || p.stamina > 25)
+    else if (style.mash || open > (style.slow ?? 0) * 60 || (goal.state === 'stalk' && !isUnder(goal) && goal.rest > 0.45)) input.light = pressed % 8 < 4 && (style.mash || p.stamina > 25)
     return input
   }
 }

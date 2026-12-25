@@ -190,7 +190,7 @@ function strike(world: World, p: Player, input: Input, foe: Foe | undefined): vo
 }
 
 function land(world: World, p: Player, id: string): void {
-  const s = STRIKES[id]!, wave = id === 'heavy' ? bonus(p.powers, 'wave') : 0, weight = id === 'heavy' ? 1 + bonus(p.powers, 'heavy') : 1
+  const s = STRIKES[id]!, wave = id === 'heavy' ? bonus(p.powers, 'wave') : id === 'light4' ? bonus(p.powers, 'round') : 0, weight = id === 'heavy' ? 1 + bonus(p.powers, 'heavy') : 1
   const deeper = id === 'riposte' ? 1 + bonus(p.powers, 'edge') : id === 'light4' ? 1 + bonus(p.powers, 'fourth') : weight
   if (id === 'riposte' && bonus(p.powers, 'again')) p.again = PLAYER.again
   for (const foe of world.foes) {

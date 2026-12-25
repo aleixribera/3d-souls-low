@@ -1,7 +1,7 @@
 import type { FoeKind } from '../../types.ts'
 import { bolt, cut, over, ram, ring, thrust } from './make.ts'
 
-/** The ten who keep the ways between the great floors. Each wears the shape of something the player has met, grown, and does one thing nothing else does. */
+/** The fifteen who keep the ways between the great floors. Each does one thing nothing else does; ten of them wear the shape of something the player has met, grown. */
 
 /** The first real fight: three moves, all of them slow, and one of them red. */
 export const doorward: FoeKind = {
@@ -158,5 +158,93 @@ export const marshal: FoeKind = {
     { id: 'pike', from: 4, to: 15, weight: 4, end: 2, aim: [{ until: 0.7, rate: 5.5 }], drive: [{ from: 0.7, to: 0.98, speed: 18 }], blows: [thrust(0.96, 5.4, 19, 20)] },
     { id: 'dress', from: 0, to: 12, weight: 2, end: 2.8, aim: [{ until: 0.7, rate: 3.5 }], blows: [ring(1.05, 11, 17, 10)] },
     { id: 'quickstep', from: 0, to: 6, weight: 4, phase: 1, end: 4.6, call: [0.3, 0.6, 0.9, 1.2, 1.7], aim: [{ until: 2, rate: 4 }, { until: 3.5, rate: 2.8 }], drive: [{ from: 1.9, to: 2.1, speed: 5 }, { from: 2.2, to: 3, speed: 3 }, { from: 3.3, to: 3.5, speed: 5 }], blows: [cut(2.1, 'right', 5, 12, 9, { push: 1 }), cut(2.4, 'left', 5, 12, 9, { push: 1 }), cut(2.7, 'right', 5, 12, 9, { push: 1 }), cut(3, 'left', 5, 12, 9, { push: 1 }), over(3.5, 3.1, 1.9, 22, 24)] },
+  ],
+}
+
+/** He rings by running under the bells. They swing through his whole floor, and do not care who is there: he can be led into them. */
+export const carillonneur: FoeKind = {
+  id: 'carillonneur', name: 'The Carillonneur', boss: true, size: 1,
+  hp: 1320, posture: 190, radius: 0.85, height: 3.6, speed: 4.2, keep: 5,
+  rest: [[0.8, 1.5], [0.55, 1.1]], phases: [0.5], recoil: 1.7, broken: 3.8,
+  lines: { wake: 'Mind the bells. They have never minded me.', phase: 'Now all of them!', end: 'Listen... they are still in time.' },
+  attacks: [
+    { id: 'changes', from: 0, to: 5.2, weight: 4, end: 2.8, aim: [{ until: 0.55, rate: 5 }, { until: 1.6, rate: 3 }], drive: [{ from: 0.5, to: 0.75, speed: 5 }, { from: 1, to: 1.2, speed: 4 }, { from: 1.55, to: 1.8, speed: 5 }], blows: [cut(0.75, 'right', 4.5, 11, 11, { push: 1 }), cut(1.2, 'left', 4.5, 11, 11, { push: 1 }), over(1.8, 2.8, 1.8, 17, 20)] },
+    { id: 'swing', from: 4, to: 15, weight: 4, end: 2.1, aim: [{ until: 0.75, rate: 5 }], drive: [{ from: 0.75, to: 1.05, speed: 17 }], blows: [cut(1.02, 'left', 4.6, 16, 20, { push: 6 })] },
+    { id: 'toll', from: 0, to: 9, weight: 2, end: 2.4, aim: [{ until: 0.8, rate: 3 }], blows: [ring(1.1, 9, 15, 9)] },
+    { id: 'peal', from: 0, to: 5.4, weight: 4, phase: 1, end: 3.7, aim: [{ until: 0.55, rate: 5 }, { until: 2.4, rate: 3 }], drive: [{ from: 0.45, to: 0.7, speed: 5 }, { from: 0.9, to: 1.9, speed: 3.4 }, { from: 2.35, to: 2.6, speed: 7 }], blows: [cut(0.7, 'right', 4.5, 10, 9, { push: 1 }), cut(1.1, 'left', 4.5, 10, 9, { push: 1 }), cut(1.5, 'right', 4.5, 10, 9, { push: 1 }), cut(1.9, 'left', 4.5, 10, 9, { push: 1 }), over(2.6, 2.9, 1.9, 18, 20)] },
+  ],
+}
+
+/** His pole reaches everything but the place beside him. */
+export const ferryman: FoeKind = {
+  id: 'ferryman', name: 'The Ferryman', boss: true, size: 1,
+  hp: 1240, posture: 158, radius: 0.85, height: 4.1, speed: 3.4, keep: 7,
+  rest: [[0.7, 1.4], [0.45, 0.95]], phases: [0.55], recoil: 1.8, broken: 4,
+  lines: { wake: 'One coin. No? Then you will row.', phase: 'Row!', end: 'Who will take me over?' },
+  attacks: [
+    { id: 'sweep', from: 3.4, to: 8.4, weight: 4, end: 2.9, aim: [{ until: 0.9, rate: 3.6 }, { until: 1.7, rate: 2.2 }], drive: [{ from: 0.85, to: 1.1, speed: 4 }, { from: 1.65, to: 1.9, speed: 4 }], blows: [cut(1.1, 'right', 7.6, 15, 14, { push: 2 }), cut(1.9, 'left', 7.6, 18, 20, { push: 6 })] },
+    { id: 'sound', from: 4, to: 11, weight: 3, end: 2.7, aim: [{ until: 0.7, rate: 4.5 }, { until: 1.4, rate: 3 }], drive: [{ from: 0.6, to: 0.85, speed: 5 }, { from: 1.35, to: 1.6, speed: 7 }], blows: [thrust(0.85, 8.4, 14, 14, { push: 1 }), thrust(1.6, 9, 17, 18)] },
+    { id: 'moor', from: 4, to: 9, weight: 2, end: 2.6, aim: [{ until: 1.1, rate: 3.4 }], blows: [over(1.35, 5.8, 2.2, 23, 26), ring(1.7, 6, 14, 9)] },
+    // Beside him there is only this: he pushes off, and the reach is his again.
+    { id: 'pushoff', from: 0, to: 3.6, weight: 4, end: 2, aim: [{ until: 0.75, rate: 3.4 }], drive: [{ from: 1.05, to: 1.4, speed: -14 }], blows: [cut(0.95, 'left', 3.6, 11, 16, { push: 7 })] },
+    { id: 'crossing', from: 0, to: 9, weight: 4, phase: 1, end: 4.1, aim: [{ until: 0.9, rate: 3.8 }, { until: 2.9, rate: 2.4 }], drive: [{ from: 0.85, to: 1.1, speed: 5 }, { from: 1.55, to: 1.75, speed: 4 }, { from: 2.2, to: 2.4, speed: 4 }, { from: 2.85, to: 3.1, speed: 8 }], blows: [cut(1.1, 'right', 7.6, 13, 11, { push: 1 }), cut(1.75, 'left', 7.6, 13, 11, { push: 1 }), cut(2.4, 'right', 7.6, 13, 11, { push: 1 }), thrust(3.1, 9, 21, 22)] },
+  ],
+}
+
+/** Three smiths at one anvil. They strike in turn, as smiths do; with one gone, the others keep his time as well. */
+const smith: Pick<FoeKind, 'boss' | 'model' | 'radius' | 'height' | 'phases' | 'recoil' | 'broken'> = { boss: true, model: 'hammer', radius: 0.85, height: 3, phases: [0.5], recoil: 1.8, broken: 3.6 }
+export const firsthammer: FoeKind = {
+  ...smith, id: 'firsthammer', name: 'First Hammer', size: 1.12, tint: [1.3, 0.75, 0.55], hp: 520, posture: 110, speed: 3.2, keep: 4.2, rest: [[0.9, 1.6], [0.5, 1]],
+  lines: { wake: 'One.', phase: 'Faster.', end: 'One...' },
+  attacks: [
+    { id: 'one', from: 0, to: 5.4, weight: 4, end: 2.4, aim: [{ until: 0.9, rate: 3.6 }], drive: [{ from: 0.85, to: 1.15, speed: 6 }], blows: [over(1.15, 2.7, 1.7, 21, 30)] },
+    { id: 'upset', from: 0, to: 5, weight: 3, phase: 1, end: 2.9, aim: [{ until: 0.75, rate: 4 }, { until: 1.35, rate: 2.6 }], drive: [{ from: 0.7, to: 0.95, speed: 5 }, { from: 1.35, to: 1.55, speed: 5 }], blows: [over(0.95, 2.6, 1.7, 16, 16, { push: 1 }), over(1.55, 2.7, 1.8, 20, 24)] },
+  ],
+}
+export const secondhammer: FoeKind = {
+  ...smith, id: 'secondhammer', name: 'Second Hammer', size: 1.04, tint: [0.7, 0.9, 1.25], hp: 450, posture: 96, speed: 3.8, keep: 4.6, rest: [[0.8, 1.5], [0.45, 0.9]],
+  lines: { wake: 'Two.', phase: 'Faster!', end: 'Two...' },
+  attacks: [
+    { id: 'two', from: 0, to: 5.2, weight: 4, end: 2.4, aim: [{ until: 0.6, rate: 4.6 }, { until: 1.05, rate: 3 }], drive: [{ from: 0.55, to: 0.8, speed: 5 }, { from: 1.05, to: 1.25, speed: 5 }], blows: [cut(0.8, 'right', 4.2, 13, 14, { push: 1 }), cut(1.25, 'left', 4.2, 15, 18, { push: 5 })] },
+    { id: 'draw', from: 4, to: 12, weight: 3, end: 2.3, aim: [{ until: 0.8, rate: 4.6 }], drive: [{ from: 0.9, to: 1.35, speed: 14 }], blows: [ram(0.92, 0.42, 1.3, 19)] },
+  ],
+}
+export const thirdhammer: FoeKind = {
+  ...smith, id: 'thirdhammer', name: 'Third Hammer', size: 1.24, tint: [0.9, 0.85, 0.6], hp: 580, posture: 124, speed: 2.7, keep: 5, rest: [[1.1, 2], [0.7, 1.3]],
+  lines: { wake: 'And three.', phase: 'Hotter.', end: 'Who has the time?' },
+  attacks: [
+    { id: 'three', from: 0, to: 6.6, weight: 4, end: 3, aim: [{ until: 1.35, rate: 3 }], drive: [{ from: 1.3, to: 1.6, speed: 6 }], blows: [over(1.6, 3, 2, 26, 36, { push: 4 }), ring(1.95, 6, 14, 9)] },
+    { id: 'bend', from: 0, to: 5, weight: 2, end: 2.5, aim: [{ until: 0.8, rate: 3.6 }], drive: [{ from: 0.8, to: 1.05, speed: 4 }], blows: [cut(1.05, 'left', 4.4, 17, 22, { push: 7 })] },
+  ],
+}
+
+/** It mined this floor long before you came. What goes off under you goes off under it too. */
+export const shotfirer: FoeKind = {
+  id: 'shotfirer', name: 'The Shotfirer', boss: true, size: 1,
+  hp: 1640, posture: 186, radius: 0.95, height: 3.5, speed: 3.9, keep: 6,
+  rest: [[0.6, 1.2], [0.4, 0.85]], phases: [0.55], recoil: 1.8, broken: 4,
+  lines: { wake: 'Fire in the hole.', phase: 'All of it. Light all of it!', end: 'Was that... the last one?' },
+  attacks: [
+    { id: 'charges', from: 4, to: 18, weight: 4, end: 2.7, aim: [{ until: 1.9, rate: 5 }], blows: [bolt(0.8, 14, 13), bolt(1.35, 14, 13), bolt(1.9, 16, 17)] },
+    { id: 'tamp', from: 0, to: 5.6, weight: 4, end: 2.9, aim: [{ until: 0.65, rate: 4.4 }, { until: 1.7, rate: 2.8 }], drive: [{ from: 0.6, to: 0.85, speed: 5 }, { from: 1.65, to: 1.9, speed: 6 }], blows: [cut(0.85, 'right', 4.7, 13, 12, { push: 1 }), cut(1.25, 'left', 4.7, 13, 12, { push: 1 }), over(1.9, 2.9, 1.9, 22, 24)] },
+    { id: 'shortfuse', from: 0, to: 4.6, weight: 3, end: 2.3, aim: [{ until: 0.7, rate: 3 }], drive: [{ from: 1.15, to: 1.45, speed: -12 }], blows: [{ t: 1.05, for: 0.12, by: 'stamp', shape: { type: 'disc', z: 0, r: 4.8 }, damage: 23, posture: 0, red: true, push: 9 }] },
+    { id: 'drill', from: 4, to: 14, weight: 3, end: 2, aim: [{ until: 0.75, rate: 5 }], drive: [{ from: 0.75, to: 1.02, speed: 17 }], blows: [thrust(1, 5.2, 19, 20)] },
+    { id: 'fullface', from: 0, to: 13, weight: 3, phase: 1, end: 3.6, aim: [{ until: 0.8, rate: 4 }, { until: 2.3, rate: 3 }], drive: [{ from: 2.2, to: 2.5, speed: 10 }], blows: [ring(1, 11, 16, 10), ring(1.5, 11, 16, 10), over(2.5, 3, 2, 23, 24)] },
+  ],
+}
+
+/** The first who went down after the bell. It fights the way you do, and has had longer to learn. */
+export const forerunner: FoeKind = {
+  id: 'forerunner', name: 'The One Before You', boss: true, size: 1.28,
+  hp: 1720, posture: 196, radius: 0.6, height: 2.6, speed: 5, keep: 4.2, parry: { after: 5, answer: 'riposte' },
+  rest: [[0.5, 1], [0.35, 0.75]], phases: [0.6, 0.3], recoil: 1.5, broken: 3.8,
+  lines: { wake: 'I heard it fall, too.', phase: 'I got this far.', end: 'Then go on. Further than me.' },
+  attacks: [
+    { id: 'string', from: 0, to: 4.6, weight: 4, end: 2.8, aim: [{ until: 0.4, rate: 5.8 }, { until: 1.75, rate: 3.2 }], drive: [{ from: 0.35, to: 0.55, speed: 7 }, { from: 0.72, to: 1.3, speed: 4 }, { from: 1.65, to: 1.85, speed: 8 }], blows: [cut(0.55, 'right', 3.8, 12, 9, { push: 1 }), cut(0.88, 'left', 3.8, 12, 9, { push: 1 }), cut(1.24, 'right', 3.8, 12, 9, { push: 1 }), over(1.85, 2.5, 1.6, 20, 20)] },
+    { id: 'fallingstep', from: 3.5, to: 13, weight: 4, end: 1.8, aim: [{ until: 0.6, rate: 6 }], drive: [{ from: 0.6, to: 0.88, speed: 20 }], blows: [thrust(0.86, 4.6, 19, 20)] },
+    { id: 'heavy', from: 0, to: 4.6, weight: 3, end: 2.5, aim: [{ until: 1.3, rate: 4 }], drive: [{ from: 1.25, to: 1.5, speed: 8 }], blows: [over(1.5, 2.7, 1.7, 26, 28)] },
+    { id: 'thetoll', from: 0, to: 8, weight: 2, end: 2.4, aim: [{ until: 0.7, rate: 3.5 }], blows: [ring(0.95, 9, 17, 11)] },
+    { id: 'riposte', from: 0, to: 0, weight: 0, end: 1.7, aim: [{ until: 0.4, rate: 6 }], drive: [{ from: 0.35, to: 0.54, speed: 8 }], blows: [thrust(0.56, 4.2, 18, 14, { push: 1 }), cut(0.95, 'left', 3.9, 17, 18)] },
+    { id: 'everything', from: 0, to: 5, weight: 4, phase: 1, end: 3.8, aim: [{ until: 0.4, rate: 5.8 }, { until: 2.5, rate: 3.4 }], drive: [{ from: 0.35, to: 0.55, speed: 7 }, { from: 0.72, to: 1.6, speed: 4 }, { from: 2.4, to: 2.65, speed: 14 }], blows: [cut(0.55, 'right', 3.8, 11, 8, { push: 1 }), cut(0.84, 'left', 3.8, 11, 8, { push: 1 }), cut(1.13, 'right', 3.8, 11, 8, { push: 1 }), cut(1.58, 'left', 3.8, 13, 10, { push: 1 }), thrust(2.63, 5, 21, 22)] },
   ],
 }

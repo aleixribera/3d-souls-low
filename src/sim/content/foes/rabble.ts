@@ -88,3 +88,60 @@ export const penitent: FoeKind = {
     { id: 'answer', from: 0, to: 0, weight: 0, end: 1.7, aim: [{ until: 0.4, rate: 6 }], drive: [{ from: 0.35, to: 0.55, speed: 6 }], blows: [cut(0.55, 'right', 3.2, 13, 12, { push: 1 }), cut(0.85, 'left', 3.2, 15, 18)] },
   ],
 }
+
+/** Goes over you as it strikes, and is out of reach before you have turned. Hit it as it lands. */
+export const tumbler: FoeKind = {
+  id: 'tumbler', name: 'Tumbler', boss: false, model: 'fowler', size: 0.94, tint: [1.5, 1.1, 0.5],
+  hp: 66, posture: 34, radius: 0.42, height: 1.8, speed: 4.6, keep: 5,
+  rest: [[0.7, 1.4]], phases: [], recoil: 1.5, broken: 3,
+  attacks: [
+    { id: 'vault', from: 2.5, to: 9, weight: 4, end: 1.9, aim: [{ until: 0.6, rate: 6 }], drive: [{ from: 0.6, to: 0.86, speed: 15 }, { from: 1.05, to: 1.35, speed: -11 }], blows: [thrust(0.84, 3.4, 13, 15, { push: 1 })] },
+    { id: 'heel', from: 0, to: 3, weight: 2, end: 1.7, aim: [{ until: 0.45, rate: 5 }], drive: [{ from: 0.8, to: 1.05, speed: -11 }], blows: [cut(0.62, 'left', 2.6, 9, 12, { push: 5 })] },
+  ],
+}
+
+/** Sends the water at you. It can be turned back like any blade. */
+export const bailer: FoeKind = {
+  id: 'bailer', name: 'Bailer', boss: false, model: 'fontbearer', size: 0.8, tint: [0.7, 1.15, 1.25],
+  hp: 130, posture: 56, radius: 0.6, height: 2.2, speed: 2.7, keep: 6.5,
+  rest: [[1, 1.9]], phases: [], recoil: 1.7, broken: 3.2,
+  attacks: [
+    { id: 'wash', from: 2.5, to: 14, weight: 4, end: 2.4, aim: [{ until: 0.9, rate: 3.5 }], blows: [{ t: 1.15, for: 12 / 8, by: 'stamp', shape: { type: 'wave', z: 0, speed: 8, max: 12, width: 0.9 }, damage: 14, posture: 14, push: 5 }] },
+    { id: 'tip', from: 0, to: 4, weight: 3, end: 2.3, aim: [{ until: 0.95, rate: 3.5 }], drive: [{ from: 0.9, to: 1.15, speed: 4.5 }], blows: [over(1.15, 2, 1.4, 18, 22)] },
+  ],
+}
+
+/** One hammer, far too heavy to stop. A guard breaks under it; turned aside, it breaks the one who swung it. */
+export const striker: FoeKind = {
+  id: 'striker', name: 'Striker', boss: false, model: 'hammer', size: 0.74, tint: [0.75, 0.75, 0.85],
+  hp: 190, posture: 90, radius: 0.6, height: 2.1, speed: 3, keep: 3.4,
+  rest: [[0.9, 1.7]], phases: [], recoil: 2.2, broken: 3.8,
+  attacks: [
+    { id: 'anvil', from: 0, to: 4.6, weight: 4, end: 2.9, aim: [{ until: 1.25, rate: 3.4 }], drive: [{ from: 1.2, to: 1.5, speed: 6 }], blows: [over(1.5, 2.2, 1.5, 26, 74)] },
+    { id: 'haft', from: 0, to: 3.2, weight: 2, end: 1.8, aim: [{ until: 0.55, rate: 4.5 }], drive: [{ from: 0.5, to: 0.75, speed: 5 }], blows: [cut(0.75, 'left', 2.9, 10, 14, { push: 6 })] },
+  ],
+}
+
+/** It is under the floor until it is under you. */
+export const digger: FoeKind = {
+  id: 'digger', name: 'Digger', boss: false, model: 'delver', size: 0.76, tint: [1.3, 0.8, 0.6],
+  hp: 120, posture: 50, radius: 0.5, height: 1.9, speed: 3.4, keep: 4.5,
+  rest: [[0.7, 1.4]], phases: [], recoil: 1.7, broken: 3.2,
+  attacks: [
+    { id: 'undermine', from: 2.5, to: 16, weight: 4, end: 3.1, aim: [{ until: 0.4, rate: 3 }, { until: 1.95, rate: 12 }], under: [{ from: 0.45, to: 1.75, speed: 9 }], blows: [cut(2.02, 'low', 3.1, 17, 20, { push: 5 })] },
+    { id: 'pick', from: 0, to: 3.8, weight: 3, end: 2.1, aim: [{ until: 0.75, rate: 4 }], drive: [{ from: 0.7, to: 0.95, speed: 5 }], blows: [over(0.95, 1.8, 1.3, 16, 18)] },
+  ],
+}
+
+/** One who went down before you. It knows every one of your moves, and is tired of all of them. */
+export const fallen: FoeKind = {
+  id: 'fallen', name: 'Fallen', boss: false, model: 'forerunner', size: 1, tint: [0.62, 0.66, 0.76],
+  hp: 200, posture: 74, radius: 0.45, height: 1.9, speed: 4.6, keep: 3.6, parry: { after: 4, answer: 'riposte' },
+  rest: [[0.5, 1.1]], phases: [], recoil: 1.4, broken: 3,
+  attacks: [
+    { id: 'string', from: 0, to: 3.8, weight: 3, end: 2.3, aim: [{ until: 0.4, rate: 5.5 }, { until: 1.3, rate: 3 }], drive: [{ from: 0.35, to: 0.55, speed: 6 }, { from: 0.75, to: 0.9, speed: 5 }, { from: 1.2, to: 1.4, speed: 6 }], blows: [cut(0.55, 'right', 3, 11, 9, { push: 1 }), cut(0.9, 'left', 3, 11, 9, { push: 1 }), cut(1.4, 'right', 3.1, 16, 18)] },
+    { id: 'step', from: 3, to: 9, weight: 3, end: 1.6, aim: [{ until: 0.55, rate: 6 }], drive: [{ from: 0.55, to: 0.8, speed: 17 }], blows: [thrust(0.78, 3.6, 17, 18)] },
+    { id: 'heavy', from: 0, to: 3.6, weight: 2, end: 2, aim: [{ until: 0.85, rate: 4 }], drive: [{ from: 0.8, to: 1.05, speed: 5 }], blows: [over(1.05, 1.9, 1.3, 20, 24)] },
+    { id: 'riposte', from: 0, to: 0, weight: 0, end: 1.6, aim: [{ until: 0.4, rate: 6 }], drive: [{ from: 0.35, to: 0.52, speed: 7 }], blows: [thrust(0.55, 3.4, 18, 20)] },
+  ],
+}

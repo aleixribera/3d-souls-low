@@ -30,7 +30,7 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - run: npm run build
       - run: npm test
-      - run: npm run bot
+      - run: npm run bot -- all 0 5
 
   image:
     name: Container, live once everything passes
