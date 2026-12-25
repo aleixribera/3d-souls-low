@@ -65,6 +65,12 @@ test('every blow lands on a key of its animation', () => {
   }
 })
 
+test('a foe under the water touches nothing', () => {
+  for (const { id, attacks } of Object.values(FOES)) for (const a of attacks) for (const b of a.blows) {
+    for (const u of a.under ?? []) assert.ok(b.t >= u.to || b.t + b.for < u.from, `${id}, ${a.id}`)
+  }
+})
+
 test('no red blow can be guarded', () => {
   for (const kind of Object.values(FOES)) for (const a of kind.attacks) a.blows.forEach((b, i) => {
     if (b.red) assert.ok(!answer(kind.id, a, 'guard', i), `${a.id} ${i}`)

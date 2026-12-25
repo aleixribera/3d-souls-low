@@ -59,7 +59,7 @@ export interface Player {
   away: boolean
 }
 
-export type FoeState = 'wait' | 'stalk' | 'attack' | 'recoil' | 'broken' | 'dead'
+type FoeState = 'wait' | 'stalk' | 'attack' | 'recoil' | 'broken' | 'dead'
 
 export interface Foe {
   id: number

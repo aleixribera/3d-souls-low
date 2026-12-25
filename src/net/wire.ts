@@ -45,15 +45,15 @@ function packFoe(f: Foe): PackedFoe {
 }
 
 /** Nothing about it moves any more, or yet. */
-const isStill = (f: Foe): boolean => f.state === 'wait' || (f.state === 'dead' && f.t > 8)
+export const isStill = (f: Foe): boolean => f.state === 'wait' || (f.state === 'dead' && f.t > 8)
 
-/** `whole` is for someone who has not seen the state before this one. */
-export function packWorld(world: World, run: number, events: Event[], whole: boolean): State {
+/** `known` are the foes that whoever this is for has already been told of as they are. */
+export function packWorld(world: World, run: number, events: Event[], known?: ReadonlySet<number>): State {
   const { tick, depth, stage, tolls, encounter, awake, phase, wiped, offers } = world
   return {
     r: run, tick, depth, stage, t: fine(world.t), tolls, encounter, awake, phase, wiped: fine(wiped), offers, events,
     players: world.players.map((p) => ({ p: packPlayer(p), powers: p.powers, away: p.away })),
-    foes: world.foes.map((f) => (isStill(f) && !whole ? f.id : packFoe(f))),
+    foes: world.foes.map((f) => (known?.has(f.id) && isStill(f) ? f.id : packFoe(f))),
   }
 }
 

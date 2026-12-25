@@ -30,11 +30,14 @@ export function leave(world: World, p: Player): void {
 export function comeBack(world: World, p: Player): void {
   if (!p.away) return
   p.away = false
-  const { hp, state } = p, mates = present(world).filter((x) => x !== p && x.state !== 'down')
+  const { hp, stamina, state } = p, mates = present(world).filter((x) => x !== p && x.state !== 'down')
   const down = world.awake && state === 'down' || world.wiped >= 0
   const mate = world.awake ? undefined : mates[0]
   place(world, p.id, mate ?? (world.encounter || world.awake ? world.level.encounters[world.encounter]!.back : world.level.start))
   const back = world.players[p.id]!
-  if (world.awake) back.hp = Math.min(hp, maxHp(back))
+  if (world.awake) {
+    back.hp = Math.min(hp, maxHp(back))
+    back.stamina = stamina
+  }
   if (down) { back.state = 'down'; back.hp = 0 }
 }

@@ -197,8 +197,9 @@ export function strikeFoe(world: World, p: Player, foe: Foe, strike: string, dam
   const open = isOpen(foe), d = Math.hypot(foe.x - p.x, foe.z - p.z) || 1, skin = Math.max(0, d - FOES[foe.kind]!.radius) / d
   const at = { x: p.x + (foe.x - p.x) * skin, y: p.y + 1.3, z: p.z + (foe.z - p.z) * skin }
   const finish = strike === 'finish' ? foe.breaks : 0
-  if (FOES[foe.kind]!.bronze && !open && !finish) {
-    world.events.push({ type: 'ring', foe: foe.id, player: p.id, count: foe.rings + 1, ...at })
+  const { bronze } = FOES[foe.kind]!
+  if (bronze && !open && !finish) {
+    world.events.push({ type: 'ring', foe: foe.id, player: p.id, count: Math.min(foe.rings + 1, bronze.rings), ...at })
     return enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: 0, posture: 0, open, finish })
   }
   const whole = damage * (1 + bonus(p.powers, 'damage')) * (open ? 1 : PLAYER.guarded), dealt = Math.min(foe.hp, whole)

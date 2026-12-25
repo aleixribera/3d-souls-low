@@ -96,7 +96,6 @@ export class PlayerActor extends Actor {
   /** A new life starts somewhere else: it does not glide there. */
   step(p: Player): void {
     this.follow(p, p.life !== this.life)
-    if (p.life !== this.life) this.follow(p)
     this.life = p.life
   }
 

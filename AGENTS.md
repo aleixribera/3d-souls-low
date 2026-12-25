@@ -9,7 +9,7 @@
 - `src/net/wire.ts`, `server/room.ts`, `src/game/team.ts`: co-op. The server moves the foes and the run; each machine moves
   its own player and judges every blow on it. Read the rules at the top of `server/room.ts` before touching them, and
   break the code on purpose to see `tests/team.test.ts` catch it. In a browser: `tools/browser/team.sh 3 100`.
-- Attacks are data (`src/sim/content/foes.ts`): when a blow lands is one number. The sound and effects follow it; the
+- Attacks are data (`src/sim/content/foes/`): when a blow lands is one number. The sound and effects follow it; the
   animation has a key at that time, and a test holds the two together.
 - Models: `tools/blender/*.py`, run on the laptop with `tools/blender/build.sh`, exported to `public/models/`.
 - Tests: `remote-test npm test`. Bot fights: `remote-test npm run bot`.
