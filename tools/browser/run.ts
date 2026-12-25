@@ -1,6 +1,7 @@
 // A bot plays the built game in real time, from the title to the choice of a power (or the third toll, or the end of the last floor):
 // tools/browser/run.sh [style] [seed] [floor]. Floor 0 is someone's first run ever, from the opening on. Pictures every few seconds go to out/run.
 import { mkdirSync } from 'node:fs'
+import { createWorld, equip } from '../../src/sim/world.ts'
 import { openGame } from './page.ts'
 
 const [style = 'skilled', seed = '3', floor = '1'] = process.argv.slice(2), out = 'out/run'
@@ -15,9 +16,13 @@ if (first) {
 }
 await page.keyboard.press('Enter')
 if (first) for (let i = 0; i < 40 && await page.evaluate(() => (window as any).tolls.mode()) !== 'play'; i++) { await page.screenshot({ path: `${out}/opening-${String(i).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 80 }); await page.waitForTimeout(1500) }
-await page.evaluate(([name, n, floor]) => {
+// Whoever begins further down has the powers that a run would have by then.
+const had = createWorld(Number(seed), 1, Math.max(0, Number(floor) - 1))
+equip(had, had.players[0]!, had.depth, 0)
+await page.evaluate(([name, n, floor, powers]) => {
   const w = window as any, t = w.tolls
   if (floor !== '0') t.game.restart(Number(n), Number(floor) - 1)
+  t.game.world.players[0].powers = powers
   t.game.pilot = t.bot(name, Number(n))
   w.log = []
   w.frames = []
@@ -30,11 +35,11 @@ await page.evaluate(([name, n, floor]) => {
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
-}, [style, seed, floor] as const)
+}, [style, seed, floor, had.players[0]!.powers] as const)
 const state = (): Promise<{ stage: string; menu: boolean; depth: number; mode: string }> => page.evaluate(() => { const t = (window as any).tolls; return { stage: t.game.world.stage, menu: t.menu.open, depth: t.game.world.depth, mode: t.mode() } })
 let shot = 0
 const snap = (name = ''): Promise<unknown> => page.screenshot({ path: `${out}/${String(shot++).padStart(3, '0')}${name}.jpg`, type: 'jpeg', quality: 80 })
-for (let i = 0; i < 330; i++) {
+for (let i = 0; i < 600; i++) {
   await page.waitForTimeout(1900)
   const s = await state()
   if (s.stage === 'fallen' || s.stage === 'falling' || s.stage === 'over' || s.stage === 'won') {
