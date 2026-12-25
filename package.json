@@ -12,6 +12,7 @@
     "typecheck": "tsc",
     "test": "node --test tests/*.test.ts",
     "bot": "node tests/bot-report.ts",
+    "length": "node tests/first-time.ts",
     "start": "node server/main.ts"
   },
   "dependencies": {

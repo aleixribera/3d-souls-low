@@ -143,3 +143,69 @@ export const lastvow: FoeKind = {
     { id: 'answer', from: 0, to: 0, weight: 0, end: 1.9, aim: [{ until: 0.5, rate: 6 }], drive: [{ from: 0.45, to: 0.65, speed: 6 }], blows: [cut(0.65, 'right', 4, 14, 14, { push: 1 }), cut(1.05, 'left', 4, 17, 20)] },
   ],
 }
+
+/** The eldest of the novices, and he has not come alone. */
+export const headboy: FoeKind = {
+  id: 'headboy', name: 'The Eldest Novice', boss: true, captain: true, model: 'novice', size: 1.5, tint: [1.4, 1.05, 0.5],
+  hp: 400, posture: 92, radius: 0.72, height: 2.9, speed: 3.8, keep: 3.8,
+  rest: [[0.7, 1.4]], phases: [], recoil: 1.8, broken: 3.8,
+  lines: { wake: 'Ring for him, brothers. Ring!', phase: '', end: 'I only wanted... to be heard.' },
+  attacks: [
+    { id: 'rounds', from: 0, to: 4.8, weight: 4, end: 2.7, aim: [{ until: 0.55, rate: 5 }, { until: 1.5, rate: 3 }], drive: [{ from: 0.5, to: 0.75, speed: 5 }, { from: 1, to: 1.2, speed: 4 }, { from: 1.45, to: 1.7, speed: 5 }], blows: [cut(0.75, 'right', 3.9, 10, 10, { push: 1 }), cut(1.2, 'left', 3.9, 10, 10, { push: 1 }), over(1.7, 2.4, 1.6, 15, 18)] },
+    { id: 'rush', from: 4, to: 12, weight: 3, end: 2.4, aim: [{ until: 0.85, rate: 4.5 }], drive: [{ from: 1, to: 1.45, speed: 13 }], blows: [ram(1.02, 0.42, 1.2, 16)] },
+    { id: 'bang', from: 0, to: 4, weight: 2, end: 2.2, aim: [{ until: 0.7, rate: 3 }], blows: [ring(1, 7, 14, 9)] },
+  ],
+}
+
+/** She sells what comes up in the nets. She comes up in them too. */
+export const eelwife: FoeKind = {
+  id: 'eelwife', name: 'The Eelwife', boss: true, captain: true, model: 'eeler', size: 1.45, tint: [1.2, 0.7, 0.9],
+  hp: 520, posture: 104, radius: 0.75, height: 3, speed: 4.2, keep: 5.5,
+  rest: [[0.6, 1.2]], phases: [], recoil: 1.8, broken: 3.8,
+  lines: { wake: 'Fresh. Oh, you are fresh.', phase: '', end: 'Throw me back.' },
+  attacks: [
+    { id: 'net', from: 3, to: 18, weight: 4, end: 3.4, aim: [{ until: 0.4, rate: 3 }, { until: 2, rate: 12 }], under: [{ from: 0.45, to: 1.8, speed: 11 }], drive: [{ from: 2.4, to: 2.65, speed: 6 }], blows: [cut(2.08, 'low', 4.2, 14, 12, { push: 1 }), over(2.65, 2.6, 1.7, 18, 20)] },
+    { id: 'gut', from: 0, to: 5, weight: 4, end: 2.4, aim: [{ until: 0.5, rate: 5 }, { until: 1.35, rate: 3 }], drive: [{ from: 0.45, to: 0.68, speed: 6 }, { from: 1.3, to: 1.55, speed: 8 }], blows: [cut(0.68, 'right', 4.1, 12, 10, { push: 1 }), cut(1, 'left', 4.1, 12, 10, { push: 1 }), thrust(1.55, 4.6, 16, 18)] },
+    { id: 'slip', from: 0, to: 3.6, weight: 2, end: 2.7, aim: [{ until: 0.3, rate: 3 }, { until: 1.55, rate: 12 }], under: [{ from: 0.35, to: 1.4, speed: 7 }], blows: [cut(1.66, 'left', 4, 15, 18, { push: 6 })] },
+  ],
+}
+
+/** What comes out of its tub was hot a moment ago. */
+export const quencher: FoeKind = {
+  id: 'quencher', name: 'The Quencher', boss: true, captain: true, model: 'fontbearer', size: 1.3, tint: [0.75, 0.95, 1.4],
+  hp: 640, posture: 126, radius: 1, height: 3.5, speed: 3, keep: 4.6,
+  rest: [[0.7, 1.3]], phases: [], recoil: 1.9, broken: 4,
+  lines: { wake: 'You are red hot. Let me.', phase: '', end: 'Hiss.' },
+  attacks: [
+    { id: 'steam', from: 0, to: 13, weight: 3, end: 3.1, aim: [{ until: 0.9, rate: 3.2 }], blows: [ring(1.1, 9, 15, 8), { t: 1.75, for: 12 / 8, by: 'stamp', shape: { type: 'wave', z: 0, speed: 8, max: 12, width: 0.9 }, damage: 15, posture: 20, push: 5 }] },
+    { id: 'plunge', from: 0, to: 5.4, weight: 3, end: 2.7, aim: [{ until: 1.15, rate: 3.4 }], drive: [{ from: 1.1, to: 1.4, speed: 6 }], blows: [over(1.4, 2.9, 1.9, 23, 26)] },
+    { id: 'ladle', from: 0, to: 5, weight: 3, end: 3, aim: [{ until: 0.7, rate: 4 }, { until: 1.8, rate: 2.6 }], drive: [{ from: 0.65, to: 0.9, speed: 5 }, { from: 1.75, to: 2, speed: 6 }], blows: [cut(0.9, 'left', 4.5, 13, 12, { push: 1 }), cut(1.35, 'right', 4.5, 13, 12, { push: 1 }), cut(2, 'left', 4.7, 18, 20, { push: 6 })] },
+  ],
+}
+
+/** The seam closed over it, and it kept walking. */
+export const orebound: FoeKind = {
+  id: 'orebound', name: 'The Orebound', boss: true, captain: true, model: 'slagman', size: 1.35, tint: [0.85, 0.65, 1.4],
+  hp: 640, posture: 140, radius: 1, height: 3.4, speed: 3.1, keep: 4, bronze: { rings: 4, answer: 'crack' },
+  rest: [[0.6, 1.2]], phases: [], recoil: 2.4, broken: 4.2,
+  lines: { wake: 'I am the wall you came through.', phase: '', end: 'Light. There is a light in me.' },
+  attacks: [
+    { id: 'fall', from: 0, to: 5.2, weight: 3, end: 2.6, aim: [{ until: 1, rate: 3.4 }], drive: [{ from: 0.95, to: 1.25, speed: 6 }], blows: [over(1.25, 2.8, 1.8, 23, 26)] },
+    { id: 'drift', from: 0, to: 5, weight: 3, end: 3.2, aim: [{ until: 0.75, rate: 3.8 }, { until: 2, rate: 2.6 }], drive: [{ from: 0.65, to: 0.9, speed: 4 }, { from: 1.3, to: 1.5, speed: 4 }, { from: 2, to: 2.2, speed: 6 }], blows: [cut(0.9, 'right', 4.5, 13, 11, { push: 1 }), cut(1.5, 'left', 4.5, 13, 11, { push: 1 }), cut(2.2, 'right', 4.6, 19, 20, { push: 5 })] },
+    { id: 'shaft', from: 4.5, to: 15, weight: 3, end: 2.6, aim: [{ until: 0.9, rate: 4 }], drive: [{ from: 1, to: 1.6, speed: 14 }], blows: [ram(1.02, 0.56, 1.5, 21)] },
+    { id: 'crack', from: 0, to: 0, weight: 0, end: 2, aim: [{ until: 0.4, rate: 4 }], blows: [ring(0.8, 7, 18, 10)] },
+  ],
+}
+
+/** It has carried every one of them, and has room for one more. */
+export const pallbearer: FoeKind = {
+  id: 'pallbearer', name: 'The Pallbearer', boss: true, captain: true, model: 'bearer', size: 1.25, tint: [0.8, 0.8, 1.05],
+  hp: 860, posture: 156, radius: 1, height: 3.4, speed: 3.5, keep: 4.4,
+  rest: [[0.6, 1.2]], phases: [], recoil: 1.9, broken: 4,
+  lines: { wake: 'You are the right size.', phase: '', end: 'Put me down gently.' },
+  attacks: [
+    { id: 'lid', from: 0, to: 5.4, weight: 4, end: 3, aim: [{ until: 0.8, rate: 4 }, { until: 1.9, rate: 2.6 }], drive: [{ from: 0.7, to: 0.95, speed: 5 }, { from: 1.85, to: 2.1, speed: 6 }], blows: [cut(0.95, 'right', 4.6, 15, 13, { push: 1 }), cut(1.4, 'left', 4.6, 15, 13, { push: 1 }), over(2.1, 2.9, 1.9, 24, 24)] },
+    { id: 'inter', from: 3, to: 18, weight: 3, end: 3.2, aim: [{ until: 0.4, rate: 3 }, { until: 2.05, rate: 12 }], under: [{ from: 0.45, to: 1.85, speed: 11 }], blows: [over(2.2, 1.8, 2.3, 26, 28)] },
+    { id: 'procession', from: 4, to: 14, weight: 2, end: 2.5, aim: [{ until: 0.85, rate: 4.5 }], drive: [{ from: 0.95, to: 1.5, speed: 14 }], blows: [ram(0.97, 0.52, 1.5, 22)] },
+  ],
+}

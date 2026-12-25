@@ -18,6 +18,12 @@ const BODIES: Record<string, Body> = {
   raker: body({ lean: [18, -22, 0], head: [-4, 12], hand: [-56, 0.44, 1.0], blade: [14, 18], off: 'grip', feet: 'walk' }, { reach: 0.64 }),
   delver: body({ lean: [20, -12, 0], head: [-4, 6], hand: [-50, 0.5, 0.92], blade: [20, 44], off: 'grip', feet: 'walk' }, { reach: 0.76, high: 0.94, lean: 24 }),
   canary: body({ lean: [14, -30, 0], head: [-6, 24], hand: [-66, 0.44, 1.12], blade: [0, 30], off: 'grip', feet: 'walk' }, { reach: 0.66, lean: 18 }),
+  bearer: body({ lean: [16, -10, 0], head: [2, 4], hand: [-50, 0.52, 0.98], blade: [18, 40], off: 'grip', feet: 'walk' }, { reach: 0.76, high: 0.98 }),
+  carillonneur: body({ lean: [4, -22, 0], head: [2, 16], hand: [-58, 0.46, 1.08], blade: [24, 48], off: 'grip', feet: 'walk' }, { reach: 0.66, lean: 14 }),
+  ferryman: body({ lean: [14, -20, 0], head: [-4, 16], hand: [-64, 0.42, 1.12], blade: [-8, 52], off: 'grip', feet: 'walk' }, { reach: 0.62, lean: 16 }),
+  hammer: body({ lean: [16, -16, 0], head: [-4, 8], hand: [-54, 0.52, 0.94], blade: [26, 36], off: 'grip', feet: 'walk' }, { reach: 0.74, high: 0.96, lean: 24 }),
+  shotfirer: body({ lean: [22, -16, 0], head: [-10, 10], hand: [-54, 0.48, 0.98], blade: [6, 16], off: 'grip', feet: 'walk' }, { reach: 0.68, high: 0.98 }),
+  forerunner: body({ lean: [8, -28, 0], head: [2, 22], hand: [-62, 0.44, 0.96], blade: [24, -18], off: [40, 0.36, 1.04], feet: 'walk' }, { reach: 0.66, lean: 18, off: [96, 0.44, 1.12] }),
   crier: body({ lean: [8, -14, 0], head: [0, 6], hand: [-48, 0.46, 1.06], blade: [16, 56], off: 'grip', feet: 'walk' }, { reach: 0.66, lean: 16 }),
 }
 

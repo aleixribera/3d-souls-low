@@ -240,7 +240,7 @@ test('every screen ends up with what the server has', () => {
 test('a team that lost goes on from the last bell, and one that won from the top, and nothing of the old run counts', () => {
   const net = new Net(3, lag)
   for (let i = 0; i < 2; i++) net.add('only attacks', i).connect()
-  while (net.room.world.stage !== 'over' && net.now < 60 * 300) net.tick()
+  while (net.room.world.stage !== 'over' && net.now < 60 * 900) net.tick()
   assert.equal(net.room.world.stage, 'over')
   for (let i = 0; i < 20; i++) net.tick()
   net.clients[0]!.team.again()

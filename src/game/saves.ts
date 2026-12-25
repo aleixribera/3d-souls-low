@@ -7,7 +7,7 @@ import { store } from './store.ts'
 import { asTally, type Tally } from './tally.ts'
 
 /** A solo run as it stood at the head of a floor or at a bell. `encounter` is the fight it goes on with, `rung` every toll so far: leaving buys none back. */
-export interface Save { v: 2; seed: number; peal: number; depth: number; encounter: number; powers: string[]; tolls: number; rung: number; tally: Tally }
+export interface Save { v: 3; seed: number; peal: number; depth: number; encounter: number; powers: string[]; tolls: number; rung: number; tally: Tally }
 
 const KEY = 'run'
 
@@ -15,17 +15,17 @@ const KEY = 'run'
 export function asSave(v: unknown): Save | undefined {
   if (typeof v !== 'object' || v === null) return undefined
   const s = v as Partial<Save>, tally = asTally(s.tally)
-  if (s.v !== 2 || !tally || ![s.seed, s.peal, s.depth, s.encounter, s.tolls, s.rung].every(Number.isInteger) || !Array.isArray(s.powers)) return undefined
+  if (s.v !== 3 || !tally || ![s.seed, s.peal, s.depth, s.encounter, s.tolls, s.rung].every(Number.isInteger) || !Array.isArray(s.powers)) return undefined
   if (s.peal! < 0 || s.peal! >= PEALS) return undefined
   if (s.depth! < 0 || s.depth! >= LEVELS.length || s.tolls! < 0 || s.tolls! >= TOLLS || s.rung! < s.tolls!) return undefined
   // A run waits at the head of a floor or at one of its bells, and there is nothing to keep of one that has only begun.
   if (s.encounter! ? !LEVELS[s.depth!]!.encounters[s.encounter!]?.rest : !s.depth) return undefined
   // One power for every floor and every bell behind it, none more often than it can be had.
   if (s.powers.length !== offersBefore(s.depth!, s.encounter!).length || !s.powers.every((id, i) => typeof id === 'string' && Object.hasOwn(POWERS, id) && isFree(s.powers!.slice(0, i), id))) return undefined
-  return { v: 2, seed: s.seed!, peal: s.peal!, depth: s.depth!, encounter: s.encounter!, powers: [...s.powers], tolls: s.tolls!, rung: s.rung!, tally }
+  return { v: 3, seed: s.seed!, peal: s.peal!, depth: s.depth!, encounter: s.encounter!, powers: [...s.powers], tolls: s.tolls!, rung: s.rung!, tally }
 }
 
-export const saveOf = (world: World, tally: Tally): Save => ({ v: 2, seed: world.seed, peal: world.peal, depth: world.depth, encounter: world.head, powers: [...world.players[0]!.powers], tolls: world.tolls, rung: world.rung, tally: { ...tally } })
+export const saveOf = (world: World, tally: Tally): Save => ({ v: 3, seed: world.seed, peal: world.peal, depth: world.depth, encounter: world.head, powers: [...world.players[0]!.powers], tolls: world.tolls, rung: world.rung, tally: { ...tally } })
 
 /** The run as it stood there. */
 export function worldOf(save: Save): World {

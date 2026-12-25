@@ -287,7 +287,7 @@ export class Game {
         if (say) hud.say(say, 4)
         if (!bosses.length) break
         sound.play(e.encounter < encounters.length - 1 ? this.theme.captainMusic ?? this.theme.bossMusic : this.theme.bossMusic, 0.5)
-        hud.herald(bosses.map((f) => FOES[f.kind]!.name).join(' and '))
+        hud.herald(bosses.length > 2 ? 'The Three Hammers' : bosses.map((f) => FOES[f.kind]!.name).join(' and '))
         bosses.forEach((f, i) => { const { lines } = FOES[f.kind]!; if (lines) setTimeout(() => { if (world.awake) hud.say(lines.wake, 4) }, i * 2600) })
         break
       }

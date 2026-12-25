@@ -682,19 +682,26 @@ LOOKS = {
     # The top of the tower still gets the last sun: warm, pale stone.
     'spire': (Tower, dict(STONE=hexa('#7d7470'), PALE=hexa('#b3a596'), ROCK=hexa('#4a4148'), WALL=hexa('#6a605f'))),
     'loft': (Tower, dict(STONE=hexa('#54586c'), PALE=hexa('#83879a'), WALL=hexa('#454a5e'), WOOD=hexa('#6b4a34'), SIZE=1.25)),
+    'carillon': (Tower, dict(STONE=hexa('#6f675f'), PALE=hexa('#a4967c'), ROCK=hexa('#3a363e'), WALL=hexa('#5a524c'), WOOD=hexa('#7a5334'), SIZE=1.1)),
     'sluices': (Water, dict(STONE=hexa('#4a6068'), PALE=hexa('#7f959b'), WALL=hexa('#3a505a'))),
     'crypts': (Water, dict(STONE=hexa('#555c4c'), PALE=hexa('#8c917a'), ROCK=hexa('#262d23'), WALL=hexa('#454c3d'), FLAME=hexa('#a8ff5a'), LAKE=-1.0)),
+    'landing': (Water, dict(STONE=hexa('#46505c'), PALE=hexa('#7b8792'), ROCK=hexa('#1c222b'), WALL=hexa('#343d49'), FLAME=hexa('#ffd07a'), LAKE=-0.7)),
     'yards': (Works, dict(STONE=hexa('#54403e'), PALE=hexa('#7f6a62'), ROCK=hexa('#221618'), WALL=hexa('#3c2b2e'))),
     'moulds': (Works, dict(STONE=hexa('#5a4c40'), PALE=hexa('#8b7a64'), ROCK=hexa('#211c18'), WALL=hexa('#40362f'))),
+    'hammers': (Works, dict(STONE=hexa('#4c3c3c'), PALE=hexa('#7c5e54'), ROCK=hexa('#1c1214'), WALL=hexa('#3f2826'))),
     'seam': (Mine, dict()),
     'galleries': (Mine, dict()),
+    'shotworks': (Mine, dict()),
     'ashes': (Ash, dict(GLOW=hexa('#ff8a30'))),
     'procession': (Ash, dict(STANDARDS=True)),
+    'camp': (Ash, dict(GLOW=hexa('#ff9a4a'), STANDARDS=True)),
 }
 # The ore, and what is lit from inside a fallen bell, take another colour on one of an act's levels.
 TINTS = {
     'seam': (lode, dict(ABYSS=hexa('#3a0c3a'), DEEP=hexa('#74206a'), VIOLET=hexa('#c43c9c'), PALE=hexa('#f07cc4'), CORE=hexa('#ffd0ee'))),
     'galleries': (lode, dict(ABYSS=hexa('#0a1450'), DEEP=hexa('#142a92'), VIOLET=hexa('#2a56e0'), PALE=hexa('#5c96ff'), CORE=hexa('#c8e2ff'))),
+    'shotworks': (lode, dict(ABYSS=hexa('#3a2a0a'), DEEP=hexa('#7a5a16'), VIOLET=hexa('#c89a2c'), PALE=hexa('#f0cc66'), CORE=hexa('#fff4c8'))),
+    'camp': (quiet, dict(BLUE=hexa('#ff8c3a'), PALE=hexa('#ffbe78'), CORE=hexa('#fff2d8'))),
     'ashes': (quiet, dict(BLUE=hexa('#ff7a22'), PALE=hexa('#ffb060'), CORE=hexa('#fff0d0'))),
 }
 # How high above the floor a swinging bell hangs from its beam. The game turns it about that point: see `Place`.
@@ -747,7 +754,8 @@ def build(name, look=False):
         if trap['kind'] != 'swing':
             continue
         room = next(k for k, r in enumerate(way.rooms) if r['encounter'] == trap['encounter'])
-        act.gallows(next(m for m in models if m.name == f'room_{room}'), trap, TALL)
+        # Those of the arena stand clear of it, and stay when it falls.
+        act.gallows(next((m for m in models if m.name == f'room_{room}'), far), trap, TALL)
         models.append(clapper(act, trap, i))
     # The arena comes apart under whoever has won it.
     last, poly = level['floors'][-1], way.floors[-1]

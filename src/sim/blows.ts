@@ -166,7 +166,7 @@ export function landFoeBlows(world: World, players: readonly Player[]): void {
   }
 }
 
-const TRAP = { player: 18, foe: 34, push: 9 }
+const TRAP = { player: 18, foe: 34, boss: 42, push: 9 }
 
 /** The traps of this fight against these players, this step. */
 export function landTraps(world: World, players: readonly Player[]): void {
@@ -183,17 +183,17 @@ export function landTraps(world: World, players: readonly Player[]): void {
   }
 }
 
-/** And against the foes: each is struck once as it is caught. */
+/** And against the foes: each is struck once as it is caught. Whoever fights among them can be led into them. */
 export function trapFoes(world: World): void {
   const time = clock(world)
   if (!world.awake) return
   for (const trap of trapsOf(world)) for (const foe of world.foes) {
-    if (foe.of !== world.encounter || isAbsent(foe) || foe.state === 'recoil' || FOES[foe.kind]!.boss || isClaimed(world, foe)) continue
-    const { radius } = FOES[foe.kind]!
+    if (foe.of !== world.encounter || isAbsent(foe) || foe.state === 'recoil' || isClaimed(world, foe)) continue
+    const { radius, boss } = FOES[foe.kind]!, harm = boss ? TRAP.boss : TRAP.foe
     if (!trapTouches(trap, time, foe.x, foe.z, radius) || trapTouches(trap, time - DT, foe.x, foe.z, radius)) continue
     world.events.push({ type: 'caught', foe: foe.id })
-    foe.hp = Math.max(0, foe.hp - TRAP.foe)
-    if (foe.hp > 0) strainFoe(world, foe, TRAP.foe)
+    foe.hp = Math.max(0, foe.hp - harm)
+    if (foe.hp > 0) strainFoe(world, foe, harm)
   }
 }
 
@@ -212,6 +212,7 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
     world.events.push({ type: 'evade', foe: foe.id, player: p.id })
     if (bonus(p.powers, 'slip')) p.edge = PLAYER.edge
     tell(0)
+    if (bonus(p.powers, 'fuse')) burnRound(world, p, bonus(p.powers, 'fuse'))
     return
   }
   const art = p.state === 'art' ? ARTS[p.strike] : undefined
@@ -241,7 +242,7 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
     tell(0)
     world.events.push({ type: 'block', foe: foe.id, player: p.id })
     spend(p, blow.posture * 1.4)
-    harm(world, p, blow.damage * PLAYER.chip * (1 - bonus(p.powers, 'chip')))
+    harm(world, p, blow.damage * PLAYER.chip * Math.max(0, 1 - bonus(p.powers, 'chip')))
     if (p.stamina <= 0 && p.hp > 0) {
       p.state = 'guardbroken'
       p.t = 0
@@ -255,6 +256,15 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
   p.vz = Math.cos(away) * push
   world.events.push({ type: 'hurt', foe: foe.id, player: p.id, damage: blow.damage, attack: attack.id })
   stagger(world, p, blow.damage)
+}
+
+const FUSE = 4
+function burnRound(world: World, p: Player, damage: number): void {
+  for (const foe of world.foes) {
+    if (isAbsent(foe) || foe.hp <= 0 || isUnder(foe) || Math.hypot(foe.x - p.x, foe.z - p.z) - FOES[foe.kind]!.radius > FUSE) continue
+    world.events.push({ type: 'caught', foe: foe.id })
+    enact(world, { type: 'strike', foe: foe.id, by: p.id, damage, posture: 8, open: true, finish: 0 })
+  }
 }
 
 function stagger(world: World, p: Player, damage: number): void {
@@ -322,8 +332,13 @@ export function strikeFoe(world: World, p: Player, foe: Foe, strike: string, dam
     p.rally -= back
     p.hp += back
   }
+  const learnt = strike === 'riposte' ? bonus(p.powers, 'learn') : 0
+  if (learnt) {
+    p.hp = Math.min(maxHp(p), p.hp + learnt)
+    p.stamina = Math.min(maxStamina(p), p.stamina + learnt)
+  }
   if (strike !== 'art') fill(p, dealt * FILL.damage + (finish ? FILL.finish : 0))
   world.events.push({ type: 'hit', foe: foe.id, player: p.id, strike, damage: dealt, open, ...at })
   // What a shield cannot turn aside still shakes the arm behind it.
-  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture: shield && !open ? posture * 2.4 : posture, open, finish })
+  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture: (shield && !open ? posture * 2.4 : posture) * (1 + bonus(p.powers, 'strain')), open, finish })
 }

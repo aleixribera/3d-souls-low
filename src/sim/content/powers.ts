@@ -46,6 +46,14 @@ export interface Power {
   desperate?: number
   /** Finishers cut this much deeper. */
   last?: number
+  /** Every strike strains a foe this much more. */
+  strain?: number
+  /** The fourth cut of a string sends out this much damage round the player. */
+  round?: number
+  /** Dashing through a blow burns everything round the player for this much. */
+  fuse?: number
+  /** A riposte that lands gives this much health back, and as much stamina. */
+  learn?: number
   /** Arts fill this much faster. */
   fill?: number
 }
@@ -66,6 +74,11 @@ const list: Power[] = [
   { id: 'firstpour', name: 'The First Pour', text: 'Heavy attacks are half again as heavy.', boss: 'firstpour', heavy: 0.5 },
   { id: 'foreman', name: "The Foreman's Pick", text: 'Foes on their guard are cut as deep as open ones.', boss: 'foreman', pierce: 0.3 },
   { id: 'nightjar', name: 'The Last Canary', text: 'You have a little longer to deflect.', boss: 'nightjar', window: 0.05 },
+  { id: 'clockwork', name: 'In Time', text: 'Every strike strains a foe half as much again.', boss: 'carillonneur', strain: 0.5 },
+  { id: 'obol', name: "The Ferryman's Coin", text: 'Once in every fight, a blow that would kill you does not.', boss: 'ferryman', spare: 30 },
+  { id: 'anvil', name: 'The Third Hammer', text: 'The last cut of a string strikes everything around you.', boss: 'firsthammer', round: 18 },
+  { id: 'fuse', name: 'Short Fuse', text: 'Dash through a blow, and everything round you burns.', boss: 'shotfirer', fuse: 26 },
+  { id: 'forerunner', name: 'What It Learned', text: 'A riposte that lands gives you back health and stamina.', boss: 'forerunner', learn: 9 },
   { id: 'pyre', name: 'Warm Ash', text: 'When you are badly hurt, you cut far deeper.', boss: 'pyre', desperate: 0.4 },
   { id: 'pall', name: 'The Pall', text: 'Finishers are half again as deadly.', boss: 'marshal', last: 0.5 },
 
@@ -76,20 +89,23 @@ const list: Power[] = [
   { id: 'lastrites', name: 'Last Rites', text: 'Finishers heal you far more.', finishHeal: 30 },
   { id: 'coldiron', name: 'Cold Iron', text: 'Ripostes cut half again as deep.', edge: 0.5 },
   { id: 'slipknot', name: 'Slipknot', text: 'Dash through a blow, and your next light attack is a riposte.', slip: 1 },
-  { id: 'obol', name: "The Ferryman's Coin", text: 'Once in every fight, a blow that would kill you does not.', spare: 30 },
   { id: 'communion', name: 'Black Communion', text: 'Cutting an open foe gives you health.', drink: 0.12 },
   { id: 'changes', name: 'Ringing the Changes', text: 'Every deflect in a row makes you cut deeper, until you are hit.', tempo: 0.07 },
   { id: 'resonance', name: 'Resonance', text: 'Your art fills half again as fast.', fill: 0.5 },
 
-  { id: 'edge', name: 'Edge', text: 'Every cut is a little deeper.', stack: 4, damage: 0.06 },
-  { id: 'blood', name: 'Blood', text: 'A little more health.', stack: 4, hp: 14 },
-  { id: 'breath', name: 'Breath', text: 'A little more stamina.', stack: 4, stamina: 14 },
-  { id: 'wrist', name: 'Wrist', text: 'Deflects strain foes a little more.', stack: 4, deflectPosture: 0.12 },
-  { id: 'point', name: 'Point', text: 'Ripostes cut a little deeper.', stack: 4, edge: 0.14 },
-  { id: 'mercy', name: 'Mercy', text: 'Finishers heal you a little more.', stack: 4, finishHeal: 7 },
-  { id: 'heft', name: 'Heft', text: 'Heavy attacks are a little heavier.', stack: 4, heavy: 0.12 },
-  { id: 'wind', name: 'Second Wind', text: 'Your stamina comes back a little faster.', stack: 4, breathe: 0.12 },
-  { id: 'measure', name: 'Measure', text: 'Your art fills a little faster.', stack: 4, fill: 0.2 },
+  { id: 'edge', name: 'Edge', text: 'Every cut is a little deeper.', stack: 5, damage: 0.06 },
+  { id: 'blood', name: 'Blood', text: 'A little more health.', stack: 5, hp: 14 },
+  { id: 'breath', name: 'Breath', text: 'A little more stamina.', stack: 5, stamina: 14 },
+  { id: 'wrist', name: 'Wrist', text: 'Deflects strain foes a little more.', stack: 5, deflectPosture: 0.12 },
+  { id: 'point', name: 'Point', text: 'Ripostes cut a little deeper.', stack: 5, edge: 0.14 },
+  { id: 'mercy', name: 'Mercy', text: 'Finishers heal you a little more.', stack: 5, finishHeal: 7 },
+  { id: 'heft', name: 'Heft', text: 'Heavy attacks are a little heavier.', stack: 5, heavy: 0.12 },
+  { id: 'wind', name: 'Second Wind', text: 'Your stamina comes back a little faster.', stack: 5, breathe: 0.12 },
+  { id: 'measure', name: 'Measure', text: 'Your art fills a little faster.', stack: 5, fill: 0.2 },
+  { id: 'callus', name: 'Callus', text: 'Blows you block hurt a little less.', stack: 5, chip: 0.15 },
+  { id: 'thirst', name: 'Thirst', text: 'Cutting an open foe gives you a little health.', stack: 5, drink: 0.02 },
+  { id: 'ghost', name: 'Light Feet', text: 'Your dash keeps you safe a little longer.', stack: 5, dash: 0.01 },
+  { id: 'verdict', name: 'Verdict', text: 'Finishers are a little deadlier.', stack: 5, last: 0.12 },
 ]
 
 export const POWERS: Record<string, Power> = Object.fromEntries(list.map((p) => [p.id, p]))

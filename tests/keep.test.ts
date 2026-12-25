@@ -11,7 +11,7 @@ const { choosePower, createWorld, idle, step } = await import('../src/sim/world.
 const { LEVELS } = await import('../src/sim/content/levels.ts')
 const { maxHp } = await import('../src/sim/player.ts')
 
-const KEY = 'three-tolls:run', good = { v: 2, seed: 7, peal: 1, depth: 0, encounter: LEVELS[0]!.encounters.flatMap((e, i) => (e.rest ? [i] : []))[1]!, powers: ['blood', 'edge'], tolls: 1, rung: 4, tally: { ticks: 900, deflects: 12, hurts: 3 } }
+const KEY = 'three-tolls:run', good = { v: 3, seed: 7, peal: 1, depth: 0, encounter: LEVELS[0]!.encounters.flatMap((e, i) => (e.rest ? [i] : []))[1]!, powers: ['blood', 'edge'], tolls: 1, rung: 4, tally: { ticks: 900, deflects: 12, hurts: 3 } }
 beforeEach(() => kept.clear())
 
 test('a run taken up again stands at its bell with its powers, its tolls and full health', () => {

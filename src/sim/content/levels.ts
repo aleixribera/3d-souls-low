@@ -1,5 +1,5 @@
 import type { Level } from '../types.ts'
-import { ashes, crypts, galleries, loft, moulds, procession, seam, sluices, spire, yards } from './ways.ts'
+import { ashes, camp, carillon, crypts, galleries, hammers, landing, loft, moulds, procession, seam, shotworks, sluices, spire, yards } from './ways.ts'
 
 /**
  * The Belfry. The way winds down around the bell's hole: a roof ledge, a stair, the ringers' landing, the long
@@ -50,7 +50,7 @@ const belfry: Level = {
  * into the next: the inlet, the long settling basin, and the nave where it all ends.
  */
 const cistern: Level = {
-  id: 'cistern', name: 'The Cistern', might: 1.15,
+  id: 'cistern', name: 'The Cistern', might: 1.4,
   start: { x: 24, z: -27, yaw: -0.5 },
   floors: [
     // The inlet: a broken platform at the foot of the shaft.
@@ -88,7 +88,7 @@ const cistern: Level = {
  * pit it was poured in.
  */
 const foundry: Level = {
-  id: 'foundry', name: 'The Foundry', might: 1.18,
+  id: 'foundry', name: 'The Foundry', might: 1.8,
   start: { x: -27, z: -9, yaw: Math.PI / 2 },
   floors: [
     // The gantry.
@@ -124,7 +124,7 @@ const foundry: Level = {
  * and the hollow at its heart where the ore still grows.
  */
 const lode: Level = {
-  id: 'lode', name: 'The Lode', might: 1.35,
+  id: 'lode', name: 'The Lode', might: 2.2,
   start: { x: 27, z: -9, yaw: -Math.PI / 2 },
   floors: [
     // The mouth of the working.
@@ -160,7 +160,7 @@ const lode: Level = {
  * foot of the fall, the field of bells, and the round where the last of them is still being rung.
  */
 const quiet: Level = {
-  id: 'quiet', name: 'The Quiet', might: 1.45,
+  id: 'quiet', name: 'The Quiet', might: 2.5,
   start: { x: 0, z: -34, yaw: 0 },
   floors: [
     // The drift that broke the fall.
@@ -192,8 +192,14 @@ const quiet: Level = {
   ],
 }
 
-/** Five acts of three: two long ways down, and the place each act is named for. */
-export const LEVELS: Level[] = [spire, loft, belfry, sluices, crypts, cistern, yards, moulds, foundry, seam, galleries, lode, ashes, procession, quiet]
+/** Five acts of four: three long ways down, and the place each act is named for. */
+export const LEVELS: Level[] = [
+  spire, loft, carillon, belfry,
+  sluices, crypts, landing, cistern,
+  yards, moulds, hammers, foundry,
+  seam, galleries, shotworks, lode,
+  ashes, procession, camp, quiet,
+]
 
 /** The floor where the great bell hung. */
 export const BELFRY = belfry
