@@ -45,32 +45,62 @@ How it is made: a scene is a `Tale` (`src/game/tale.ts`: shots, cues, a skip), r
 `src/game/saves.ts` holds the run that waits, and `tests/keep.test.ts` what it must never do. `look.sh opening ending
 settings menus` photographs all of it.
 
+
+## The long tower (v10)
+
+Goal (Aleix, 2026-12-25): about three hours of competent play, entertaining throughout, gentler in its first minutes, longer
+levels, more foes before each boss, a tutorial.
+
+15. **Ten long levels**, laid out from a list of rooms by `src/sim/content/way.ts` (the lists are `ways.ts`) and built from
+    the same data by `tools/blender/way.py`. After changing a room, build its model again. `look.sh way-spire` (or any other)
+    photographs all of its fights.
+16. **Six new foes, five captains, ten wardens, arts, traps, bells to rest at, waves.**
+17. **How long it is.** `npm run bot -- all 0 12` plays the whole tower as each kind of player and says what is off. Bots
+    run straight, never read, never look round and never open a menu: a person needs a good deal more than their time.
+18. **It stays fast and small.** `tools/blender/pack.ts` halves the models; a floor leaves the graphics card when it is left.
+
+Next, when play shows it is wanted: peals for teams, more arts, and a boss's second look on a later peal.
+
 ## The floors
 
-Five floors, then the run is won. Each boss breaks one rule the last one taught.
+Five acts of three levels. The first two of an act are long ways down (fifteen fights, three bells, a captain in the
+middle, a warden at the end); the third is the place the act is named for: two hard fights and the boss that breaks one
+rule the last one taught.
 
-**1. The Belfry**, open to a night storm: ember red under blue. *The Sexton* rang the bell for a hundred years and is
+| Act | Long ways, and their wardens | The place, and its boss |
+| --- | --- | --- |
+| 1. Storm | The Spire (the Doorward), The Loft (Matins and Lauds) | The Belfry: the Sexton |
+| 2. Water | The Sluices (the Lockkeeper), The Drowned Crypts (the Abbess Below) | The Cistern: the Drowned Canon |
+| 3. Fire | The Slag Yards (Clinker), The Moulds (the First Pour) | The Foundry: Maudlin |
+| 4. Ore | The Upper Seam (the Foreman), The Blind Galleries (the Nightjar) | The Lode: Hush |
+| 5. Ash | The Ash Fields (the Pyre), The Long Procession (the Marshal of the Dead) | The Quiet: Knell |
+
+The rabble (`foes/rabble.ts`) comes all the way down: Novice (weak, in numbers), Fowler (bolts, keeps away), Pavise
+(a church door for a shield: heavy blows, a deflect, or a way round), Censer (runs at you and bursts), Cantor (heals the
+rest: goes first), Penitent (a duellist who answers blows that go on too long).
+
+**The Belfry**, open to a night storm: ember red under blue. *The Sexton* rang the bell for a hundred years and is
 deaf from it. Half of it is still on his back. He swings its clapper: slow, then in time, then too fast. **His rule:
 hold your ground and deflect the string.** Foes: Ropehand (his sideways rhythm), Verger (his slam, and red means dash).
 
-**2. The Cistern**, the tower's drowned vaults: one green light in black water. *The Drowned Canon*, a bishop as big as
+**The Cistern**, the tower's drowned vaults: one green light in black water. *The Drowned Canon*, a bishop as big as
 a boat, up to the waist in the water with a lamp on his crozier. **His rule: he is only there when he strikes.** He
 goes under, the lamp goes with him, and the light and the rings on the water say where he will come up. Deflect that
 blow and he is stranded. Later the candles drown and his lamp is the only light. Foes: Eeler (goes under too, comes up
 behind a rising gaff), Fontbearer (swings a stone font, drags red along the floor).
 
-**3. The Foundry**, where the bell was cast and where it fell back: white-gold metal in black iron. *Maudlin* is the
+**The Foundry**, where the bell was cast and where it fell back: white-gold metal in black iron. *Maudlin* is the
 bell itself, worn by the founder who made it: two huge arms through its torn sides, a sledge, and no face. **Its rule:
 never strike the bell.** A blow on its bronze does nothing but ring it, and the third ring is answered with a red wave.
 Only deflects open it: then its torn front swings wide, and the founder is inside. Foes: Raker (long, fast strings), Slagman (a cold
 crust that must be cracked by a deflect: the bell's rule, small).
 
-**4. The Lode**, the seam the bell's metal was dug from: cold violet ore in black rock. *Hush* is the founder's daughter,
+**The Lode**, the seam the bell's metal was dug from: cold violet ore in black rock. *Hush* is the founder's daughter,
 whose name he poured into the bell so that she would sleep. She fights with a tuning fork taller than she is. **Her
 rule: every blow comes twice.** Her echo stands where she struck and strikes again; only deflecting the last of
 them opens her. Once she is angry the echo can strike first. Foes: Delver (one heavy pick, echoed), Canary (fast, with a red shriek).
 
-**5. The Quiet**, what lay under everything and was kept asleep: black figures and blue fire on white ash, and the light
+**The Quiet**, what lay under everything and was kept asleep: black figures and blue fire on white ash, and the light
 falls with every toll. *Knell* tolled for everyone who fell in the tower, and has a bell for a head. It has a life for
 each toll. **Its rule: every string is rung first, and then struck in the same time** (`call`). The first part is held and
 deflected; in the second it is under the ash, and there only when it strikes; in the third every blow comes twice. Foes:

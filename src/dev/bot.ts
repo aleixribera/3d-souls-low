@@ -3,7 +3,7 @@ import { PLAYER } from '../sim/content/strikes.ts'
 import { ARTS } from '../sim/content/arts.ts'
 import { artOf } from '../sim/content/powers.ts'
 import { attackOf, isAbsent, isOpen, isUnder, MUZZLE } from '../sim/blows.ts'
-import { groundAt, isOnFloor } from '../sim/ground.ts'
+import { groundAt, heightAt, isOnFloor, isThere } from '../sim/ground.ts'
 import { random, turn, yawOf } from '../sim/math.ts'
 import { maxHp } from '../sim/player.ts'
 import { clock, placeOf, roundOf, trapsOf, trapTouches, WARN } from '../sim/trap.ts'
@@ -43,7 +43,7 @@ export function createBot(style: Style, seed: number): (world: World, me?: numbe
     if (!goal || above) {
       const e = above ? next(world, p) : world.level.encounters[world.encounter]!, way = `${world.depth} ${e.x} ${e.z}`, rest = world.rested ? undefined : e.rest
       // The bell before it if there is one, the head of its stairs, then the fight itself.
-      const on = world.level.rooms ? world.level.floors.findLastIndex((f) => isOnFloor(f, p.x, p.z)) : -1
+      const on = world.level.rooms ? world.level.floors.findLastIndex((f) => isThere(f, world.encounter) && Math.abs(heightAt(f, p.x, p.z) - p.y) < 1 && isOnFloor(f, p.x, p.z, 0.25)) : -1
       if (on >= 0) {
         // Along a long way: the bell if this is its room, else the middle of whatever comes next.
         const at = rest && isOnFloor(world.level.floors[on]!, rest.x, rest.z) ? rest : middle(world.level.floors[Math.min(on + 1, world.level.floors.length - 1)]!)

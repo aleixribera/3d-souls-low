@@ -12,4 +12,6 @@
 - Attacks are data (`src/sim/content/foes/`): when a blow lands is one number. The sound and effects follow it; the
   animation has a key at that time, and a test holds the two together.
 - Models: `tools/blender/*.py`, run on the laptop with `tools/blender/build.sh`, exported to `public/models/`.
+- A long level is a list of rooms (`src/sim/content/ways.ts`): the rules, the model (`tools/blender/way.py`) and the pictures all come
+  from it. Change a room and its model must be built again, or players walk on air.
 - Tests: `remote-test npm test`. Bot fights: `remote-test npm run bot`.

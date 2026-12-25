@@ -500,9 +500,10 @@ class Mine(Act):
         for i in range(3):
             a = seed * 1.7 + TAU * i / 3
             out = Vector((math.cos(a), math.sin(a), 0))
-            c = at(x, y - 4.6 - i * 2.6, z) + out * r * 0.26
+            # Close under the floor: further down the rock is lost in the dark, and they would hang from nothing.
+            c = at(x, y - 1.9 - i * 0.3, z) + out * r * 0.66
             for j in range(3):
-                lode.crystal(m, c, out + UP * (0.5 - 0.5 * j) + Vector((-out.y, out.x, 0)) * 0.5 * (j - 1), 0.42 - 0.08 * j, 2.6 - 0.5 * j, seed * 9 + i * 3 + j, sides=5)
+                lode.crystal(m, c, out + UP * (0.5 - 0.5 * j) + Vector((-out.y, out.x, 0)) * 0.5 * (j - 1), 0.34 - 0.07 * j, 1.9 - 0.4 * j, seed * 9 + i * 3 + j, sides=5)
 
     def props(self, m, room, seed):
         for i, (x, z) in enumerate(inside(self.way, room, 5, seed)):
@@ -591,7 +592,7 @@ class Ash(Act):
         rnd = random.Random(seed)
         for x, z, y, out, side, long, n in rim(self.way, poly, floor, (1.8, 3.2), seed, gaps=-9):
             c, tall = at(x, y, z) + out * 0.3, rnd.uniform(0.18, 0.5)
-            m.loft([Ring(c + UP * h, long * 0.85 * k, 0.8 * k, {}, side, UP.cross(side), color=w) for h, k, w in ((-0.5, 0.9, quiet.ASH_SHADE), (-0.05, 1.0, quiet.ASH), (tall * 0.6, 0.72, quiet.ASH), (tall * 0.92, 0.4, quiet.ASH_PALE), (tall, 0.08, quiet.ASH_PALE))], quiet.ASH, 10)
+            m.loft([Ring(c + UP * h, long * 0.85 * k, 0.8 * k, {}, side, UP.cross(side), color=w) for h, k, w in ((-0.5, 0.9, quiet.ASH_SHADE), (-0.05, 1.0, quiet.ASH), (tall * 0.6, 0.72, quiet.ASH), (tall * 0.92, 0.4, quiet.ASH_PALE), (tall, 0.08, quiet.ASH_PALE))], quiet.ASH, 8)
             if n % 5 == 2:
                 quiet.sunken(m, x + out.x * 0.4, y + tall * 0.5, z - out.y * 0.4, rnd.uniform(0.26, 0.5), seed * 7 + n)
 

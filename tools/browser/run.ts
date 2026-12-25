@@ -1,15 +1,23 @@
 // A bot plays the built game in real time, from the title to the choice of a power (or the third toll, or the end of the last floor):
-// tools/browser/run.sh [style] [seed] [floor]. Pictures every few seconds go to out/run.
+// tools/browser/run.sh [style] [seed] [floor]. Floor 0 is someone's first run ever, from the opening on. Pictures every few seconds go to out/run.
 import { mkdirSync } from 'node:fs'
 import { openGame } from './page.ts'
 
 const [style = 'skilled', seed = '3', floor = '1'] = process.argv.slice(2), out = 'out/run'
 mkdirSync(out, { recursive: true })
 const { page, errors, close } = await openGame()
+const first = floor === '0'
+if (first) {
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('three-tolls:opened', '') })
+  await page.reload()
+  await page.waitForFunction(() => (window as any).tolls?.mode?.() === 'title')
+  await page.waitForTimeout(500)
+}
 await page.keyboard.press('Enter')
+if (first) for (let i = 0; i < 40 && await page.evaluate(() => (window as any).tolls.mode()) !== 'play'; i++) { await page.screenshot({ path: `${out}/opening-${String(i).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 80 }); await page.waitForTimeout(1500) }
 await page.evaluate(([name, n, floor]) => {
   const w = window as any, t = w.tolls
-  t.game.restart(Number(n), Number(floor) - 1)
+  if (floor !== '0') t.game.restart(Number(n), Number(floor) - 1)
   t.game.pilot = t.bot(name, Number(n))
   w.log = []
   w.frames = []
@@ -33,7 +41,9 @@ for (let i = 0; i < 330; i++) {
     for (let j = 0; j < 9; j++) { await snap(`-${(await state()).stage}`); await page.waitForTimeout(700) }
     break
   }
-  if (i % 5 === 0) await snap()
+  // A bell on the way offers something small: take the second.
+  if (s.stage === 'rest' && s.menu) { await snap('-rest'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300); await snap('-rest'); await page.keyboard.press('Enter'); continue }
+  if (i % (first ? 2 : 5) === 0) await snap()
 }
 const end = await state()
 if (end.stage === 'falling' && end.menu) {

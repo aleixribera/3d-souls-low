@@ -141,31 +141,34 @@ def round_(level, ground, ways):
     return pieces, wedged
 
 
-def crown(m, top, axis, r):
+def crown(m, top, axis, r, small=False):
     """The loops a bell hangs by."""
     u = axis.cross(Vector((0, 1, 0.01))).normalized()
     v = axis.cross(u)
-    for i in range(3):
+    for i in range(1 if small else 3):
         a = TAU * i / 6
         d = (u * math.cos(a) + v * math.sin(a)) * r * 0.24
-        m.rope([top - d, top - d * 1.1 + axis * r * 0.2, top + axis * r * 0.32, top + d * 1.1 + axis * r * 0.2, top + d], r * 0.075, {}, IRON, seg=6, twist=False)
+        m.rope([top - d, top - d * 1.1 + axis * r * 0.2, top + axis * r * 0.32, top + d * 1.1 + axis * r * 0.2, top + d], r * 0.075, {}, IRON, seg=4 if small else 6, twist=False)
 
 
 def sunken(m, x, y, z, r, seed, lit=False):
     """A bell where it came down: tipped over, half under, ash heaped on its weather side. In some the light has not gone out."""
-    rnd = random.Random(seed * 17)
+    # There are hundreds of the small ones.
+    rnd, small = random.Random(seed * 17), r < 0.75
     turn, tip = rnd.uniform(0, TAU), rnd.uniform(0.25, 1.15)
     axis = Vector((math.cos(turn) * math.sin(tip), math.sin(turn) * math.sin(tip), math.cos(tip)))
     tall = r * 1.55
     paint = mix((PATINA, IRON, BRONZE)[seed % 3], DARK, rnd.uniform(0, 0.25))
     top = at(x, y - r * 0.25, z) + axis * tall * 0.86
-    bell(m, top, r, tall, paint, tilt=axis, seg=16, gap=(turn + 2.6, turn + 3.3) if lit else None, glow_inside=BLUE if lit else None)
-    crown(m, top, axis, r)
+    bell(m, top, r, tall, paint, tilt=axis, seg=9 if small else 14, gap=(turn + 2.6, turn + 3.3) if lit else None, glow_inside=BLUE if lit else None)
+    crown(m, top, axis, r, small)
     for i in range(5):
+        if small and i % 2:
+            continue
         a = turn + math.pi + (i - 2) * 0.5
         c = at(x, y - 0.1, z) + Vector((math.cos(a), math.sin(a), 0)) * r * 0.92
         w = r * rnd.uniform(0.38, 0.56)
-        m.loft([Ring(c + UP * h * r, w * k, w * k * 0.8, {}, color=q) for h, k, q in ((-0.2, 1.1, ASH_SHADE), (0.02, 1.0, ASH), (0.2, 0.62, ASH), (0.29, 0.14, ASH_PALE))], ASH, 8)
+        m.loft([Ring(c + UP * h * r, w * k, w * k * 0.8, {}, color=q) for h, k, q in ((-0.2, 1.1, ASH_SHADE), (0.02, 1.0, ASH), (0.2, 0.62, ASH), (0.29, 0.14, ASH_PALE))], ASH, 6 if small else 8)
 
 
 def mound(m, x, y, z, r, seed):

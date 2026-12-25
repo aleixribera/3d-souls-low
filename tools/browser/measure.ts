@@ -1,13 +1,17 @@
-// Measures a whole floor, the way down and the boss fight, in the laptop's own Firefox at 1080p: tools/browser/measure.sh
+// Measures a whole floor, the way down and the boss fight, in the laptop's own Firefox at 1080p: tools/browser/measure.sh [floor] [fight to begin at]
 // The page is the built game with one script added that lets a bot play and reports every frame's time.
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join, normalize } from 'node:path'
+import { createWorld, equip, goTo } from '../../src/sim/world.ts'
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg' }
-const level = Number(process.argv[2] ?? 0)
+const level = Number(process.argv[2] ?? 0), from = Number(process.argv[3] ?? 0)
+const world = createWorld(3, 1, level)
+equip(world, world.players[0]!, level, 0)
+if (from) goTo(world, from)
 const probe = `<script type="module">
   const wait = (f) => new Promise((r) => { const i = setInterval(() => { if (f()) { clearInterval(i); r() } }, 100) })
   addEventListener('error', (e) => fetch('/done', { method: 'POST', body: JSON.stringify({ error: e.message }) }))
@@ -15,6 +19,7 @@ const probe = `<script type="module">
   const t = window.tolls
   t.play()
   t.game.restart(3, ${level})
+  { const { level } = t.game.world; t.game.resume(Object.assign(${JSON.stringify({ ...world, level: undefined })}, { level })) }
   t.game.pilot = t.bot('perfect', 3)
   const frames = [[], []]
   let last = performance.now(), on = false
@@ -24,7 +29,7 @@ const probe = `<script type="module">
     if (w.tick > 120 && on) frames[fight].push([now - last, w.encounter])
     on = w.stage === 'play'
     last = now
-    if (w.stage === 'rest') { const [first] = w.offers[0] ?? []; if (first) t.game.choose(first) }
+    if (w.stage === 'rest') { const [first] = w.offers[0] ?? []; if (first) t.game.session.choose(first) }
     if (still) requestAnimationFrame(tick)
     else fetch('/done', { method: 'POST', body: JSON.stringify({ frames, level: w.level.name, stage: w.stage, size: innerWidth + 'x' + innerHeight + ' drawn at ' + t.stage.resolution, agent: navigator.userAgent, gpu: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), calls: t.stage.renderer.info.render.calls, triangles: t.stage.renderer.info.render.triangles }) })
   }

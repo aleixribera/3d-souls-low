@@ -26,9 +26,9 @@ export const maudlin: FoeKind = {
       aim: [{ until: 0.85, rate: 3.2 }, { until: 2.2, rate: 1.8 }],
       drive: [{ from: 0.75, to: 1.05, speed: 4 }, { from: 1.4, to: 1.7, speed: 3 }, { from: 2.05, to: 2.35, speed: 3 }],
       blows: [
-        { t: 1.05, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.1 }, damage: 10, posture: 13, push: 2 },
-        { t: 1.7, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.1 }, damage: 10, posture: 13, push: 2 },
-        { t: 2.35, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 14, posture: 24, push: 6 },
+        { t: 1.05, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.1 }, damage: 8, posture: 13, push: 2 },
+        { t: 1.7, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.1 }, damage: 8, posture: 13, push: 2 },
+        { t: 2.35, for: 0.08, shape: { type: 'disc', z: 3.2, r: 2.2 }, damage: 11, posture: 24, push: 6 },
       ],
     },
     {
@@ -36,9 +36,9 @@ export const maudlin: FoeKind = {
       aim: [{ until: 0.7, rate: 3.4 }, { until: 2.0, rate: 2 }],
       drive: [{ from: 0.55, to: 0.9, speed: 4 }, { from: 1.05, to: 1.35, speed: 4 }, { from: 1.95, to: 2.25, speed: 5 }],
       blows: [
-        { t: 0.9, for: 0.1, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 10, posture: 12, push: 2 },
-        { t: 1.35, for: 0.1, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 10, posture: 12, push: 2 },
-        { t: 2.25, for: 0.08, shape: { type: 'disc', z: 3.3, r: 2.3 }, damage: 16, posture: 26, push: 7 },
+        { t: 0.9, for: 0.1, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 8, posture: 12, push: 2 },
+        { t: 1.35, for: 0.1, shape: { type: 'arc', r: 5.2, half: 1.5 }, damage: 8, posture: 12, push: 2 },
+        { t: 2.25, for: 0.08, shape: { type: 'disc', z: 3.3, r: 2.3 }, damage: 12, posture: 26, push: 7 },
       ],
     },
     {
