@@ -2,11 +2,11 @@
 import { openGame } from './page.ts'
 
 const { page, errors, close } = await openGame()
-const wrong: string[] = [], bosses = new Set(['sexton', 'canon', 'maudlin', 'hush'])
+const wrong: string[] = [], bosses = new Set(['sexton', 'canon', 'maudlin', 'hush', 'knell'])
 await page.waitForTimeout(500)
 await page.keyboard.press('Space')
 await page.waitForFunction(() => (window as any).tolls.mode() === 'play')
-for (let depth = 0; depth < 4; depth++) for (const boss of [false, true]) {
+for (let depth = 0; depth < 5; depth++) for (const boss of [false, true]) {
   const { song, level } = await page.evaluate(async ([depth, boss]) => {
     const g = (window as any).tolls.game, sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
     if (!boss) g.restart(1, depth)

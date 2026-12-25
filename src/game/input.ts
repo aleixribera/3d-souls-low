@@ -15,6 +15,9 @@ export class Controls {
   /** Camera turning asked for since the last read, in radians. */
   lookX = 0
   lookY = 0
+  /** How fast the camera turns by hand, against the game's own speed, and 1 or -1 for which way up is. */
+  turning = 1
+  upright: 1 | -1 = 1
   onDevice: (device: Device) => void = () => {}
   private readonly down = new Set<string>()
   private readonly taps = new Set<string>()
@@ -42,9 +45,13 @@ export class Controls {
     addEventListener('contextmenu', (e) => e.preventDefault())
     addEventListener('mousemove', (e) => {
       if (document.pointerLockElement !== surface) return
-      this.lookX -= e.movementX * 0.0026
-      this.lookY += e.movementY * 0.002
+      this.look(-e.movementX * 0.0026, e.movementY * 0.002)
     })
+  }
+
+  private look(x: number, y: number): void {
+    this.lookX += x * this.turning
+    this.lookY += y * this.turning * this.upright
   }
 
   private press(code: string): void {
@@ -72,7 +79,7 @@ export class Controls {
   read(dt: number, cameraYaw: number): Input {
     let x = 0, z = 0
     for (const code in MOVE) if (this.down.has(code)) { x += MOVE[code]![0]; z += MOVE[code]![1] }
-    for (const code in LOOK) if (this.down.has(code)) { this.lookX += LOOK[code]![0] * dt * 2.6; this.lookY += LOOK[code]![1] * dt * 1.6 }
+    for (const code in LOOK) if (this.down.has(code)) this.look(LOOK[code]![0] * dt * 2.6, LOOK[code]![1] * dt * 1.6)
     const out = this.out
     out.light = this.acts('Mouse0') && !this.down.has('ShiftLeft')
     out.heavy = this.acts('Mouse0') && this.down.has('ShiftLeft')
@@ -88,7 +95,7 @@ export class Controls {
       }
       const [lx = 0, ly = 0, rx = 0, ry = 0] = pad.axes
       if (Math.hypot(lx, ly) > DEAD) { x -= lx; z -= ly; this.use('pad') }
-      if (Math.hypot(rx, ry) > DEAD) { this.lookX -= rx * dt * 3.2; this.lookY += ry * dt * 2; this.use('pad') }
+      if (Math.hypot(rx, ry) > DEAD) { this.look(-rx * dt * 3.2, ry * dt * 2); this.use('pad') }
       if (b(5) || b(2)) { out.light = true; this.use('pad') }
       if (b(7) || b(3)) { out.heavy = true; this.use('pad') }
       if (b(4) || b(6)) { out.guard = true; this.use('pad') }

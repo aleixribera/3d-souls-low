@@ -5,50 +5,84 @@ import './ui/style.css'
 import { Controls } from './game/input.ts'
 import { Game } from './game/game.ts'
 import { lastSeat, Link, openTowers, type Tower } from './game/link.ts'
+import { SavedRun, worldOf, type Save } from './game/saves.ts'
+import { loadSettings, settingsSheet } from './game/settings.ts'
 import { Sound } from './game/sound.ts'
+import { store } from './game/store.ts'
+import { asBest, better, clock, type Best } from './game/tally.ts'
 import { Hud } from './ui/hud.ts'
 import { Menu } from './ui/menu.ts'
 import { Assets } from './view/assets.ts'
 import { Stage } from './view/stage.ts'
+import { inkUniforms } from './view/ink.ts'
+import { LEVELS } from './sim/content/levels.ts'
 import { idle } from './sim/world.ts'
 
 const canvas = document.getElementById('view') as HTMLCanvasElement
 const veil = document.getElementById('veil')!
-const store = {
-  get(key: string): string | null { try { return localStorage.getItem(`three-tolls:${key}`) } catch { return null } },
-  set(key: string, value: string): void { try { localStorage.setItem(`three-tolls:${key}`, value) } catch { /* Storage may be off. */ } },
-}
 
 /** How often the bell can have rung for a team that stilled it. */
 const TIMES = ['never tolled', 'tolled once', 'tolled twice']
-type Mode = 'title' | 'joining' | 'play' | 'pause' | 'over'
+type Mode = 'title' | 'joining' | 'tale' | 'play' | 'pause' | 'over'
 
 async function start(): Promise<void> {
   veil.innerHTML = '<div class="load"><b></b></div>'
   const bar = veil.querySelector('b')!
   const assets = new Assets()
   const stage = new Stage(canvas)
-  await Promise.all([assets.load(['player', 'ropehand', 'verger', 'sexton', 'belfry', 'shaft'], (k) => { bar.style.transform = `scaleX(${k})` }), document.fonts.load('600 40px "Grenze Gotisch Variable"'), document.fonts.load('500 20px Grenze')])
+  await Promise.all([assets.load(['player', 'ropehand', 'verger', 'sexton', 'belfry', 'shaft', 'greatbell'], (k) => { bar.style.transform = `scaleX(${k})` }), document.fonts.load('600 40px "Grenze Gotisch Variable"'), document.fonts.load('500 20px Grenze')])
   const controls = new Controls(canvas), hud = new Hud(), menu = new Menu(), sound = new Sound()
   const game = new Game({ stage, assets, controls, hud, menu, sound })
   /** The line to a shared run, and which of its runs is on the screen. */
   let link: Link | undefined, run = 0
-  let mode: Mode = 'title', volume = Number(store.get('volume') ?? 8)
-  sound.setVolume(volume / 10)
+  /** The shared run was already over when this player came to it. */
+  let late = false
+  let mode: Mode = 'title'
+  const saved = new SavedRun(), settings = loadSettings()
+  const apply = (): void => {
+    sound.setVolume(settings.music / 10, settings.effects / 10)
+    controls.turning = 0.3 + 0.14 * settings.camera
+    controls.upright = settings.invert ? -1 : 1
+    inkUniforms.uFlashing.value = settings.soft ? 0.35 : 1
+  }
+  apply()
+  game.onTurn = (what) => {
+    if (link) return
+    if (what === 'land') saved.land(game.world, game.tally)
+    else saved.toll(game.world)
+  }
   menu.onMove = () => sound.move()
 
   const grab = (): void => { if (controls.device === 'keys') void Promise.resolve(canvas.requestPointerLock?.()).catch(() => {}) }
-  const soundLabel = (): string => `Sound ${volume * 10}%`
-  const louder = (again: () => void) => (): void => {
-    volume = volume >= 10 ? 0 : volume + 2
-    store.set('volume', String(volume))
-    sound.setVolume(volume / 10)
-    sound.choose()
-    again()
+  const options = (back: () => void) => (): void => {
+    const here = options(back)
+    settingsSheet(menu, settings, apply, () => menu.controls(here), back)
   }
 
   function play(): void {
+    saved.follow(undefined)
     game.restart()
+    begin()
+  }
+  /** A new run. The first one ever begins with how it all began. */
+  function goDown(): void {
+    if (store.get('opened')) return play()
+    saved.follow(undefined)
+    game.restart()
+    mode = 'tale'
+    menu.close()
+    sound.wake()
+    sound.play('')
+    grab()
+    game.open(() => {
+      store.set('opened', '1')
+      game.handOver()
+      begin()
+    })
+  }
+  function goOn(save: Save): void {
+    saved.follow(save)
+    game.resume(worldOf(save), { ...save.tally })
     begin()
   }
   function begin(): void {
@@ -100,7 +134,7 @@ async function start(): Promise<void> {
     if (run !== session.run && session.world.players[session.me]) {
       const first = run === 0
       run = session.run
-      if (first) game.play(session)
+      if (first) { game.play(session); late = session.world.stage === 'won' }
       else game.renew()
       begin()
     }
@@ -115,11 +149,12 @@ async function start(): Promise<void> {
     hud.show(false)
     document.exitPointerLock?.()
     const best = Number(store.get('best') ?? 0), stilled = store.get('stilled')
+    const save = saved.waiting
     menu.sheet('Three<br>Tolls', stilled ? `<p>You stilled the bell. It ${TIMES[Number(stilled)]}.</p>` : best > 0 ? `<p>Deepest floor: ${best}</p>` : '', [
-      { label: 'Go down', run: play },
+      ...(save ? [{ label: `Go on from ${LEVELS[save.depth]!.name}`, run: () => goOn(save) }] : []),
+      { label: save ? 'Start again from the top' : 'Go down', run: goDown },
       { label: 'Go down together', run: () => void together() },
-      { label: 'Controls', run: () => menu.controls(title) },
-      { label: soundLabel(), run: louder(title) },
+      { label: 'Settings', run: options(title) },
     ], { title: true })
   }
   function resume(): void {
@@ -132,33 +167,49 @@ async function start(): Promise<void> {
     document.exitPointerLock?.()
     menu.sheet(link ? 'The others go on' : 'Paused', '', [
       { label: link ? 'Back to them' : 'Go on', run: resume },
-      { label: 'Controls', run: () => menu.controls(pause) },
-      { label: soundLabel(), run: louder(pause) },
+      { label: 'Settings', run: options(pause) },
       { label: 'Leave the tower', run: leave },
     ], { back: resume })
   }
   /** The run is over, one way or the other. Seen from the run itself, so that someone who comes back late sees it too. */
   function end(): void {
-    const { depth, tolls, stage: at } = game.world, won = at === 'won'
+    const { depth, tolls, stage: at } = game.world, won = at === 'won', { tally } = game
     mode = 'over'
     hud.show(false)
-    const best = Math.max(depth + 1, Number(store.get('best') ?? 0))
-    store.set('best', String(best))
     document.exitPointerLock?.()
+    const deepest = Math.max(depth + 1, Number(store.get('best') ?? 0))
+    store.set('best', String(deepest))
+    let rows = ''
+    if (!link) {
+      saved.end()
+      const now: Best = { ...tally, tolls }, old = asBest(store.read('bests')), best = better(old, now)
+      // The best is of runs that got to the bottom, and is set beside those only.
+      const beside = won && old
+      if (won) store.set('bests', JSON.stringify(best))
+      const row = (what: string, key: keyof Best, show: (n: number) => string = String): string =>
+        `<tr><td>${what}</td><td${beside && best[key] !== beside[key] ? ' class="won"' : ''}>${show(now[key])}</td>${beside ? `<td>${show(best[key])}</td>` : ''}</tr>`
+      rows = `<table class="run">${beside ? '<tr><th></th><th>This time</th><th>Your best</th></tr>' : ''}${row('Time', 'ticks', clock)}${row('Blows deflected', 'deflects')}${row('Blows taken', 'hurts')}</table>`
+    }
     if (won) store.set('stilled', String(Math.min(tolls, Number(store.get('stilled') ?? tolls))))
     const heading = won ? 'The bell<br>is still' : 'The bell<br>has rung'
-    menu.sheet(heading, `<p>${won ? `It ${TIMES[tolls]} on your way down.` : `${link ? 'All of you' : 'You'} fell on floor ${depth + 1}.${best > depth + 1 ? ` Your deepest is ${best}.` : ''}`}</p>`, [
+    menu.sheet(heading, `<p>${won ? `It ${TIMES[tolls]} on your way down.` : `${link ? 'All of you' : 'You'} fell on floor ${depth + 1} of ${LEVELS.length}.${deepest > depth + 1 ? ` Your deepest is ${deepest}.` : ''}`}</p>${rows}`, [
       { label: 'Go down again', run: link ? () => link?.session.again() : play },
       { label: 'Leave the tower', run: leave },
-    ])
+    ], { clear: won })
+  }
+  /** The tower is behind them. `seen` for someone who comes back to a team that has already watched it. */
+  function finale(seen: boolean): void {
+    mode = 'tale'
+    menu.close()
+    game.close(seen, end)
   }
 
-  canvas.addEventListener('click', () => { if (mode === 'play' && !menu.open) grab() })
+  canvas.addEventListener('click', () => { if (mode === 'tale') game.skip(); else if (mode === 'play' && !menu.open) grab() })
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && mode === 'play' && !menu.open && controls.device === 'keys') pause() })
   addEventListener('blur', () => { if (mode === 'play' && !menu.open && !game.pilot) pause() })
 
   // `#dev` hands the running game to the scripts in tools/browser; `held` lets them move time themselves.
-  const dev = { game, link: () => link, stage, hud, sound, menu, play, held: false, mode: () => mode }
+  const dev = { game, link: () => link, stage, hud, sound, menu, play, goDown, end: finale, held: false, mode: () => mode }
   if (location.hash.includes('dev')) {
     const { createBot, STYLES } = await import('./dev/bot.ts')
     Object.assign(window, { tolls: Object.assign(dev, { bot: (style: string, seed: number) => createBot(STYLES[style]!, seed) }) })
@@ -172,6 +223,7 @@ async function start(): Promise<void> {
     if (dev.held) return stage.render()
     const input = controls.menu(menu.open)
     if (menu.open) menu.update(input)
+    else if (mode === 'tale') { if (input.ok || input.pause) game.skip() }
     else if (input.pause && mode === 'play') pause()
     if (mode === 'title' || (mode === 'joining' && run === 0)) {
       // The line is listened to before there is anything of it to show.
@@ -179,7 +231,9 @@ async function start(): Promise<void> {
       game.titleFrame(dt)
     }
     else game.frame(dt, mode === 'play')
-    if ((mode === 'play' || mode === 'pause') && (game.world.stage === 'over' || game.world.stage === 'won')) end()
+    if ((mode === 'play' || mode === 'pause') && game.world.stage === 'over') end()
+    if ((mode === 'play' || mode === 'pause') && game.world.stage === 'won') finale(late)
+    late = false
     follow()
     stage.render()
     stage.pace(real)

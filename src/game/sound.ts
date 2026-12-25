@@ -15,7 +15,6 @@ export class Sound {
   private readonly noise: AudioBuffer
   private readonly songs = new Map<string, { el: HTMLAudioElement; gain: GainNode }>()
   private song = ''
-  private volume = 0.8
   /** How loud the next sounds are, 0 to 1. */
   near = 1
 
@@ -27,7 +26,6 @@ export class Sound {
     limit.ratio.value = 8
     this.master.connect(limit).connect(ctx.destination)
     this.music = ctx.createGain()
-    this.music.gain.value = 0.5
     this.music.connect(this.master)
     this.effects = ctx.createGain()
     this.effects.connect(this.master)
@@ -48,16 +46,16 @@ export class Sound {
     this.hall.buffer = tail
     const wet = ctx.createGain()
     wet.gain.value = 0.55
-    this.hall.connect(wet).connect(this.master)
-    this.setVolume(this.volume)
+    this.hall.connect(wet).connect(this.effects)
   }
 
   /** Browsers keep sound off until the first press. */
   wake(): void { void this.ctx.resume() }
 
-  setVolume(v: number): void {
-    this.volume = v
-    this.master.gain.value = v * v
+  /** Both from 0 to 1. */
+  setVolume(music: number, effects: number): void {
+    this.music.gain.value = 0.55 * music * music
+    this.effects.gain.value = effects * effects
   }
 
   private out(gain: number, wet: number, pan = 0): GainNode {
@@ -145,6 +143,10 @@ export class Sound {
   crumble(): void { this.hiss('lowpass', 900, 70, 2.4, 1.5, 0.6, 0.8, 0.1); this.thud(32, 1.8, 1.4, 0.8) }
   /** The great bell, far below. Each toll is nearer and lower. */
   toll(count: number): void { this.ring(BELL, 130 / 1.12 ** count, 1.6 + count * 0.4, 7, 1); this.thud(44, 1.2, 1 + count * 0.2, 0.8) }
+  /** The ropes of something very heavy, giving way one after the other. */
+  snap(): void { for (const [f, g] of [[900, 0.5], [620, 0.7], [380, 1]] as const) this.hiss('bandpass', f * 4, f, 0.16, g, 1.4, 0.5, 0.002); this.thud(70, 0.3, 0.8, 0.5) }
+  /** Air over the top of the tower, for a while. */
+  wind(seconds: number): void { this.hiss('bandpass', 260, 420, seconds, 0.3, 0.7, 0.3, seconds * 0.35) }
   /** One stroke of a string to come. The last is lower, so the ear knows the count is full. */
   call(big: boolean, last: boolean): void { this.ring(BELL, (big ? 330 : 660) * (last ? 0.75 : 1), last ? 1.5 : 1.15, last ? 1.3 : 0.7, 0.5); this.ring(BLADE, big ? 990 : 1980, 0.3, 0.09, 0.1) }
   /** Death, bought off. */

@@ -45,6 +45,14 @@ kbd { text-shadow: none; font: 600 .86em/1 Grenze, serif; padding: .14em .5em .2
 #place.on { opacity: 1; transition-duration: .5s; }
 #place.toll { color: var(--ember); }
 
+#hud.tale > :not(#line) { display: none; }
+#hud.tale #line { bottom: 11vh; font-size: 34px; }
+#credits { position: fixed; left: clamp(28px, 7vw, 120px); bottom: clamp(36px, 9vh, 100px); opacity: 0; visibility: hidden; transition: opacity 1.4s, visibility 1.4s; pointer-events: none; }
+#credits::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(7 9 14 / .86) 34%, rgb(7 9 14 / 0) 74%); }
+#credits.on { opacity: 1; visibility: visible; }
+#credits dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 7px 28px; font-size: 24px; text-shadow: 0 2px 0 var(--ink), 0 0 12px var(--ink); }
+#credits dt { color: #d8cdb6; }
+
 #warning { position: fixed; left: 0; right: 0; top: 24vh; text-align: center; font-size: 25px; color: #ffd27a; text-shadow: 0 2px 0 var(--ink), 0 0 14px var(--ink); pointer-events: none; }
 
 #menu > * { pointer-events: auto; }
@@ -54,6 +62,11 @@ h2 { font: 650 clamp(38px, min(6vw, 13vh), 84px)/.9 "Grenze Gotisch Variable", s
 .choices { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 button { all: unset; box-sizing: border-box; cursor: pointer; color: var(--dim); font: 500 31px/1.2 Grenze, serif; padding: 4px 18px 6px 0; text-shadow: 0 2px 0 var(--ink), 0 0 10px var(--ink); }
 button.at { color: var(--bone); background: linear-gradient(var(--ember), var(--ember)) 0 50% / 5px 62% no-repeat; padding-left: 18px; }
+button output { display: inline-block; min-width: 3.2em; margin-left: auto; padding-left: 28px; text-align: right; color: var(--bone); font-variant-numeric: tabular-nums; }
+.wide .choices { align-items: stretch; width: min(460px, 80vw); }
+.wide button { display: flex; align-items: baseline; font-size: 28px; }
+.dark.clear { background: linear-gradient(90deg, rgb(7 9 14 / .86) 34%, rgb(7 9 14 / 0) 74%); }
+.run td { font-variant-numeric: tabular-nums; } .run th { font-weight: 500; text-align: left; color: var(--dim); padding: 0 30px 4px 0; } .run .won { color: #ffd27a; }
 /* The focused choice is always the marked one. */
 button:focus-visible { outline: none; }
 .dark { position: absolute; inset: 0; background: rgb(7 9 14 / .78); }
@@ -78,12 +91,13 @@ td:first-child { color: var(--dim); }
 @media (max-width: 760px) {
   #vitals { left: 18px; top: 18px; } #health { width: 52vw; } #stamina { width: 42vw; } #tolls { left: 17px; top: 58px; } #team { left: 18px; top: 98px; }
   .powers { grid-template-columns: 1fr; } .powers button { min-height: 0; padding-block: 18px; } .powers button + button { border-left: 0; }
-  h1 { margin-bottom: 26px; } button { font-size: 27px; } #foe { bottom: 24px; width: 88vw; }
+  h1 { margin-bottom: 26px; } button { font-size: 27px; } #credits dl { grid-template-columns: 1fr; gap: 0; font-size: 19px; } #credits dd { margin-bottom: 7px; } #foe { bottom: 24px; width: 88vw; }
 }
 @media (max-height: 520px) {
   #vitals { left: 20px; top: 16px; } #health { width: 220px; height: 12px; } #stamina { width: 176px; height: 7px; margin-top: 5px; } #tolls { left: 19px; top: 46px; } #tolls svg { width: 20px; height: 23px; } #team { left: 20px; top: 78px; gap: 5px; } #team .bar { width: 120px; height: 6px; }
   #foe { bottom: 20px; width: 56vw; } #foe-name { font-size: 20px; margin-bottom: 6px; } #foe-health { height: 9px; } #foe-posture { height: 5px; margin-top: 5px; }
   #line { bottom: 102px; font-size: 22px; } #hint { bottom: 74px; font-size: 18px; }
+  #credits dl, #hud.tale #line { font-size: 19px; } #credits dl { gap: 3px 22px; } .wide button { font-size: 21px; padding-block: 1px 2px; } .wide h2 { margin-bottom: 12px; }
   h1 { margin-bottom: 18px; } button { font-size: 23px; padding-block: 2px 3px; } table, .sheet p { font-size: 17px; margin-bottom: 12px; } td { padding-block: 2px; }
   .powers button { padding-block: 16px; min-height: 36vh; font-size: 18px; }
 }

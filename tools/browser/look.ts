@@ -216,7 +216,45 @@ strip('strip-light', 'light', 0.1)
 strip('strip-heavy', '{"heavy":true}', 0.08)
 strip('strip-dash', '{"dash":true,"mx":0.3,"mz":1}', 0.05)
 strip('strip-finish', '{"light":true}', 0.12, 12, "f.state = 'broken'; f.breaks = 1; f.t = 0.3")
-shots.controls = async () => { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await snap('controls', 300); await page.keyboard.press('Escape') }
+/** A scene, from its start, at the seconds asked for. */
+const scene = async (name: string, start: string, times: number[]): Promise<void> => {
+  await hold()
+  await page.evaluate((code) => { document.getElementById('place')!.style.visibility = ''; new Function('t', code)((window as any).tolls) }, start)
+  let now = 0
+  for (const t of times) {
+    await page.evaluate((s) => { for (let n = Math.round(s * 60); n > 0; n--) (window as any).tolls.game.frame(1 / 60, false) }, t - now)
+    now = t
+    await snap(`${name}-${String(t).padStart(4, '0')}`, 250)
+  }
+}
+shots.opening = () => scene('opening', 't.game.restart(7); t.game.open(() => {})', [1.6, 4.4, 6.6, 8.3, 8.9, 9.3, 10.4, 12.6, 14.8, 16.6, 18.3])
+shots.ending = async () => {
+  await hold()
+  await floor(4)
+  await scene('ending', "t.game.world.foes.at(-1).state = 'dead'; t.game.world.stage = 'won'; t.game.close(false, () => t.end(true))", [2, 5, 6.4, 8, 10.4, 13.6, 16, 20, 24, 33])
+}
+shots.settings = async () => {
+  await page.reload()
+  await page.waitForFunction(() => (window as any).tolls?.mode?.() === 'title')
+  await page.locator('#menu button', { hasText: 'Settings' }).click()
+  await snap('settings', 300)
+  await page.keyboard.press('ArrowLeft')
+  await page.locator('#menu button', { hasText: 'Controls' }).click()
+  await snap('controls', 300)
+}
+shots.menus = async () => {
+  await page.evaluate(() => { localStorage.setItem('three-tolls:run', JSON.stringify({ v: 1, seed: 7, depth: 2, powers: ['marrow', 'obol'], tolls: 1, tally: { ticks: 22000, deflects: 112, hurts: 13 } })); localStorage.setItem('three-tolls:bests', JSON.stringify({ ticks: 52000, deflects: 312, hurts: 53, tolls: 1 })) })
+  await page.reload()
+  await page.waitForFunction(() => (window as any).tolls?.mode?.() === 'title')
+  await snap('title-saved', 1200)
+  await page.keyboard.press('Enter')
+  await snap('resumed', 900)
+  await page.evaluate(() => { const g = (window as any).tolls.game, w = g.world; w.tolls = 3; w.stage = 'over' })
+  await snap('over', 500)
+  // The same run, won: beside the best one.
+  await page.evaluate(() => { const t = (window as any).tolls, w = t.game.world; w.tolls = 1; w.stage = 'won'; t.end(true) })
+  await snap('won', 4000)
+}
 // `knell-` is everything whose name starts so.
 for (const name of wanted.length ? wanted.flatMap((w) => (w.endsWith('-') ? Object.keys(shots).filter((s) => s.startsWith(w)) : w)) : Object.keys(shots)) {
   const run = shots[name]

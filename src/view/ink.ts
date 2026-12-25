@@ -23,6 +23,8 @@ export const inkUniforms = {
   /** Where the player's chest is: what must never be hidden. */
   uSubject: { value: new Vector3(0, -999, 0) },
   uTime: { value: 0 },
+  /** How strong flashes of light are: 1, or less for someone who asked. */
+  uFlashing: { value: 1 },
 }
 
 const vertex = /* glsl */ `
@@ -63,7 +65,7 @@ uniform vec3 uMoonDir, uMoon, uShade, uFog, uPit, uSubject;
 uniform vec4 uFogRange;
 uniform vec4 uLampAt[${LAMPS}];
 uniform vec3 uLampColor[${LAMPS}];
-uniform float uRim, uId, uGlow, uOmen;
+uniform float uRim, uId, uGlow, uOmen, uFlashing;
 uniform vec4 uFlash, uDye, uGhost;
 const vec3 OMEN = vec3(1.0, 0.07, 0.03);
 varying vec4 vPaint;
@@ -122,7 +124,7 @@ void main() {
   }
   // What cannot be guarded is red until it has landed: all that glows, and the outline of the rest.
   if (uOmen > 0.0) c = mix(c, OMEN, uOmen * max(step(0.97, vPaint.a), 0.15 + 0.75 * smoothstep(0.45, 0.7, 1.0 - max(0.0, dot(n, toEye / far)))));
-  c = mix(c, uFlash.rgb, uFlash.a);
+  c = mix(c, uFlash.rgb, uFlash.a * uFlashing);
   float deep = clamp((uFogRange.z - vWorld.y) / uFogRange.w, 0.0, 1.0);
   c = mix(c, uPit * (0.25 + deep), deep * 0.85);
   c = mix(c, uFog, smoothstep(uFogRange.x, uFogRange.y, far));

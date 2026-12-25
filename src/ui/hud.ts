@@ -37,6 +37,7 @@ export class Hud {
   private readonly hint = $('hint')
   private readonly place = $('place')
   private readonly team = $('team')
+  private readonly roll = $('credits')
   private matesNow = ''
   private rung = -1
   private lineTimer: ReturnType<typeof setTimeout> | undefined
@@ -45,6 +46,17 @@ export class Hud {
   private foeName = ''
 
   show(on: boolean): void { this.root.hidden = !on }
+
+  /** A scene is on: only what is said is shown. */
+  tale(on: boolean): void {
+    this.root.classList.toggle('tale', on)
+    if (!on) return
+    this.show(true)
+    this.teach('')
+    this.place.classList.remove('on')
+  }
+
+  credits(on: boolean): void { this.roll.classList.toggle('on', on) }
 
   update(p: Player, foe: Foe | undefined, tolls: number): void {
     this.health.set(p.hp / maxHp(p))

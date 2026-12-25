@@ -120,6 +120,12 @@ for (; Date.now() - started < 200_000 * floors + 100_000;) {
     if (s.depth + 1 >= floors) break
   }
   if (s.stage === 'over' || s.stage === 'won') {
+    // The ending plays by itself; one of them watches a little of it, and all skip the rest.
+    if (s.stage === 'won') {
+      await pages[0]!.waitForTimeout(9000)
+      for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/ending-${i}.png` })
+      for (const page of pages) await page.keyboard.press('Enter')
+    }
     for (const page of pages) await page.waitForFunction(() => (window as any).tolls.menu.open)
     await pages[0]!.waitForTimeout(1500)
     for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/${s.stage}-${i}.png` })

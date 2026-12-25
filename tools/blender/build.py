@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).parent
 os.chdir(HERE.parent.parent)
 sys.path.insert(0, str(HERE))
 
-MODELS = ['clips', 'player', 'ropehand', 'verger', 'sexton', 'belfry', 'shaft', 'canon', 'eeler', 'fontbearer', 'cistern', 'maudlin', 'slagman', 'raker', 'foundry', 'delver', 'canary', 'hush', 'lode', 'knell', 'crier', 'bearer', 'quiet']
+MODELS = ['clips', 'player', 'ropehand', 'verger', 'sexton', 'belfry', 'greatbell', 'shaft', 'canon', 'eeler', 'fontbearer', 'cistern', 'maudlin', 'slagman', 'raker', 'foundry', 'delver', 'canary', 'hush', 'lode', 'knell', 'crier', 'bearer', 'quiet']
 
 names = [a for a in sys.argv[1:] if not a.startswith('--')] or MODELS
 for folder in ('public/models', 'out/look'):
