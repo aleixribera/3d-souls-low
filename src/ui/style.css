@@ -32,6 +32,10 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #foe-posture.near b { background: #ffd27a; }
 
 #line, #hint { position: absolute; left: 50%; transform: translateX(-50%); width: min(760px, 86vw); text-align: center; opacity: 0; transition: opacity .35s; text-shadow: 0 2px 0 var(--ink), 0 0 14px var(--ink); }
+/* Ink round every letter: the last floor is as white as the letters are. */
+#line, #hint, #foe-name, #place, #warning { -webkit-text-stroke: .22em var(--ink); paint-order: stroke fill; }
+#place { -webkit-text-stroke-width: .09em; }
+kbd { -webkit-text-stroke: 0; }
 #line { bottom: 186px; font: 500 30px/1.2 Grenze, serif; }
 #hint { bottom: 132px; font-size: 23px; }
 #line.on, #hint.on { opacity: 1; }

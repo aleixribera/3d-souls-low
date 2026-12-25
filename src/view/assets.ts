@@ -20,6 +20,9 @@ const BUILDS: Record<string, Build> = {
   delver: { second: 0.55, point: 1.4, from: 0.95 },
   canary: { second: 0.1, point: 1.25, from: 0.4 },
   hush: { second: 0.75, point: 3.2, from: 1.75 },
+  knell: { second: 0.8, point: 3.4, from: 2.0, wade: 0, deep: 7 },
+  crier: { second: 0.5, point: 1.85, from: 1.25 },
+  bearer: { second: 0.45, point: 1.95, from: 1.2, wade: 0, deep: 3.4 },
   fontbearer: { second: 0.5, point: 1.7, from: 0.95 },
 }
 

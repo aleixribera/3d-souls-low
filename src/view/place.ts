@@ -79,6 +79,12 @@ export class Place {
     this.lit += ((out ? 0 : 1) - this.lit) * Math.min(1, dt * (out ? 1.6 : 9))
     this.material.uniforms.uGlow!.value = 1.6 * (0.02 + 0.98 * this.lit)
     if (this.theme.drowns) inkUniforms.uMoon.value.copy(this.theme.moon).multiplyScalar(0.42 + 0.58 * this.lit)
+    if (this.theme.dusk && gone < 90) {
+      const to = this.theme.dusk[phase - 1] ?? this.theme, u = inkUniforms, k = Math.min(1, dt * 1.8)
+      u.uMoon.value.lerp(to.moon, k)
+      u.uShade.value.lerp(to.shade, k)
+      u.uFog.value.lerp(to.fog, k)
+    }
     this.light(x, z)
   }
 

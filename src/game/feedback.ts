@@ -1,4 +1,5 @@
 import { Color, Vector3 } from 'three'
+import { attackOf } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
 import type { Event, Foe, World } from '../sim/types.ts'
 import type { Hud } from '../ui/hud.ts'
@@ -93,6 +94,19 @@ function one(cast: Cast, world: World, e: Event): void {
       break
     }
     case 'attack': if (foe) omen(cast, foe, actor); break
+    case 'call': {
+      if (!foe || !actor) break
+      const kind = FOES[foe.kind]!, last = e.index === attackOf(foe)!.call!.length - 1, h = actor.figure.at.head
+      sound.call(kind.boss, last)
+      actor.strike(0.4, 0.8, 1, last ? 0.4 : 0.25)
+      effects.burst(KIND.star, { x: h.x, y: h.y + (kind.boss ? 0.5 : 0.2), z: h.z }, 1, 0, last ? 0.42 : 0.26, (kind.boss ? 2 : 1.1) * (last ? 1.4 : 1), PALE)
+      break
+    }
+    case 'spared':
+      freeze(0.25)
+      sound.spared()
+      cast.players.get(e.player)?.strike(1, 0.95, 0.6, 1)
+      break
     case 'blow': if (foe) blow(cast, foe, e.attack, e.index); break
     case 'broken':
       freeze(0.12)
@@ -106,7 +120,12 @@ function one(cast: Cast, world: World, e: Event): void {
       sound.broken()
       sound.crumble()
       actor?.rouse()
-      if (foe) { const line = FOES[foe.kind]!.lines?.phase; if (line) hud.say(line) }
+      if (foe) {
+        const { lines, phases, boss } = FOES[foe.kind]!
+        if (lines) hud.say(lines.phase)
+        // One with a life for each toll: they are counted like the team's.
+        if (boss && phases.length > 1) sound.toll(e.phase)
+      }
       break
     case 'dead':
       if (actor) {

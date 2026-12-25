@@ -25,6 +25,8 @@ export interface Theme {
   dust: Color
   /** The lamps go out in the boss's second phase. */
   drowns?: boolean
+  /** The light of the later phases, one after the other. */
+  dusk?: { moon: Color; shade: Color; fog: Color }[]
 }
 
 export const THEMES: Record<string, Theme> = {
@@ -51,6 +53,16 @@ export const THEMES: Record<string, Theme> = {
     moonDir: new Vector3(-0.4, 0.82, -0.34).normalize(), moon: new Color(0.66, 0.6, 0.86), shade: new Color(0.034, 0.028, 0.062), fog: new Color(0.009, 0.006, 0.022),
     pit: new Color(0.15, 0.045, 0.48), fogRange: new Vector4(24, 88, -3, 30), sky: 0, motes: new Color(0.55, 0.3, 1.0),
     lamp: new Color(0.62, 0.36, 1.3), fire: new Color(0.56, 0.32, 1.0), dust: new Color(0.17, 0.15, 0.24),
+  },
+  quiet: {
+    models: ['crier', 'bearer', 'knell', 'quiet'], music: 'quiet', bossMusic: 'knell',
+    moonDir: new Vector3(0.46, 0.72, -0.4).normalize(), moon: new Color(0.8, 0.82, 0.86), shade: new Color(0.13, 0.15, 0.21), fog: new Color(0.27, 0.3, 0.36),
+    pit: new Color(0.2, 0.24, 0.31), fogRange: new Vector4(20, 96, -3, 26), sky: 0, motes: new Color(0.35, 0.75, 1.0),
+    lamp: new Color(0.1, 0.5, 1.0), fire: new Color(0.1, 0.62, 1.0), dust: new Color(0.62, 0.61, 0.6),
+    dusk: [
+      { moon: new Color(0.5, 0.56, 0.68), shade: new Color(0.06, 0.075, 0.12), fog: new Color(0.075, 0.095, 0.14) },
+      { moon: new Color(0.3, 0.4, 0.62), shade: new Color(0.025, 0.035, 0.07), fog: new Color(0.008, 0.013, 0.03) },
+    ],
   },
 }
 

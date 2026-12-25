@@ -65,6 +65,7 @@ const stands: Record<string, [depth: number, encounter: number, x: number, z: nu
   slagman: [2, 0, -5.6, -8.8], raker: [2, 1, 6.6, -9.4], maudlin: [2, 2, 5.6, 18],
   delver: [3, 0, 7.6, -9.4], canary: [3, 1, -4.2, -10.4],
   hush: [3, 2, -3, 17],
+  crier: [4, 0, -2, -13], bearer: [4, 1, 5.4, -8], knell: [4, 2, 0, 19],
 }
 for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
   shots[kind] = async () => {
@@ -156,6 +157,31 @@ shots.lode = async () => {
     await snap(name)
   }
 }
+shots.quiet = async () => {
+  await hold()
+  await floor(4)
+  await page.evaluate(() => (window as any).run(0.6)); await snap('quiet-start', 700)
+  const view = (name: string, e: number, x: number, z: number, yaw: number, phase = 0): Promise<void> => page.evaluate(([e, x, z, yaw, phase]) => { const w = window as any, g = w.tolls.game; w.at(e, x, z, false); for (const f of g.world.foes) f.state = f.t > 50 ? 'dead' : 'wait'; g.world.awake = true; g.world.phase = phase; w.run(phase ? 3 : 0.1); g.camera.reset(yaw); w.run(0.1) }, [e, x, z, yaw, phase] as const).then(() => snap(name))
+  await view('quiet-slope', 0, 0, -26, 0)
+  await view('quiet-field', 0, -8, -15, 0.7)
+  await view('quiet-field-b', 1, 11, -9, -1.2)
+  await view('quiet-down', 1, 0.4, -0.4, 0)
+  await view('quiet-round', 2, 0, 11, 0)
+  await view('quiet-round-b', 2, 0, 13, 0, 1)
+  await view('quiet-round-c', 2, 0, 13, 0, 2)
+  await view('quiet-back', 2, 8, 32, 3.5)
+  const boss = (code: string): Promise<void> => page.evaluate((c) => { const w = window as any, f = w.at(2, 0, 19); f.x = 0.6; f.z = 24.4; new Function('f', 'w', c)(f, w) }, code)
+  await boss('f.rest = 9; w.run(0.6)'); await snap('knell')
+  await boss("w.attack(f, 'late', 0.66)"); await snap('knell-call')
+  await boss("f.state = 'recoil'; f.openFor = 9; f.t = 0; w.run(0.9)"); await snap('knell-recoil')
+  await boss("f.state = 'broken'; f.breaks = 1; f.t = 0; w.run(1.4)"); await snap('knell-broken')
+  await boss("f.hp = 1400; f.t = 1; f.rest = 9; w.run(2.6)"); await snap('knell-second')
+  await boss("f.hp = 700; f.phase = 1; w.tolls.game.world.phase = 1; f.t = 1; f.rest = 9; w.run(3); f.x = 0; f.z = 23; w.attack(f, 'answered', 2.0)"); await snap('knell-third')
+  for (const [name, t] of [['quiet-end-a', 1.4], ['quiet-end-b', 2.8], ['quiet-end-c', 6]] as const) {
+    await boss(`f.phase = 2; w.tolls.game.world.phase = 2; f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.8); f.hp = 0; w.run(${t})`)
+    await snap(name)
+  }
+}
 shots.hush = async () => {
   await hold()
   await floor(3)
@@ -191,7 +217,8 @@ strip('strip-heavy', '{"heavy":true}', 0.08)
 strip('strip-dash', '{"dash":true,"mx":0.3,"mz":1}', 0.05)
 strip('strip-finish', '{"light":true}', 0.12, 12, "f.state = 'broken'; f.breaks = 1; f.t = 0.3")
 shots.controls = async () => { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await snap('controls', 300); await page.keyboard.press('Escape') }
-for (const name of wanted.length ? wanted : Object.keys(shots)) {
+// `knell-` is everything whose name starts so.
+for (const name of wanted.length ? wanted.flatMap((w) => (w.endsWith('-') ? Object.keys(shots).filter((s) => s.startsWith(w)) : w)) : Object.keys(shots)) {
   const run = shots[name]
   if (run) await run()
   else console.log(`no moment called ${name}; there are: ${Object.keys(shots).join(' ')}`)

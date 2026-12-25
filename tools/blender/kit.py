@@ -225,12 +225,17 @@ def save_scene(name, models, marks, reach=1.6):
     """Several still meshes in one file, shaded against each other. `marks`: name -> place, exported as empty nodes."""
     rig.reset()
     points, faces = [], []
+    # What rises later throws no shade on what is there before it.
+    models = sorted(models, key=lambda m: m.name.startswith('rise_'))
+    before = None
     for m in models:
+        if m.name.startswith('rise_') and before is None:
+            before = BVHTree.FromPolygons(points, faces)
         faces += [tuple(i + len(points) for i in f) for f in m.f]
         points += m.v
     tree = BVHTree.FromPolygons(points, faces)
     for m in models:
-        m.objects(reach, tree)
+        m.objects(reach, tree if m.name.startswith('rise_') else before or tree)
     for mark, at in marks.items():
         o = bpy.data.objects.new(mark, None)
         o.location = at

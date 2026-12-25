@@ -145,6 +145,10 @@ export class Sound {
   crumble(): void { this.hiss('lowpass', 900, 70, 2.4, 1.5, 0.6, 0.8, 0.1); this.thud(32, 1.8, 1.4, 0.8) }
   /** The great bell, far below. Each toll is nearer and lower. */
   toll(count: number): void { this.ring(BELL, 130 / 1.12 ** count, 1.6 + count * 0.4, 7, 1); this.thud(44, 1.2, 1 + count * 0.2, 0.8) }
+  /** One stroke of a string to come. The last is lower, so the ear knows the count is full. */
+  call(big: boolean, last: boolean): void { this.ring(BELL, (big ? 330 : 660) * (last ? 0.75 : 1), last ? 1.5 : 1.15, last ? 1.3 : 0.7, 0.5); this.ring(BLADE, big ? 990 : 1980, 0.3, 0.09, 0.1) }
+  /** Death, bought off. */
+  spared(): void { this.ring(BLADE, 2100, 0.9, 1.4, 0.8); this.ring(BELL, 784, 0.8, 1.6, 0.8) }
   choose(): void { this.ring(BELL, 523, 0.5, 1.2, 0.6) }
   move(): void { this.ring(BLADE, 1900, 0.09, 0.06, 0.1) }
 
