@@ -4,7 +4,7 @@ import { LEVELS } from './content/levels.ts'
 import { isFree, POWERS } from './content/powers.ts'
 import { PLAYER } from './content/strikes.ts'
 import { createFoe, stepFoe } from './foe.ts'
-import { groundAt, moveOnGround } from './ground.ts'
+import { groundAt, isOnFloor, moveOnGround } from './ground.ts'
 import { random } from './math.ts'
 import { createPlayer, maxHp, maxStamina, stepPlayer } from './player.ts'
 import { DT, type Foe, type Input, type Level, type Player, type World } from './types.ts'
@@ -202,13 +202,20 @@ const isGone = (f: Foe): boolean => f.state === 'dead' || f.state === 'buried'
 
 export const present = (world: World): Player[] => world.players.filter((p) => !p.away)
 
+/** Whether a player has walked round the foes of a long way's room, deep into it, without waking them. */
+function isPast(world: World, p: Player): boolean {
+  const room = world.level.rooms?.find((r) => r.encounter === world.encounter)
+  const { back } = world.level.encounters[world.encounter]!
+  return !!room && Math.hypot(p.x - back.x, p.z - back.z) > room.r && isOnFloor(world.level.floors[room.floor]!, p.x, p.z)
+}
+
 /** Wakes encounters, clears them, and rings the bell when the whole team is down. */
 function follow(world: World): void {
   const e = world.level.encounters[world.encounter]!, team = present(world), foes = world.foes.filter((f) => f.of === world.encounter)
   if (!world.awake) {
     const { rest } = e
     if (rest && !world.rested && team.some((p) => p.state !== 'down' && Math.hypot(p.x - rest.x, p.z - rest.z) < AT_BELL)) return sit(world)
-    if (!team.some((p) => p.state !== 'down' && Math.hypot(p.x - e.x, p.z - e.z) < e.wake)) return
+    if (!team.some((p) => p.state !== 'down' && (Math.hypot(p.x - e.x, p.z - e.z) < e.wake || isPast(world, p)))) return
     world.awake = true
     for (const foe of foes) {
       if (foe.state === 'wait') foe.state = 'stalk'
@@ -233,6 +240,8 @@ function follow(world: World): void {
   if (world.encounter === world.level.encounters.length - 1) return setStage(world, 'fallen')
   world.encounter++
   world.rested = false
+  // A short floor has no bell to go back to: its boss is not lost again.
+  if (!world.level.rooms && world.encounter === world.level.encounters.length - 1) world.head = world.encounter
   people(world)
   sleep(world)
 }

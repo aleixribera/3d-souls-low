@@ -72,7 +72,7 @@ check('it falls to the second floor', await page.evaluate(() => (window as any).
 await page.reload()
 await page.waitForFunction(() => (window as any).tolls?.mode?.() === 'title')
 await wait(500)
-check(`the title offers it (${await marked()})`, await marked() === 'Go on from The Cistern')
+check(`the title offers it (${await marked()})`, await marked() === 'Go on from The Loft')
 await page.keyboard.press('Enter')
 await wait(1500)
 const back = await page.evaluate(() => { const t = (window as any).tolls, w = t.game.world; return `${t.mode()} ${w.depth} ${w.tolls} ${w.players[0].powers}` })

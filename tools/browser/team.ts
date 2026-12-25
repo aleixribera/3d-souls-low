@@ -74,21 +74,21 @@ for (let i = 0; i < size; i++) {
 }
 const styles = process.env.STYLE ? Array<string>(4).fill(process.env.STYLE) : ['skilled', 'perfect', 'learning', 'skilled']
 for (let i = 0; i < size; i++) await watch(pages[i]!, i, styles[i]!)
-interface State { stage: string; depth: number; encounter: number; awake: boolean; tolls: number; boss: number; team: string; menu: boolean; seen: Record<string, number>; me: number; tick: number }
+interface State { stage: string; last: number; depth: number; encounter: number; awake: boolean; tolls: number; boss: number; team: string; menu: boolean; seen: Record<string, number>; me: number; tick: number }
 const state = (i: number): Promise<State> => pages[i]!.evaluate(() => {
   const w = window as any, t = w.tolls, world = t.game.world
-  return { stage: world.stage, depth: world.depth, encounter: world.encounter, awake: world.awake, tolls: world.tolls, boss: Math.round(world.foes.at(-1)?.hp ?? 0), me: t.game.session.me, tick: world.tick, menu: t.menu.open, seen: w.seen,
+  return { stage: world.stage, last: world.level.encounters.length - 1, depth: world.depth, encounter: world.encounter, awake: world.awake, tolls: world.tolls, boss: Math.round(world.foes.at(-1)?.hp ?? 0), me: t.game.session.me, tick: world.tick, menu: t.menu.open, seen: w.seen,
     team: world.players.map((p: any) => (p.away ? 'away' : `${p.state === 'down' ? 'down' : Math.round(p.hp)}`)).join(' ') }
 })
 const started = Date.now()
 const say = (text: string): void => console.log(`${((Date.now() - started) / 1000).toFixed(1).padStart(6)} s  ${text}`)
 let key = '', shot = 0, cut = 0, reloaded = false
-for (; Date.now() - started < 200_000 * floors + 100_000;) {
+for (; Date.now() - started < 600_000 * floors + 100_000;) {
   await pages[0]!.waitForTimeout(400)
   const s = await state(0), now = `floor ${s.depth + 1} fight ${s.encounter} ${s.awake ? 'on' : 'off'} ${s.stage} tolls ${s.tolls}`
   if (now !== key) { key = now; say(`${now}  team: ${s.team}`) }
-  if (shot++ % 14 === 0) for (let i = 0; i < Math.min(size, 2); i++) await pages[i]!.screenshot({ path: `${out}/${String(shot).padStart(4, '0')}-${i}.jpg`, type: 'jpeg', quality: 80 })
-  if (target && size > 1 && !cut && s.encounter === 2 && s.awake) {
+  if (shot++ % 50 === 0) for (let i = 0; i < Math.min(size, 2); i++) await pages[i]!.screenshot({ path: `${out}/${String(shot).padStart(4, '0')}-${i}.jpg`, type: 'jpeg', quality: 80 })
+  if (target && size > 1 && !cut && s.encounter === s.last && s.awake) {
     await pages[0]!.waitForTimeout(6000)
     const last = size - 1, was = await state(last)
     shut.add(last)
@@ -101,7 +101,7 @@ for (; Date.now() - started < 200_000 * floors + 100_000;) {
     shut.delete(last)
     await pages[0]!.waitForTimeout(3000)
     say(`player ${last + 1} is back as player ${(await state(last)).me + 1}; the others see: ${(await state(0)).team}`)
-  } else if (target && size > 2 && cut && !reloaded && s.encounter === 2 && s.stage === 'play') {
+  } else if (target && size > 2 && cut && !reloaded && s.encounter === s.last && s.stage === 'play') {
     reloaded = true
     const before = await state(1)
     await open(1)

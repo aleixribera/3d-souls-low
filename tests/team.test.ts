@@ -82,7 +82,7 @@ class Client {
 }
 
 /** The runs here begin on a short floor. */
-const START = LEVELS.indexOf(BELFRY), GIVEN = offersBefore(START, 0).length
+const START = LEVELS.indexOf(BELFRY), FIGHTS = BELFRY.encounters, GIVEN = offersBefore(START, 0).length
 
 class Net {
   now = 0
@@ -126,7 +126,7 @@ for (const size of [1, 2, 4]) test(`${size} good players finish the floor togeth
   for (const c of net.clients) {
     assert.ok(count(c, 'deflect') > 3, 'everyone deflected something')
     assert.ok(count(c, 'hurt') <= 6, `hurt ${count(c, 'hurt')} times: the lag eats deflects`)
-    for (const type of ['wake', 'cleared', 'dead', 'land'] as const) assert.equal(count(c, type), { wake: 3, cleared: 3, dead: 4, land: 1 }[type], type)
+    for (const type of ['wake', 'cleared', 'dead', 'land'] as const) assert.equal(count(c, type), { wake: FIGHTS.length, cleared: FIGHTS.length, dead: FIGHTS.flatMap((e) => e.foes).length, land: 1 }[type], type)
     assert.equal(c.team.world.players[c.team.me]!.powers.length, GIVEN + 1)
     assert.equal(c.team.world.depth, START + 1)
   }

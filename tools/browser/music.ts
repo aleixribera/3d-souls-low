@@ -1,26 +1,27 @@
-// Hears every floor's two songs in the running game: tools/browser/music.sh
+// Hears every floor's songs in the running game: tools/browser/music.sh
+import { LEVELS } from '../../src/sim/content/levels.ts'
 import { openGame } from './page.ts'
 
 const { page, errors, close } = await openGame()
-const wrong: string[] = [], bosses = new Set(['sexton', 'canon', 'maudlin', 'hush', 'knell'])
+const wrong: string[] = []
 await page.waitForTimeout(500)
 await page.keyboard.press('Space')
-await page.waitForFunction(() => (window as any).tolls.mode() === 'play')
-for (let depth = 0; depth < 5; depth++) for (const boss of [false, true]) {
-  const { song, level } = await page.evaluate(async ([depth, boss]) => {
+await page.waitForFunction(() => (window as any).tolls.mode() !== 'title')
+for (const [depth, floor] of LEVELS.entries()) for (const part of ['music', 'captainMusic', 'bossMusic'] as const) {
+  const { song, due, level } = await page.evaluate(async ([depth, part]) => {
     const g = (window as any).tolls.game, sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
-    if (!boss) g.restart(1, depth)
-    await sleep(2500)
-    if (boss) { const e = g.world.level.encounters.at(-1); g.world.encounter = 2; g.world.awake = false; Object.assign(g.world.players[0], { x: e.x, y: 0, z: e.z }) } else g.parts.sound.play(g.theme.music)
-    await sleep(3500)
-    const { sound } = g.parts, ear = sound.ctx.createAnalyser(), heard = new Float32Array(2048)
+    if (part === 'music') { g.restart(1, depth); await sleep(1800) }
+    const { sound } = g.parts, due = g.theme[part] as string
+    sound.play(due)
+    await sleep(4200)
+    const ear = sound.ctx.createAnalyser(), heard = new Float32Array(2048)
     sound.songs.get(sound.song).gain.connect(ear)
     let sum = 0
     for (let i = 0; i < 40; i++) { await sleep(40); ear.getFloatTimeDomainData(heard); for (const v of heard) sum += v * v }
-    return { song: sound.song as string, level: Math.sqrt(sum / 40 / 2048) }
-  }, [depth, boss] as const)
-  console.log(`floor ${depth + 1} ${boss ? 'boss' : 'way down'}: ${song}, ${(20 * Math.log10(level)).toFixed(1)} dB`)
-  if (level < 0.02 || boss !== bosses.has(song)) wrong.push(song)
+    return { song: sound.song as string, due, level: Math.sqrt(sum / 40 / 2048) }
+  }, [depth, part] as const)
+  console.log(`${floor.name}, ${part}: ${song}, ${(20 * Math.log10(level)).toFixed(1)} dB`)
+  if (level < 0.02 || song !== due) wrong.push(`${floor.id} ${part}`)
 }
 console.log(errors.length ? `PAGE ERRORS\n${errors.join('\n')}` : 'no page errors')
 await close()

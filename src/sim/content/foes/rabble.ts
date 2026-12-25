@@ -50,7 +50,7 @@ export const pavise: FoeKind = {
   hp: 110, posture: 58, radius: 0.6, height: 2, speed: 2.5, keep: 2.9,
   rest: [[0.9, 1.7]], phases: [], recoil: 2, broken: 3.4,
   attacks: [
-    { id: 'chop', from: 0, to: 3.4, weight: 3, end: 2.2, aim: [{ until: 0.85, rate: 3.5 }], drive: [{ from: 0.8, to: 1.05, speed: 4 }], blows: [over(1.05, 1.9, 1.3, 17, 20)] },
+    { id: 'chop', from: 0, to: 4, weight: 3, end: 2.2, aim: [{ until: 0.85, rate: 3.5 }], drive: [{ from: 0.75, to: 1.05, speed: 5 }], blows: [over(1.05, 1.9, 1.3, 17, 20)] },
     { id: 'bash', from: 0, to: 3, weight: 2, end: 1.8, aim: [{ until: 0.6, rate: 4 }], drive: [{ from: 0.55, to: 0.8, speed: 6 }], blows: [cut(0.8, 'left', 2.5, 11, 24, { push: 8 })] },
   ],
 }

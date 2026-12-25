@@ -191,7 +191,7 @@ async function start(): Promise<void> {
     hud.show(false)
     document.exitPointerLock?.()
     reach()
-    const from = world.head ? 'the last bell' : `the top of ${world.level.name}`
+    const from = !world.head ? `the top of ${world.level.name}` : world.level.encounters[world.head]!.rest ? 'the last bell' : 'here'
     menu.sheet('The bell<br>has rung', `<p>${link ? 'All of you fell' : 'You fell'} on floor ${world.depth + 1} of ${LEVELS.length}.</p>`, [
       { label: `Go on from ${from}`, run: () => {
         if (link) link.session.again()

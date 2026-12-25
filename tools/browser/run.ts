@@ -26,14 +26,14 @@ await page.evaluate(([name, n, floor]) => {
 const state = (): Promise<{ stage: string; menu: boolean; depth: number; mode: string }> => page.evaluate(() => { const t = (window as any).tolls; return { stage: t.game.world.stage, menu: t.menu.open, depth: t.game.world.depth, mode: t.mode() } })
 let shot = 0
 const snap = (name = ''): Promise<unknown> => page.screenshot({ path: `${out}/${String(shot++).padStart(3, '0')}${name}.jpg`, type: 'jpeg', quality: 80 })
-for (let i = 0; i < 150; i++) {
+for (let i = 0; i < 330; i++) {
   await page.waitForTimeout(1900)
   const s = await state()
   if (s.stage === 'fallen' || s.stage === 'falling' || s.stage === 'over' || s.stage === 'won') {
     for (let j = 0; j < 9; j++) { await snap(`-${(await state()).stage}`); await page.waitForTimeout(700) }
     break
   }
-  if (i % 2 === 0) await snap()
+  if (i % 5 === 0) await snap()
 }
 const end = await state()
 if (end.stage === 'falling' && end.menu) {

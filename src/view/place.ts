@@ -77,7 +77,11 @@ export class Place {
     this.relight()
   }
   relight(): void { light(this.theme) }
-  shut(): void { this.root.visible = false }
+  /** Out of sight, and off the graphics card until it is shown again. */
+  shut(): void {
+    this.root.visible = false
+    this.root.traverse((o) => (o as Mesh).geometry?.dispose())
+  }
 
   /** `phase` is how far the boss has broken the floor; `gone` the seconds since he died, or -1. */
   update(dt: number, x: number, z: number, phase: number, gone: number, encounter = 0): void {

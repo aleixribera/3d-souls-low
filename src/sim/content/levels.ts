@@ -39,7 +39,7 @@ const belfry: Level = {
     { x: -18, z: -7, wake: 7.5, back: { x: -18.3, z: -18, yaw: 0 }, foes: [{ kind: 'ropehand', x: -17.6, z: -5.2, yaw: Math.PI }] },
     {
       x: -15.5, z: 11, wake: 8, back: { x: -20.2, z: 1.2, yaw: 0 },
-      foes: [{ kind: 'verger', x: -13.4, z: 10.6, yaw: -2.2 }, { kind: 'ropehand', x: -17.2, z: 14.2, yaw: Math.PI }],
+      foes: [{ kind: 'verger', x: -13.4, z: 10.6, yaw: -2.2 }, { kind: 'ropehand', x: -17.2, z: 14.2, yaw: Math.PI }, { kind: 'zealot', x: -12, z: 14, yaw: -2.4, wave: 1 }, { kind: 'zealot', x: -15, z: 15, yaw: Math.PI, wave: 1 }],
     },
     { x: 11, z: 17.4, wake: 11, back: { x: -4.5, z: 16.2, yaw: Math.PI / 2 }, foes: [{ kind: 'sexton', x: 18.6, z: 18, yaw: -Math.PI / 2 }] },
   ],
@@ -77,7 +77,7 @@ const cistern: Level = {
     { x: 21, z: -4.6, wake: 7, back: { x: 21, z: -19.4, yaw: 0 }, foes: [{ kind: 'eeler', x: 21.4, z: -1, yaw: Math.PI }, { kind: 'zealot', x: 16.4, z: -5, yaw: 1.5, wave: 1 }, { kind: 'zealot', x: 22.6, z: 1.4, yaw: Math.PI, wave: 1 }, { kind: 'pavise', x: 14.4, z: -1.6, yaw: 1.5, wave: 1 }] },
     {
       x: 5, z: -1, wake: 7, back: { x: 21.6, z: -5.6, yaw: -1.3 },
-      foes: [{ kind: 'fontbearer', x: 4.2, z: -2.4, yaw: 1.5 }, { kind: 'eeler', x: 2.4, z: 1.4, yaw: 1.2 }, { kind: 'cantor', x: 0, z: -1, yaw: 1.5, wave: 1 }, { kind: 'fontbearer', x: 5, z: 1.6, yaw: 1.5, wave: 1 }],
+      foes: [{ kind: 'fontbearer', x: 4.2, z: -2.4, yaw: 1.5 }, { kind: 'eeler', x: 2.4, z: 1.4, yaw: 1.2 }, { kind: 'cantor', x: 0, z: -1, yaw: 1.5, wave: 1 }, { kind: 'fontbearer', x: 5, z: 1.6, yaw: 1.5, wave: 1 }, { kind: 'zealot', x: 2, z: -3, yaw: 1.5, wave: 2 }, { kind: 'eeler', x: 7, z: 2, yaw: 1.5, wave: 2 }],
     },
     { x: 0.5, z: 22, wake: 11.5, back: { x: 1.4, z: 4.6, yaw: 0 }, foes: [{ kind: 'canon', x: 0, z: 25, yaw: Math.PI }] },
   ],
@@ -88,7 +88,7 @@ const cistern: Level = {
  * pit it was poured in.
  */
 const foundry: Level = {
-  id: 'foundry', name: 'The Foundry', might: 1.25,
+  id: 'foundry', name: 'The Foundry', might: 1.18,
   start: { x: -27, z: -9, yaw: Math.PI / 2 },
   floors: [
     // The gantry.
@@ -110,10 +110,10 @@ const foundry: Level = {
     { x: 16.4, z: 15, r: 1.7, phase: 1 }, { x: -1.4, z: 28.6, r: 1.7, phase: 1 },
   ],
   encounters: [
-    { x: -4.6, z: -8.6, wake: 6, back: { x: -20, z: -8.6, yaw: Math.PI / 2 }, foes: [{ kind: 'slagman', x: -2.4, z: -8.8, yaw: -Math.PI / 2 }, { kind: 'penitent', x: 1.4, z: -8, yaw: -Math.PI / 2, wave: 1 }, { kind: 'censer', x: -1, z: -12, yaw: -1.5, wave: 1 }, { kind: 'censer', x: -1, z: -5, yaw: -1.5, wave: 1 }] },
+    { x: -4.6, z: -8.6, wake: 6, back: { x: -20, z: -8.6, yaw: Math.PI / 2 }, foes: [{ kind: 'slagman', x: -2.4, z: -8.8, yaw: -Math.PI / 2 }, { kind: 'zealot', x: 1.4, z: -8, yaw: -Math.PI / 2, wave: 1 }, { kind: 'censer', x: -1, z: -12, yaw: -1.5, wave: 1 }, { kind: 'censer', x: -1, z: -5, yaw: -1.5, wave: 1 }] },
     {
       x: 7.6, z: -8.4, wake: 5.6, back: { x: -6.6, z: -8.6, yaw: Math.PI / 2 },
-      foes: [{ kind: 'raker', x: 10, z: -10.4, yaw: -Math.PI / 2 }, { kind: 'slagman', x: 9.6, z: -5.8, yaw: -Math.PI / 2 }, { kind: 'raker', x: 6.4, z: -12.4, yaw: 0, wave: 1 }, { kind: 'penitent', x: 5.6, z: -5, yaw: 0, wave: 1 }],
+      foes: [{ kind: 'raker', x: 10, z: -10.4, yaw: -Math.PI / 2 }, { kind: 'slagman', x: 9.6, z: -5.8, yaw: -Math.PI / 2 }, { kind: 'raker', x: 6.4, z: -12.4, yaw: 0, wave: 1 }, { kind: 'zealot', x: 5.6, z: -5, yaw: 0, wave: 1 }, { kind: 'zealot', x: 10, z: -9, yaw: -1.5, wave: 2 }, { kind: 'slagman', x: 6, z: -11.6, yaw: 0, wave: 2 }],
     },
     { x: 6.4, z: 20.6, wake: 11, back: { x: 6.6, z: 3.4, yaw: 0 }, foes: [{ kind: 'maudlin', x: 6, z: 24.6, yaw: Math.PI }] },
   ],
@@ -149,7 +149,7 @@ const lode: Level = {
     { x: 7.6, z: -8.6, wake: 6, back: { x: 22.4, z: -8.6, yaw: -Math.PI / 2 }, foes: [{ kind: 'delver', x: 5, z: -8.8, yaw: Math.PI / 2 }, { kind: 'zealot', x: 8, z: -11.6, yaw: 0, wave: 1 }, { kind: 'zealot', x: 8, z: -5.4, yaw: 0, wave: 1 }, { kind: 'cantor', x: 2.4, z: -8.6, yaw: 1.5, wave: 1 }] },
     {
       x: -4.4, z: -8, wake: 5.6, back: { x: 8.6, z: -8.6, yaw: -Math.PI / 2 },
-      foes: [{ kind: 'canary', x: -7, z: -10.2, yaw: Math.PI / 2 }, { kind: 'delver', x: -6.6, z: -5.4, yaw: Math.PI / 2 }, { kind: 'canary', x: -2.4, z: -11.6, yaw: 0, wave: 1 }, { kind: 'penitent', x: -3, z: -4.6, yaw: 0, wave: 1 }],
+      foes: [{ kind: 'canary', x: -7, z: -10.2, yaw: Math.PI / 2 }, { kind: 'delver', x: -6.6, z: -5.4, yaw: Math.PI / 2 }, { kind: 'canary', x: -2.4, z: -11.6, yaw: 0, wave: 1 }, { kind: 'penitent', x: -3, z: -4.6, yaw: 0, wave: 1 }, { kind: 'delver', x: -7, z: -8, yaw: 1.5, wave: 2 }, { kind: 'zealot', x: -4, z: -12, yaw: 0, wave: 2 }],
     },
     { x: -2.6, z: 19.8, wake: 11, back: { x: -3.5, z: 3.4, yaw: 0 }, foes: [{ kind: 'hush', x: -2.6, z: 24.4, yaw: Math.PI }] },
   ],
@@ -186,7 +186,7 @@ const quiet: Level = {
     { x: -3, z: -11.4, wake: 6.6, back: { x: 0, z: -24, yaw: 0 }, foes: [{ kind: 'crier', x: -4.4, z: -9.4, yaw: Math.PI }, { kind: 'penitent', x: -7, z: -8.6, yaw: 2, wave: 1 }, { kind: 'penitent', x: -1, z: -7.6, yaw: 3, wave: 1 }] },
     {
       x: 6, z: -6, wake: 6.4, back: { x: -5, z: -12, yaw: 1.2 },
-      foes: [{ kind: 'bearer', x: 8.6, z: -6.6, yaw: -1.6 }, { kind: 'crier', x: 6, z: -2.4, yaw: -2.4 }, { kind: 'canary', x: 9.6, z: -4, yaw: -1.6, wave: 1 }, { kind: 'slagman', x: 5.4, z: -9, yaw: 0, wave: 1 }],
+      foes: [{ kind: 'bearer', x: 8.6, z: -6.6, yaw: -1.6 }, { kind: 'crier', x: 6, z: -2.4, yaw: -2.4 }, { kind: 'canary', x: 9.6, z: -4, yaw: -1.6, wave: 1 }, { kind: 'slagman', x: 5.4, z: -9, yaw: 0, wave: 1 }, { kind: 'raker', x: 9, z: -8, yaw: -1.6, wave: 2 }, { kind: 'bearer', x: 4, z: -4, yaw: 2.4, wave: 2 }],
     },
     { x: 0, z: 22, wake: 11, back: { x: 0.2, z: 4, yaw: 0 }, foes: [{ kind: 'knell', x: 0, z: 27, yaw: Math.PI }] },
   ],

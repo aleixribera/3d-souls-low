@@ -528,7 +528,7 @@ class Mine(Act):
     def dark(self, far, water):
         way = self.way
         k = (way.far + 16) / 52
-        way.put(far, lode.walls, (way.centre[0], way.top * 0.35, way.centre[1]), scale=k, turn=len(way.level['id']), about=(5, 9))
+        way.put(far, lambda m: lode.walls(m, ore=False), (way.centre[0], way.top * 0.35, way.centre[1]), scale=k, turn=len(way.level['id']), about=(5, 9))
         rnd, done, tones = random.Random(len(way.level['id']) * 3), 0, (lode.ABYSS, lode.DEEP, mix(lode.DEEP, lode.VIOLET, 0.75))
         # Ore grown right across the dark, wherever nobody walks.
         for _ in range(500):

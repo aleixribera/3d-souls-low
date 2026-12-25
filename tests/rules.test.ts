@@ -5,7 +5,7 @@ import { BELFRY, LEVELS } from '../src/sim/content/levels.ts'
 import { POWERS } from '../src/sim/content/powers.ts'
 import { originOf } from '../src/sim/blows.ts'
 import { createFoe } from '../src/sim/foe.ts'
-import { heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
+import { groundAt, heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
 import { choosePower, createWorld, goTo, idle, retake, step } from '../src/sim/world.ts'
 import type { Attack, Input, World } from '../src/sim/types.ts'
 import { createBot } from '../src/dev/bot.ts'
@@ -273,6 +273,33 @@ test('the third toll stops the run, and not before; it goes on from the last bel
   assert.equal(world.stage, 'over')
   retake(world)
   assert.deepEqual([world.stage, world.tolls, world.rung, world.encounter], ['play', 0, 3, world.head])
+})
+
+test('nobody walks round a sleeping fight: deep in its room it wakes', () => {
+  for (const level of LEVELS) for (const room of level.rooms ?? []) {
+    if (room.encounter < 0) continue
+    const e = level.encounters[room.encounter]!, floor = level.floors[room.floor]!
+    for (const [x, z] of floor.points) {
+      const world = createWorld(3, 1, LEVELS.indexOf(level))
+      goTo(world, room.encounter)
+      const at = { x: x + (e.x - x) * 0.1, z: z + (e.z - z) * 0.1 }
+      if (Math.hypot(at.x - e.back.x, at.z - e.back.z) <= room.r + 0.5) continue
+      Object.assign(world.players[0]!, at, { y: groundAt(level, at.x, at.z) })
+      world.rested = true
+      step(world, [idle()])
+      assert.ok(world.awake, `${level.id} fight ${room.encounter} sleeps on with someone at ${at.x.toFixed(1)} ${at.z.toFixed(1)}`)
+    }
+  }
+})
+
+test('the boss of a short floor is not lost again after the third toll', () => {
+  const world = createWorld(3, 1, LEVELS.findIndex((l) => l.id === 'foundry'))
+  goTo(world, 1)
+  world.head = 0
+  world.awake = true
+  for (const foe of world.foes) foe.state = 'dead'
+  step(world, [idle()])
+  assert.deepEqual([world.encounter, world.head], [2, 2])
 })
 
 test('a bell forgives the tolls, gives everyone one small thing, and is where a lost run goes on from', () => {

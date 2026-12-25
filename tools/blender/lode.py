@@ -345,7 +345,7 @@ def shell(m):
                 crystal(m, p - to * 0.4 + out * 0.4 * big, to * 0.5 + out, 0.24 * big * rnd.uniform(0.7, 1.2), 1.5 * big * rnd.uniform(0.7, 1.3), 900 + s * 400 + n * 6 + q, (ABYSS, DEEP, VIOLET), 5, shine=0.3)
 
 
-def walls(m):
+def walls(m, ore=True):
     """The mountain itself, far off on every side, in folds, with ore in the folds."""
     n, rows = 52, ((-34, 0.96), (-14, 1.0), (0, 1.04), (11, 1.0), (21, 0.86), (30, 0.6), (35, 0.3))
     def on(i, j):
@@ -356,7 +356,7 @@ def walls(m):
         for j in range(len(rows) - 1):
             paint = mix(WALL, ROCK_DARK, 0.35 + 0.35 * noise(i * 1.3 + j * 2.7, 8))
             m.face(*[m.vert(p, paint, {}) for p in (on(i + 1, j), on(i, j), on(i, j + 1), on(i + 1, j + 1))])
-        if i % 3 == 0:
+        if ore and i % 3 == 0:
             p = on(i, 1 + (i // 3) % 3)
             to = at(5, 6, 9) - p
             for q in range(3):

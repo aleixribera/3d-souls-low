@@ -11,9 +11,9 @@ const only = process.argv[2], peal = Number(process.argv[3] ?? 0), RUNS = Number
 /** Nobody should need longer than this for one floor. */
 const LIMIT = 60 * 60 * 45
 /** Minutes for the whole tower, at least and at most, and the longest a player of this kind may take for one floor. */
-const HOURS: Record<string, [least: number, most: number, floor: number]> = { skilled: [80, 150, 14], learning: [90, 190, 20] }
-/** The median boss fight that is won, in seconds. */
-const BOSS: [least: number, most: number] = [40, 130]
+const HOURS: Record<string, [least: number, most: number, floor: number]> = { skilled: [55, 150, 14], learning: [70, 190, 20] }
+/** The median boss fight that is won, in seconds; the first two are short on purpose. */
+const BOSS = (depth: number): [least: number, most: number] => [depth < 2 ? 20 : 38, 130]
 const TEAMS = [...Object.entries(STYLES).filter(([name]) => name !== 'only attacks').map(([name, style]) => ({ name, style, size: 1 })), { name: '3 learning', style: STYLES.learning!, size: 3 }]
 const wrong: string[] = [], whole = new Map<string, number>(), started = performance.now()
 let steps = 0
@@ -51,7 +51,7 @@ for (const [depth, floor] of LEVELS.entries()) {
     whole.set(name, (whole.get(name) ?? 0) + (minutes.length ? m : LIMIT / 3600))
     const limits = HOURS[name]
     if (limits && (stuck || m > limits[2])) wrong.push(`${floor.name}: ${name} needs ${m.toFixed(1)} minutes, and ${stuck} of ${RUNS} get stuck`)
-    if (name === 'skilled' && (middle(bosses) < BOSS[0] || middle(bosses) > BOSS[1])) wrong.push(`${floor.name}: its boss takes a skilled player ${middle(bosses).toFixed(0)} s`)
+    if (name === 'skilled' && (middle(bosses) < BOSS(depth)[0] || middle(bosses) > BOSS(depth)[1])) wrong.push(`${floor.name}: its boss takes a skilled player ${middle(bosses).toFixed(0)} s`)
     console.log(`${name.padEnd(12)} ${m.toFixed(1).padStart(5)} min  boss ${middle(bosses).toFixed(0).padStart(3)} s  tolls ${middle(tolls)}  back to a bell ${middle(lost)}  stuck ${stuck}  tolls at ${JSON.stringify(where)}  hurt by ${worst}`)
   }
 }

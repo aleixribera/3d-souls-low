@@ -24,7 +24,7 @@ export const matins: FoeKind = {
   rest: [[0.6, 1.2], [0.4, 0.8]], phases: [0.5], recoil: 1.6, broken: 3.6,
   lines: { wake: 'She rings, I answer.', phase: 'Answer!', end: 'No one answers.' },
   attacks: [
-    { id: 'office', from: 0, to: 4.6, weight: 3, end: 2.9, aim: [{ until: 0.5, rate: 5 }, { until: 1.7, rate: 3 }], drive: [{ from: 0.45, to: 0.7, speed: 5 }, { from: 1, to: 1.2, speed: 4 }, { from: 1.6, to: 1.85, speed: 5 }], blows: [cut(0.7, 'right', 4, 12, 11, { push: 1 }), cut(1.2, 'left', 4, 12, 11, { push: 1 }), cut(1.85, 'right', 4.2, 16, 18, { push: 5 })] },
+    { id: 'office', from: 0, to: 4.6, weight: 3, end: 2.9, aim: [{ until: 0.5, rate: 5 }, { until: 1.7, rate: 3 }], drive: [{ from: 0.45, to: 0.7, speed: 5 }, { from: 1, to: 1.2, speed: 4 }, { from: 1.6, to: 1.85, speed: 5 }], blows: [cut(0.7, 'right', 4, 10, 11, { push: 1 }), cut(1.2, 'left', 4, 10, 11, { push: 1 }), cut(1.85, 'right', 4.2, 14, 18, { push: 5 })] },
     { id: 'hook', from: 3.5, to: 9, weight: 3, end: 1.9, aim: [{ until: 0.7, rate: 5.5 }], drive: [{ from: 0.7, to: 0.95, speed: 14 }], blows: [thrust(0.92, 4.6, 17, 18)] },
     { id: 'coil', from: 0, to: 5, weight: 2, end: 2.4, aim: [{ until: 0.8, rate: 4 }], blows: [ring(1.05, 7, 16)] },
   ],
@@ -35,7 +35,7 @@ export const lauds: FoeKind = {
   rest: [[0.9, 1.6], [0.6, 1.1]], phases: [0.5], recoil: 1.6, broken: 3.6,
   lines: { wake: 'He answers, I ring.', phase: 'Again!', end: 'It is only a rope.' },
   attacks: [
-    { id: 'peals', from: 4, to: 18, weight: 4, end: 2.6, aim: [{ until: 1.7, rate: 5 }], blows: [bolt(0.8, 11, 16), bolt(1.3, 11, 16), bolt(1.8, 13, 16)] },
+    { id: 'peals', from: 4, to: 18, weight: 4, end: 2.6, aim: [{ until: 1.7, rate: 5 }], blows: [bolt(0.8, 8, 16), bolt(1.3, 8, 16), bolt(1.8, 10, 16)] },
     { id: 'crack', from: 0, to: 4.8, weight: 3, end: 2.2, aim: [{ until: 0.9, rate: 4 }], drive: [{ from: 0.8, to: 1.1, speed: 5 }], blows: [over(1.1, 2.5, 1.6, 18, 22)] },
     { id: 'swing', from: 0, to: 4.6, weight: 2, end: 2, aim: [{ until: 0.6, rate: 5 }], blows: [cut(0.75, 'left', 4, 12, 16, { push: 7 })] },
   ],
@@ -78,8 +78,8 @@ export const clinker: FoeKind = {
   rest: [[0.8, 1.4], [0.5, 1]], phases: [0.5], recoil: 2.6, broken: 4.4, bronze: { rings: 4, answer: 'burst' },
   lines: { wake: 'They poured the rest of it over me.', phase: 'Hotter.', end: 'Cold. At last.' },
   attacks: [
-    { id: 'pound', from: 0, to: 5.4, weight: 3, end: 2.5, aim: [{ until: 0.95, rate: 3.2 }], drive: [{ from: 0.85, to: 1.2, speed: 4 }], blows: [over(1.2, 2.9, 1.9, 22, 26)] },
-    { id: 'shovel', from: 0, to: 5.2, weight: 3, end: 2.7, aim: [{ until: 0.7, rate: 3.6 }, { until: 1.35, rate: 2.4 }], drive: [{ from: 0.6, to: 0.85, speed: 4 }, { from: 1.3, to: 1.55, speed: 4 }], blows: [cut(0.85, 'right', 4.7, 14, 14, { push: 2 }), cut(1.55, 'left', 4.7, 17, 20, { push: 5 })] },
+    { id: 'pound', from: 0, to: 5.4, weight: 3, end: 2.5, aim: [{ until: 0.95, rate: 3.2 }], drive: [{ from: 0.85, to: 1.2, speed: 4 }], blows: [over(1.2, 2.9, 1.9, 19, 26)] },
+    { id: 'shovel', from: 0, to: 5.2, weight: 3, end: 2.7, aim: [{ until: 0.7, rate: 3.6 }, { until: 1.35, rate: 2.4 }], drive: [{ from: 0.6, to: 0.85, speed: 4 }, { from: 1.3, to: 1.55, speed: 4 }], blows: [cut(0.85, 'right', 4.7, 12, 14, { push: 2 }), cut(1.55, 'left', 4.7, 15, 20, { push: 5 })] },
     { id: 'roll', from: 4.5, to: 14, weight: 3, end: 2.6, aim: [{ until: 0.95, rate: 4 }, { until: 1.7, rate: 0.7 }], drive: [{ from: 1.05, to: 1.75, speed: 13 }], blows: [ram(1.08, 0.65, 1.6, 21)] },
     { id: 'burst', from: 0, to: 0, weight: 0, end: 2.1, aim: [{ until: 0.4, rate: 4 }], blows: [ring(0.8, 6.5, 18, 10)] },
     { id: 'forge', from: 0, to: 5.6, weight: 3, phase: 1, end: 3.7, aim: [{ until: 0.9, rate: 3.4 }, { until: 2.3, rate: 2.2 }], drive: [{ from: 0.8, to: 1.05, speed: 4 }, { from: 1.6, to: 1.8, speed: 4 }, { from: 2.3, to: 2.55, speed: 4 }], blows: [over(1.05, 2.8, 1.8, 15, 13, { push: 1 }), over(1.8, 2.8, 1.8, 15, 13, { push: 1 }), over(2.55, 2.9, 2, 22, 24)] },
