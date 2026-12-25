@@ -2,7 +2,8 @@ import {
   BufferAttribute, BufferGeometry, Color, GLSL3, Mesh, Points, ShaderMaterial, SphereGeometry, BackSide, Vector3, type Group, type Object3D, type Scene,
 } from 'three'
 import { BELFRY } from '../sim/content/levels.ts'
-import type { Level } from '../sim/types.ts'
+import { placeOf, trapsOf, clock } from '../sim/trap.ts'
+import type { Level, Trap, World } from '../sim/types.ts'
 import { inkMaterial, inkUniforms, LAMPS } from './ink.ts'
 import { light, THEMES, type Theme } from './themes.ts'
 import { waterMaterial } from './water.ts'
@@ -26,8 +27,12 @@ export class Place {
   private water: Object3D | undefined
   /** The rooms of a long floor: only those near enough to be seen are drawn. */
   private readonly rooms: { mesh: Object3D; at: Vector3; r: number }[] = []
+  /** Bells that swing across a room, each turning about the beam it hangs from. */
+  private readonly swings: { mesh: Object3D; trap: Trap; long: number; yaw: number; go: number }[] = []
   /** How much of the floor's own light is left, 0 to 1. */
   private lit = 1
+  private eyeX = 0
+  private eyeZ = 0
 
   constructor(scene: Scene, model: Group, level: Level) {
     this.root = model
@@ -45,6 +50,15 @@ export class Place {
       if (o.name === 'still' || o.name === 'far') return
       mesh.geometry.computeBoundingSphere()
       if (room) { const { center, radius } = mesh.geometry.boundingSphere!; this.rooms.push({ mesh, at: center, r: radius }); return }
+      if (o.name.startsWith('swing_')) {
+        const trap = level.traps![Number(o.name.slice(6))]!, long = mesh.geometry.boundingBox?.max.y ?? (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox!.max.y)
+        mesh.geometry.translate(-trap.x, -long, -trap.z)
+        mesh.position.set(trap.x, long, trap.z)
+        mesh.rotation.order = 'YXZ'
+        mesh.castShadow = true
+        this.swings.push({ mesh, trap, long: long - trap.y - 1.4, yaw: trap.yaw, go: 0 })
+        return
+      }
       const c = mesh.geometry.boundingSphere!.center.clone()
       // Turn about its own middle, not the world's.
       mesh.geometry.translate(-c.x, -c.y, -c.z)
@@ -68,6 +82,8 @@ export class Place {
   /** `phase` is how far the boss has broken the floor; `gone` the seconds since he died, or -1. */
   update(dt: number, x: number, z: number, phase: number, gone: number, encounter = 0): void {
     const far = this.theme.fogRange.y
+    this.eyeX = x
+    this.eyeZ = z
     for (const r of this.rooms) r.mesh.visible = Math.hypot(r.at.x - x, r.at.z - z) - r.r < far
     for (const p of this.pieces) {
       if (p.after !== undefined) { this.rise(p, dt, encounter > p.after); continue }
@@ -99,10 +115,21 @@ export class Place {
     this.light(x, z)
   }
 
+  /** Bells swing where the rules say they are; the others have come to rest, or have not begun. */
+  swing(dt: number, world: World): void {
+    const going = trapsOf(world), time = clock(world)
+    for (const s of this.swings) {
+      s.go = Math.max(0, Math.min(1, s.go + (going.includes(s.trap) ? dt : -dt * 0.5)))
+      const at = placeOf(s.trap, time), off = ((at.x - s.trap.x) * Math.sin(s.yaw) + (at.z - s.trap.z) * Math.cos(s.yaw)) * s.go
+      s.mesh.rotation.set(-Math.asin(Math.max(-1, Math.min(1, off / s.long))), s.yaw, 0)
+      s.mesh.visible = Math.hypot(s.trap.x - this.eyeX, s.trap.z - this.eyeZ) < this.theme.fogRange.y
+    }
+  }
+
   /** Comes up through the floor in a third of a second, and a little too far. */
   private rise(p: Piece, dt: number, up: boolean): void {
     p.fell = up ? Math.min(0.34 + p.late, Math.max(0, p.fell) + dt) : -1
-    p.mesh.visible = up && p.fell > p.late
+    p.mesh.visible = up && p.fell > p.late && Math.hypot(p.home.x - this.eyeX, p.home.z - this.eyeZ) < this.theme.fogRange.y + 6
     const t = Math.min(1, Math.max(0, p.fell - p.late) / 0.34)
     p.mesh.position.y = p.home.y - 6 * (1 - t) ** 3 + 0.35 * Math.sin(t * Math.PI)
     p.mesh.rotation.set(0, 0, 0)

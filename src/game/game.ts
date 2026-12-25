@@ -390,9 +390,10 @@ export class Game {
     this.showFoes(dt, between, drop)
     this.flourish.blade(me, dt, this.cutting(p))
     this.others(dt, between, drop)
-    this.flourish.waves(world, this.foes, this.theme, dt)
+    this.flourish.waves(world, this.foes, this.theme, dt, this.me)
     this.steps(dt, p.state, me)
     this.place.update(dt, me.x, me.z, world.phase, gone, world.encounter)
+    this.place.swing(dt, world)
     const rival = foe && !this.falling ? { x: foe.x, y: foe.y, z: foe.z, height: FOES[foe.kind]!.height } : undefined
     this.pace()
     this.camera.update(this.eye, dt, { x: me.x, y: me.y - drop, z: me.z, yaw: me.yaw, moving: me.speed > 1 }, rival, controls.lookX, controls.lookY)
@@ -424,7 +425,7 @@ export class Game {
     below!.color.copy(this.theme.fire)
     below!.reach = 17
     this.flourish.streaks(dt, at, this.theme.fire)
-    this.flourish.waves(world, this.foes, this.theme, dt)
+    this.flourish.waves(world, this.foes, this.theme, dt, this.me)
     this.place.update(dt, at.x, at.z, world.phase, 99, world.encounter)
     stage.aimMoon(at.x, at.y, at.z)
     inkUniforms.uSubject.value.set(at.x, at.y, at.z)

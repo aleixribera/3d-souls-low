@@ -185,6 +185,7 @@ test('any order of coming, going, sleeping and falling keeps the promises', () =
       const before = room.world.tolls, { world } = room
       // Softer foes in most of them, so that runs get to their falls and their ends.
       for (const f of world.foes) if (f.state === 'stalk') f.hp = seed % 3 ? Math.min(f.hp, f.hpMax * 0.3) : f.hpMax
+      if (seed % 3 === 0) for (const p of world.players) p.hp = Math.min(p.hp, 20)
       net.tick()
       for (const p of room.world.players) if (!p.away) left.set(room.seats[p.id]!.token, { hp: p.hp, stamina: p.stamina, down: p.state === 'down', powers: p.powers.join(), encounter: room.world.depth * 10 + room.world.encounter, wiped: room.world.wiped, tolls: room.world.tolls })
       assert.ok(room.seats.length <= 4)

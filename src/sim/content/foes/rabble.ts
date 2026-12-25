@@ -17,7 +17,7 @@ export const novice: FoeKind = {
   hp: 48, posture: 30, radius: 0.45, height: 1.8, speed: 3.4, keep: 3.2,
   rest: [[0.8, 1.7]], phases: [], recoil: 1.4, broken: 3,
   attacks: [
-    { id: 'cudgel', from: 0, to: 3.4, weight: 3, end: 1.7, aim: [{ until: 0.6, rate: 5 }], drive: [{ from: 0.5, to: 0.78, speed: 5 }], blows: [cut(0.78, 'right', 2.8, 10, 13)] },
+    { id: 'cudgel', from: 0, to: 4.3, weight: 3, end: 1.7, aim: [{ until: 0.6, rate: 5 }], drive: [{ from: 0.5, to: 0.78, speed: 5 }], blows: [cut(0.78, 'right', 2.8, 10, 13)] },
     { id: 'crack', from: 0, to: 3.2, weight: 2, end: 2, aim: [{ until: 0.85, rate: 4 }], drive: [{ from: 0.8, to: 1.05, speed: 4 }], blows: [over(1.05, 1.7, 1.2, 14, 17)] },
   ],
 }

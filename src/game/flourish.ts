@@ -2,6 +2,7 @@ import { Color, Vector3 } from 'three'
 import { attackOf, isOpen, isUnder, MUZZLE, originOf } from '../sim/blows.ts'
 import { ARTS } from '../sim/content/arts.ts'
 import { FOES } from '../sim/content/foes.ts'
+import { clock, placeOf, roundOf, trapsOf, WARN } from '../sim/trap.ts'
 import type { Foe, Player, World } from '../sim/types.ts'
 import type { FoeActor, PlayerActor } from '../view/actors.ts'
 import type { Echo } from '../view/echo.ts'
@@ -23,6 +24,7 @@ export class Flourish {
   private readonly sound: Sound
   private emberIn = 0
   private streakIn = 0
+  private trapped = 0
 
   constructor(effects: Effects, sound: Sound) {
     this.effects = effects
@@ -77,9 +79,10 @@ export class Flourish {
   }
 
   /** The waves on the ground, drawn from the very numbers that decide who they touch. */
-  waves(world: World, foes: Map<number, FoeActor>, theme: Theme, dt: number): void {
+  waves(world: World, foes: Map<number, FoeActor>, theme: Theme, dt: number, me: Player): void {
     this.effects.beginRings()
     for (const p of world.players) if (p.state === 'art') this.art(p)
+    this.traps(world, theme, me)
     for (const foe of world.foes) {
       const actor = foes.get(foe.id)
       if (actor?.figure.build.deep && foe.state !== 'dead') this.ripple(foe, actor, theme, dt)
@@ -93,6 +96,37 @@ export class Flourish {
       }
     }
     this.effects.endRings()
+  }
+
+  /** Where the floor is about to burst, and the shadow under a swinging bell: red, like all that cannot be guarded. */
+  private traps(world: World, theme: Theme, me: Player): void {
+    const { effects, sound } = this, now = clock(world), was = this.trapped
+    this.trapped = now
+    const passed = (t: number, then: number, at: number): boolean => then < at && t >= at && t - then < 0.5
+    for (const trap of trapsOf(world)) {
+      const at = placeOf(trap, now), near = Math.max(0, 1 - Math.hypot(at.x - me.x, at.z - me.z) / 26), y = trap.y
+      if (trap.kind === 'swing') {
+        effects.ring(at.x, y, at.z, trap.r * 0.9, 0.22, WAVE, 0.75)
+        effects.ring(trap.x, y, trap.z, 0.2, 0.2, WAVE, 0.3)
+        // Heard at the bottom of its way, twice a round.
+        const half = trap.period / 2, t = (now + trap.at) % half, then = (was + trap.at) % half
+        if (t < then && now - was < 0.5 && near > 0) { sound.near = near; sound.bigSwing(); sound.near = 1 }
+        continue
+      }
+      const t = roundOf(trap, now), then = roundOf(trap, was)
+      if (t < WARN) {
+        const k = t / WARN
+        effects.ring(at.x, y, at.z, trap.r, 0.16 + 0.1 * k, WAVE, 0.35 + 0.6 * k)
+        effects.ring(at.x, y, at.z, trap.r * k, 0.12, WAVE, 0.3 + 0.5 * k)
+      }
+      if (passed(t, then, WARN)) {
+        const from = { x: at.x, y: y + 0.2, z: at.z }
+        effects.burst(KIND.spark, from, 26, 7, 0.7, 0.07, theme.fire, { up: 12, fall: 20 })
+        effects.burst(KIND.puff, from, 12, 5, 0.6, 0.7, theme.dust, { up: 7, fall: 8 })
+        effects.burst(KIND.star, { x: at.x, y: y + 1, z: at.z }, 1, 0, 0.16, 2.2, theme.fire)
+        if (near > 0) { sound.near = near; sound.slam(); sound.near = 1 }
+      } else if (t >= WARN && t < WARN + 0.22) effects.ring(at.x, y, at.z, trap.r, 0.5, theme.fire, 1 - (t - WARN) / 0.22)
+    }
   }
 
   /** Something thrown: a hot point with a tail. */

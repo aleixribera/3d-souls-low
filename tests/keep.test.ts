@@ -70,7 +70,7 @@ test('a new run leaves the old save be until it reaches a floor of its own', () 
 
 test('the choice of a power is in the save of the floor it leads to', () => {
   const world = createWorld(3), run = new SavedRun()
-  world.players[0]!.powers = ['blood', 'edge']
+  world.players[0]!.powers = ['blood', 'edge', 'mercy']
   world.stage = 'falling'
   world.t = 9
   world.offers = [['marrow', 'obol', 'echo']]
@@ -78,7 +78,7 @@ test('the choice of a power is in the save of the floor it leads to', () => {
   step(world, [idle()])
   assert.ok(world.events.some((e) => e.type === 'land'))
   run.land(world, newTally())
-  assert.deepEqual(new SavedRun().waiting!.powers, ['blood', 'edge', 'obol'])
+  assert.deepEqual(new SavedRun().waiting!.powers, ['blood', 'edge', 'mercy', 'obol'])
   assert.equal(new SavedRun().waiting!.depth, 1)
 })
 
