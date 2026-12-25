@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { FOES } from '../src/sim/content/foes.ts'
 import { BELFRY, LEVELS } from '../src/sim/content/levels.ts'
 import { POWERS } from '../src/sim/content/powers.ts'
-import { originOf } from '../src/sim/blows.ts'
+import { easeOf, originOf } from '../src/sim/blows.ts'
 import { createFoe } from '../src/sim/foe.ts'
 import { groundAt, heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
 import { choosePower, createWorld, goTo, idle, retake, step } from '../src/sim/world.ts'
@@ -354,6 +354,27 @@ for (const level of LEVELS) test(`${level.id}: everyone in it stands on its grou
     for (const f of [...e.foes, e.back, ...(e.rest ? [e.rest] : [])]) assert.ok(level.floors.some((g) => isOnFloor(g, f.x, f.z)), `${f.x}, ${f.z}`)
     for (const f of e.foes) for (const p of level.posts) if (!p.phase) assert.ok(Math.hypot(f.x - p.x, f.z - p.z) > p.r + FOES[f.kind]!.radius, `${f.kind} ${f.x}, ${f.z}`)
   }
+})
+
+test('a fight that keeps beating a team hits softer, and the next one does not', () => {
+  const world = createWorld(3)
+  const fall = (): void => {
+    const e = world.level.encounters[world.encounter]!
+    if (world.stage === 'over') retake(world)
+    Object.assign(world.players[0]!, { x: e.x, z: e.z })
+    for (let i = 0; i < 300 && !world.awake; i++) step(world, [idle()])
+    world.players[0]!.state = 'down'
+    for (let i = 0; i < 400 && (world.wiped < 0 || world.awake); i++) step(world, [idle()])
+  }
+  const seen = [1, 2, 3, 4].map(() => { fall(); return easeOf(world) })
+  assert.deepEqual([world.falls, ...seen.map((v) => v.toFixed(2))], [4, '1.00', '1.00', '0.93', '0.86'])
+  world.falls = 99
+  assert.equal(easeOf(world), 0.5)
+  world.encounter++
+  assert.equal(easeOf(world), 1)
+  world.encounter--
+  world.peal = 1
+  assert.equal(easeOf(world), 1)
 })
 
 test('the same seed and inputs give the same run', () => {

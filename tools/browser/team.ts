@@ -28,7 +28,7 @@ if (target) for (let i = 0; i < size; i++) {
     later(b, a)
   }).listen(4200 + i)
 }
-await new Promise((r) => setTimeout(r, 1200))
+for (let i = 0; server && i < 100 && !await fetch('http://127.0.0.1:4180/healthz').then((r) => r.ok, () => false); i++) await new Promise((r) => setTimeout(r, 200))
 const browser = await chromium.launch({ headless: false, args: ['--ozone-platform=wayland', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] })
 const pages: Page[] = [], errors: string[] = []
 const fail = async (e: unknown): Promise<never> => {
@@ -111,6 +111,12 @@ for (; Date.now() - started < 600_000 * floors + 100_000;) {
     await watch(pages[1]!, 1, styles[1]!)
     await pages[0]!.waitForTimeout(1500)
     say(`player 2 reloaded the page with ${before.team.split(' ')[1]} health and is back as player ${(await state(1)).me + 1}; the others see: ${(await state(0)).team}`)
+  }
+  if (s.stage === 'rest' && s.menu) {
+    await pages[0]!.waitForTimeout(800)
+    await pages[0]!.screenshot({ path: `${out}/rest-${s.depth + 1}-${s.encounter}.png` })
+    for (const page of pages) if (await page.evaluate(() => (window as any).tolls.menu.open)) await page.keyboard.press('Enter')
+    await pages[0]!.waitForTimeout(800)
   }
   if (s.stage === 'falling' && s.menu) {
     for (let i = 0; i < size; i++) await pages[i]!.screenshot({ path: `${out}/fall-${i}.png` })

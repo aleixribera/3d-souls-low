@@ -28,7 +28,7 @@ export const PEALS = 3
 
 export function createWorld(seed: number, players = 1, depth = 0, peal = 0): World {
   const world: World = {
-    tick: 0, seed, peal, depth: 0, level: levelAt(0), stage: 'play', t: 0, tolls: 0, rung: 0, encounter: 0, awake: false, head: 0, rested: false, phase: 0, wiped: -1,
+    tick: 0, seed, peal, depth: 0, level: levelAt(0), stage: 'play', t: 0, tolls: 0, rung: 0, encounter: 0, awake: false, head: 0, rested: false, phase: 0, fell: -1, falls: 0, wiped: -1,
     players: [], foes: [], nextId: 1, offers: [], events: [], deeds: [],
   }
   for (let i = 0; i < players; i++) world.players.push(createPlayer(i, 0, 0, 0, 0))
@@ -44,6 +44,8 @@ function enterLevel(world: World, depth: number): void {
   world.encounter = world.head = 0
   world.rested = false
   world.tolls = 0
+  world.fell = -1
+  world.falls = 0
   world.foes = []
   world.offers = []
   setStage(world, 'play')
@@ -232,6 +234,8 @@ function follow(world: World): void {
     world.wiped = 0
     world.tolls++
     world.rung++
+    if (world.encounter > world.fell) { world.fell = world.encounter; world.falls = 0 }
+    world.falls++
     world.events.push({ type: 'toll', count: world.tolls })
     return
   }

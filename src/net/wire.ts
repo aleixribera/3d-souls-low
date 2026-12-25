@@ -28,6 +28,8 @@ export interface State {
   rested: boolean
   awake: boolean
   phase: number
+  fell: number
+  falls: number
   wiped: number
   offers: string[][]
   players: { p: PackedPlayer; powers: string[]; away: boolean }[]
@@ -53,9 +55,9 @@ export const isStill = (f: Foe): boolean => f.state === 'wait' || f.state === 'b
 
 /** `known` are the foes that whoever this is for has already been told of as they are. */
 export function packWorld(world: World, run: number, events: Event[], known?: ReadonlySet<number>): State {
-  const { tick, depth, stage, tolls, rung, encounter, head, rested, awake, phase, wiped, offers } = world
+  const { tick, depth, stage, tolls, rung, encounter, head, rested, awake, phase, fell, falls, wiped, offers } = world
   return {
-    r: run, tick, depth, stage, t: fine(world.t), tolls, rung, encounter, head, rested, awake, phase, wiped: fine(wiped), offers, events,
+    r: run, tick, depth, stage, t: fine(world.t), tolls, rung, encounter, head, rested, awake, phase, fell, falls, wiped: fine(wiped), offers, events,
     players: world.players.map((p) => ({ p: packPlayer(p), powers: p.powers, away: p.away })),
     foes: world.foes.map((f) => (known?.has(f.id) && isStill(f) ? f.id : packFoe(f))),
   }
@@ -67,8 +69,8 @@ function put(p: Player, packed: PackedPlayer): void {
 
 /** Makes `world` what the server says it is, all but player `me`, who is the client's own. */
 export function install(world: World, state: State, me: number): void {
-  const { tick, depth, stage, t, tolls, rung, encounter, head, rested, awake, phase, wiped, offers } = state
-  Object.assign(world, { tick, depth, stage, t, tolls, rung, encounter, head, rested, awake, phase, wiped, offers, level: levelAt(depth) })
+  const { tick, depth, stage, t, tolls, rung, encounter, head, rested, awake, phase, fell, falls, wiped, offers } = state
+  Object.assign(world, { tick, depth, stage, t, tolls, rung, encounter, head, rested, awake, phase, fell, falls, wiped, offers, level: levelAt(depth) })
   state.players.forEach((s, i) => {
     let p = world.players[i]
     if (i !== me || !p || p.life !== s.p[12]) {

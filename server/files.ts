@@ -2,17 +2,19 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, join, relative, sep } from 'node:path'
-import { gzipSync } from 'node:zlib'
+import { gunzipSync, gzipSync } from 'node:zlib'
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg',
 }
 const SMALLER = new Set(['.html', '.js', '.css', '.glb'])
+export const isSmaller = (path: string): boolean => SMALLER.has(extname(path))
 
-interface File { body: Buffer; packed: Buffer | undefined; type: string; tag: string; lasting: boolean }
+/** What is smaller compressed is only kept so: hardly anyone asks for it plain. */
+interface File { body: Buffer; packed: boolean; type: string; tag: string; lasting: boolean }
 
-function walk(folder: string): string[] {
+export function walk(folder: string): string[] {
   return readdirSync(folder).flatMap((name) => {
     const path = join(folder, name)
     return statSync(path).isDirectory() ? walk(path) : [path]
@@ -23,9 +25,11 @@ function walk(folder: string): string[] {
 export function serveFolder(folder: string): (req: IncomingMessage, res: ServerResponse, path: string) => void {
   const files = new Map<string, File>()
   for (const path of walk(folder)) {
-    const body = readFileSync(path), ext = extname(path), url = `/${relative(folder, path).split(sep).join('/')}`
+    // Compressed already, by pack.ts, or now.
+    const done = path.endsWith('.gz'), name = done ? path.slice(0, -3) : path, packed = isSmaller(name), raw = readFileSync(path)
+    const body = packed && !done ? gzipSync(raw) : raw, ext = extname(name), url = `/${relative(folder, name).split(sep).join('/')}`
     files.set(url, {
-      body, packed: SMALLER.has(ext) ? gzipSync(body) : undefined, type: TYPES[ext] ?? 'application/octet-stream',
+      body, packed, type: TYPES[ext] ?? 'application/octet-stream',
       tag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 20)}"`, lasting: url.startsWith('/assets/'),
     })
   }
@@ -38,7 +42,7 @@ export function serveFolder(folder: string): (req: IncomingMessage, res: ServerR
     headers['content-type'] = file.type
     const packed = file.packed && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))
     if (packed) headers['content-encoding'] = 'gzip'
-    const body = packed ? file.packed! : file.body, range = !packed && /^bytes=(\d+)-(\d*)$/.exec(String(req.headers.range ?? ''))
+    const body = file.packed && !packed ? gunzipSync(file.body) : file.body, range = !packed && /^bytes=(\d+)-(\d*)$/.exec(String(req.headers.range ?? ''))
     headers['accept-ranges'] = 'bytes'
     if (range && Number(range[1]) < body.length && (!range[2] || Number(range[2]) >= Number(range[1]))) {
       // Browsers fetch music in pieces.

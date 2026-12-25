@@ -344,6 +344,9 @@ export interface World {
   head: number
   rested: boolean
   phase: number
+  /** The furthest fight of this floor the team has fallen in, or -1, and how often it has fallen since it first did. */
+  fell: number
+  falls: number
   /** Seconds since the whole team went down, or -1. */
   wiped: number
   players: Player[]

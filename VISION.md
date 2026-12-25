@@ -25,6 +25,8 @@ Everything else is the agents' starting point: change it when play shows somethi
 A tower goes down into the earth, not up. At its top hung a bell. Tonight it broke loose and fell through every floor,
 and whatever lived on each floor has changed around the hole it left. You go down after it.
 
+- **Nobody is held up for good.** On the first way down, a fight that has beaten a team three times starts to hit a
+  little softer with every further fall, to half at the least. The game never says so. Later peals do not do it.
 - **The bell is the story and the rule.** It tolls each time the team falls. At the third toll the run stops, and goes
   on from the last bell the team rested at. That is the agents' reading of Core 2 since the tower became about three hours
   long (Aleix, 2026-12-25): losing three hours to one boss is not a retry. Aleix can take it back.

@@ -269,10 +269,15 @@ function stagger(world: World, p: Player, damage: number): void {
 
 /** How much harder every blow is in each later peal. */
 const HARDER = 0.2
+/** Nobody is held up for good: from the third fall at a fight on, blows land this much softer with every fall, down to the least. */
+const EASE = { from: 2, each: 0.07, least: 0.5 }
+
+export const easeOf = (world: World): number =>
+  world.peal || world.encounter > world.fell ? 1 : Math.max(EASE.least, 1 - EASE.each * Math.max(0, world.falls - EASE.from))
 
 function harm(world: World, p: Player, plain: number): void {
   if (!plain) return
-  const damage = plain * (1 + HARDER * world.peal) * (0.5 + 0.5 * (world.level.might ?? 1))
+  const damage = plain * (1 + HARDER * world.peal) * (0.5 + 0.5 * (world.level.might ?? 1)) * easeOf(world)
   p.hp = Math.max(0, p.hp - damage)
   p.rally = damage
   p.rallyFor = PLAYER.rally
