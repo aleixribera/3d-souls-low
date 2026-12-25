@@ -50,7 +50,6 @@ export interface Player {
   /** Health that landing blows can still win back, and how long it lasts. */
   rally: number
   rallyFor: number
-  sinceHurt: number
   held: { light: boolean; heavy: boolean; guard: boolean; dash: boolean }
   powers: string[]
   /** Counts how often the run has put this player somewhere: what their machine says of an earlier life is not believed. */
@@ -90,6 +89,8 @@ export interface Foe {
   finished: number
   /** Per blow of the running attack, a bit for each player it already met. */
   met: number[]
+  /** Where it struck each of its own blows of the running attack (x, z, yaw, one after the other): its echo strikes from there. */
+  struck: number[]
   target: number
   /** Seconds until the next attack. */
   rest: number

@@ -1,5 +1,5 @@
 import { Vector4, type Color, type Scene } from 'three'
-import { attackOf, isOpen } from '../sim/blows.ts'
+import { attackOf, isOpen, nextBlow } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
 import { clamp, turn } from '../sim/math.ts'
 import { DT, type Foe, type Player } from '../sim/types.ts'
@@ -203,7 +203,7 @@ export class FoeActor extends Actor {
     this.speed += (v - this.speed) * Math.min(1, dt * 9)
     this.heading = v > 0.3 ? turn(foe.yaw, Math.atan2(foe.vx, foe.vz)) : 0
     this.rousing -= dt
-    const attack = attackOf(foe), next = attack?.blows.find((b) => t < b.t + 0.12)
+    const attack = attackOf(foe), next = attack && nextBlow(attack, t)
     this.omen += ((next?.red ? 1 : 0) - this.omen) * Math.min(1, dt * 12)
     this.figure.material.uniforms.uOmen!.value = this.omen > 0.02 ? this.omen : 0
     if (attack) this.play(poses.attacks[attack.id]!, t, dt, 0.16)

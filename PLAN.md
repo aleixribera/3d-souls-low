@@ -20,7 +20,8 @@ Order of work under `VISION.md`. An item is done when its check has been watched
 8. **Levels two and three.** Done and live, v8.2.0. The Cistern and the Foundry pass checks 1 to 4. `FLOORS=3 tools/browser/team.sh 4 100`
    plays the whole tower. Killing the last boss wins the run: stage `won`, no powers, and the fall ends in "The bell is still".
 9. **The fourth floor, The Lode.** `echo` on an attack lists its delays; the blows of an echo are data like any other
-   (`echo: true`), and `src/view/echo.ts` draws it. Whatever cannot be guarded stays red until it has landed (`uOmen`).
+   (`echo: true`), and `src/view/echo.ts` draws it. An echo is judged from where the foe struck
+   (`foe.struck`). `tools/browser/music.sh` hears every song. Whatever cannot be guarded stays red until it has landed (`uOmen`).
    `FLOORS=4 tools/browser/team.sh 4 100` plays the whole tower.
 
 ## The floors
@@ -45,5 +46,5 @@ crust that must be cracked by a deflect: the bell's rule, small).
 
 **4. The Lode**, the seam the bell's metal was dug from: cold violet ore in black rock. *Hush* is the founder's daughter,
 whose name he poured into the bell so that she would sleep. She fights with a tuning fork taller than she is. **Her
-rule: every blow comes twice.** Her echo stands where she struck and strikes again; only deflecting the echo's last blow
-opens her. Once she is angry the echo strikes first. Foes: Delver (one heavy pick, echoed), Canary (fast, with a red shriek).
+rule: every blow comes twice.** Her echo stands where she struck and strikes again; only deflecting the last of
+them opens her. Once she is angry the echo can strike first. Foes: Delver (one heavy pick, echoed), Canary (fast, with a red shriek).

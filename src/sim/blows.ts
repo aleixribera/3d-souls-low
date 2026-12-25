@@ -3,7 +3,7 @@ import { bonus } from './content/powers.ts'
 import { FOES } from './content/foes.ts'
 import { turn, yawOf } from './math.ts'
 import { maxStamina, spend } from './player.ts'
-import { DT, type Attack, type Deed, type Foe, type Player, type Shape, type World } from './types.ts'
+import { DT, type Attack, type Blow, type Deed, type Foe, type Player, type Shape, type World } from './types.ts'
 
 /** Does a blow of this shape, `age` seconds after it landed, touch a body? */
 function touches(shape: Shape, from: { x: number; z: number; yaw: number }, age: number, x: number, z: number, radius: number): boolean {
@@ -35,6 +35,23 @@ export function spentAt(attack: Attack): number {
 
 export function attackOf(foe: Foe): Attack | undefined {
   return foe.attack ? FOES[foe.kind]!.attacks.find((a) => a.id === foe.attack) : undefined
+}
+
+/** When a blow has its place: as it lands, or at the end of the charge that carries it. */
+export function momentOf(attack: Attack, blow: Blow): number {
+  return attack.drive?.find((d) => d.speed > 0 && d.from < blow.t && blow.t < d.to)?.to ?? blow.t
+}
+
+/** The next blow to land at `t`, of the foe itself or of anyone; one that has just landed still counts. */
+export const nextBlow = (attack: Attack, t: number, own = false): Blow | undefined => attack.blows.find((b) => t < b.t + 0.12 && !(own && b.echo))
+
+/** Where a blow comes from: the foe, or for an echo the place of the blow it repeats. */
+export function originOf(foe: Foe, attack: Attack, index: number): { x: number; z: number; yaw: number } {
+  if (!attack.blows[index]!.echo) return foe
+  let own = 0, echoes = 0
+  attack.blows.forEach((b, i) => { if (!b.echo) own++; else if (i < index) echoes++ })
+  const at = (echoes % own) * 3
+  return { x: foe.struck[at]!, z: foe.struck[at + 1]!, yaw: foe.struck[at + 2]! }
 }
 
 /** How long a foe that hides takes to sink once it is done. */
@@ -122,10 +139,10 @@ export function landFoeBlows(world: World, players: readonly Player[]): void {
       const blow = attack.blows[i]!, age = foe.t - blow.t
       if (age < 0 || age > blow.for) continue
       if (age < DT) world.events.push({ type: 'blow', foe: foe.id, attack: attack.id, index: i })
-      const met = foe.met[i]!
+      const met = foe.met[i]!, from = originOf(foe, attack, i)
       for (const p of players) {
         if (p.state === 'down' || p.state === 'finish' || p.away || met & (1 << p.id)) continue
-        if (touches(blow.shape, foe, age, p.x, p.z, PLAYER.radius)) meet(world, foe, attack, number, i, p)
+        if (touches(blow.shape, from, age, p.x, p.z, PLAYER.radius)) meet(world, foe, attack, number, i, p)
       }
       // Everyone the blow reached has been judged; what was to follow it is lost.
       if (foe.state !== 'attack') break
@@ -180,10 +197,10 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
 }
 
 function harm(world: World, p: Player, damage: number): void {
+  if (!damage) return
   p.hp = Math.max(0, p.hp - damage)
   p.rally = damage
   p.rallyFor = PLAYER.rally
-  p.sinceHurt = 0
   if (p.hp > 0) return
   p.state = 'down'
   p.t = 0

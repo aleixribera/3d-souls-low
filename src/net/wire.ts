@@ -11,7 +11,7 @@ export type FromClient = { join: string; token?: string } | { step: Step } | { c
 export type FromServer = { hello: { tower: string; seat: number; token: string } } | { no: 'full' | 'gone' } | { state: State; ack: number }
 
 type PackedPlayer = [x: number, y: number, z: number, yaw: number, vx: number, vz: number, hp: number, stamina: number, state: PlayerState, t: number, strike: string, target: number, life: number]
-type PackedFoe = [id: number, kind: string, x: number, y: number, z: number, yaw: number, vx: number, vz: number, hp: number, hpMax: number, posture: number, postureMax: number, state: Foe['state'], t: number, attack: string, attacks: number, breaks: number, finished: number, met: number[], target: number, rest: number, phase: number, openFor: number, rings: number]
+type PackedFoe = [id: number, kind: string, x: number, y: number, z: number, yaw: number, vx: number, vz: number, hp: number, hpMax: number, posture: number, postureMax: number, state: Foe['state'], t: number, attack: string, attacks: number, breaks: number, finished: number, met: number[], target: number, rest: number, phase: number, openFor: number, rings: number, struck: number[]]
 
 export interface State {
   /** Which run this is; it changes when the team starts over. */
@@ -41,7 +41,7 @@ export function packPlayer(p: Player): PackedPlayer {
 }
 
 function packFoe(f: Foe): PackedFoe {
-  return [f.id, f.kind, mm(f.x), mm(f.y), mm(f.z), mm(f.yaw), mm(f.vx), mm(f.vz), mm(f.hp), mm(f.hpMax), mm(f.posture), mm(f.postureMax), f.state, fine(f.t), f.attack, f.attacks, f.breaks, f.finished, f.met, f.target, mm(f.rest), f.phase, f.openFor, f.rings]
+  return [f.id, f.kind, mm(f.x), mm(f.y), mm(f.z), mm(f.yaw), mm(f.vx), mm(f.vz), mm(f.hp), mm(f.hpMax), mm(f.posture), mm(f.postureMax), f.state, fine(f.t), f.attack, f.attacks, f.breaks, f.finished, f.met, f.target, mm(f.rest), f.phase, f.openFor, f.rings, f.struck.map(mm)]
 }
 
 /** Nothing about it moves any more, or yet. */
@@ -79,8 +79,8 @@ export function install(world: World, state: State, me: number): void {
   const before = new Map(world.foes.map((f) => [f.id, f]))
   world.foes = state.foes.flatMap((s) => {
     if (typeof s === 'number') return before.get(s) ?? []
-    const [id, kind, x, y, z, yaw, vx, vz, hp, hpMax, posture, postureMax, now, time, attack, attacks, breaks, finished, met, target, rest, own, openFor, rings] = s
-    return { id, kind, x, y, z, yaw, vx, vz, hp, hpMax, posture, postureMax, state: now, t: time, attack, attacks, breaks, finished, met: [...met], target, rest, phase: own, openFor, rings, last: attack, side: 1, sinceHit: 9 }
+    const [id, kind, x, y, z, yaw, vx, vz, hp, hpMax, posture, postureMax, now, time, attack, attacks, breaks, finished, met, target, rest, own, openFor, rings, struck] = s
+    return { id, kind, x, y, z, yaw, vx, vz, hp, hpMax, posture, postureMax, state: now, t: time, attack, attacks, breaks, finished, met: [...met], target, rest, phase: own, openFor, rings, struck: [...struck], last: attack, side: 1, sinceHit: 9 }
   })
 }
 

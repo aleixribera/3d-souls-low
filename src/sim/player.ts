@@ -20,7 +20,7 @@ export function createPlayer(id: number, x: number, y: number, z: number, yaw: n
   return {
     id, x, y, z, yaw, vx: 0, vz: 0, hp: PLAYER.hp, stamina: PLAYER.stamina, sinceSpent: 9, state: 'free', t: 0, strike: '', combo: 0, target: -1,
     queued: '', queuedFor: 0, guardFor: 9, misses: 0, sinceGuard: 9, edge: 0,
-    rally: 0, rallyFor: 0, sinceHurt: 9, held: { light: false, heavy: false, guard: false, dash: false }, powers: [], life: 0, away: false,
+    rally: 0, rallyFor: 0, held: { light: false, heavy: false, guard: false, dash: false }, powers: [], life: 0, away: false,
   }
 }
 
@@ -32,7 +32,6 @@ function enter(p: Player, state: Player['state']): void {
 
 export function stepPlayer(world: World, p: Player, input: Input): void {
   p.t += DT
-  p.sinceHurt += DT
   p.guardFor += DT
   p.sinceGuard += DT
   p.edge = Math.max(0, p.edge - DT)

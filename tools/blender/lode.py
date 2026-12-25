@@ -7,7 +7,7 @@ from shapely.geometry import MultiPoint
 from shapely.ops import voronoi_diagram
 
 from kit import TAU, Ring, hexa, mix, noise, save_scene
-from stone import Model, Point, Polygon, affinity, at, beam, bed, height, load, parts, rubble, slab, stairs, unary_union, wedges
+from stone import Model, Point, Polygon, at, beam, bed, height, load, parts, rubble, slab, stairs, unary_union, wedges
 
 ROCK, ROCK_PALE, ROCK_DARK, WALL = hexa('#48434f'), hexa('#746d7c'), hexa('#15131a'), hexa('#24212b')
 WOOD, WOOD_PALE, IRON, IRON_PALE, SOOT, BAND = hexa('#4d4340'), hexa('#7a6c64'), hexa('#2d2c35'), hexa('#676874'), hexa('#0b0a0e'), hexa('#8f83ad')

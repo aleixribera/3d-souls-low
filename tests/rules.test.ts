@@ -3,11 +3,13 @@ import { test } from 'node:test'
 import { FOES } from '../src/sim/content/foes.ts'
 import { LEVELS } from '../src/sim/content/levels.ts'
 import { POWERS } from '../src/sim/content/powers.ts'
+import { originOf } from '../src/sim/blows.ts'
 import { createFoe } from '../src/sim/foe.ts'
 import { heightAt, isOnFloor, moveOnGround } from '../src/sim/ground.ts'
 import { createWorld, idle, step } from '../src/sim/world.ts'
 import type { Attack, Input, World } from '../src/sim/types.ts'
 import { createBot } from '../src/dev/bot.ts'
+import { Path, placedAt } from '../src/view/echo.ts'
 import { FOE_POSES } from '../src/view/poses/foes.ts'
 
 /** One foe in front of one player on the bell floor, starting one attack. */
@@ -67,9 +69,42 @@ test('every blow lands on a key of its animation', () => {
 
 test('an echo does what its foe did, when its foe did it', () => {
   for (const { id, attacks } of Object.values(FOES)) for (const a of attacks) {
-    const own = a.blows.filter((b) => !b.echo), due = (a.echo ?? []).flatMap((d) => own.map((b) => `${(b.t + d).toFixed(2)} ${b.shape.type} ${b.red}`))
-    assert.deepEqual(a.blows.filter((b) => b.echo).map((b) => `${b.t.toFixed(2)} ${b.shape.type} ${b.red}`), due, `${id}, ${a.id}`)
+    const own = a.blows.filter((b) => !b.echo), due = (a.echo ?? []).flatMap((d) => own.map((b) => `${(b.t + d).toFixed(2)} ${JSON.stringify(b.shape)} ${b.red}`))
+    assert.deepEqual(a.blows.filter((b) => b.echo).map((b) => `${b.t.toFixed(2)} ${JSON.stringify(b.shape)} ${b.red}`), due, `${id}, ${a.id}`)
   }
+})
+
+test('an echo is drawn where its blow is judged, wherever its foe went meanwhile', () => {
+  let seen = 0
+  for (const kind of Object.values(FOES)) for (const a of kind.attacks.filter((a) => a.echo)) {
+    const world = duel(kind.id, a, 5), foe = world.foes[3]!, path = new Path(), own = a.blows.filter((b) => !b.echo).length
+    // Someone who dodges to the side, so that it turns after them.
+    while (foe.state === 'attack') {
+      Object.assign(world.players[0]!, { hp: 100, state: 'free', z: 14 + 3 * Math.sin(foe.t * 2) })
+      step(world, [idle()])
+      if (!foe.attack) break
+      path.note(1, foe.t, foe)
+      a.blows.forEach((b, i) => {
+        if (!b.echo || foe.t < b.t || foe.t >= b.t + 1 / 60) return
+        const k = a.blows.slice(0, i).filter((x) => x.echo).length, at = { x: 0, y: 0, z: 0, yaw: 0 }, from = originOf(foe, a, i)
+        path.read(placedAt(a, a.echo![Math.floor(k / own)]!, foe.t), at)
+        assert.ok(Math.hypot(at.x - from.x, at.z - from.z) < 0.3 && Math.abs(at.yaw - from.yaw) < 0.12, `${kind.id} ${a.id} ${i}: drawn at ${at.x}, ${at.z}, ${at.yaw}, judged at ${from.x}, ${from.z}, ${from.yaw}`)
+        seen++
+      })
+    }
+  }
+  assert.ok(seen >= 12, `${seen} echoes`)
+})
+
+test('a block that costs nothing leaves what can still be won back', () => {
+  const attack = FOES.verger!.attacks.find((a) => !a.blows[0]!.red)!, world = duel('verger', attack, 2.5), p = world.players[0]!
+  p.powers = ['bronze']
+  while (!world.events.some((e) => e.type === 'block') && world.foes[3]!.state === 'attack') {
+    Object.assign(p, { rally: 20, rallyFor: 3 })
+    step(world, [{ ...idle(), guard: true }])
+  }
+  assert.ok(world.events.some((e) => e.type === 'block'))
+  assert.deepEqual([p.rally > 0, p.hp], [true, 100])
 })
 
 test('a foe under the water touches nothing', () => {
