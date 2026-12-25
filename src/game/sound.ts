@@ -149,6 +149,16 @@ export class Sound {
   wind(seconds: number): void { this.hiss('bandpass', 260, 420, seconds, 0.3, 0.7, 0.3, seconds * 0.35) }
   /** One stroke of a string to come. The last is lower, so the ear knows the count is full. */
   call(big: boolean, last: boolean): void { this.ring(BELL, (big ? 330 : 660) * (last ? 0.75 : 1), last ? 1.5 : 1.15, last ? 1.3 : 0.7, 0.5); this.ring(BLADE, big ? 990 : 1980, 0.3, 0.09, 0.1) }
+  art(id: string): void {
+    this.ring(BELL, id === 'mend' ? 523 : id === 'still' ? 698 : 262, 1.2, 2.2, 0.8)
+    if (id === 'toll' || id === 'fall') this.hiss('bandpass', 300, 2200, 0.4, 0.9, 1.2, 0.4, 0.2)
+  }
+  /** The song that mends them: two voices a third apart. */
+  hymn(): void { for (const f of [392, 494]) this.ring([[1, 1, 1], [2, 0.4, 0.8], [3, 0.2, 0.6]], f, 0.8, 1.6, 0.9) }
+  /** Something climbs out of the floor. */
+  rise(): void { this.hiss('lowpass', 300, 1100, 0.8, 0.9, 0.7, 0.5, 0.3); this.thud(50, 0.5, 0.7, 0.4) }
+  /** A bell small enough to be kind. */
+  rest(): void { this.ring(BELL, 440, 1, 4, 1) }
   /** Death, bought off. */
   spared(): void { this.ring(BLADE, 2100, 0.9, 1.4, 0.8); this.ring(BELL, 784, 0.8, 1.6, 0.8) }
   choose(): void { this.ring(BELL, 523, 0.5, 1.2, 0.6) }

@@ -14,8 +14,8 @@ export class Cloth {
   private readonly size: number
 
   /** `parentOf` gives the index of the body bone a chain hangs from. */
-  constructor(bones: Map<string, Bone>, parentOf: (name: string) => number, size: number) {
-    this.size = size
+  constructor(bones: Map<string, Bone>, parentOf: (name: string) => number, unit: number, scale = 1) {
+    this.size = unit * scale
     const names = new Set([...bones.keys()].filter((n) => n.startsWith('cloth_')).map((n) => n.slice(0, n.lastIndexOf('_'))))
     for (const name of names) {
       const chain: Bone[] = []
@@ -23,6 +23,8 @@ export class Cloth {
       const offsets = chain.map((b) => b.position.clone())
       // The last part is as long as the one before it.
       offsets.push(chain[chain.length - 1]!.position.clone())
+      // The first is a place on the body, which is scaled with it; the others are lengths in the world.
+      for (let i = 1; i < offsets.length; i++) offsets[i]!.multiplyScalar(scale)
       const rope = /rope|cut|tail|rag|scarf/.test(name)
       this.chains.push({
         bones: chain, parent: parentOf(chain[0]!.parent!.name), rest: chain.map((b) => b.quaternion.clone()), offsets,

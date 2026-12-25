@@ -1,5 +1,5 @@
 import { install, packPlayer, type FromClient, type FromServer, type State } from '../net/wire.ts'
-import { apply, landFoeBlows } from '../sim/blows.ts'
+import { apply, landFoeBlows, landTraps } from '../sim/blows.ts'
 import { DT, type Deed, type Event, type Input, type World } from '../sim/types.ts'
 import { createWorld, idle, mend, separate, stepOwn } from '../sim/world.ts'
 import type { Runner } from './session.ts'
@@ -127,7 +127,7 @@ export class TeamSession implements Runner {
       if (!('player' in e && e.player === me) && e.type !== 'attack' && e.type !== 'broken') told.push(e)
     }
     const own = world.players[me]!
-    if (world.stage === 'play') landFoeBlows(world, [own])
+    if (world.stage === 'play') { landFoeBlows(world, [own]); landTraps(world, [own]) }
   }
 
   /** Attacks, blows and breaks as this screen comes to them, each of them once. */

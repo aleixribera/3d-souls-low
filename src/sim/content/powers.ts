@@ -81,10 +81,14 @@ const list: Power[] = [
   { id: 'changes', name: 'Ringing the Changes', text: 'Every deflect in a row makes you cut deeper, until you are hit.', tempo: 0.07 },
   { id: 'resonance', name: 'Resonance', text: 'Your art fills half again as fast.', fill: 0.5 },
 
-  { id: 'edge', name: 'Edge', text: 'Every cut is a little deeper.', stack: 4, damage: 0.08 },
+  { id: 'edge', name: 'Edge', text: 'Every cut is a little deeper.', stack: 4, damage: 0.06 },
   { id: 'blood', name: 'Blood', text: 'A little more health.', stack: 4, hp: 14 },
   { id: 'breath', name: 'Breath', text: 'A little more stamina.', stack: 4, stamina: 14 },
   { id: 'wrist', name: 'Wrist', text: 'Deflects strain foes a little more.', stack: 4, deflectPosture: 0.12 },
+  { id: 'point', name: 'Point', text: 'Ripostes cut a little deeper.', stack: 4, edge: 0.14 },
+  { id: 'mercy', name: 'Mercy', text: 'Finishers heal you a little more.', stack: 4, finishHeal: 7 },
+  { id: 'heft', name: 'Heft', text: 'Heavy attacks are a little heavier.', stack: 4, heavy: 0.12 },
+  { id: 'wind', name: 'Second Wind', text: 'Your stamina comes back a little faster.', stack: 4, breathe: 0.12 },
   { id: 'measure', name: 'Measure', text: 'Your art fills a little faster.', stack: 4, fill: 0.2 },
 ]
 

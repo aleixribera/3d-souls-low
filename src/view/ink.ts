@@ -67,6 +67,7 @@ uniform vec4 uLampAt[${LAMPS}];
 uniform vec3 uLampColor[${LAMPS}];
 uniform float uRim, uId, uGlow, uOmen, uFlashing;
 uniform vec4 uFlash, uDye, uGhost;
+uniform vec3 uTint;
 const vec3 OMEN = vec3(1.0, 0.07, 0.03);
 varying vec4 vPaint;
 varying vec3 vNormalV;
@@ -98,6 +99,7 @@ void main() {
   vec3 paint = vPaint.rgb;
   // A teammate's red cloth takes their own colour.
   if (uDye.a > 0.5 && paint.r > 2.2 * max(paint.g, paint.b)) paint = uDye.rgb * paint.r * 1.4;
+  paint *= uTint;
   float open = min(1.0, vPaint.a / 0.9);
   vec3 c;
   if (vPaint.a > 0.97) {
@@ -144,6 +146,8 @@ export function inkMaterial(options: { rim?: number; glow?: number; doubleSided?
   const uniforms: Record<string, IUniform> = UniformsUtils.merge([UniformsLib.lights, {
     uRim: { value: options.rim ?? 0 }, uGlow: { value: options.glow ?? 1.6 }, uId: { value: ((ids++ * 37) % 251 + 2) / 255 },
     uFlash: { value: new Vector4(1, 1, 1, 0) }, uDye: { value: new Vector4(0, 0, 0, 0) },
+    // Multiplies the paint of a kind that wears another's body.
+    uTint: { value: new Vector3(1, 1, 1) },
     uOmen: { value: 0 },
     // An echo's colour and how much of it is there; below 0 is a body of flesh and stone.
     uGhost: { value: new Vector4(0, 0, 0, -1) },

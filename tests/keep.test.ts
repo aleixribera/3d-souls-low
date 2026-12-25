@@ -8,18 +8,17 @@ const { asSave, saveOf, SavedRun, worldOf } = await import('../src/game/saves.ts
 const { asSettings, loadSettings } = await import('../src/game/settings.ts')
 const { better, clock, count, newTally } = await import('../src/game/tally.ts')
 const { choosePower, createWorld, idle, step } = await import('../src/sim/world.ts')
+const { LEVELS } = await import('../src/sim/content/levels.ts')
 const { maxHp } = await import('../src/sim/player.ts')
 
-const KEY = 'three-tolls:run', good = { v: 1, seed: 7, peal: 1, depth: 2, powers: ['marrow', 'obol'], tolls: 1, tally: { ticks: 900, deflects: 12, hurts: 3 } }
+const KEY = 'three-tolls:run', good = { v: 2, seed: 7, peal: 1, depth: 0, encounter: LEVELS[0]!.encounters.flatMap((e, i) => (e.rest ? [i] : []))[1]!, powers: ['blood', 'edge'], tolls: 1, rung: 4, tally: { ticks: 900, deflects: 12, hurts: 3 } }
 beforeEach(() => kept.clear())
 
-test('a run taken up again stands at the head of its floor with its powers, its tolls and full health', () => {
+test('a run taken up again stands at its bell with its powers, its tolls and full health', () => {
   const world = worldOf(asSave(good)!), p = world.players[0]!
-  assert.equal(world.depth, 2)
-  assert.equal(world.level.id, 'foundry')
-  assert.equal(world.tolls, 1)
+  assert.deepEqual([world.depth, world.encounter, world.head, world.rested, world.tolls, world.rung], [0, good.encounter, good.encounter, true, 1, 4])
   assert.equal(world.peal, 1)
-  assert.deepEqual(p.powers, ['marrow', 'obol'])
+  assert.deepEqual(p.powers, ['blood', 'edge'])
   assert.equal(p.hp, maxHp(p))
   for (let i = 0; i < 120; i++) step(world, [idle()])
   assert.equal(world.stage, 'play')
@@ -31,24 +30,26 @@ test('what is saved is what is read back', () => {
 })
 
 test('a damaged save, or one from another version, is no save', () => {
-  const bad: unknown[] = [undefined, null, 3, 'x', [], {}, { ...good, v: 2 }, { ...good, peal: 3 }, { ...good, peal: undefined }, { ...good, depth: 0 }, { ...good, depth: 99 }, { ...good, depth: 1.5 }, { ...good, tolls: 3 }, { ...good, tolls: -1 },
-    { ...good, powers: ['marrow'] }, { ...good, powers: ['marrow', 'marrow'] }, { ...good, powers: ['marrow', 'toString'] }, { ...good, powers: 'xy' }, { ...good, tally: null }, { ...good, tally: { ticks: -1, deflects: 0, hurts: 0 } }, { ...good, seed: 'a' }]
+  const bad: unknown[] = [undefined, null, 3, 'x', [], {}, { ...good, v: 1 }, { ...good, peal: 3 }, { ...good, peal: undefined }, { ...good, encounter: 0 }, { ...good, encounter: 1 }, { ...good, encounter: 99 }, { ...good, rung: 0 }, { ...good, depth: 99 }, { ...good, depth: 1.5 }, { ...good, tolls: 3 }, { ...good, tolls: -1 },
+    { ...good, powers: ['blood'] }, { ...good, powers: ['marrow', 'marrow'] }, { ...good, powers: ['marrow', 'toString'] }, { ...good, powers: 'xy' }, { ...good, tally: null }, { ...good, tally: { ticks: -1, deflects: 0, hurts: 0 } }, { ...good, seed: 'a' }]
   for (const b of bad) assert.equal(asSave(b), undefined, JSON.stringify(b))
   for (const text of ['', '{', 'null', '[1']) { kept.set(KEY, text); assert.equal(new SavedRun().waiting, undefined) }
 })
 
-test('leaving buys no toll back, and the third leaves nothing', () => {
+test('leaving buys no toll back, and the third gives them all back at the last bell', () => {
   const run = new SavedRun(), world = worldOf(asSave({ ...good, tolls: 0 })!)
   run.follow(undefined)
   run.land(world, newTally())
   world.tolls = 1
+  world.rung = 5
   world.players[0]!.powers.push('whetstone')
   run.toll(world)
   assert.equal(new SavedRun().waiting!.tolls, 1)
-  assert.deepEqual(new SavedRun().waiting!.powers, ['marrow', 'obol'], 'only the toll is new')
+  assert.deepEqual(new SavedRun().waiting!.powers, ['blood', 'edge'], 'only the toll is new')
   world.tolls = 3
+  world.rung = 7
   run.toll(world)
-  assert.equal(new SavedRun().waiting, undefined)
+  assert.deepEqual([new SavedRun().waiting!.tolls, new SavedRun().waiting!.rung], [0, 7])
 })
 
 test('a new run leaves the old save be until it reaches a floor of its own', () => {
@@ -61,7 +62,7 @@ test('a new run leaves the old save be until it reaches a floor of its own', () 
   run.toll(world)
   run.end()
   assert.deepEqual(new SavedRun().waiting, asSave(good))
-  run.land(worldOf(asSave({ ...good, seed: 9, depth: 1, powers: ['obol'] })!), newTally())
+  run.land(worldOf(asSave({ ...good, seed: 9 })!), newTally())
   assert.equal(new SavedRun().waiting!.seed, 9)
   run.end()
   assert.equal(new SavedRun().waiting, undefined)
@@ -69,6 +70,7 @@ test('a new run leaves the old save be until it reaches a floor of its own', () 
 
 test('the choice of a power is in the save of the floor it leads to', () => {
   const world = createWorld(3), run = new SavedRun()
+  world.players[0]!.powers = ['blood', 'edge']
   world.stage = 'falling'
   world.t = 9
   world.offers = [['marrow', 'obol', 'echo']]
@@ -76,7 +78,7 @@ test('the choice of a power is in the save of the floor it leads to', () => {
   step(world, [idle()])
   assert.ok(world.events.some((e) => e.type === 'land'))
   run.land(world, newTally())
-  assert.deepEqual(new SavedRun().waiting!.powers, ['obol'])
+  assert.deepEqual(new SavedRun().waiting!.powers, ['blood', 'edge', 'obol'])
   assert.equal(new SavedRun().waiting!.depth, 1)
 })
 

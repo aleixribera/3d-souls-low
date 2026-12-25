@@ -95,7 +95,7 @@ export class Menu {
   }
 
   controls(back: () => void): void {
-    const rows = [['Move', 'move'], ['Attack', 'light'], ['Heavy attack', 'heavy'], ['Guard, or deflect at the right moment', 'guard'], ['Dash', 'dash'], ['Look round', 'look'], ['Pause', 'pause']] as const
+    const rows = [['Move', 'move'], ['Attack', 'light'], ['Heavy attack', 'heavy'], ['Guard, or deflect at the right moment', 'guard'], ['Dash', 'dash'], ['Art, once you have one', 'art'], ['Look round', 'look'], ['Pause', 'pause']] as const
     const body = `<table>${rows.map(([what, id]) => `<tr><td>${what}</td><td>${NAMES.keys[id]}</td><td>${NAMES.pad[id]}</td></tr>`).join('')}</table>`
     this.sheet('Controls', body, [{ label: 'Back', run: back }], { back })
   }

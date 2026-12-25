@@ -1,7 +1,8 @@
 import { Color, Vector3 } from 'three'
-import { attackOf, isOpen, isUnder } from '../sim/blows.ts'
+import { attackOf, isOpen, isUnder, MUZZLE, originOf } from '../sim/blows.ts'
+import { ARTS } from '../sim/content/arts.ts'
 import { FOES } from '../sim/content/foes.ts'
-import type { Foe, World } from '../sim/types.ts'
+import type { Foe, Player, World } from '../sim/types.ts'
 import type { FoeActor, PlayerActor } from '../view/actors.ts'
 import type { Echo } from '../view/echo.ts'
 import { KIND, type Effects, type Trail } from '../view/effects.ts'
@@ -78,17 +79,39 @@ export class Flourish {
   /** The waves on the ground, drawn from the very numbers that decide who they touch. */
   waves(world: World, foes: Map<number, FoeActor>, theme: Theme, dt: number): void {
     this.effects.beginRings()
+    for (const p of world.players) if (p.state === 'art') this.art(p)
     for (const foe of world.foes) {
       const actor = foes.get(foe.id)
       if (actor?.figure.build.deep && foe.state !== 'dead') this.ripple(foe, actor, theme, dt)
-      for (const b of attackOf(foe)?.blows ?? []) {
+      const attack = attackOf(foe)
+      if (attack) for (const [i, b] of attack.blows.entries()) {
         const age = foe.t - b.t
+        if (b.shape.type === 'bolt' && age >= 0 && !foe.met[i]) this.bolt(foe, originOf(foe, attack, i), MUZZLE + age * b.shape.speed, b.shape.length, theme)
         if (b.shape.type !== 'wave' || age < 0 || age * b.shape.speed > b.shape.max) continue
         const r = age * b.shape.speed, k = 1 - r / b.shape.max
         this.effects.ring(foe.x + Math.sin(foe.yaw) * b.shape.z, foe.y, foe.z + Math.cos(foe.yaw) * b.shape.z, r, b.shape.width, WAVE, 0.45 + 0.55 * k)
       }
     }
     this.effects.endRings()
+  }
+
+  /** Something thrown: a hot point with a tail. */
+  private bolt(foe: Foe, from: { x: number; z: number; yaw: number }, gone: number, length: number, { fire }: Theme): void {
+    if (gone > length) return
+    const sin = Math.sin(from.yaw), cos = Math.cos(from.yaw), { effects } = this
+    for (let i = 0; i < 4; i++) {
+      const d = Math.max(MUZZLE * 0.5, gone - i * 0.22), size = [0.34, 0.24, 0.17, 0.11][i]!
+      effects.born(i ? KIND.spark : KIND.star, from.x + sin * d, foe.y + 1.3, from.z + cos * d, sin * 3, 0, cos * 3, 0.05, size, i ? fire : PALE)
+    }
+  }
+
+  /** The ground answers a player's art, exactly as far as it reaches. */
+  private art(p: Player): void {
+    const a = ARTS[p.strike]!, age = p.t - a.hit
+    if (a.still) this.effects.ring(p.x, p.y, p.z, 1.1 + 0.12 * Math.sin(p.t * 14), 0.16, PALE, 0.9 * (1 - p.t / a.end))
+    if (!a.reach || a.distance || age < 0) return
+    const k = Math.min(1, age / 0.22)
+    this.effects.ring(p.x, p.y, p.z, a.reach * (1 - (1 - k) ** 2), 0.9 * (1.2 - k), PALE, 1 - age / (a.end - a.hit))
   }
 
   /** Rings where something moves under the water; they quicken once it has chosen its place. A splash when it breaks through. */

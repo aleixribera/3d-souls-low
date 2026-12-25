@@ -179,6 +179,8 @@ export interface FoeKind {
   id: string
   name: string
   boss: boolean
+  /** It holds the middle of a way: a boss with bars and a name, but only a step on the way to the real one. */
+  captain?: true
   /** The model it wears if not its own, how much bigger that is than it was made, and the dye of its cloth. */
   model?: string
   size?: number
@@ -237,6 +239,22 @@ export interface Encounter {
   say?: string
 }
 
+/** Something in a room that strikes whoever is in its place at the wrong moment, players and foes alike. It cannot be guarded. */
+export interface Trap {
+  /** A bell that swings along `yaw`, `reach` metres to each side; or a spot where something comes up through the floor. */
+  kind: 'swing' | 'burst'
+  encounter: number
+  x: number
+  y: number
+  z: number
+  yaw: number
+  r: number
+  reach: number
+  /** Seconds for one round, and how far into it this one is at the start. */
+  period: number
+  at: number
+}
+
 export interface Level {
   id: string
   name: string
@@ -248,8 +266,12 @@ export interface Level {
   floors: Floor[]
   /** Solid round things. `phase` makes one appear when the boss reaches that phase (a hole he made). */
   posts: { x: number; z: number; r: number; phase?: number }[]
+  traps?: Trap[]
   /** In order; the last one is the boss. */
   encounters: Encounter[]
+  /** For a level laid out by way.ts: which floor each room and each way between two of them is, and the fight there (or that opens it), or -1. */
+  rooms?: { floor: number; x: number; y: number; z: number; r: number; yaw: number; form: string; encounter: number }[]
+  ways?: { floor: number; encounter: number }[]
 }
 
 /**
@@ -272,6 +294,8 @@ export type Event =
   | { type: 'guardbreak'; player: number }
   | { type: 'hurt'; foe: number; player: number; damage: number; attack: string }
   | { type: 'evade'; foe: number; player: number }
+  /** A trap met a foe. */
+  | { type: 'caught'; foe: number }
   | { type: 'dash'; player: number }
   | { type: 'attack'; foe: number; attack: string }
   /** One stroke of the bell that says how the coming string goes. */

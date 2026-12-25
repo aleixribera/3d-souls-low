@@ -2,6 +2,7 @@ import { Vector4, type Color, type Scene } from 'three'
 import { attackOf, isOpen, nextBlow } from '../sim/blows.ts'
 import { FOES } from '../sim/content/foes.ts'
 import { clamp, turn } from '../sim/math.ts'
+import { RISE } from '../sim/foe.ts'
 import { DT, type Foe, type Player } from '../sim/types.ts'
 import { Path, type Echo } from './echo.ts'
 import type { Figure } from './figure.ts'
@@ -108,6 +109,9 @@ export class PlayerActor extends Actor {
     this.deflects++
   }
 
+  /** At a bell: on one knee, until everyone has chosen. */
+  resting = false
+
   /** `foe` is where the player's rival is, if any; `fall` is how long the floor has been gone. */
   show(p: Player, dt: number, between: number, foe: { x: number; z: number } | undefined, fall: number): void {
     this.settle(between)
@@ -122,12 +126,19 @@ export class PlayerActor extends Actor {
       this.figure.update(dt, this.pose, 0, 0, 0.35, { clip: 'fall', t: fall, loop: true })
       return
     }
+    if (this.resting) {
+      this.speed = 0
+      this.play(A.arts.mend!, 0.55, dt, 0.35)
+      this.figure.update(dt, this.pose, 0, 0, this.stood)
+      return
+    }
     switch (p.state) {
       case 'strike': this.play(A.strikes[p.strike]!, t, dt, 0.045); break
       case 'dash': this.play(A.dash, 0, dt, 0.07); break
       case 'hurt': this.play(A.hurt, t, dt, 0.03); break
       case 'guardbroken': this.play(A.guardbroken, t, dt, 0.04); break
       case 'finish': this.play(A.finish, t, dt, 0.08); break
+      case 'art': this.play(A.arts[p.strike]!, t, dt, 0.05); break
       case 'guard':
         if (this.deflectFor > 0) this.play(A.deflect[this.deflects % 2]!, 0.3 - this.deflectFor, dt, 0.02)
         else this.play(A.guard, 0, dt, 0.07)
@@ -196,8 +207,10 @@ export class FoeActor extends Actor {
       // Opened up, it has lost its footing and lies on the water rather than in it.
       const stands = foe.state === 'recoil' || foe.state === 'broken' || foe.state === 'dead' ? wade * 0.45 : wade
       this.wade += (stands - this.wade) * Math.min(1, dt * 5)
-      this.figure.root.position.y -= this.wade + (deep - this.wade) * this.under
+      this.figure.root.position.y -= (this.wade + (deep - this.wade) * this.under) * this.figure.size
     }
+    // One of a later wave climbs out of the floor.
+    if (foe.state === 'rise') this.figure.root.position.y -= Math.max(0, 1 - t / RISE) ** 2 * FOES[this.kind]!.height
     if (this.figure.build.leaves) this.swing(isOpen(foe) || foe.state === 'dead', dt)
     const v = Math.hypot(foe.vx, foe.vz)
     this.speed += (v - this.speed) * Math.min(1, dt * 9)

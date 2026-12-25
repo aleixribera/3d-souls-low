@@ -10,10 +10,17 @@ HERE = pathlib.Path(__file__).parent
 os.chdir(HERE.parent.parent)
 sys.path.insert(0, str(HERE))
 
-MODELS = ['clips', 'player', 'ropehand', 'verger', 'sexton', 'belfry', 'greatbell', 'shaft', 'canon', 'eeler', 'fontbearer', 'cistern', 'maudlin', 'slagman', 'raker', 'foundry', 'delver', 'canary', 'hush', 'lode', 'knell', 'crier', 'bearer', 'quiet']
+MODELS = ['clips', 'player', 'ropehand', 'verger', 'sexton', 'belfry', 'greatbell', 'shaft', 'canon', 'eeler', 'fontbearer', 'cistern', 'maudlin', 'slagman', 'raker', 'foundry', 'delver', 'canary', 'hush', 'lode', 'knell', 'crier', 'bearer', 'quiet',
+          'novice', 'fowler', 'pavise', 'censer', 'cantor', 'penitent']
+# Those that are made in one file, from the same parts.
+SHARED = {name: 'rabble' for name in ('novice', 'fowler', 'pavise', 'censer', 'cantor', 'penitent')}
 
 names = [a for a in sys.argv[1:] if not a.startswith('--')] or MODELS
 for folder in ('public/models', 'out/look'):
     pathlib.Path(folder).mkdir(parents=True, exist_ok=True)
 for name in names:
-    importlib.import_module(name).build(look='--look' in sys.argv)
+    look = '--look' in sys.argv
+    if name in SHARED:
+        importlib.import_module(SHARED[name]).build(name, look)
+    else:
+        importlib.import_module(name).build(look=look)

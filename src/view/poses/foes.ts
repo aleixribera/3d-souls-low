@@ -1,4 +1,5 @@
 import { Track, still, type Key, type Pose, type PoseData } from '../pose.ts'
+import { DRAWN } from './bodies.ts'
 import { CANON, EELER, FONTBEARER } from './cistern.ts'
 import { MAUDLIN, RAKER, SLAGMAN } from './foundry.ts'
 import { CANARY, DELVER } from './lodefoes.ts'
@@ -102,4 +103,4 @@ const VERGER: FoePoses = {
   ]),
 }
 
-export const FOE_POSES: Record<string, FoePoses> = { sexton: SEXTON, ropehand: ROPEHAND, verger: VERGER, canon: CANON, eeler: EELER, fontbearer: FONTBEARER, maudlin: MAUDLIN, raker: RAKER, slagman: SLAGMAN, delver: DELVER, canary: CANARY, hush: HUSH, knell: KNELL, crier: CRIER, bearer: BEARER }
+export const FOE_POSES: Record<string, FoePoses> = { ...DRAWN, sexton: SEXTON, ropehand: ROPEHAND, verger: VERGER, canon: CANON, eeler: EELER, fontbearer: FONTBEARER, maudlin: MAUDLIN, raker: RAKER, slagman: SLAGMAN, delver: DELVER, canary: CANARY, hush: HUSH, knell: KNELL, crier: CRIER, bearer: BEARER }

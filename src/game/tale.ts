@@ -23,8 +23,8 @@ export interface Company {
   readonly bodies: readonly PlayerActor[]
   /** One frame of the fall between floors. */
   fall(dt: number): void
-  /** One frame of everyone in the run, waiting where they are. */
-  wait(dt: number): void
+  /** One frame of everyone in the run, waiting where they are; the foes only if `foes` says so. */
+  wait(dt: number, foes: boolean): void
   /** The camera as it will stand behind the player when they take over. */
   behind(dt: number): void
 }

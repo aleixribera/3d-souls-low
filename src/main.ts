@@ -21,8 +21,7 @@ import { idle, PEALS } from './sim/world.ts'
 const canvas = document.getElementById('view') as HTMLCanvasElement
 const veil = document.getElementById('veil')!
 
-/** How often the bell can have rung for a team that stilled it. */
-const TIMES = ['never tolled', 'tolled once', 'tolled twice']
+const times = (n: number): string => ['never tolled', 'tolled once', 'tolled twice'][n] ?? `tolled ${n} times`
 const PEAL = ['The first peal', 'The second peal', 'The third peal']
 type Mode = 'title' | 'joining' | 'tale' | 'play' | 'pause' | 'over'
 
@@ -31,7 +30,7 @@ async function start(): Promise<void> {
   const bar = veil.querySelector('b')!
   const assets = new Assets()
   const stage = new Stage(canvas)
-  await Promise.all([assets.load(['player', 'ropehand', 'verger', 'sexton', 'belfry', 'shaft', 'greatbell'], (k) => { bar.style.transform = `scaleX(${k})` }), document.fonts.load('600 40px "Grenze Gotisch Variable"'), document.fonts.load('500 20px Grenze')])
+  await Promise.all([assets.load(['player', 'sexton', 'belfry', 'shaft'], (k) => { bar.style.transform = `scaleX(${k})` }), document.fonts.load('600 40px "Grenze Gotisch Variable"'), document.fonts.load('500 20px Grenze')])
   const controls = new Controls(canvas), hud = new Hud(), menu = new Menu(), sound = new Sound()
   const game = new Game({ stage, assets, controls, hud, menu, sound })
   /** The line to a shared run, and which of its runs is on the screen. */
@@ -49,8 +48,8 @@ async function start(): Promise<void> {
   apply()
   game.onTurn = (what) => {
     if (link) return
-    if (what === 'land') saved.land(game.world, game.tally)
-    else saved.toll(game.world)
+    if (what === 'toll') saved.toll(game.world)
+    else saved.land(game.world, game.tally)
   }
   menu.onMove = () => sound.move()
 
@@ -111,7 +110,7 @@ async function start(): Promise<void> {
     try { towers = await openTowers() } catch { towers = []; if (menu.shown === here) return gone('The towers do not answer') }
     if (menu.shown !== here) return
     const seat = lastSeat()
-    menu.sheet('Go down together', '<p>Up to four in one tower. The three tolls are for all of you.</p>', [
+    menu.sheet('Go down together', '<p>Up to four in one tower. You share three lives, and every bell you rest at gives them back.</p>', [
       ...(seat ? [{ label: 'Back to your team', run: () => join(seat.tower, seat) }] : []),
       ...towers.filter((t) => t.tower !== seat?.tower && t.players < t.seats).map((t) => ({ label: `Join ${['', 'one player', 'two players', 'three players'][t.players]} on floor ${t.floor}`, run: () => join(t.tower) })),
       { label: 'Open a new tower', run: () => join('') },
@@ -159,8 +158,8 @@ async function start(): Promise<void> {
     document.exitPointerLock?.()
     const best = Number(store.get('best') ?? 0), stilled = store.get('stilled')
     const save = saved.waiting
-    menu.sheet('Three<br>Tolls', stilled ? `<p>You stilled the bell. It ${TIMES[Number(stilled)]}.</p>` : best > 0 ? `<p>Deepest floor: ${best}</p>` : '', [
-      ...(save ? [{ label: `Go on from ${LEVELS[save.depth]!.name}${save.peal ? `, ${PEAL[save.peal]!.toLowerCase()}` : ''}`, run: () => goOn(save) }] : []),
+    menu.sheet('Three<br>Tolls', stilled ? `<p>You stilled the bell. It ${times(Number(stilled))}.</p>` : best > 0 ? `<p>Deepest floor: ${best} of ${LEVELS.length}</p>` : '', [
+      ...(save ? [{ label: `Go on in ${LEVELS[save.depth]!.name}${save.peal ? `, ${PEAL[save.peal]!.toLowerCase()}` : ''}`, run: () => goOn(save) }] : []),
       { label: save ? 'Start again from the top' : 'Go down', run: fromTheTop },
       { label: 'Go down together', run: () => void together() },
       { label: 'Settings', run: options(title) },
@@ -180,14 +179,41 @@ async function start(): Promise<void> {
       { label: 'Leave the tower', run: leave },
     ], { back: resume })
   }
-  /** The run is over, one way or the other. Seen from the run itself, so that someone who comes back late sees it too. */
-  function end(): void {
-    const { depth, tolls, stage: at } = game.world, won = at === 'won', { tally } = game
+  const reach = (): number => {
+    const deepest = Math.max(game.world.depth + 1, Number(store.get('best') ?? 0))
+    store.set('best', String(deepest))
+    return deepest
+  }
+  /** The third toll: from the last bell again. Seen from the run itself, so that someone who comes back late sees it too. */
+  function fell(): void {
+    const { world } = game
     mode = 'over'
     hud.show(false)
     document.exitPointerLock?.()
-    const deepest = Math.max(depth + 1, Number(store.get('best') ?? 0))
-    store.set('best', String(deepest))
+    reach()
+    const from = world.head ? 'the last bell' : `the top of ${world.level.name}`
+    menu.sheet('The bell<br>has rung', `<p>${link ? 'All of you fell' : 'You fell'} on floor ${world.depth + 1} of ${LEVELS.length}.</p>`, [
+      { label: `Go on from ${from}`, run: () => {
+        if (link) link.session.again()
+        else { game.retake(); again() }
+      } },
+      { label: 'Leave the tower', run: leave },
+    ])
+  }
+  /** Back on their feet after the third toll. */
+  function again(): void {
+    mode = 'play'
+    menu.close()
+    hud.show(true)
+    grab()
+  }
+  /** The bottom of the tower. */
+  function end(): void {
+    const { rung: tolls, stage: at } = game.world, won = at === 'won', { tally } = game
+    mode = 'over'
+    hud.show(false)
+    document.exitPointerLock?.()
+    reach()
     const { peal } = game.world, bests = `bests-${peal}`, had = open()
     let rows = ''
     if (won && !link && peal === had - 1) store.set('peals', String(had))
@@ -202,12 +228,11 @@ async function start(): Promise<void> {
       rows = `<table class="run">${beside ? '<tr><th></th><th>This time</th><th>Your best</th></tr>' : ''}${row('Time', 'ticks', clock)}${row('Blows deflected', 'deflects')}${row('Blows taken', 'hurts')}</table>`
     }
     if (won) store.set('stilled', String(Math.min(tolls, Number(store.get('stilled') ?? tolls))))
-    const heading = won ? 'The bell<br>is still' : 'The bell<br>has rung'
-    menu.sheet(heading, `<p>${won ? `It ${TIMES[tolls]} on your way down.` : `${link ? 'All of you' : 'You'} fell on floor ${depth + 1} of ${LEVELS.length}.${deepest > depth + 1 ? ` Your deepest is ${deepest}.` : ''}`}</p>${rows}`, [
+    menu.sheet('The bell<br>is still', `<p>It ${times(tolls)} on your way down.</p>${rows}`, [
       ...(open() > had ? [{ label: `Go down into the ${['', 'second', 'third'][had]} peal`, run: () => play(had) }] : []),
       { label: 'Go down again', run: link ? () => link?.session.again() : () => play(peal) },
       { label: 'Leave the tower', run: leave },
-    ], { clear: won })
+    ], { clear: true })
   }
   /** The tower is behind them. `seen` for someone who comes back to a team that has already watched it. */
   function finale(seen: boolean): void {
@@ -243,7 +268,9 @@ async function start(): Promise<void> {
       game.titleFrame(dt)
     }
     else game.frame(dt, mode === 'play')
-    if ((mode === 'play' || mode === 'pause') && game.world.stage === 'over') end()
+    if ((mode === 'play' || mode === 'pause') && game.world.stage === 'over') fell()
+    // Someone else in the team has already said yes.
+    if (mode === 'over' && link && game.world.stage === 'play') again()
     if ((mode === 'play' || mode === 'pause') && game.world.stage === 'won') finale(late)
     late = false
     follow()

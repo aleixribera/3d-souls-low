@@ -42,7 +42,7 @@ export function stepFoe(world: World, foe: Foe): void {
   }
   if (foe.vx || foe.vz) moveOnGround(world, foe, foe.x + foe.vx * DT, foe.z + foe.vz * DT, kind.radius)
   const a = foe.state === 'attack' ? attackOf(foe)! : undefined
-  if (a?.echo) {
+  if (a && (a.echo || a.blows.some((b) => b.shape.type === 'bolt'))) {
     let i = 0
     for (const b of a.blows) {
       if (b.echo) continue

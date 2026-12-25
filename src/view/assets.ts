@@ -1,6 +1,7 @@
 import type { Group } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { FOES, modelOf } from '../sim/content/foes.ts'
 import { Clip } from './clips.ts'
 import { Figure, type Build } from './figure.ts'
 
@@ -24,6 +25,12 @@ const BUILDS: Record<string, Build> = {
   crier: { second: 0.5, point: 1.85, from: 1.25 },
   bearer: { second: 0.45, point: 1.95, from: 1.2, wade: 0, deep: 3.4 },
   fontbearer: { second: 0.5, point: 1.7, from: 0.95 },
+  novice: { second: 0.3, point: 1.05, from: 0.5 },
+  fowler: { second: 0.3, point: 0.75, from: 0.25 },
+  pavise: { second: 0.2, point: 1.0, from: 0.4 },
+  censer: { second: 0.3, point: 1.3, from: 0.9 },
+  cantor: { second: 0.45, point: 1.35, from: 0.9 },
+  penitent: { second: -0.14, point: 1.5, from: 0.45 },
 }
 
 /** The models: the first floor's are loaded before the title shows, the others while it is played. */
@@ -55,5 +62,9 @@ export class Assets {
 
   scene(name: string): Group { return this.models.get(name)! }
 
-  figure(kind: string): Figure { return new Figure(clone(this.models.get(kind)!), this.clips, BUILDS[kind]!) }
+  /** The body of a kind of foe, or the player's. */
+  figure(kind: string): Figure {
+    const of = FOES[kind], model = of ? modelOf(kind) : kind
+    return new Figure(clone(this.models.get(model)!), this.clips, BUILDS[model]!, of?.size, of?.tint)
+  }
 }

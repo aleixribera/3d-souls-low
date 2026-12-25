@@ -1,5 +1,5 @@
 import { Color, Vector3, Vector4 } from 'three'
-import { LEVELS } from '../sim/content/levels.ts'
+import { BELFRY } from '../sim/content/levels.ts'
 import { createPlayer } from '../sim/player.ts'
 import type { Player } from '../sim/types.ts'
 import { inkUniforms } from '../view/ink.ts'
@@ -83,7 +83,7 @@ export class Ending implements Tale {
 
   private arrive(): void {
     this.up = true
-    this.company.tower.go(LEVELS[0]!)
+    this.company.tower.go(BELFRY)
     light(DAWN)
     // So low a sun runs along the stone: its shadows need more room, or they stripe it.
     this.company.stage.moon.shadow.normalBias = 0.16

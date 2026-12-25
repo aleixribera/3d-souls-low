@@ -14,12 +14,17 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #stamina { width: 270px; height: 9px; margin-top: 7px; }
 #stamina b { background: #8fae6d; }
 #stamina.empty b { background: #6b5a3a; }
+#art { width: 270px; height: 6px; margin-top: 7px; }
+#art b { background: #7d6a4a; }
+#art.full b { background: #ffd27a; }
+#vitals > *, #tolls, #foe-posture { transition: opacity .6s; }
+.not-yet { opacity: 0; }
 
-#tolls { position: absolute; left: 38px; top: 78px; display: flex; gap: 10px; }
+#tolls { position: absolute; left: 38px; top: 91px; display: flex; gap: 10px; }
 #tolls svg { width: 26px; height: 30px; fill: var(--brass); stroke: var(--ink); stroke-width: 1.5; }
 #tolls svg.rung { fill: rgb(7 9 14 / .75); stroke: #6d675c; }
 
-#team { position: absolute; left: 40px; top: 122px; display: grid; gap: 7px; }
+#team { position: absolute; left: 40px; top: 135px; display: grid; gap: 7px; }
 #team .bar { width: 170px; height: 8px; }
 #team .away { opacity: .35; }
 
@@ -89,12 +94,12 @@ td:first-child { color: var(--dim); }
 #veil .load b { display: block; height: 100%; background: var(--ember); transform-origin: 0 50%; transform: scaleX(0); }
 
 @media (max-width: 760px) {
-  #vitals { left: 18px; top: 18px; } #health { width: 52vw; } #stamina { width: 42vw; } #tolls { left: 17px; top: 58px; } #team { left: 18px; top: 98px; }
+  #vitals { left: 18px; top: 18px; } #health { width: 52vw; } #stamina, #art { width: 42vw; } #tolls { left: 17px; top: 70px; } #team { left: 18px; top: 110px; }
   .powers { grid-template-columns: 1fr; } .powers button { min-height: 0; padding-block: 18px; } .powers button + button { border-left: 0; }
   h1 { margin-bottom: 26px; } button { font-size: 27px; } #credits dl { grid-template-columns: 1fr; gap: 0; font-size: 19px; } #credits dd { margin-bottom: 7px; } #foe { bottom: 24px; width: 88vw; }
 }
 @media (max-height: 520px) {
-  #vitals { left: 20px; top: 16px; } #health { width: 220px; height: 12px; } #stamina { width: 176px; height: 7px; margin-top: 5px; } #tolls { left: 19px; top: 46px; } #tolls svg { width: 20px; height: 23px; } #team { left: 20px; top: 78px; gap: 5px; } #team .bar { width: 120px; height: 6px; }
+  #vitals { left: 20px; top: 16px; } #health { width: 220px; height: 12px; } #stamina { width: 176px; height: 7px; margin-top: 5px; } #art { width: 176px; height: 5px; margin-top: 4px; } #tolls { left: 19px; top: 55px; } #tolls svg { width: 20px; height: 23px; } #team { left: 20px; top: 87px; gap: 5px; } #team .bar { width: 120px; height: 6px; }
   #foe { bottom: 20px; width: 56vw; } #foe-name { font-size: 20px; margin-bottom: 6px; } #foe-health { height: 9px; } #foe-posture { height: 5px; margin-top: 5px; }
   #line { bottom: 102px; font-size: 22px; } #hint { bottom: 74px; font-size: 18px; }
   #credits dl, #hud.tale #line { font-size: 19px; } #credits dl { gap: 3px 22px; } .wide button { font-size: 21px; padding-block: 1px 2px; } .wide h2 { margin-bottom: 12px; }

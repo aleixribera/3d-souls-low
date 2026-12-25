@@ -1,4 +1,4 @@
-import { isAbsent, isClaimed, isUnder, landFoeBlows } from './blows.ts'
+import { isClaimed, isUnder, landFoeBlows, landTraps, trapFoes } from './blows.ts'
 import { FOES } from './content/foes.ts'
 import { LEVELS } from './content/levels.ts'
 import { isFree, POWERS } from './content/powers.ts'
@@ -65,7 +65,7 @@ export function goTo(world: World, encounter: number): void {
 /** The foes of the fight ahead and of the one after it stand where they wait; those of fights long past are gone. */
 function people(world: World): void {
   world.foes = world.foes.filter((f) => f.of >= world.encounter - 1)
-  for (const of of [world.encounter, world.encounter + 1]) if (world.level.encounters[of] && !world.foes.some((f) => f.of === of)) summon(world, of)
+  for (const n of [world.encounter, world.encounter + 1]) if (world.level.encounters[n] && !world.foes.some((f) => f.of === n)) summon(world, n)
 }
 
 function summon(world: World, of: number): void {
@@ -111,6 +111,8 @@ export function step(world: World, inputs: readonly Input[]): void {
     for (let i = 0; i < world.players.length; i++) stepPlayer(world, world.players[i]!, inputs[i]!)
     for (const foe of world.foes) stepFoe(world, foe)
     landFoeBlows(world, world.players)
+    landTraps(world, world.players)
+    trapFoes(world)
   }
   settle(world, world.players)
 }
@@ -124,7 +126,10 @@ export function open(world: World): void {
 
 /** The server's share of a step: the foes and the run. */
 export function stepTeam(world: World): void {
-  if (moves(world)) for (const foe of world.foes) stepFoe(world, foe)
+  if (moves(world)) {
+    for (const foe of world.foes) stepFoe(world, foe)
+    trapFoes(world)
+  }
   settle(world, [])
 }
 

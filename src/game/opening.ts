@@ -1,4 +1,6 @@
 import { Quaternion, Vector3, type Mesh, type Object3D } from 'three'
+import { groundAt } from '../sim/ground.ts'
+import { BELFRY, LEVELS } from '../sim/content/levels.ts'
 import { KIND } from '../view/effects.ts'
 import { inkMaterial, type InkMaterial } from '../view/ink.ts'
 import { Cues, film, type Company, type Shot, type Tale } from './tale.ts'
@@ -19,14 +21,24 @@ const SHOTS: Shot[] = [
   { until: 11.4, from: [-3.6, 5.4, 12.6], to: [-2.8, 5.0, 13.2], look: [13.4, 4.4, 17.4], lookTo: [13.4, 1.6, 17.4] },
   // Down after it.
   { until: 14.2, from: [16.6, 6.8, 13.6], to: [15.6, 4.6, 14.8], look: [13.4, -6, 17.4], lookTo: [13.3, -9, 17.5] },
-  { until: LAST, from: [-26, 16.4, -38], to: [-23.2, 13.6, -33.4], look: [-19.6, 11.6, -26], lookTo: [-20.4, 12.2, -28] },
+  // The top of the way down, and whoever takes it.
+  overStart(),
 ]
+
+/** From high behind the first step, with the whole way below it, down to the one who stands there. */
+function overStart(): Shot {
+  const [level] = LEVELS, { x, z, yaw } = level!.start, y = groundAt(level!, x, z)
+  const at = (back: number, side: number, up: number): [number, number, number] => [x - Math.sin(yaw) * back + Math.cos(yaw) * side, y + up, z - Math.cos(yaw) * back - Math.sin(yaw) * side]
+  return { until: LAST, from: at(13, 5, 9), to: at(6, 1.6, 3.4), look: at(-16, 0, -4), lookTo: at(-4, 0, 1.2) }
+}
 
 const from = new Vector3(), turned = new Quaternion(), at = new Vector3()
 interface Stone { mesh: Object3D; home: Vector3; vx: number; vy: number; vz: number; spin: Vector3 }
 
 /** How it began: the great bell of the Belfry tolls by itself three times, tears loose, and falls through the floor. */
 export class Opening implements Tale {
+  /** What it shows besides the first floor. */
+  static readonly models = [BELFRY.id, 'greatbell']
   private t = 0
   private readonly company: Company
   private readonly material: InkMaterial
@@ -39,6 +51,7 @@ export class Opening implements Tale {
 
   constructor(company: Company) {
     this.company = company
+    company.tower.go(BELFRY)
     const { assets, sound, hud, stage, effects, tower } = company
     this.material = inkMaterial({ rim: 0.6, doubleSided: true })
     this.root = assets.scene('greatbell').clone()
@@ -70,6 +83,7 @@ export class Opening implements Tale {
       }],
       ...[1.5, 3.1, 5.0].map((late, i) => [LANDS + late, (): void => { sound.near = 0.5 - i * 0.14; sound.slam(); if (i === 2) sound.toll(3); sound.near = 1 }] as const),
       [SHOTS[2]!.until - 0.4, () => effects.burst(KIND.ember, { x: HUNG.x, y: -5, z: HUNG.z }, 60, 2.4, 3.4, 0.07, fire, { up: 5, fall: -0.6 })],
+      [SHOTS[3]!.until, () => company.tower.go(LEVELS[0]!)],
       [15, () => hud.say('You go down after it.', 2.8)],
     ])
   }
@@ -97,14 +111,14 @@ export class Opening implements Tale {
       s.mesh.rotation.set(s.spin.x * h, s.spin.y * h, s.spin.z * h)
       s.mesh.visible = h < 4
     }
-    this.company.wait(dt)
-    const ledge = t > SHOTS[3]!.until
+    const ledge = t > SHOTS[3]!.until, { start } = LEVELS[0]!
+    this.company.wait(dt, ledge)
     for (const b of this.company.bodies) b.figure.root.visible = ledge
-    const middle = ledge ? { x: -21, y: 11, z: -29 } : HUNG
+    const middle = ledge ? { x: start.x, y: groundAt(LEVELS[0]!, start.x, start.z), z: start.z } : { ...HUNG, y: 0 }
     tower.place.update(dt, middle.x, middle.z, 0, -1)
     effects.beginRings()
     effects.endRings()
-    stage.aimMoon(middle.x, ledge ? 11 : 0, middle.z)
+    stage.aimMoon(middle.x, middle.y, middle.z)
     // The blow is felt through the floor: the picture jumps a little and settles.
     this.camera(eye, dt)
     const since = t - LANDS

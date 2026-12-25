@@ -33,7 +33,7 @@ export function better(best: Best | undefined, now: Best): Best {
 
 export function asBest(v: unknown): Best | undefined {
   const t = asTally(v), tolls = t && (v as Best).tolls
-  return t && Number.isInteger(tolls) && tolls! >= 0 && tolls! < 3 ? { ...t, tolls: tolls! } : undefined
+  return t && Number.isInteger(tolls) && tolls! >= 0 ? { ...t, tolls: tolls! } : undefined
 }
 
 /** Minutes and seconds. */

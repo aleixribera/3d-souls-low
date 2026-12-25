@@ -4,6 +4,7 @@ import { artOf, bonus } from './content/powers.ts'
 import { FOES } from './content/foes.ts'
 import { turn, yawOf } from './math.ts'
 import { maxHp, maxStamina, spend } from './player.ts'
+import { clock, trapsOf, trapTouches } from './trap.ts'
 import { DT, type Attack, type Blow, type Deed, type Foe, type Player, type Shape, type World } from './types.ts'
 
 /** How far ahead of its thrower a bolt starts. */
@@ -54,12 +55,14 @@ export function momentOf(attack: Attack, blow: Blow): number {
 /** The next blow to land at `t`, of the foe itself or of anyone; one that has just landed still counts. */
 export const nextBlow = (attack: Attack, t: number, own = false): Blow | undefined => attack.blows.find((b) => t < b.t + 0.12 && !(own && b.echo))
 
-/** Where a blow comes from: the foe, or for an echo the place of the blow it repeats. */
+/** Where a blow comes from: the foe, for an echo the place of the blow it repeats, and for a bolt the place it was thrown from. */
 export function originOf(foe: Foe, attack: Attack, index: number): { x: number; z: number; yaw: number } {
-  if (!attack.blows[index]!.echo) return foe
-  let own = 0, echoes = 0
-  attack.blows.forEach((b, i) => { if (!b.echo) own++; else if (i < index) echoes++ })
-  const at = (echoes % own) * 3
+  const blow = attack.blows[index]!, thrown = blow.shape.type === 'bolt'
+  if (!blow.echo && !(thrown && foe.t > blow.t)) return foe
+  let own = 0, before = 0, echoes = 0
+  attack.blows.forEach((b, i) => { if (b.echo) echoes += Number(i < index); else { own++; before += Number(i < index) } })
+  const at = (blow.echo ? echoes % own : before) * 3
+  if (foe.struck[at] === undefined) return foe
   return { x: foe.struck[at]!, z: foe.struck[at + 1]!, yaw: foe.struck[at + 2]! }
 }
 
@@ -163,6 +166,37 @@ export function landFoeBlows(world: World, players: readonly Player[]): void {
   }
 }
 
+const TRAP = { player: 18, foe: 34, push: 9 }
+
+/** The traps of this fight against these players, this step. */
+export function landTraps(world: World, players: readonly Player[]): void {
+  const time = clock(world), safe = PLAYER.dash
+  if (!world.awake) return
+  for (const trap of trapsOf(world)) for (const p of players) {
+    if (p.away || p.state === 'down' || p.state === 'finish' || p.state === 'hurt' || !trapTouches(trap, time, p.x, p.z, PLAYER.radius)) continue
+    if ((p.state === 'dash' && p.t >= safe.safeFrom && p.t <= safe.safeTo + bonus(p.powers, 'dash')) || (p.state === 'art' && p.t <= ARTS[p.strike]!.safe)) continue
+    const away = yawOf(p.x - trap.x, p.z - trap.z)
+    p.vx = Math.sin(away) * TRAP.push
+    p.vz = Math.cos(away) * TRAP.push
+    world.events.push({ type: 'hurt', foe: -1, player: p.id, damage: TRAP.player, attack: trap.kind })
+    stagger(world, p, TRAP.player)
+  }
+}
+
+/** And against the foes: each is struck once as it is caught. */
+export function trapFoes(world: World): void {
+  const time = clock(world)
+  if (!world.awake) return
+  for (const trap of trapsOf(world)) for (const foe of world.foes) {
+    if (foe.of !== world.encounter || isAbsent(foe) || foe.state === 'recoil' || FOES[foe.kind]!.boss || isClaimed(world, foe)) continue
+    const { radius } = FOES[foe.kind]!
+    if (!trapTouches(trap, time, foe.x, foe.z, radius) || trapTouches(trap, time - DT, foe.x, foe.z, radius)) continue
+    world.events.push({ type: 'caught', foe: foe.id })
+    foe.hp = Math.max(0, foe.hp - TRAP.foe)
+    if (foe.hp > 0) strainFoe(world, foe, TRAP.foe)
+  }
+}
+
 /** What a deflected bolt does to who threw it. */
 const RETURNED = 24
 
@@ -216,12 +250,16 @@ function meet(world: World, foe: Foe, attack: Attack, number: number, index: num
     return
   }
   tell(0)
-  p.streak = 0
   const push = blow.push ?? 0, away = yawOf(p.x - foe.x, p.z - foe.z)
   p.vx = Math.sin(away) * push
   p.vz = Math.cos(away) * push
   world.events.push({ type: 'hurt', foe: foe.id, player: p.id, damage: blow.damage, attack: attack.id })
-  harm(world, p, blow.damage)
+  stagger(world, p, blow.damage)
+}
+
+function stagger(world: World, p: Player, damage: number): void {
+  p.streak = 0
+  harm(world, p, damage)
   if (p.hp <= 0) return
   p.state = 'hurt'
   p.t = 0
