@@ -85,6 +85,7 @@ export class Echo {
       }
     }
     root.visible = this.strength > 0
+    if (attack) this.figure.material.uniforms.uOmen!.value = attack.blows[0]!.red ? 1 : 0
     this.ghost.w = this.strength
   }
 

@@ -1,6 +1,6 @@
 // Several browsers go down together over a line with added lag: tools/browser/team.sh [players] [lag in ms, there and back]
 // One of them loses its line in the boss fight and comes back, and another reloads its page. Pictures go to out/team.
-// STYLE='only attacks' has all of them lose, and then go down again. FLOORS=3 goes on to the end of the tower.
+// STYLE='only attacks' has all of them lose, and then go down again. FLOORS=4 goes on to the end of the tower.
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { connect, createServer, type Socket } from 'node:net'

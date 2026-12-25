@@ -18,11 +18,14 @@ Order of work under `VISION.md`. An item is done when its check has been watched
    counted once. What must never happen is written at the top of `room.ts` and tested in `tests/team.test.ts`.
    `tools/browser/team.sh 3 100`: three browsers, 100 ms of lag, one line cut, one page reloaded.
 8. **Levels two and three.** Done and live, v8.2.0. The Cistern and the Foundry pass checks 1 to 4. `FLOORS=3 tools/browser/team.sh 4 100`
-   plays the whole tower. Killing Maudlin wins the run: stage `won`, no powers, and the fall ends in "The bell is still".
+   plays the whole tower. Killing the last boss wins the run: stage `won`, no powers, and the fall ends in "The bell is still".
+9. **The fourth floor, The Lode.** `echo` on an attack lists its delays; the blows of an echo are data like any other
+   (`echo: true`), and `src/view/echo.ts` draws it. Whatever cannot be guarded stays red until it has landed (`uOmen`).
+   `FLOORS=4 tools/browser/team.sh 4 100` plays the whole tower.
 
 ## The floors
 
-Three floors, then the run is won. Each boss breaks one rule the last one taught.
+Four floors, then the run is won. Each boss breaks one rule the last one taught.
 
 **1. The Belfry**, open to a night storm: ember red under blue. *The Sexton* rang the bell for a hundred years and is
 deaf from it. Half of it is still on his back. He swings its clapper: slow, then in time, then too fast. **His rule:
@@ -39,3 +42,8 @@ bell itself, worn by the founder who made it: two huge arms through its torn sid
 never strike the bell.** A blow on its bronze does nothing but ring it, and the third ring is answered with a red wave.
 Only deflects open it: then its torn front swings wide, and the founder is inside. Foes: Raker (long, fast strings), Slagman (a cold
 crust that must be cracked by a deflect: the bell's rule, small).
+
+**4. The Lode**, the seam the bell's metal was dug from: cold violet ore in black rock. *Hush* is the founder's daughter,
+whose name he poured into the bell so that she would sleep. She fights with a tuning fork taller than she is. **Her
+rule: every blow comes twice.** Her echo stands where she struck and strikes again; only deflecting the echo's last blow
+opens her. Once she is angry the echo strikes first. Foes: Delver (one heavy pick, echoed), Canary (fast, with a red shriek).

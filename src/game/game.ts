@@ -380,7 +380,7 @@ export class Game {
     weapon!.at.copy(actor.figure.at.lamp)
     // Under the water only his light is left, and it shows where he is.
     if (actor.under > 0) weapon!.at.lerp(ahead.set(foe.x, foe.y + 0.9, foe.z), actor.under)
-    weapon!.color.copy(this.theme.fire).multiplyScalar(1.15 * heat)
+    weapon!.color.copy(this.theme.fire).multiplyScalar(1.15 * heat).lerp(WAVE, actor.omen)
     weapon!.reach = 8.5
     heart!.at.copy(actor.figure.at.chest).addScaledVector(ahead.set(Math.sin(foe.yaw), 0, Math.cos(foe.yaw)), 0.9)
     heart!.color.copy(this.theme.fire).multiplyScalar(0.42 * heat)
