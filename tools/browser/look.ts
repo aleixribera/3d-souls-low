@@ -273,7 +273,7 @@ shots.menus = async () => {
   await snap('peals', 300)
   await page.keyboard.press('Backspace')
   await page.waitForTimeout(200)
-  await page.keyboard.press('Enter')
+  await page.locator('#menu button', { hasText: 'Go on in' }).click()
   await snap('resumed', 900)
   await page.evaluate(() => { const g = (window as any).tolls.game, w = g.world; w.tolls = 3; w.stage = 'over' })
   await snap('over', 500)
