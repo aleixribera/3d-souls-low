@@ -164,7 +164,7 @@ export const marshal: FoeKind = {
 /** He rings by running under the bells. They swing through his whole floor, and do not care who is there: he can be led into them. */
 export const carillonneur: FoeKind = {
   id: 'carillonneur', name: 'The Carillonneur', boss: true, size: 1,
-  hp: 1320, posture: 150, radius: 0.85, height: 3.6, speed: 4.2, keep: 5,
+  hp: 1320, posture: 190, radius: 0.85, height: 3.6, speed: 4.2, keep: 5,
   rest: [[0.8, 1.5], [0.55, 1.1]], phases: [0.5], recoil: 1.7, broken: 3.8,
   lines: { wake: 'Mind the bells. They have never minded me.', phase: 'Now all of them!', end: 'Listen... they are still in time.' },
   attacks: [
