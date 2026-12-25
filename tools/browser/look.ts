@@ -62,6 +62,7 @@ const stands: Record<string, [depth: number, encounter: number, x: number, z: nu
   ropehand: [0, 0, -18.2, -8.4], verger: [0, 1, -16.2, 9], sexton: [0, 2, 10.6, 20.4],
   eeler: [1, 0, 21, -4.4], fontbearer: [1, 1, 5.4, -1.2], canon: [1, 2, 0.8, 19],
   slagman: [2, 0, -5.6, -8.8], raker: [2, 1, 6.6, -9.4], maudlin: [2, 2, 5.6, 18],
+  hush: [3, 2, -3, 17],
 }
 for (const [kind, [depth, encounter, x, z]] of Object.entries(stands)) {
   shots[kind] = async () => {
@@ -126,6 +127,15 @@ shots.foundry = async () => {
     await boss(`f.state = 'recoil'; f.openFor = 9; f.hp = 1; w.run(0.3); f.hp = 0; w.run(${t})`)
     await snap(name)
   }
+}
+shots.hush = async () => {
+  await hold()
+  await floor(3)
+  const boss = (code: string): Promise<void> => page.evaluate((c) => { const w = window as any, f = w.at(2, -3, 17); f.x = -2.6; f.z = 22.6; new Function('f', 'w', c)(f, w) }, code)
+  await boss('f.rest = 9; w.run(0.6)'); await snap('hush')
+  await boss("f.state = 'recoil'; f.openFor = 9; f.t = 0; w.run(0.9)"); await snap('hush-recoil')
+  await boss("f.state = 'broken'; f.breaks = 1; f.t = 0; w.run(1.4)"); await snap('hush-broken')
+  await boss("f.hp = 700; f.t = 1; w.run(2.6); f.x = -2; f.z = 23; w.attack(f, 'round', 1.7)"); await snap('hush-rage')
 }
 shots.fall = async () => { await hold(); for (const [name, t] of [['fall-a', 1.4], ['fall-b', 2.8]] as const) { await die(t); await snap(name) } }
 shots.powers = async () => { await hold(); await die(5.2); await snap('powers-a'); await page.evaluate(() => (window as any).run(2.5)); await snap('powers-b') }

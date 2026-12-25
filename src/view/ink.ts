@@ -64,7 +64,7 @@ uniform vec4 uFogRange;
 uniform vec4 uLampAt[${LAMPS}];
 uniform vec3 uLampColor[${LAMPS}];
 uniform float uRim, uId, uGlow;
-uniform vec4 uFlash, uDye;
+uniform vec4 uFlash, uDye, uGhost;
 varying vec4 vPaint;
 varying vec3 vNormalV;
 varying vec3 vWorld;
@@ -82,6 +82,15 @@ void main() {
     ivec2 p = ivec2(gl_FragCoord.xy) & 3;
     float weave = (float((p.x ^ p.y) * 4 + p.y * 2 + (p.x & 1)) + 0.5) / 20.0;
     if (gone > weave || (gone > 0.0 && !gl_FrontFacing)) discard;
+  }
+  if (uGhost.a >= 0.0) {
+    // An echo: one colour, solid at its outline and in what glows, thin in between.
+    float rim = 1.0 - abs(dot(n, toEye / far)), lit = step(0.97, vPaint.a);
+    ivec2 q = ivec2(gl_FragCoord.xy) & 3;
+    if ((float((q.x ^ q.y) * 4 + q.y * 2 + (q.x & 1)) + 0.5) / 20.0 > uGhost.a * max(lit, 0.22 + 0.9 * smoothstep(0.35, 0.8, rim))) discard;
+    outColor = vec4(sqrt(uGhost.rgb * (0.4 + 0.6 * smoothstep(0.4, 0.8, rim) + 1.4 * lit)), 1.0);
+    gInfo = vec4(nv * 0.5 + 0.5, uId);
+    return;
   }
   vec3 paint = vPaint.rgb;
   // A teammate's red cloth takes their own colour.
@@ -130,6 +139,8 @@ export function inkMaterial(options: { rim?: number; glow?: number; doubleSided?
   const uniforms: Record<string, IUniform> = UniformsUtils.merge([UniformsLib.lights, {
     uRim: { value: options.rim ?? 0 }, uGlow: { value: options.glow ?? 1.6 }, uId: { value: ((ids++ * 37) % 251 + 2) / 255 },
     uFlash: { value: new Vector4(1, 1, 1, 0) }, uDye: { value: new Vector4(0, 0, 0, 0) },
+    // An echo's colour and how much of it is there; below 0 is a body of flesh and stone.
+    uGhost: { value: new Vector4(0, 0, 0, -1) },
   }])
   return new ShaderMaterial({
     vertexShader: vertex, fragmentShader: fragment, uniforms: Object.assign(uniforms, inkUniforms),
