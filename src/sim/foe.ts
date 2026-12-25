@@ -1,12 +1,13 @@
-import { attackOf, spentAt } from './blows.ts'
+import { attackOf, isClaimed, spentAt } from './blows.ts'
 import { FOES } from './content/foes.ts'
 import { moveOnGround } from './ground.ts'
 import { random, turn, turnTo, yawOf } from './math.ts'
 import { DT, type Attack, type Foe, type FoeKind, type Player, type World } from './types.ts'
 
 export function createFoe(id: number, kind: string, x: number, y: number, z: number, yaw: number): Foe {
+  const { hp, posture } = FOES[kind]!
   return {
-    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp: FOES[kind]!.hp, posture: 0, state: 'wait', t: 0, attack: '', met: [],
+    id, kind, x, y, z, yaw, vx: 0, vz: 0, hp, hpMax: hp, posture: 0, postureMax: posture, state: 'wait', t: 0, attack: '', attacks: 0, breaks: 0, finished: 0, met: [],
     target: -1, rest: 1, last: '', side: 1, phase: 0, sinceHit: 9,
   }
 }
@@ -17,13 +18,14 @@ export function stepFoe(world: World, foe: Foe): void {
   foe.sinceHit += DT
   foe.vx = foe.vz = 0
   if (foe.state === 'dead' || foe.state === 'wait') return
-  if (foe.sinceHit > 2.5 && foe.state === 'stalk') foe.posture = Math.max(0, foe.posture - kind.posture * 0.05 * DT)
+  if (foe.sinceHit > 2.5 && foe.state === 'stalk') foe.posture = Math.max(0, foe.posture - foe.postureMax * 0.05 * DT)
   const player = nearest(world, foe)
   switch (foe.state) {
     case 'recoil':
       if (foe.t > kind.recoil) calm(world, foe, kind, 0.25)
       break
     case 'broken':
+      if (isClaimed(world, foe)) foe.t = Math.min(foe.t, 1)
       if (foe.t > kind.broken) calm(world, foe, kind, 0.4)
       break
     case 'attack': attack(world, foe, kind, player); break
@@ -45,7 +47,7 @@ function calm(world: World, foe: Foe, kind: FoeKind, share = 1): void {
 function nearest(world: World, foe: Foe): Player | undefined {
   let best: Player | undefined, score = Infinity
   for (const p of world.players) {
-    if (p.state === 'down') continue
+    if (p.state === 'down' || p.away) continue
     const d = Math.hypot(p.x - foe.x, p.z - foe.z) - (p.id === foe.target ? 2 : 0)
     if (d < score) { score = d; best = p }
   }
@@ -55,7 +57,7 @@ function nearest(world: World, foe: Foe): Player | undefined {
 
 function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
   // A phase starts between attacks, never by cutting one short.
-  if (foe.phase < kind.phases.length && foe.hp <= kind.hp * kind.phases[foe.phase]!) {
+  if (foe.phase < kind.phases.length && foe.hp <= foe.hpMax * kind.phases[foe.phase]!) {
     foe.phase++
     if (kind.boss) world.phase = foe.phase
     foe.rest = 1.4
@@ -69,6 +71,7 @@ function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
     foe.state = 'attack'
     foe.t = 0
     foe.attack = foe.last = next.id
+    foe.attacks++
     foe.met = next.blows.map(() => 0)
     world.events.push({ type: 'attack', foe: foe.id, attack: next.id })
     return
@@ -82,11 +85,12 @@ function stalk(world: World, foe: Foe, kind: FoeKind, p: Player): void {
   foe.vz = ((dz / d) * closing - (dx / d) * foe.side * round) * speed
 }
 
-/** Only one foe presses at a time; another may start once that one's string is spent. */
+/** One foe presses for every two players; another may start once a string is spent. */
 function mayAttack(world: World, foe: Foe): boolean {
+  let room = Math.ceil(world.players.filter((p) => !p.away).length / 2)
   for (const other of world.foes) {
     if (other === foe || other.state !== 'attack') continue
-    if (other.t < spentAt(attackOf(other)!) + 0.3) return false
+    if (other.t < spentAt(attackOf(other)!) + 0.3 && --room <= 0) return false
   }
   return true
 }

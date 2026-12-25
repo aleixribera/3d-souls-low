@@ -1,6 +1,6 @@
 {
   "name": "three-tolls",
-  "version": "8.0.0",
+  "version": "8.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,14 +15,16 @@
     "start": "node server/main.ts"
   },
   "dependencies": {
-    "@fontsource-variable/grenze-gotisch": "^5.3.1",
-    "@fontsource/grenze": "^5.3.1",
-    "three": "^0.187.0"
+    "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@fontsource-variable/grenze-gotisch": "^5.3.1",
+    "@fontsource/grenze": "^5.3.1",
     "@types/node": "^24.19.4",
     "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.0",
     "playwright": "1.64.1",
+    "three": "^0.187.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   }

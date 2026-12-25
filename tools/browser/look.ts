@@ -106,7 +106,7 @@ await page.evaluate(() => { (window as any).odd = 0 })
 strip('strip-light', 'light', 0.1)
 strip('strip-heavy', '{"heavy":true}', 0.08)
 strip('strip-dash', '{"dash":true,"mx":0.3,"mz":1}', 0.05)
-strip('strip-finish', '{"light":true}', 0.12, 12, "f.state = 'broken'; f.t = 0.3")
+strip('strip-finish', '{"light":true}', 0.12, 12, "f.state = 'broken'; f.breaks = 1; f.t = 0.3")
 shots.controls = async () => { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await snap('controls', 300); await page.keyboard.press('Escape') }
 for (const name of wanted.length ? wanted : Object.keys(shots)) {
   const run = shots[name]

@@ -3,7 +3,7 @@ import { bonus } from './content/powers.ts'
 import { FOES } from './content/foes.ts'
 import { turn, yawOf } from './math.ts'
 import { maxStamina, spend } from './player.ts'
-import { DT, type Attack, type Blow, type Foe, type Player, type Shape, type World } from './types.ts'
+import { DT, type Attack, type Deed, type Foe, type Player, type Shape, type World } from './types.ts'
 
 /** Does a blow of this shape, `age` seconds after it landed, touch a body? */
 function touches(shape: Shape, from: { x: number; z: number; yaw: number }, age: number, x: number, z: number, radius: number): boolean {
@@ -43,33 +43,71 @@ export function isOpen(foe: Foe): boolean {
   return attack !== undefined && foe.t > spentAt(attack)
 }
 
+/** Whether someone is about to run this foe through: it is theirs, and it lives until they do. */
+export const isClaimed = (world: World, foe: Foe): boolean =>
+  world.players.some((p) => p.state === 'finish' && p.target === foe.id && p.t < PLAYER.finish.hit && !p.away)
+
 function strainFoe(world: World, foe: Foe, amount: number): void {
   if (foe.state === 'broken' || foe.state === 'dead') return
   foe.posture += amount
   foe.sinceHit = 0
-  if (foe.posture < FOES[foe.kind]!.posture) return
+  if (foe.posture < foe.postureMax) return
   foe.posture = 0
   foe.state = 'broken'
   foe.t = 0
   foe.attack = ''
+  foe.breaks++
   world.events.push({ type: 'broken', foe: foe.id })
 }
 
-/** Every blow of every foe against every player this step. */
-export function landFoeBlows(world: World): void {
+/** Does a deed to its foe. One that comes too late for its attack or its break only does what still makes sense. */
+export function apply(world: World, deed: Deed): void {
+  const foe = world.foes.find((f) => f.id === deed.foe)
+  if (!foe || foe.state === 'dead' || foe.state === 'wait') return
+  if (deed.type === 'met') {
+    const running = foe.state === 'attack' && foe.attacks === deed.attack
+    if (running) foe.met[deed.index]! |= 1 << deed.by
+    if (!deed.posture) return
+    strainFoe(world, foe, deed.posture)
+    if (!deed.last || !running || foe.state !== 'attack') return
+    foe.state = 'recoil'
+    foe.t = 0
+    foe.attack = ''
+    return
+  }
+  if (deed.finish) {
+    if (foe.finished >= deed.finish) return
+    foe.finished = deed.finish
+    foe.state = 'recoil'
+    foe.t = 0
+    foe.attack = ''
+    world.events.push({ type: 'finished', foe: foe.id, player: deed.by })
+  }
+  foe.hp = Math.max(0, foe.hp - deed.damage)
+  foe.sinceHit = 0
+  // Pressing a foe that is not open only makes it answer sooner.
+  if (!deed.open && foe.state === 'stalk') foe.rest -= 0.22
+  if (foe.hp > 0) strainFoe(world, foe, deed.posture)
+}
+
+function enact(world: World, deed: Deed): void {
+  world.deeds.push(deed)
+  apply(world, deed)
+}
+
+/** Every blow of every foe against these players, this step. */
+export function landFoeBlows(world: World, players: readonly Player[]): void {
   for (const foe of world.foes) {
     if (foe.state !== 'attack' || foe.hp <= 0) continue
-    const attack = attackOf(foe)!
+    const attack = attackOf(foe)!, number = foe.attacks
     for (let i = 0; i < attack.blows.length; i++) {
       const blow = attack.blows[i]!, age = foe.t - blow.t
       if (age < 0 || age > blow.for) continue
       if (age < DT) world.events.push({ type: 'blow', foe: foe.id, attack: attack.id, index: i })
-      for (const p of world.players) {
-        const bit = 1 << p.id
-        if (p.state === 'down' || p.state === 'finish' || foe.met[i]! & bit) continue
-        if (!touches(blow.shape, foe, age, p.x, p.z, PLAYER.radius)) continue
-        foe.met[i]! |= bit
-        meet(world, foe, attack, i, blow, p)
+      const met = foe.met[i]!
+      for (const p of players) {
+        if (p.state === 'down' || p.state === 'finish' || p.away || met & (1 << p.id)) continue
+        if (touches(blow.shape, foe, age, p.x, p.z, PLAYER.radius)) meet(world, foe, attack, number, i, p)
       }
       // Everyone the blow reached has been judged; what was to follow it is lost.
       if (foe.state !== 'attack') break
@@ -77,16 +115,17 @@ export function landFoeBlows(world: World): void {
   }
 }
 
-function meet(world: World, foe: Foe, attack: Attack, index: number, blow: Blow, p: Player): void {
-  const { dash } = PLAYER
+function meet(world: World, foe: Foe, attack: Attack, number: number, index: number, p: Player): void {
+  const { dash } = PLAYER, blow = attack.blows[index]!, last = index === attack.blows.length - 1
+  const tell = (posture: number): void => enact(world, { type: 'met', foe: foe.id, by: p.id, attack: number, index, posture, last })
   if (p.state === 'dash' && p.t >= dash.safeFrom && p.t <= dash.safeTo) {
     world.events.push({ type: 'evade', foe: foe.id, player: p.id })
+    tell(0)
     return
   }
   const facing = Math.abs(turn(p.yaw, yawOf(foe.x - p.x, foe.z - p.z))) <= PLAYER.guardHalf
   if (p.state === 'guard' && facing && !blow.red) {
     if (p.guardFor <= PLAYER.deflect[Math.min(p.misses, PLAYER.deflect.length - 1)]!) {
-      const last = index === attack.blows.length - 1
       p.misses = 0
       p.sinceGuard = PLAYER.forgive
       p.edge = PLAYER.edge
@@ -95,14 +134,10 @@ function meet(world: World, foe: Foe, attack: Attack, index: number, blow: Blow,
         type: 'deflect', foe: foe.id, player: p.id, last,
         x: p.x + Math.sin(p.yaw) * 0.8, y: p.y + 1.3, z: p.z + Math.cos(p.yaw) * 0.8,
       })
-      strainFoe(world, foe, blow.posture * (1 + bonus(p.powers, 'deflectPosture')))
-      if (last && foe.state === 'attack') {
-        foe.state = 'recoil'
-        foe.t = 0
-        foe.attack = ''
-      }
+      tell(blow.posture * (1 + bonus(p.powers, 'deflectPosture')))
       return
     }
+    tell(0)
     world.events.push({ type: 'block', foe: foe.id, player: p.id })
     spend(p, blow.posture * 1.4)
     harm(world, p, blow.damage * PLAYER.chip)
@@ -113,6 +148,7 @@ function meet(world: World, foe: Foe, attack: Attack, index: number, blow: Blow,
     }
     return
   }
+  tell(0)
   const push = blow.push ?? 0, away = yawOf(p.x - foe.x, p.z - foe.z)
   p.vx = Math.sin(away) * push
   p.vz = Math.cos(away) * push
@@ -141,11 +177,7 @@ function harm(world: World, p: Player, damage: number): void {
 /** A player's blow on one foe. */
 export function strikeFoe(world: World, p: Player, foe: Foe, strike: string, damage: number, posture: number): void {
   const open = isOpen(foe)
-  const dealt = Math.min(foe.hp, damage * (1 + bonus(p.powers, 'damage')) * (open ? 1 : PLAYER.guarded))
-  foe.hp -= dealt
-  foe.sinceHit = 0
-  // Pressing a foe that is not open only makes it answer sooner.
-  if (!open && foe.state === 'stalk') foe.rest -= 0.22
+  const whole = damage * (1 + bonus(p.powers, 'damage')) * (open ? 1 : PLAYER.guarded), dealt = Math.min(foe.hp, whole)
   if (p.rally > 0) {
     const back = Math.min(p.rally, dealt * PLAYER.rallyBack)
     p.rally -= back
@@ -156,5 +188,5 @@ export function strikeFoe(world: World, p: Player, foe: Foe, strike: string, dam
     type: 'hit', foe: foe.id, player: p.id, strike, damage: dealt, open,
     x: p.x + (foe.x - p.x) * skin, y: p.y + 1.3, z: p.z + (foe.z - p.z) * skin,
   })
-  if (foe.hp > 0) strainFoe(world, foe, posture)
+  enact(world, { type: 'strike', foe: foe.id, by: p.id, damage: whole, posture, open, finish: strike === 'finish' ? foe.breaks : 0 })
 }

@@ -53,6 +53,10 @@ export interface Player {
   sinceHurt: number
   held: { light: boolean; heavy: boolean; guard: boolean; dash: boolean }
   powers: string[]
+  /** Counts how often the run has put this player somewhere: what their machine says of an earlier life is not believed. */
+  life: number
+  /** Their machine is not answering: nothing sees them, hits them or waits for them. */
+  away: boolean
 }
 
 export type FoeState = 'wait' | 'stalk' | 'attack' | 'recoil' | 'broken' | 'dead'
@@ -68,11 +72,18 @@ export interface Foe {
   vx: number
   vz: number
   hp: number
+  /** Its full health and posture: more for a bigger team. */
+  hpMax: number
+  postureMax: number
   posture: number
   state: FoeState
   t: number
   /** The running attack (an id in the foe's list), or ''. */
   attack: string
+  /** How many attacks it has started, how often its posture broke, and the last break that was finished. */
+  attacks: number
+  breaks: number
+  finished: number
   /** Per blow of the running attack, a bit for each player it already met. */
   met: number[]
   target: number
@@ -177,6 +188,16 @@ export interface Level {
   encounters: Encounter[]
 }
 
+/**
+ * What a player did to a foe, decided by that player's own machine. It is the only way a player changes a foe, so the
+ * same few lines serve one machine and four.
+ */
+export type Deed =
+  /** Met one blow of one attack. `posture` is what the deflect strains, 0 if it was not one; `last` staggers. */
+  | { type: 'met'; foe: number; by: number; attack: number; index: number; posture: number; last: boolean }
+  /** Struck it. The damage is all the blow had, however little the foe had left. `finish` is the number of the break it finishes, or 0. */
+  | { type: 'strike'; foe: number; by: number; damage: number; posture: number; open: boolean; finish: number }
+
 export type Event =
   | { type: 'swing'; player: number; strike: string }
   | { type: 'hit'; foe: number; player: number; strike: string; damage: number; open: boolean; x: number; y: number; z: number }
@@ -217,6 +238,8 @@ export interface World {
   encounter: number
   awake: boolean
   phase: number
+  /** Seconds since the whole team went down, or -1. */
+  wiped: number
   players: Player[]
   foes: Foe[]
   nextId: number
@@ -224,4 +247,6 @@ export interface World {
   offers: string[][]
   /** What happened this step. The view, the sound and the network read it; the rules never do. */
   events: Event[]
+  /** What the players did to foes this step, already done. A client tells the server. */
+  deeds: Deed[]
 }

@@ -54,9 +54,9 @@ export class Hud {
     }
     this.foe.hidden = !foe
     if (!foe) return
-    const kind = FOES[foe.kind]!, posture = foe.state === 'broken' ? 1 - foe.t / kind.broken : foe.posture / kind.posture
+    const kind = FOES[foe.kind]!, posture = foe.state === 'broken' ? 1 - foe.t / kind.broken : foe.posture / foe.postureMax
     if (kind.name !== this.foeName) $('foe-name').textContent = this.foeName = kind.name
-    this.foeHealth.set(foe.hp / kind.hp)
+    this.foeHealth.set(foe.hp / foe.hpMax)
     this.foePosture.set(posture)
     this.foePosture.el.classList.toggle('near', posture > 0.75 || foe.state === 'broken')
   }
