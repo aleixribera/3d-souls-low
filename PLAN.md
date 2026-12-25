@@ -17,7 +17,7 @@ Order of work under `VISION.md`. An item is done when its check has been watched
    moves its own player and judges every blow on it (`src/game/team.ts`), and tells the server what it did as deeds, each
    counted once. What must never happen is written at the top of `room.ts` and tested in `tests/team.test.ts`.
    `tools/browser/team.sh 3 100`: three browsers, 100 ms of lag, one line cut, one page reloaded.
-8. **Levels two and three.** Built, v8.2.0. The Cistern and the Foundry pass checks 1 to 4. `FLOORS=3 tools/browser/team.sh 4 100`
+8. **Levels two and three.** Done and live, v8.2.0. The Cistern and the Foundry pass checks 1 to 4. `FLOORS=3 tools/browser/team.sh 4 100`
    plays the whole tower. Killing Maudlin wins the run: stage `won`, no powers, and the fall ends in "The bell is still".
 
 ## The floors
