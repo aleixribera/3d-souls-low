@@ -1,4 +1,4 @@
-import { landFoeBlows } from './blows.ts'
+import { isClaimed, landFoeBlows } from './blows.ts'
 import { FOES } from './content/foes.ts'
 import { LEVELS } from './content/levels.ts'
 import { POWERS } from './content/powers.ts'
@@ -6,21 +6,25 @@ import { PLAYER } from './content/strikes.ts'
 import { createFoe, stepFoe } from './foe.ts'
 import { groundAt, moveOnGround } from './ground.ts'
 import { random } from './math.ts'
-import { createPlayer, isClaimed, maxHp, maxStamina, stepPlayer } from './player.ts'
-import { DT, type Input, type World } from './types.ts'
+import { createPlayer, maxHp, maxStamina, stepPlayer } from './player.ts'
+import { DT, type Input, type Player, type World } from './types.ts'
 
 /** The team's lives. */
 export const TOLLS = 3
 /** How long the team lies there before it stands up again, and how long a dead boss's floor holds. */
 const LIE = 3.2
 const HOLD = 3.4
+/** Teammates nearer than this drift apart, at this speed. */
+const APART = 1.1, DRIFT = 2.2
+/** How much more a foe has for each player after the first. */
+const MORE = { hp: 0.7, posture: 0.6 }
 
 export const idle = (): Input => ({ mx: 0, mz: 0, light: false, heavy: false, guard: false, dash: false })
 
 export function createWorld(seed: number, players = 1, depth = 0): World {
   const world: World = {
-    tick: 0, seed, depth: 0, level: LEVELS[0]!, stage: 'play', t: 0, tolls: 0, encounter: 0, awake: false, phase: 0,
-    players: [], foes: [], nextId: 1, offers: [], events: [],
+    tick: 0, seed, depth: 0, level: LEVELS[0]!, stage: 'play', t: 0, tolls: 0, encounter: 0, awake: false, phase: 0, wiped: -1,
+    players: [], foes: [], nextId: 1, offers: [], events: [], deeds: [],
   }
   for (let i = 0; i < players; i++) world.players.push(createPlayer(i, 0, 0, 0, 0))
   enterLevel(world, depth)
@@ -50,19 +54,21 @@ function setStage(world: World, stage: World['stage']): void {
 function sleep(world: World): void {
   world.awake = false
   world.phase = 0
+  world.wiped = -1
 }
 
 function stand(world: World, at: { x: number; z: number; yaw: number }): void {
-  world.players.forEach((old, i) => {
-    const side = (i - (world.players.length - 1) / 2) * 1.3
-    const x = at.x + Math.cos(at.yaw) * side, z = at.z - Math.sin(at.yaw) * side
-    const p = createPlayer(old.id, x, groundAt(world.level, x, z), z, at.yaw)
-    p.powers = old.powers
-    p.hp = maxHp(p)
-    p.stamina = maxStamina(p)
-    p.held = old.held
-    world.players[i] = p
-  })
+  world.players.forEach((_, i) => place(world, i, at))
+}
+
+/** Puts a player somewhere, whole again and with nothing under way: it is a new life. */
+export function place(world: World, i: number, at: { x: number; z: number; yaw: number }): void {
+  const old = world.players[i]!, side = (i - (world.players.length - 1) / 2) * 1.3
+  const x = at.x + Math.cos(at.yaw) * side, z = at.z - Math.sin(at.yaw) * side
+  const p = createPlayer(old.id, x, groundAt(world.level, x, z), z, at.yaw)
+  world.players[i] = Object.assign(p, { powers: old.powers, held: old.held, away: old.away, life: old.life + 1 })
+  p.hp = maxHp(p)
+  p.stamina = maxStamina(p)
 }
 
 /** The foes of the encounter the team is on: a slice of the level's list, in order. */
@@ -72,18 +78,44 @@ function foesOf(world: World, encounter: number): { from: number; count: number 
   return { from, count: world.level.encounters[encounter]!.foes.length }
 }
 
-/** One fixed step. `inputs` is by player, in the order of `world.players`. */
+/** One fixed step of everything. `inputs` is by player, in the order of `world.players`. */
 export function step(world: World, inputs: readonly Input[]): void {
-  world.events.length = 0
+  open(world)
+  if (moves(world)) {
+    for (let i = 0; i < world.players.length; i++) stepPlayer(world, world.players[i]!, inputs[i]!)
+    for (const foe of world.foes) stepFoe(world, foe)
+    landFoeBlows(world, world.players)
+  }
+  settle(world, world.players)
+}
+
+/** Starts a step. The server does the deeds it was told of between this and `stepTeam`. */
+export function open(world: World): void {
+  world.events.length = world.deeds.length = 0
   world.tick++
   world.t += DT
-  if (world.stage === 'falling' && world.t > HOLD && world.offers.every((x) => !x.length)) land(world)
-  if (world.stage === 'over' || world.stage === 'falling') return
-  for (let i = 0; i < world.players.length; i++) stepPlayer(world, world.players[i]!, inputs[i]!)
-  for (const foe of world.foes) stepFoe(world, foe)
-  landFoeBlows(world)
+}
+
+/** The server's share of a step: the foes and the run. */
+export function stepTeam(world: World): void {
+  if (moves(world)) for (const foe of world.foes) stepFoe(world, foe)
+  settle(world, [])
+}
+
+/** A client's share: its own player, against foes the server moves. */
+export function stepOwn(world: World, p: Player, input: Input): void {
+  if (moves(world)) stepPlayer(world, p, input)
+}
+
+/** Whether bodies move: not during the fall, nor after the end. */
+export const moves = (world: World): boolean => world.stage === 'play' || world.stage === 'fallen'
+
+function settle(world: World, players: readonly Player[]): void {
+  // Everyone has chosen, or there was nothing left to choose.
+  if (world.stage === 'falling' && (!world.offers.length || (world.t > HOLD && world.offers.every((x) => !x.length)))) land(world)
+  if (!moves(world)) return
   bury(world)
-  separate(world)
+  separate(world, players)
   if (world.stage === 'play') follow(world)
   else if (world.t > HOLD) offer(world)
 }
@@ -99,9 +131,18 @@ function bury(world: World): void {
   }
 }
 
-/** A player gives way to a foe and two foes share it. Players pass through each other, so nobody is shoved out of a deflect. */
-function separate(world: World): void {
-  const { foes, players, level, phase } = world
+/** A player gives way to a foe and two foes share it. Teammates drift apart only while they stand still, so nobody is shoved out of a deflect or held back. */
+export function separate(world: World, players: readonly Player[]): void {
+  const { foes, level, phase } = world
+  for (const p of players) {
+    if (p.state !== 'free' || Math.hypot(p.vx, p.vz) > 0.5) continue
+    const q = world.players.find((q) => q !== p && !q.away && q.state !== 'down' && Math.hypot(p.x - q.x, p.z - q.z) < APART)
+    if (!q) continue
+    const dx = p.x - q.x, dz = p.z - q.z
+    // Two in the very same place still part, each its own way.
+    const yaw = Math.hypot(dx, dz) > 0.01 ? Math.atan2(dx, dz) : p.id * 1.6
+    moveOnGround(level, phase, p, p.x + Math.sin(yaw) * DRIFT * DT, p.z + Math.cos(yaw) * DRIFT * DT, PLAYER.radius)
+  }
   for (let i = 0; i < foes.length; i++) {
     const a = foes[i]!
     if (a.state === 'dead') continue
@@ -122,36 +163,47 @@ function separate(world: World): void {
   }
 }
 
+export const present = (world: World): Player[] => world.players.filter((p) => !p.away)
+
 /** Wakes encounters, clears them, and rings the bell when the whole team is down. */
 function follow(world: World): void {
-  const e = world.level.encounters[world.encounter]!, { from, count } = foesOf(world, world.encounter)
-  if (world.players.every((p) => p.state === 'down')) return fallen(world, from, count)
+  const e = world.level.encounters[world.encounter]!, { from, count } = foesOf(world, world.encounter), team = present(world)
+  const foes = world.foes.slice(from, from + count)
   if (!world.awake) {
-    if (!world.players.some((p) => p.state !== 'down' && Math.hypot(p.x - e.x, p.z - e.z) < e.wake)) return
+    if (!team.some((p) => p.state !== 'down' && Math.hypot(p.x - e.x, p.z - e.z) < e.wake)) return
     world.awake = true
-    for (let i = from; i < from + count; i++) world.foes[i]!.state = 'stalk'
+    for (const foe of foes) {
+      foe.state = 'stalk'
+      foe.hp = foe.hpMax *= 1 + MORE.hp * (team.length - 1)
+      foe.postureMax *= 1 + MORE.posture * (team.length - 1)
+    }
     world.events.push({ type: 'wake', encounter: world.encounter })
     return
   }
-  for (let i = from; i < from + count; i++) if (world.foes[i]!.state !== 'dead') return
-  world.events.push({ type: 'cleared', encounter: world.encounter })
-  for (const p of world.players) {
-    if (p.state === 'down') { p.state = 'free'; p.t = 0 }
-    p.hp = maxHp(p)
+  if (world.wiped >= 0) return fallen(world, from, count)
+  if (foes.some((f) => f.state !== 'dead')) {
+    if (!team.length || team.some((p) => p.state !== 'down')) return
+    world.wiped = 0
+    world.tolls++
+    world.events.push({ type: 'toll', count: world.tolls })
+    return
   }
+  world.events.push({ type: 'cleared', encounter: world.encounter })
+  for (const p of world.players) mend(p)
   if (world.encounter === world.level.encounters.length - 1) return setStage(world, 'fallen')
   world.encounter++
   sleep(world)
 }
 
-/** The whole team is down: a toll, and then the fight starts over with every foe in it back. */
+/** What a won fight gives everyone: health, and their feet. */
+export function mend(p: Player): void {
+  if (p.state === 'down') { p.state = 'free'; p.t = 0; p.life++ }
+  p.hp = maxHp(p)
+}
+
+/** The whole team is down: when it has lain there, the fight starts over with every foe in it back. */
 function fallen(world: World, from: number, count: number): void {
-  const since = Math.min(...world.players.map((p) => p.t))
-  if (since === 0) {
-    world.tolls++
-    world.events.push({ type: 'toll', count: world.tolls })
-  }
-  if (since < LIE) return
+  if ((world.wiped += DT) < LIE) return
   if (world.tolls >= TOLLS) {
     setStage(world, 'over')
     world.events.push({ type: 'over' })
@@ -169,24 +221,27 @@ function fallen(world: World, from: number, count: number): void {
 
 function offer(world: World): void {
   const boss = world.level.encounters[world.level.encounters.length - 1]!.foes[0]!.kind
-  world.offers = world.players.map((p) => {
-    const taken = Object.values(POWERS).find((x) => x.boss === boss && !p.powers.includes(x.id))
-    const rest = Object.values(POWERS).filter((x) => !x.boss && !p.powers.includes(x.id)).map((x) => x.id)
-    const three = taken ? [taken.id] : []
-    while (three.length < 3 && rest.length) three.push(...rest.splice(Math.floor(random(world) * rest.length), 1))
-    return three
-  })
+  world.offers = world.players.map((p) => (p.away ? [] : threeFor(world, p, boss)))
   setStage(world, 'falling')
   world.events.push({ type: 'offer' })
 }
 
-/** A player takes one of the powers on offer. When everyone has, the team lands on the next floor. */
+/** Three powers the player does not have yet; the boss's own first. */
+export function threeFor(world: World, p: Player, boss = ''): string[] {
+  const own = Object.values(POWERS).find((x) => x.boss === boss && !p.powers.includes(x.id))
+  const rest = Object.values(POWERS).filter((x) => !x.boss && !p.powers.includes(x.id)).map((x) => x.id)
+  const three = own ? [own.id] : []
+  while (three.length < 3 && rest.length) three.push(...rest.splice(Math.floor(random(world) * rest.length), 1))
+  return three
+}
+
+/** A player takes one of the powers on offer. When everyone has, the next step lands the team on the next floor. */
 export function choosePower(world: World, player: number, id: string): void {
   const three = world.offers[player]
   if (world.stage !== 'falling' || !three?.includes(id)) return
   world.players[player]!.powers.push(id)
   world.offers[player] = []
-  if (world.offers.every((x) => !x.length)) land(world)
+  if (world.offers.every((x) => !x.length)) world.offers = []
 }
 
 function land(world: World): void {

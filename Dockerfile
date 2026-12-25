@@ -16,6 +16,8 @@ WORKDIR /game
 COPY --from=build /game/package.json ./
 COPY --from=build /game/server ./server
 COPY --from=build /game/src/sim ./src/sim
+COPY --from=build /game/src/net ./src/net
+COPY --from=build /game/node_modules ./node_modules
 COPY --from=build /game/dist ./dist
 USER node
 EXPOSE 3000

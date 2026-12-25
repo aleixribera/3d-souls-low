@@ -1,5 +1,5 @@
 import { attackOf } from '../src/sim/blows.ts'
-import { choosePower, createWorld, step } from '../src/sim/world.ts'
+import { createWorld, step } from '../src/sim/world.ts'
 import { createBot, STYLES } from '../src/dev/bot.ts'
 
 /** How each kind of player does over many runs of the first floor. Run it after any change to a number. */
@@ -8,15 +8,16 @@ const started = performance.now()
 let steps = 0
 const wrong: string[] = []
 /** What the duel promises, by style: the share of runs won, at least and at most. */
-const WINS: Record<string, [least: number, most: number]> = { 'only attacks': [0, 0], 'only dashes': [0, 0.05], 'new player': [0, 0.3], learning: [0.7, 1], skilled: [0.95, 1], perfect: [1, 1] }
-for (const [name, style] of Object.entries(STYLES)) {
+const WINS: Record<string, [least: number, most: number]> = { 'only attacks': [0, 0], 'only dashes': [0, 0.05], 'new player': [0, 0.3], learning: [0.7, 1], '2 learning': [0.7, 1], '4 learning': [0.7, 1], skilled: [0.95, 1], perfect: [1, 1] }
+const TEAMS = [...Object.entries(STYLES).map(([name, style]) => ({ name, style, size: 1 })), ...[2, 4].map((size) => ({ name: `${size} learning`, style: STYLES.learning!, size }))]
+for (const { name, style, size } of TEAMS) {
   let won = 0, tolls = 0, stuck = 0
   const boss: number[] = [], level: number[] = [], hurt: Record<string, number> = {}
   for (let run = 0; run < RUNS; run++) {
-    const world = createWorld(run + 1), bot = createBot(style, run * 7 + 3)
+    const world = createWorld(run + 1, size), bots = world.players.map((_, i) => createBot(style, run * 7 + 3 + i))
     let bossFrom = 0
     for (; world.tick < 60 * 900 && world.stage !== 'over' && world.stage !== 'falling'; steps++) {
-      step(world, [bot(world)])
+      step(world, bots.map((bot, i) => bot(world, i)))
       for (const e of world.events) {
         if (e.type === 'wake' && e.encounter === world.level.encounters.length - 1) { bossFrom = world.tick; if (!level[run]) level[run] = world.tick / 60 }
         if (e.type === 'hurt') hurt[e.attack] = (hurt[e.attack] ?? 0) + 1
@@ -27,7 +28,6 @@ for (const [name, style] of Object.entries(STYLES)) {
     if (world.stage === 'falling') {
       won++
       boss.push((world.tick - bossFrom) / 60 - 3.4)
-      choosePower(world, 0, world.offers[0]![0]!)
     } else if (world.stage !== 'over') stuck++
   }
   boss.sort((a, b) => a - b)

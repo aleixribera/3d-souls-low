@@ -128,7 +128,7 @@ test('a blow is judged for every player it reaches, even when the first one defl
 test('one finisher to a broken foe, and nothing kills it before the blade does', () => {
   const world = duel('ropehand', FOES.ropehand!.attacks[0]!, 2, 2), foe = world.foes[3]!
   Object.assign(world.players[1]!, { x: 12, y: 0, z: 14, yaw: -Math.PI / 2 })
-  Object.assign(foe, { state: 'broken', attack: '', t: 0, hp: 20 })
+  Object.assign(foe, { state: 'broken', breaks: 1, attack: '', t: 0, hp: 20 })
   const seen: string[] = []
   for (let i = 0; i < 90; i++) {
     step(world, [{ ...idle(), heavy: i === 0 }, { ...idle(), light: i % 12 === 0 }])

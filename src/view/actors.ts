@@ -1,4 +1,4 @@
-import { Vector4, type Scene } from 'three'
+import { Vector4, type Color, type Scene } from 'three'
 import { attackOf } from '../sim/blows.ts'
 import { turn } from '../sim/math.ts'
 import { DT, type Foe, type Player } from '../sim/types.ts'
@@ -90,7 +90,17 @@ export class PlayerActor extends Actor {
   private deflects = 0
   private stood = 0
 
-  step(p: Player, jump: boolean): void { this.follow(p, jump) }
+  private life = -1
+
+  /** A new life starts somewhere else: it does not glide there. */
+  step(p: Player): void {
+    this.follow(p, p.life !== this.life)
+    if (p.life !== this.life) this.follow(p)
+    this.life = p.life
+  }
+
+  /** The cloth of everyone but the first player is dyed. */
+  dye(color: Color): void { (this.figure.material.uniforms.uDye!.value as Vector4).set(color.r, color.g, color.b, 1) }
 
   deflected(): void {
     this.deflectFor = 0.3

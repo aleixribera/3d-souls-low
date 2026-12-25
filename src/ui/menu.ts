@@ -15,6 +15,8 @@ export class Menu {
   onMove: () => void = () => {}
 
   get open(): boolean { return this.buttons.length > 0 }
+  /** Which menu is up, to tell later whether it still is. */
+  get shown(): unknown { return this.root.firstChild }
 
   close(): void {
     this.root.replaceChildren()

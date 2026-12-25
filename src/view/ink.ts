@@ -61,7 +61,7 @@ uniform vec4 uFogRange;
 uniform vec4 uLampAt[${LAMPS}];
 uniform vec3 uLampColor[${LAMPS}];
 uniform float uRim, uId, uGlow;
-uniform vec4 uFlash;
+uniform vec4 uFlash, uDye;
 varying vec4 vPaint;
 varying vec3 vNormalV;
 varying vec3 vWorld;
@@ -81,6 +81,8 @@ void main() {
     if (gone > weave || (gone > 0.0 && !gl_FrontFacing)) discard;
   }
   vec3 paint = vPaint.rgb;
+  // A teammate's red cloth takes their own colour.
+  if (uDye.a > 0.5 && paint.r > 2.2 * max(paint.g, paint.b)) paint = uDye.rgb * paint.r * 1.4;
   float open = min(1.0, vPaint.a / 0.9);
   vec3 c;
   if (vPaint.a > 0.97) {
@@ -124,7 +126,7 @@ let ids = 0
 export function inkMaterial(options: { rim?: number; glow?: number; doubleSided?: boolean } = {}): InkMaterial {
   const uniforms: Record<string, IUniform> = UniformsUtils.merge([UniformsLib.lights, {
     uRim: { value: options.rim ?? 0 }, uGlow: { value: options.glow ?? 1.6 }, uId: { value: ((ids++ * 37) % 251 + 2) / 255 },
-    uFlash: { value: new Vector4(1, 1, 1, 0) },
+    uFlash: { value: new Vector4(1, 1, 1, 0) }, uDye: { value: new Vector4(0, 0, 0, 0) },
   }])
   return new ShaderMaterial({
     vertexShader: vertex, fragmentShader: fragment, uniforms: Object.assign(uniforms, inkUniforms),

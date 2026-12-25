@@ -1,4 +1,4 @@
-import { strikeFoe } from './blows.ts'
+import { isClaimed, strikeFoe } from './blows.ts'
 import { FOES } from './content/foes.ts'
 import { bonus } from './content/powers.ts'
 import { PLAYER, STRIKES, STRING } from './content/strikes.ts'
@@ -20,7 +20,7 @@ export function createPlayer(id: number, x: number, y: number, z: number, yaw: n
   return {
     id, x, y, z, yaw, vx: 0, vz: 0, hp: PLAYER.hp, stamina: PLAYER.stamina, sinceSpent: 9, state: 'free', t: 0, strike: '', combo: 0, target: -1,
     queued: '', queuedFor: 0, guardFor: 9, misses: 0, sinceGuard: 9, edge: 0,
-    rally: 0, rallyFor: 0, sinceHurt: 9, held: { light: false, heavy: false, guard: false, dash: false }, powers: [],
+    rally: 0, rallyFor: 0, sinceHurt: 9, held: { light: false, heavy: false, guard: false, dash: false }, powers: [], life: 0, away: false,
   }
 }
 
@@ -91,9 +91,6 @@ function walk(p: Player, input: Input, speed: number, foe: Foe | undefined, face
   if (face && foe) p.yaw = turnTo(p.yaw, yawOf(foe.x - p.x, foe.z - p.z), PLAYER.turn * DT)
   else if (input.mx || input.mz) p.yaw = turnTo(p.yaw, yawOf(input.mx, input.mz), PLAYER.turn * DT)
 }
-
-/** Whether someone is about to run this foe through: it is theirs, and it lives until they do. */
-export const isClaimed = (world: World, foe: Foe): boolean => world.players.some((p) => p.state === 'finish' && p.target === foe.id && p.t < PLAYER.finish.hit)
 
 /** Starts the queued action if there is one. With `defend`, only guard and dash count. */
 function act(world: World, p: Player, input: Input, foe: Foe | undefined, defend = false): boolean {
@@ -190,14 +187,10 @@ function finish(world: World, p: Player): void {
     const close = clamp(d - FOES[foe.kind]!.radius - 0.9, 0, 12)
     p.vx = (dx / d) * close * 5
     p.vz = (dz / d) * close * 5
-    foe.t = Math.min(foe.t, 1)
   } else p.vx = p.vz = 0
   if (p.t >= f.hit && p.t - DT < f.hit && foe) {
     strikeFoe(world, p, foe, 'finish', f.damage, 0)
     p.hp = Math.min(maxHp(p), p.hp + f.heal + bonus(p.powers, 'finishHeal'))
-    foe.state = 'recoil'
-    foe.t = 0
-    world.events.push({ type: 'finished', foe: foe.id, player: p.id })
   }
   if (p.t >= f.end) enter(p, 'free')
 }
