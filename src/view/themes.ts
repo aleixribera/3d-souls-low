@@ -19,6 +19,8 @@ export interface Theme {
   fogRange: Vector4
   /** 1 under the open night, 0 under a roof. */
   sky: number
+  /** How strongly water throws light on the walls: 0 where there is none. */
+  wet?: number
   /** The glowing part of what drifts in the air. */
   motes: Color
   lamp: Color
@@ -43,7 +45,7 @@ const ACTS: Record<'belfry' | 'cistern' | 'foundry' | 'lode' | 'quiet', Theme> =
     music: 'cistern', bossMusic: 'canon', captainMusic: 'captainlow',
     moonDir: new Vector3(-0.35, 0.85, -0.25).normalize(), moon: new Color(0.5, 0.86, 0.68), shade: new Color(0.03, 0.06, 0.058), fog: new Color(0.008, 0.024, 0.022),
     pit: new Color(0.02, 0.2, 0.12), fogRange: new Vector4(18, 66, -2, 26), sky: 0, motes: new Color(0.3, 1.0, 0.6),
-    lamp: new Color(0.3, 1.0, 0.55), fire: new Color(0.24, 1.0, 0.5), dust: new Color(0.07, 0.19, 0.15), drowns: true,
+    lamp: new Color(0.3, 1.0, 0.55), fire: new Color(0.24, 1.0, 0.5), dust: new Color(0.07, 0.19, 0.15), drowns: true, wet: 0.7,
   },
   foundry: {
     music: 'foundry', bossMusic: 'maudlin', captainMusic: 'captain',
@@ -107,5 +109,6 @@ export function light(theme: Theme): void {
   u.uPit.value.copy(theme.pit)
   u.uFogRange.value.copy(theme.fogRange)
   u.uSky.value = theme.sky
+  u.uWet.value = theme.wet ?? 0
   u.uMotes.value.copy(theme.motes)
 }

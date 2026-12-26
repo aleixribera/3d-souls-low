@@ -1,6 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry,
-  Mesh, NormalBlending, PlaneGeometry, RingGeometry, ShaderMaterial, Vector3, type Scene,
+  AddEquation, CustomBlending, Mesh, OneMinusSrcAlphaFactor, PlaneGeometry, RingGeometry, ShaderMaterial, SrcAlphaFactor, Vector3, ZeroFactor, type Scene,
 } from 'three'
 import { inkUniforms } from './ink.ts'
 
@@ -9,6 +9,9 @@ const MAX = 700
 const A = { place: 4, speed: 4, look: 4, kind: 2 }
 
 export const KIND = { spark: 0, puff: 1, ember: 2, star: 3, streak: 4 }
+
+/** Laid over the picture like paint, and marked as something that shines (MARK in ink.ts). */
+export const shining = { transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneMinusSrcAlphaFactor } as const
 
 const info = 'layout(location = 0) out vec4 outColor; layout(location = 1) out vec4 gInfo;'
 
@@ -99,7 +102,7 @@ class Trail {
     for (let i = 0; i < Trail.LENGTH; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)
     g.setIndex(index)
     this.mesh = new Mesh(g, new ShaderMaterial({
-      glslVersion: GLSL3, transparent: true, depthWrite: false, side: DoubleSide, blending: NormalBlending, uniforms: { uColor: { value: this.color } },
+      glslVersion: GLSL3, ...shining, side: DoubleSide, uniforms: { uColor: { value: this.color } },
       vertexShader: 'attribute float fade; varying float vFade; varying float vSide; void main() { vFade = fade; vSide = float(gl_VertexID % 2); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
       fragmentShader: `precision highp float; ${info} uniform vec3 uColor; varying float vFade; varying float vSide;
         void main() { float a = step(1.0 - vFade, vSide * 0.98 + 0.02) * step(0.02, vFade); if (a < 0.5) discard; outColor = vec4(sqrt(uColor), 0.82); gInfo = vec4(0.0); }`,
@@ -183,7 +186,7 @@ export class Effects {
     this.geometry.setAttribute('aKind', this.data.kind)
     this.geometry.instanceCount = MAX
     const mesh = new Mesh(this.geometry, new ShaderMaterial({
-      glslVersion: GLSL3, vertexShader: particleVertex, fragmentShader: particleFragment, transparent: true, depthWrite: false, side: DoubleSide, uniforms: { uTime: inkUniforms.uTime, uFlashing: inkUniforms.uFlashing },
+      glslVersion: GLSL3, vertexShader: particleVertex, fragmentShader: particleFragment, ...shining, side: DoubleSide, uniforms: { uTime: inkUniforms.uTime, uFlashing: inkUniforms.uFlashing },
     }))
     mesh.frustumCulled = false
     mesh.renderOrder = 5

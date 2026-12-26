@@ -1,9 +1,31 @@
 import {
-  Color, DoubleSide, FrontSide, GLSL3, ShaderMaterial, UniformsLib, UniformsUtils, Vector3, Vector4, type IUniform,
+  Color, DataTexture, DoubleSide, FrontSide, GLSL3, LinearFilter, LinearMipmapLinearFilter, RedFormat, RepeatWrapping, ShaderMaterial, UniformsLib, UniformsUtils, Vector3, Vector4, type IUniform,
 } from 'three'
 
 /** How many lamps (small coloured lights) the picture has. The nearest to the player are used. */
 export const LAMPS = 6
+
+/** The picture of lumps repeats after this many, each this many texels wide. */
+const LUMPS = 64, FINE = 8
+
+function lumps(): DataTexture {
+  const at = Float32Array.from({ length: LUMPS * LUMPS }, () => Math.random()), size = LUMPS * FINE, data = new Uint8Array(size * size)
+  const ease = (f: number): number => f * f * (3 - 2 * f)
+  for (let y = 0; y < size; y++) {
+    const j = Math.floor(y / FINE), v = ease((y % FINE) / FINE), a = j * LUMPS, b = ((j + 1) % LUMPS) * LUMPS
+    for (let x = 0; x < size; x++) {
+      const i = Math.floor(x / FINE), k = (i + 1) % LUMPS, u = ease((x % FINE) / FINE)
+      data[y * size + x] = 255 * ((at[a + i]! * (1 - u) + at[a + k]! * u) * (1 - v) + (at[b + i]! * (1 - u) + at[b + k]! * u) * v)
+    }
+  }
+  const t = new DataTexture(data, size, size, RedFormat)
+  t.wrapS = t.wrapT = RepeatWrapping
+  t.magFilter = LinearFilter
+  t.minFilter = LinearMipmapLinearFilter
+  t.generateMipmaps = true
+  t.needsUpdate = true
+  return t
+}
 
 /** Shared by every ink material, so one write changes the whole picture. Each floor's are in themes.ts. */
 export const inkUniforms = {
@@ -23,9 +45,22 @@ export const inkUniforms = {
   /** Where the player's chest is: what must never be hidden. */
   uSubject: { value: new Vector3(0, -999, 0) },
   uTime: { value: 0 },
+  tNoise: { value: lumps() },
+  /** 1 where there is water to throw light on the walls. */
+  uWet: { value: 0 },
   /** How strong flashes of light are: 1, or less for someone who asked. */
   uFlashing: { value: 1 },
 }
+
+/** Slow lumps from 0 to 1, for every shader that needs some. Read from a picture: working them out for each pixel is dear. */
+export const NOISE = /* glsl */ `
+uniform sampler2D tNoise;
+float noise(vec2 p) { return texture(tNoise, p * ${(1 / LUMPS).toFixed(6)}).r; }
+// The same where only some pixels ask, and there is no telling how fine the picture must be.
+float noiseIn(vec2 p) { return textureLod(tNoise, p * ${(1 / LUMPS).toFixed(6)}, 0.0).r; }`
+
+/** What a pixel is, told by the alpha of the first output, for the last pass. */
+export const MARK = { plain: '1.0', shines: '0.0', water: '0.5' }
 
 const vertex = /* glsl */ `
 #include <common>
@@ -33,9 +68,10 @@ const vertex = /* glsl */ `
 #include <shadowmap_pars_vertex>
 varying vec4 vPaint;
 varying vec3 vNormalV;
-varying vec3 vWorld;
+varying vec3 vWorld, vOwn;
 void main() {
   vPaint = color;
+  vOwn = position;
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
@@ -65,13 +101,14 @@ uniform vec3 uMoonDir, uMoon, uShade, uFog, uPit, uSubject;
 uniform vec4 uFogRange;
 uniform vec4 uLampAt[${LAMPS}];
 uniform vec3 uLampColor[${LAMPS}];
-uniform float uRim, uId, uGlow, uOmen, uFlashing;
+uniform float uRim, uId, uGlow, uOmen, uFlashing, uTime, uWet;
 uniform vec4 uFlash, uDye, uGhost;
 uniform vec3 uTint;
 const vec3 OMEN = vec3(1.0, 0.07, 0.03);
 varying vec4 vPaint;
 varying vec3 vNormalV;
-varying vec3 vWorld;
+varying vec3 vWorld, vOwn;
+${NOISE}
 void main() {
   vec3 nv = normalize(vNormalV) * (gl_FrontFacing ? 1.0 : -1.0);
   vec3 n = inverseTransformDirection(nv, viewMatrix);
@@ -92,7 +129,7 @@ void main() {
     float rim = 1.0 - abs(dot(n, toEye / far)), lit = step(0.97, vPaint.a);
     ivec2 q = ivec2(gl_FragCoord.xy) & 3;
     if ((float((q.x ^ q.y) * 4 + q.y * 2 + (q.x & 1)) + 0.5) / 20.0 > uGhost.a * max(lit, 0.36 + 0.8 * smoothstep(0.3, 0.75, rim))) discard;
-    outColor = vec4(sqrt(mix(uGhost.rgb, OMEN, uOmen) * max(lit, 0.3 + 0.7 * smoothstep(0.4, 0.8, rim))), 1.0);
+    outColor = vec4(sqrt(mix(uGhost.rgb, OMEN, uOmen) * max(lit, 0.3 + 0.7 * smoothstep(0.4, 0.8, rim))), 1.0 - lit);
     gInfo = vec4(nv * 0.5 + 0.5, uId);
     return;
   }
@@ -100,6 +137,15 @@ void main() {
   // A teammate's red cloth takes their own colour.
   if (uDye.a > 0.5 && paint.r > 2.2 * max(paint.g, paint.b)) paint = uDye.rgb * paint.r * 1.4;
   paint *= uTint;
+  // Stone is worn in patches, each a flat tone, that go where it goes.
+  if (uRim < 0.5 && vPaint.a <= 0.97) {
+    vec2 p = abs(n.y) > 0.6 ? vOwn.xz : vec2(vOwn.x * 0.9 + vOwn.z * 0.7, vOwn.y * 1.6);
+    float worn = noise(p * 0.7) * 0.6 + noise(p * 2.3 + 5.0) * 0.4, soft = 0.012 + far * 0.002;
+    float tone = 0.93 + 0.13 * smoothstep(0.5 - soft, 0.5 + soft, worn) - 0.09 * (1.0 - smoothstep(0.34 - soft, 0.34 + soft, worn));
+    // Snow stays clean.
+    paint *= mix(tone, 1.0, smoothstep(0.3, 0.55, paint.b));
+  }
+  float edge = 1.0 - max(0.0, dot(n, toEye / far));
   float open = min(1.0, vPaint.a / 0.9);
   vec3 c;
   if (vPaint.a > 0.97) {
@@ -121,17 +167,29 @@ void main() {
       k *= k * (0.35 + 0.65 * max(0.0, dot(n, v / max(d, 0.001))));
       c += paint * uLampColor[i] * (smoothstep(0.03, 0.05, k) * 0.28 + smoothstep(0.16, 0.19, k) * 0.32 + smoothstep(0.42, 0.46, k) * 0.4) * mix(0.35, 1.0, close);
     }
-    float edge = 1.0 - max(0.0, dot(n, toEye / far));
+    // The moon behind red cloth shines through it.
+    c += paint * uMoon * step(8.0 * max(paint.g, paint.b), paint.r) * smoothstep(0.05, 0.3, -facing) * 0.75 * close;
+    if (uWet > 0.0 && uRim < 0.5 && n.y < 0.5 && far < 34.0 && abs(vWorld.y) < 6.5) {
+      // Light off the water: thin lines where two swells meet, fading up the wall.
+      vec2 p = vec2(vWorld.x + vWorld.z, vWorld.y * 1.3 + (vWorld.x - vWorld.z) * 0.35);
+      float line = abs(noiseIn(p * 0.9 + uTime * vec2(0.22, 0.16)) - noiseIn(p * 1.1 - uTime * vec2(0.18, 0.24) + 9.0));
+      c += (paint + 0.03) * uMoon * uWet * (1.0 - smoothstep(0.03, 0.05, line)) * (1.0 - smoothstep(0.5, 6.5, vWorld.y)) * smoothstep(-6.0, -2.0, vWorld.y) * (1.0 - smoothstep(16.0, 34.0, far)) * mix(0.3, 1.0, close);
+    }
+    // The pit lights figures from below.
+    c += uPit * uRim * smoothstep(0.52, 0.58, edge) * (1.0 - smoothstep(-0.3, 0.0, n.y)) * (0.2 + paint) * 0.7;
     c += uMoon * uRim * smoothstep(0.6, 0.66, edge) * smoothstep(-0.35, 0.1, facing) * (0.25 + paint);
   }
   // What cannot be guarded is red until it has landed: all that glows, and the outline of the rest.
-  if (uOmen > 0.0) c = mix(c, OMEN, uOmen * max(step(0.97, vPaint.a), 0.15 + 0.75 * smoothstep(0.45, 0.7, 1.0 - max(0.0, dot(n, toEye / far)))));
+  if (uOmen > 0.0) c = mix(c, OMEN, uOmen * max(step(0.97, vPaint.a), 0.15 + 0.75 * smoothstep(0.45, 0.7, edge)));
   c = mix(c, uFlash.rgb, uFlash.a * uFlashing);
   float deep = clamp((uFogRange.z - vWorld.y) / uFogRange.w, 0.0, 1.0);
   c = mix(c, uPit * (0.25 + deep), deep * 0.85);
-  c = mix(c, uFog, smoothstep(uFogRange.x, uFogRange.y, far));
+  // Mist: the distance comes nearer in slow banks.
+  float bank = smoothstep(0.3, 0.7, noise(vWorld.xz * 0.075 + uTime * vec2(0.05, 0.03) + vWorld.y * 0.12));
+  c = mix(c, uFog, smoothstep(uFogRange.x, uFogRange.y, far + bank * 12.0 * smoothstep(8.0, 26.0, far)));
   // Square root: the dark end keeps its steps in 8 bits. The final pass squares it again.
-  outColor = vec4(sqrt(max(c, 0.0)), 1.0);
+  float shines = max(step(0.97, vPaint.a), uOmen * smoothstep(0.6, 0.75, edge));
+  outColor = vec4(sqrt(max(c, 0.0)), step(shines, 0.5));
   gInfo = vec4(nv * 0.5 + 0.5, uId);
 }`
 
