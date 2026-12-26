@@ -1,5 +1,5 @@
 import { GLSL3, ShaderMaterial, DoubleSide } from 'three'
-import { inkUniforms, LAMPS } from './ink.ts'
+import { inkUniforms, LAMPS, MARK, NOISE } from './ink.ts'
 
 /** Black water: it has no colour of its own, only the lamps lying on it as broken bands. Where it stands upright, it falls. */
 export const waterMaterial = (): ShaderMaterial => new ShaderMaterial({
@@ -22,14 +22,14 @@ export const waterMaterial = (): ShaderMaterial => new ShaderMaterial({
     uniform vec3 uLampColor[${LAMPS}];
     uniform float uTime;
     varying vec3 vWorld, vNormalW;
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-      return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+    ${NOISE}
     void main() {
       vec3 toEye = cameraPosition - vWorld;
       float far = length(toEye);
       vec3 eye = toEye / far, c;
+      float mark = ${MARK.plain};
       if (abs(vNormalW.y) > 0.75) {
+        mark = ${MARK.water};
         vec2 p = vWorld.xz;
         float a = noise(p * 1.3 + vec2(uTime * 0.35, uTime * 0.2)), b = noise(p * 1.7 - vec2(uTime * 0.25, -uTime * 0.3) + 9.0);
         // Calmer far away, where a pixel holds many waves.
@@ -57,6 +57,6 @@ export const waterMaterial = (): ShaderMaterial => new ShaderMaterial({
         gInfo = vec4((viewMatrix * vec4(vNormalW, 0.0)).xyz * 0.5 + 0.5, 0.5);
       }
       c = mix(c, uFog, smoothstep(uFogRange.x, uFogRange.y, far));
-      outColor = vec4(sqrt(max(c, 0.0)), 1.0);
+      outColor = vec4(sqrt(max(c, 0.0)), mark);
     }`,
 })

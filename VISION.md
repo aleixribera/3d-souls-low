@@ -58,3 +58,7 @@ One thing at a time (Aleix, 2026-12-25: "right now it throws too much on the fac
 Heavy black shadow, flat colour, one strong hue per floor, and one pale light. References: Mike Mignola's inks (shape
 before detail, black as a colour), Sekiro (sparks as the reward), Hades (a silhouette read at a glance), Shadow of the
 Colossus (scale). A boss's weapon is always the easiest thing on screen to see.
+
+Light behaves, but is drawn: fire and molten metal have a halo, red cloth lets the moon through, mist drifts in the
+distance, still water mirrors what stands over it and throws thin lines on the walls. No photographic grain, no bumps or
+gloss on surfaces: they fight the ink.

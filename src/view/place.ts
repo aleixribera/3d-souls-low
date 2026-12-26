@@ -4,7 +4,8 @@ import {
 import { BELFRY } from '../sim/content/levels.ts'
 import { placeOf, trapsOf, clock } from '../sim/trap.ts'
 import type { Level, Trap, World } from '../sim/types.ts'
-import { inkMaterial, inkUniforms, LAMPS } from './ink.ts'
+import { shining } from './effects.ts'
+import { inkMaterial, inkUniforms, LAMPS, NOISE } from './ink.ts'
 import { light, THEMES, type Theme } from './themes.ts'
 import { waterMaterial } from './water.ts'
 
@@ -189,7 +190,7 @@ export class Tower {
 /** Night cloud, a moon like a hole in it, and the breath of the shaft below. Under a roof only the dark is left. */
 function sky(): Mesh {
   const m = new Mesh(new SphereGeometry(150, 32, 24), new ShaderMaterial({
-    side: BackSide, depthWrite: false, glslVersion: GLSL3, uniforms: { uFog: inkUniforms.uFog, uPit: inkUniforms.uPit, uMoonDir: inkUniforms.uMoonDir, uMoon: inkUniforms.uMoon, uSky: inkUniforms.uSky, uTime: inkUniforms.uTime },
+    side: BackSide, depthWrite: false, glslVersion: GLSL3, uniforms: { uFog: inkUniforms.uFog, uPit: inkUniforms.uPit, uMoonDir: inkUniforms.uMoonDir, uMoon: inkUniforms.uMoon, uSky: inkUniforms.uSky, tNoise: inkUniforms.tNoise, uTime: inkUniforms.uTime },
     vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }',
     fragmentShader: /* glsl */ `
       precision highp float;
@@ -198,9 +199,7 @@ function sky(): Mesh {
       uniform vec3 uFog, uPit, uMoonDir, uMoon;
       uniform float uTime, uSky;
       varying vec3 vDir;
-      float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      ${NOISE}
       void main() {
         vec3 d = normalize(vDir);
         vec2 p = d.xz / (0.35 + abs(d.y)) * 2.2 + vec2(uTime * 0.015, 0.0);
@@ -212,10 +211,11 @@ function sky(): Mesh {
         vec3 m = normalize(vec3(uMoonDir.x, 0.34, uMoonDir.z));
         float a = dot(d, m);
         c = mix(c, uMoon * 0.16, step(0.972, a) * (0.4 + 0.6 * tone));
-        c = mix(c, uMoon * 0.95, step(0.9905, a) * (1.0 - tone * 0.8));
+        float disc = step(0.9905, a) * (1.0 - tone * 0.8) * uSky;
+        c = mix(c, uMoon * 0.95, disc);
         c = mix(uFog, c, uSky);
-        c = mix(c, uPit, smoothstep(0.02, -0.65, d.y) * 0.9);
-        outColor = vec4(sqrt(c), 1.0);
+        c = mix(c, uPit, (1.0 - smoothstep(-0.65, 0.02, d.y)) * 0.9);
+        outColor = vec4(sqrt(c), step(disc, 0.5));
         gInfo = vec4(0.5, 0.5, 0.5, 0.0);
       }`,
   }))
@@ -230,7 +230,7 @@ function ash(): Points {
   for (let i = 0; i < at.length; i++) at[i] = Math.random()
   g.setAttribute('position', new BufferAttribute(at, 3))
   const m = new Points(g, new ShaderMaterial({
-    transparent: true, depthWrite: false, glslVersion: GLSL3, uniforms: { uTime: inkUniforms.uTime, uMoon: inkUniforms.uMoon, uMotes: inkUniforms.uMotes },
+    ...shining, glslVersion: GLSL3, uniforms: { uTime: inkUniforms.uTime, uMoon: inkUniforms.uMoon, uMotes: inkUniforms.uMotes },
     vertexShader: /* glsl */ `
       uniform float uTime;
       varying float vHot;
